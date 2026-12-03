@@ -1,0 +1,68 @@
+# Ambiente local de teste: Rocket Web + Keycloak (provedor OIDC simulado).
+# Uso: docker compose -f docker-compose.local.yml --env-file .env up --build
+# Nao use este arquivo em producao: Keycloak em modo dev, HTTP, sem TLS.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      # URL que o navegador usa; o Rocket Web alcanca o Keycloak por keycloak:8080.
+      KC_HOSTNAME: http://localhost:8081
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      # Lidos pelo arquivo de realm importado (${NOME}).
+      ROCKET_OIDC_CLIENT_SECRET: ${ROCKET_OIDC_CLIENT_SECRET}
+      ROCKET_PASSWORD_ADMIN: ${ROCKET_PASSWORD_ADMIN}
+      ROCKET_PASSWORD_USUARIO1: ${ROCKET_PASSWORD_USUARIO1}
+      ROCKET_PASSWORD_USUARIO2: ${ROCKET_PASSWORD_USUARIO2}
+      ROCKET_PASSWORD_USUARIO3: ${ROCKET_PASSWORD_USUARIO3}
+      ROCKET_PASSWORD_USUARIO4: ${ROCKET_PASSWORD_USUARIO4}
+    volumes:
+      - ./local/keycloak/rocket-realm.json:/opt/keycloak/data/import/rocket-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  rocket-web:
+    build:
+      context: .
+      args:
+        ROCKET_WEB_VERSION: ${ROCKET_WEB_VERSION:-0.1.0}
+        BASE_VERSION: "0.6.5"
+    image: rocket-web:local
+    depends_on:
+      - keycloak
+    environment:
+      WEBUI_URL: http://localhost:3000
+      WEBUI_NAME: Rocket
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      ENABLE_SIGNUP: "false"
+      ENABLE_LOGIN_FORM: "false"
+      ENABLE_OAUTH_SIGNUP: "true"
+      ENABLE_API_KEY: "true"
+      DEFAULT_USER_ROLE: pending
+      OAUTH_PROVIDER_NAME: SSO
+      OAUTH_CLIENT_ID: rocket-web
+      OAUTH_CLIENT_SECRET: ${ROCKET_OIDC_CLIENT_SECRET}
+      OPENID_PROVIDER_URL: http://keycloak:8080/realms/rocket/.well-known/openid-configuration
+      OPENID_REDIRECT_URI: http://localhost:3000/oauth/oidc/callback
+      OAUTH_SCOPES: openid email profile
+      OAUTH_CODE_CHALLENGE_METHOD: S256
+      OAUTH_ALLOWED_DOMAINS: example.com
+      ENABLE_OAUTH_ROLE_MANAGEMENT: "true"
+      OAUTH_ROLES_CLAIM: roles
+      OAUTH_ALLOWED_ROLES: rocket-user,rocket-admin
+      OAUTH_ADMIN_ROLES: rocket-admin
+      SCARF_NO_ANALYTICS: "true"
+      DO_NOT_TRACK: "true"
+      ANONYMIZED_TELEMETRY: "false"
+    volumes:
+      - rocket-web-data:/app/backend/data
+    ports:
+      - "127.0.0.1:3000:8080"
+
+volumes:
+  keycloak-data:
+  rocket-web-data:

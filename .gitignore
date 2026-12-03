@@ -317,3 +317,4 @@ cypress/screenshots
 .audit-reports/
 # Capturas de tela dos testes E2E
 tests/e2e/screenshots/
+!.env.local.example

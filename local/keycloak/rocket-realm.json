@@ -1,0 +1,156 @@
+{
+  "realm": "rocket",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "description": "Administrador do Rocket Web",
+        "name": "rocket-admin"
+      },
+      {
+        "description": "Usuario comum do Rocket Web",
+        "name": "rocket-user"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "rocket-web",
+      "name": "Rocket Web",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${ROCKET_OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/oauth/oidc/callback"
+      ],
+      "webOrigins": [
+        "http://localhost:3000"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "rocket-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "administrador",
+      "email": "administrador@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Usuario",
+      "lastName": "Administrador",
+      "credentials": [
+        {
+          "temporary": false,
+          "type": "password",
+          "value": "${ROCKET_PASSWORD_ADMIN}"
+        }
+      ],
+      "realmRoles": [
+        "rocket-admin"
+      ]
+    },
+    {
+      "username": "usuario1",
+      "email": "usuario1@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Usuario",
+      "lastName": "Um",
+      "credentials": [
+        {
+          "temporary": false,
+          "type": "password",
+          "value": "${ROCKET_PASSWORD_USUARIO1}"
+        }
+      ],
+      "realmRoles": [
+        "rocket-user"
+      ]
+    },
+    {
+      "username": "usuario2",
+      "email": "usuario2@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Usuario",
+      "lastName": "Dois",
+      "credentials": [
+        {
+          "temporary": false,
+          "type": "password",
+          "value": "${ROCKET_PASSWORD_USUARIO2}"
+        }
+      ],
+      "realmRoles": [
+        "rocket-user"
+      ]
+    },
+    {
+      "username": "usuario3",
+      "email": "usuario3@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Usuario",
+      "lastName": "Tres",
+      "credentials": [
+        {
+          "temporary": false,
+          "type": "password",
+          "value": "${ROCKET_PASSWORD_USUARIO3}"
+        }
+      ],
+      "realmRoles": [
+        "rocket-user"
+      ]
+    },
+    {
+      "username": "usuario4",
+      "email": "usuario4@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Usuario",
+      "lastName": "Quatro",
+      "credentials": [
+        {
+          "temporary": false,
+          "type": "password",
+          "value": "${ROCKET_PASSWORD_USUARIO4}"
+        }
+      ],
+      "realmRoles": [
+        "rocket-user"
+      ]
+    }
+  ]
+}

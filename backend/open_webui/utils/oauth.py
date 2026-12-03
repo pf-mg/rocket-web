@@ -85,14 +85,18 @@ class OAuthManager:
         return self.oauth.create_client(provider_name)
 
     def get_user_role(self, user, user_data):
-        if user and Users.get_num_users() == 1:
-            # If the user is the only user, assign the role "admin" - actually repairs role for single user on login
-            log.debug("Assigning the only user the admin role")
-            return "admin"
-        if not user and Users.get_num_users() == 0:
-            # If there are no users, assign the role "admin", as the first user will be an admin
-            log.debug("Assigning the first user the admin role")
-            return "admin"
+        # Rocket: when role management is enabled the identity provider alone decides
+        # the role. The "first or only user becomes admin" shortcut is skipped, so the
+        # login order never grants administrator access.
+        if not auth_manager_config.ENABLE_OAUTH_ROLE_MANAGEMENT:
+            if user and Users.get_num_users() == 1:
+                # If the user is the only user, assign the role "admin" - actually repairs role for single user on login
+                log.debug("Assigning the only user the admin role")
+                return "admin"
+            if not user and Users.get_num_users() == 0:
+                # If there are no users, assign the role "admin", as the first user will be an admin
+                log.debug("Assigning the first user the admin role")
+                return "admin"
 
         if auth_manager_config.ENABLE_OAUTH_ROLE_MANAGEMENT:
             log.debug("Running OAUTH Role management")
