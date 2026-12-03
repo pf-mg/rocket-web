@@ -1,0 +1,24 @@
+Rocket Web
+==========
+
+Este diretório é um fork modificado do Open WebUI.
+
+Origem (Base_Version)
+- Projeto: Open WebUI
+- Versão base: 0.6.5
+- Tag upstream: v0.6.5
+- Commit upstream: 07d8460126a686de9a99e2662d06106e22c3f6b6
+- Data da importação: 2026-12-03
+- Licença da Base_Version: BSD-3-Clause (ver o arquivo LICENSE, mantido sem alterações)
+- Fonte do status da licença: https://docs.openwebui.com/license/
+
+Aviso de copyright do upstream
+Copyright (c) 2023-2025 Timothy Jaeryang Baek
+
+Este fork é MODIFICADO em relação ao Open WebUI v0.6.5. As modificações estão
+registradas em CHANGELOG.rocket.md. Nenhum commit posterior à v0.6.5 é
+incorporado (backport proibido); correções posteriores são reimplementadas de
+forma independente.
+
+O nome "Open WebUI" e os nomes dos contribuidores não são usados para endossar
+ou promover o Rocket.
