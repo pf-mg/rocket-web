@@ -125,7 +125,7 @@ def test_checker_flags_planted_secret(secret, name, kind):
 
 @pytest.mark.skipif(NODE is None, reason="node not available")
 @settings(max_examples=10, deadline=None)
-@given(secret=secret_values.map(lambda s: s + "@internal-corp.example.com"))
+@given(secret=secret_values.map(lambda s: s + "@intranet.lan"))
 def test_scan_reports_secret_planted_in_tracked_file(secret):
     with tempfile.TemporaryDirectory() as repo_dir:
         root = Path(repo_dir)
@@ -158,6 +158,11 @@ def _local_image():
     return (tags[0], "") if tags else (None, "no local rocket-web image built (docker build not required)")
 
 
+# Variables set by the official python base image. GPG_KEY is the public PGP
+# fingerprint of the Python release signing key (40 hex chars), not a secret.
+PUBLIC_BASE_IMAGE_ENV = {"GPG_KEY": r"[0-9A-F]{40}"}
+
+
 def test_built_image_history_and_labels_carry_no_secrets():
     tag, reason = _local_image()
     if tag is None:
@@ -170,6 +175,8 @@ def test_built_image_history_and_labels_carry_no_secrets():
         assert not SECRET_NAME.search(k) or v == ""
     for entry in cfg.get("Env") or []:
         k, _, v = entry.partition("=")
+        if k in PUBLIC_BASE_IMAGE_ENV and re.fullmatch(PUBLIC_BASE_IMAGE_ENV[k], v):
+            continue
         if SECRET_NAME.search(k):
             assert v == "", f"secret-named ENV {k} has a value"
     history = subprocess.run(

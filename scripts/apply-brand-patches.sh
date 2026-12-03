@@ -30,7 +30,12 @@ REQUIRED_ASSETS=(
 TARGET_DIRS=(
   "$WEB_DIR/backend/open_webui/static"
   "$WEB_DIR/static"
+  "$WEB_DIR/static/static"
 )
+
+# Raster files (PNG, ICO, web manifest) rendered from the SVGs by
+# scripts/render-brand-rasters.py. Copied when the directory exists.
+RASTER_DIR="$BRAND_ASSETS_DIR/raster"
 
 missing=0
 for asset in "${REQUIRED_ASSETS[@]}"; do
@@ -53,3 +58,12 @@ for dir in "${TARGET_DIRS[@]}"; do
   cp -f "$BRAND_ASSETS_DIR/logo-light.svg" "$dir/logo.svg"
   echo "Brand assets copied to $dir"
 done
+
+if [ -d "$RASTER_DIR" ]; then
+  for dir in "$WEB_DIR/backend/open_webui/static" "$WEB_DIR/static/static"; do
+    cp -f "$RASTER_DIR"/* "$dir/"
+    echo "Brand rasters copied to $dir"
+  done
+  # /favicon.png at the site root (used as the default model avatar).
+  cp -f "$RASTER_DIR/favicon.png" "$WEB_DIR/static/favicon.png"
+fi

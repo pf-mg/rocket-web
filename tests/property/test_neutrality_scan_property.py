@@ -69,7 +69,7 @@ def test_planted_term_reported_with_file_line_and_not_leaked(term, name, before,
 
 
 def test_planted_secret_fails_without_leaking():
-    secret_email = "someone@internal-corp.example.com"
+    secret_email = "someone@intranet.lan"
     secret_ip = "192.168.10.20"
     code, out, err = _scan(
         {"cfg.txt": f"ok\ncontact {secret_email}\nhost {secret_ip}\n"}, "zqxunused"
@@ -84,3 +84,16 @@ def test_clean_tree_passes():
     code, out, err = _scan({"a.txt": "hello world\nnothing here\n"}, "zqxabsentterm")
     assert code == 0
     assert re.search(r"OK\. Scanned 1 file", out)
+
+
+def test_reserved_example_email_is_not_reported():
+    code, out, err = _scan({"notes.txt": "contato: admin@example.com e user@sub.example.org\n"}, "zqxunused")
+    assert code == 0, out + err
+
+
+def test_term_inside_hash_blob_is_ignored_but_plain_term_is_reported():
+    blob = "sha512-Ab9" + "zqxterm" + "Q" * 40 + "x1Y=="
+    code, out, _ = _scan({"lock.json": f'"integrity": "{blob}"\n'}, "zqxterm")
+    assert code == 0, out
+    code, out, _ = _scan({"doc.md": "see zqxterm here\n"}, "zqxterm")
+    assert code != 0 and "doc.md:1" in out

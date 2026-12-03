@@ -85,7 +85,20 @@ const govDomainPattern =
 // Domain part: first label must contain a letter and the last label (TLD) must be
 // alphabetic, so package specs such as name@1.2.3 or name@1.0.0-rc.alpha don't match.
 const emailPattern =
-  /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]*[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9-])/;
+  /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]*[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})(?![A-Za-z0-9-])/g;
+// Reserved names (RFC 2606 / RFC 6761) used for placeholders; they point to nobody.
+const reservedEmailDomain = /(?:^|\.)(?:example\.(?:com|net|org)|example|test|invalid|localhost)$/i;
+
+// Long base64 or hex runs (integrity hashes, data URIs, keys) carry no words, but a
+// short term can appear inside them by chance. They are blanked before term matching.
+const blobPattern = /[A-Za-z0-9+/=_-]{40,}/g;
+export function stripBlobs(line) {
+  return line.replace(blobPattern, (run) => {
+    const base64Like = /[a-z]/.test(run) && /[A-Z]/.test(run) && /\d/.test(run);
+    const hexLike = /^[0-9a-fA-F]+$/.test(run);
+    return base64Like || hexLike ? " " : run;
+  });
+}
 
 function validOctets(text) {
   return text.split(".").every((part) => Number(part) <= 255);
@@ -103,8 +116,11 @@ export function genericChecks(line) {
   if (govDomainPattern.test(line)) {
     labels.push("gov-domain");
   }
-  if (emailPattern.test(line)) {
-    labels.push("email");
+  for (const match of line.matchAll(emailPattern)) {
+    if (!reservedEmailDomain.test(match[1])) {
+      labels.push("email");
+      break;
+    }
   }
   return labels;
 }
@@ -129,7 +145,7 @@ export function scanFile(filePath, content, terms, generic = true) {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     if (terms.length > 0) {
-      const normalized = normalize(line);
+      const normalized = normalize(stripBlobs(line));
       for (const term of terms) {
         if (normalized.includes(term.normalized)) {
           findings.push({ path: filePath, line: index + 1, source: "content", rule: `term:${term.id}` });

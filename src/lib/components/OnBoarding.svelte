@@ -5,7 +5,6 @@
 	import { WEBUI_BASE_URL } from '$lib/constants';
 
 	import Marquee from './common/Marquee.svelte';
-	import SlideShow from './common/SlideShow.svelte';
 	import ArrowRightCircle from './icons/ArrowRightCircle.svelte';
 
 	export let show = true;
@@ -39,7 +38,11 @@
 </script>
 
 {#if show}
-	<div class="w-full h-screen max-h-[100dvh] text-white relative">
+	<!-- Rocket: brand gradient instead of the upstream photo slideshow. -->
+	<div
+		class="w-full h-screen max-h-[100dvh] text-white relative"
+		style="background: linear-gradient(160deg, #0B0C0E 0%, #0B0C0E 45%, #2A2410 100%);"
+	>
 		<div class="fixed m-10 z-50">
 			<div class="flex space-x-2">
 				<div class=" self-center">
@@ -54,13 +57,11 @@
 			</div>
 		</div>
 
-		<SlideShow duration={5000} />
 
 		<div
 			class="w-full h-full absolute top-0 left-0 bg-linear-to-t from-20% from-black to-transparent"
 		></div>
 
-		<div class="w-full h-full absolute top-0 left-0 backdrop-blur-xs bg-black/50"></div>
 
 		<div class="relative bg-transparent w-full min-h-screen flex z-10">
 			<div class="flex flex-col justify-end w-full items-center pb-10 text-center">

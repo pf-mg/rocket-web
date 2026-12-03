@@ -1,34 +1,116 @@
+# Rocket Web - um unico compose para desenvolvimento e producao.
+#
+#   docker compose up -d --build
+#
+# Tudo vem do .env (modelo em .env.example). COMPOSE_PROFILES escolhe os
+# servicos opcionais:
+#   keycloak  provedor OIDC simulado, so para desenvolvimento local
+#   https     proxy HTTPS (Caddy) na frente do Rocket Web, para producao
 services:
-  ollama:
-    volumes:
-      - ollama:/root/.ollama
-    container_name: ollama
-    pull_policy: always
-    tty: true
-    restart: unless-stopped
-    image: ollama/ollama:${OLLAMA_DOCKER_TAG-latest}
-
-  open-webui:
+  rocket-web:
     build:
       context: .
       args:
-        OLLAMA_BASE_URL: '/ollama'
-      dockerfile: Dockerfile
-    image: ghcr.io/open-webui/open-webui:${WEBUI_DOCKER_TAG-main}
-    container_name: open-webui
-    volumes:
-      - open-webui:/app/backend/data
-    depends_on:
-      - ollama
-    ports:
-      - ${OPEN_WEBUI_PORT-3000}:8080
-    environment:
-      - 'OLLAMA_BASE_URL=http://ollama:11434'
-      - 'WEBUI_SECRET_KEY='
-    extra_hosts:
-      - host.docker.internal:host-gateway
+        ROCKET_WEB_VERSION: ${ROCKET_WEB_VERSION:-0.1.0}
+        BASE_VERSION: "0.6.5"
+    image: ${ROCKET_WEB_IMAGE:-rocket-web:0.1.0-owui0.6.5}
     restart: unless-stopped
+    depends_on:
+      keycloak:
+        condition: service_started
+        required: false
+    environment:
+      WEBUI_URL: ${WEBUI_URL:-}
+      WEBUI_NAME: Rocket
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?defina WEBUI_SECRET_KEY no .env}
+      ENABLE_PERSISTENT_CONFIG: ${ENABLE_PERSISTENT_CONFIG:-true}
+      ENABLE_SIGNUP: "false"
+      ENABLE_LOGIN_FORM: "false"
+      ENABLE_OAUTH_SIGNUP: "true"
+      ENABLE_API_KEY: "true"
+      DEFAULT_USER_ROLE: ${DEFAULT_USER_ROLE:-pending}
+      # SSO (OIDC generico: Keycloak local, Entra ID ou outro provedor)
+      OAUTH_PROVIDER_NAME: ${OAUTH_PROVIDER_NAME:-SSO}
+      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:-}
+      OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
+      OPENID_PROVIDER_URL: ${OPENID_PROVIDER_URL:-}
+      OPENID_REDIRECT_URI: ${OPENID_REDIRECT_URI:-}
+      OAUTH_SCOPES: ${OAUTH_SCOPES:-openid email profile}
+      OAUTH_CODE_CHALLENGE_METHOD: S256
+      OAUTH_ALLOWED_DOMAINS: ${OAUTH_ALLOWED_DOMAINS:-*}
+      ENABLE_OAUTH_ROLE_MANAGEMENT: ${ENABLE_OAUTH_ROLE_MANAGEMENT:-false}
+      OAUTH_ROLES_CLAIM: ${OAUTH_ROLES_CLAIM:-roles}
+      OAUTH_ALLOWED_ROLES: ${OAUTH_ALLOWED_ROLES:-user,admin}
+      OAUTH_ADMIN_ROLES: ${OAUTH_ADMIN_ROLES:-admin}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_TENANT_ID: ${MICROSOFT_CLIENT_TENANT_ID:-}
+      MICROSOFT_OAUTH_SCOPE: ${MICROSOFT_OAUTH_SCOPE:-openid email profile}
+      MICROSOFT_REDIRECT_URI: ${MICROSOFT_REDIRECT_URI:-}
+      # Restricao opcional por IP no callback do SSO
+      ENABLE_IP_ALLOWLIST: ${ENABLE_IP_ALLOWLIST:-false}
+      IP_ALLOWLIST_RANGES: ${IP_ALLOWLIST_RANGES:-}
+      # Backend de modelos (Pleiades, compativel com OpenAI)
+      OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ENABLE_OLLAMA_API: ${ENABLE_OLLAMA_API:-false}
+      # Cabecalhos de seguranca HTTP (sobrescreva no .env se precisar)
+      XFRAME_OPTIONS: "${XFRAME_OPTIONS:-DENY}"
+      XCONTENT_TYPE: nosniff
+      REFERRER_POLICY: "${REFERRER_POLICY:-strict-origin-when-cross-origin}"
+      PERMISSIONS_POLICY: "${PERMISSIONS_POLICY:-camera=(),geolocation=(),payment=(),usb=(),midi=(),microphone=(self)}"
+      XPERMITTED_CROSS_DOMAIN_POLICIES: none
+      CONTENT_SECURITY_POLICY: "${CONTENT_SECURITY_POLICY:-default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'}"
+      # Telemetria desligada
+      SCARF_NO_ANALYTICS: "true"
+      DO_NOT_TRACK: "true"
+      ANONYMIZED_TELEMETRY: "false"
+    volumes:
+      - rocket-web-data:/app/backend/data
+    ports:
+      - "${ROCKET_WEB_BIND:-127.0.0.1}:${ROCKET_WEB_PORT:-17100}:8080"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: ["keycloak"]
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-keycloak-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-}
+      KC_HTTP_ENABLED: "true"
+      # URL que o navegador usa; o Rocket Web alcanca o Keycloak por keycloak:8080.
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-17101}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      # Lidos pelo arquivo de realm importado (${NOME}).
+      ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
+      ROCKET_OIDC_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
+      ROCKET_PASSWORD_ADMIN: ${ROCKET_PASSWORD_ADMIN:-}
+      ROCKET_PASSWORD_USUARIO1: ${ROCKET_PASSWORD_USUARIO1:-}
+      ROCKET_PASSWORD_USUARIO2: ${ROCKET_PASSWORD_USUARIO2:-}
+      ROCKET_PASSWORD_USUARIO3: ${ROCKET_PASSWORD_USUARIO3:-}
+      ROCKET_PASSWORD_USUARIO4: ${ROCKET_PASSWORD_USUARIO4:-}
+    volumes:
+      - ./local/keycloak/rocket-realm.json:/opt/keycloak/data/import/rocket-realm.json:ro
+      - keycloak-data:/opt/keycloak/data
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-17101}:8080"
+
+  proxy:
+    image: caddy:2.8
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - rocket-web
+    environment:
+      ROCKET_WEB_DOMAIN: ${ROCKET_WEB_DOMAIN:-localhost}
+      ROCKET_WEB_TLS: ${ROCKET_WEB_TLS:-internal}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    ports:
+      - "${ROCKET_WEB_BIND:-127.0.0.1}:${ROCKET_WEB_HTTPS_PORT:-443}:443"
 
 volumes:
-  ollama: {}
-  open-webui: {}
+  rocket-web-data:
+  keycloak-data:
+  caddy-data:

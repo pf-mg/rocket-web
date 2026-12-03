@@ -30,6 +30,8 @@ ARG BUILD_HASH
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+# Rocket: skip the CUDA binary download of onnxruntime-node (release asset returns 404; not used by the web build).
+ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 RUN npm ci
 
 COPY . .

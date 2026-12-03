@@ -6,9 +6,11 @@ Enquanto o provedor OIDC real da instituição não está disponível, o Rocket 
 
 ## Subir o ambiente
 
-1. Copie `.env.local.example` para `.env` e troque os valores (ou use o `.env` já gerado). O `.env` está no `.gitignore`.
-2. `docker compose -f docker-compose.local.yml --env-file .env up --build`
-3. Rocket Web: http://localhost:3000. Console do Keycloak: http://localhost:8081 (realm `master`, usuário e senha `KEYCLOAK_ADMIN_*` do `.env`).
+1. Copie `.env.example` para `.env` e troque as senhas e segredos (ou use o `.env` já gerado). O `.env` está no `.gitignore`. Os valores padrão do modelo já são os de desenvolvimento, com `COMPOSE_PROFILES=keycloak`.
+2. `docker compose up -d --build`
+3. Rocket Web: http://localhost:17100 (`ROCKET_WEB_PORT`). Console do Keycloak: http://localhost:17101 (`KEYCLOAK_PORT`), realm `master`, usuário e senha `KEYCLOAK_ADMIN_*` do `.env`.
+
+Para trocar uma porta, mude a variável no `.env` e rode `docker compose up -d` de novo. As URLs de retorno do Keycloak usam `${ROCKET_WEB_PORT}`, mas o realm só é importado na primeira subida: depois de trocar `ROCKET_WEB_PORT`, rode `docker compose down` e `docker volume rm rocket-web_keycloak-data` para reimportar.
 
 ## Usuários
 
@@ -27,8 +29,12 @@ O Open WebUI original promove o primeiro usuário a administrador. O fork desati
 
 ## Rede e URLs
 
-O navegador acessa o Keycloak em `localhost:8081`. O Rocket Web acessa por `keycloak:8080`, dentro da rede do compose. `KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true` faz o Keycloak anunciar o `issuer` com `localhost:8081` e os endpoints de servidor com o host usado na chamada.
+O navegador acessa o Keycloak em `localhost:<KEYCLOAK_PORT>`. O Rocket Web acessa por `keycloak:8080`, dentro da rede do compose. `KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true` faz o Keycloak anunciar o `issuer` com `localhost:8081` e os endpoints de servidor com o host usado na chamada.
 
 ## Trocar pelo provedor real
 
 Mude três variáveis do Rocket Web: `OPENID_PROVIDER_URL`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`. Ajuste também `OAUTH_ROLES_CLAIM` e os nomes de papéis, ou desligue `ENABLE_OAUTH_ROLE_MANAGEMENT`. Passos completos em `sso-setup-entra-id.md`.
+
+## Produção
+
+O mesmo `docker-compose.yaml` e o mesmo modelo `.env.example` servem para produção. No `.env` do servidor: `COMPOSE_PROFILES=https`, `ROCKET_WEB_BIND` com o IP da interface interna, `WEBUI_URL` e `OPENID_REDIRECT_URI` com o domínio, os dados do provedor real e `ENABLE_PERSISTENT_CONFIG=true`. As linhas marcadas com `[producao]` no `.env.example` indicam cada troca.

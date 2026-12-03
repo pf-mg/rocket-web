@@ -1,0 +1,8 @@
+# Proxy HTTPS do Rocket Web (perfil "https" do docker-compose.yaml).
+# ROCKET_WEB_DOMAIN: nome do servidor. ROCKET_WEB_TLS: "internal" (certificado
+# da CA local do Caddy) ou um e-mail para certificado publico via ACME.
+{$ROCKET_WEB_DOMAIN} {
+	tls {$ROCKET_WEB_TLS}
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	reverse_proxy rocket-web:8080
+}
