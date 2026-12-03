@@ -37,6 +37,7 @@ from open_webui.config import (
     TAVILY_EXTRACT_DEPTH,
 )
 from open_webui.env import SRC_LOG_LEVELS
+from open_webui.utils.rocket_security import ALLOWED_URL_SCHEMES, validate_public_url
 
 log = logging.getLogger(__name__)
 log.setLevel(SRC_LOG_LEVELS["RAG"])
@@ -46,24 +47,29 @@ def validate_url(url: Union[str, Sequence[str]]):
     if isinstance(url, str):
         if isinstance(validators.url(url), validators.ValidationError):
             raise ValueError(ERROR_MESSAGES.INVALID_URL)
+        if urllib.parse.urlparse(url).scheme.lower() not in ALLOWED_URL_SCHEMES:
+            raise ValueError(ERROR_MESSAGES.INVALID_URL)
         if not ENABLE_RAG_LOCAL_WEB_FETCH:
-            # Local web fetch is disabled, filter out any URLs that resolve to private IP addresses
-            parsed_url = urllib.parse.urlparse(url)
-            # Get IPv4 and IPv6 addresses
-            ipv4_addresses, ipv6_addresses = resolve_hostname(parsed_url.hostname)
-            # Check if any of the resolved addresses are private
-            # This is technically still vulnerable to DNS rebinding attacks, as we don't control WebBaseLoader
-            for ip in ipv4_addresses:
-                if validators.ipv4(ip, private=True):
-                    raise ValueError(ERROR_MESSAGES.INVALID_URL)
-            for ip in ipv6_addresses:
-                if validators.ipv6(ip, private=True):
-                    raise ValueError(ERROR_MESSAGES.INVALID_URL)
+            # Own_Fix GHSA-4v7r-f4w8-8972, GHSA-8w7q-q5jp-jvgx, GHSA-34r3-9m95-vq73:
+            # todo endereço resolvido precisa ser público (loopback, link-local,
+            # CGNAT, NAT64, IPv4 mapeado e metadados de nuvem são recusados).
+            # Limite conhecido: o loader resolve o nome de novo (DNS rebinding) e
+            # segue redirecionamentos; ver controles compensatórios em
+            # web/docs/own-fixes.md.
+            try:
+                validate_public_url(url, resolver=lambda h: _resolve_all(h))
+            except ValueError:
+                raise ValueError(ERROR_MESSAGES.INVALID_URL)
         return True
     elif isinstance(url, Sequence):
         return all(validate_url(u) for u in url)
     else:
         return False
+
+
+def _resolve_all(hostname):
+    ipv4_addresses, ipv6_addresses = resolve_hostname(hostname)
+    return [*ipv4_addresses, *ipv6_addresses]
 
 
 def safe_validate_urls(url: Sequence[str]) -> Sequence[str]:

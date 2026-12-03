@@ -43,6 +43,7 @@ from open_webui.utils.auth import (
     get_password_hash,
 )
 from open_webui.utils.webhook import post_webhook
+from open_webui.utils.rocket_security import is_acceptable_ldap_password
 from open_webui.utils.access_control import get_permissions
 
 from typing import Optional, List
@@ -185,6 +186,10 @@ async def ldap_auth(request: Request, response: Response, form_data: LdapForm):
 
     if not ENABLE_LDAP:
         raise HTTPException(400, detail="LDAP authentication is not enabled")
+
+    # Own_Fix GHSA-2r4p-jpmg-48f4: senha vazia viraria bind anônimo no servidor LDAP.
+    if not is_acceptable_ldap_password(form_data.password):
+        raise HTTPException(400, detail="Authentication failed.")
 
     try:
         tls = Tls(

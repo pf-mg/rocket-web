@@ -1,3 +1,11 @@
+# Rocket (web)
+
+> **Documentação do Rocket em pt-BR:** [docs/README.pt-br.md](docs/README.pt-br.md) (estrutura, build, variáveis, SSO, segurança, decisão de fork, perguntas em aberto). Guias de SSO: [Keycloak](docs/sso-setup-keycloak.md), [Entra ID](docs/sso-setup-entra-id.md), [OIDC genérico](docs/sso-setup-generic-oidc.md).
+>
+> Este diretório é um fork do Open WebUI v0.6.5 (BSD-3-Clause). O texto original do README upstream segue abaixo, sem alterações.
+
+---
+
 # Open WebUI 👋
 
 ![GitHub stars](https://img.shields.io/github/stars/open-webui/open-webui?style=social)

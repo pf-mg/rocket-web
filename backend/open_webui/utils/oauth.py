@@ -44,6 +44,11 @@ from open_webui.env import (
 from open_webui.utils.misc import parse_duration
 from open_webui.utils.auth import get_password_hash, create_token
 from open_webui.utils.webhook import post_webhook
+from open_webui.utils.rocket_security import (
+    MAX_PICTURE_BYTES,
+    fetch_with_validated_redirects,
+    picture_data_uri,
+)
 
 from open_webui.env import SRC_LOG_LEVELS, GLOBAL_LOG_LEVEL
 
@@ -339,24 +344,41 @@ class OAuthManager:
                                 get_kwargs["headers"] = {
                                     "Authorization": f"Bearer {access_token}",
                                 }
-                            async with aiohttp.ClientSession() as session:
-                                async with session.get(
-                                    picture_url, **get_kwargs
-                                ) as resp:
-                                    if resp.ok:
-                                        picture = await resp.read()
-                                        base64_encoded_picture = base64.b64encode(
-                                            picture
-                                        ).decode("utf-8")
-                                        guessed_mime_type = mimetypes.guess_type(
-                                            picture_url
-                                        )[0]
-                                        if guessed_mime_type is None:
-                                            # assume JPG, browsers are tolerant enough of image formats
-                                            guessed_mime_type = "image/jpeg"
-                                        picture_url = f"data:{guessed_mime_type};base64,{base64_encoded_picture}"
-                                    else:
-                                        picture_url = "/user.png"
+                            # Own_Fix GHSA-24c9-2m8q-qhmh, GHSA-226f-f24g-524w,
+                            # GHSA-3wgj-c2hg-vm6q: destino validado a cada salto,
+                            # token só na URL original, tipo pelo conteúdo, sem SVG.
+                            first_url = picture_url
+
+                            async def _fetch(target):
+                                headers = (
+                                    get_kwargs.get("headers", {})
+                                    if target == first_url
+                                    else {}
+                                )
+                                async with aiohttp.ClientSession() as session:
+                                    async with session.get(
+                                        target,
+                                        headers=headers,
+                                        allow_redirects=False,
+                                        timeout=aiohttp.ClientTimeout(total=10),
+                                    ) as resp:
+                                        if 300 <= resp.status < 400:
+                                            return (
+                                                resp.status,
+                                                resp.headers.get("Location"),
+                                                None,
+                                            )
+                                        if not resp.ok:
+                                            return resp.status, None, None
+                                        body = await resp.content.read(
+                                            MAX_PICTURE_BYTES + 1
+                                        )
+                                        return resp.status, None, body
+
+                            picture = await fetch_with_validated_redirects(
+                                first_url, _fetch
+                            )
+                            picture_url = picture_data_uri(picture) or "/user.png"
                         except Exception as e:
                             log.error(
                                 f"Error downloading profile image '{picture_url}': {e}"

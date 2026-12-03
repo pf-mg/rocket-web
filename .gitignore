@@ -315,3 +315,5 @@ cypress/screenshots
 
 # Relatórios do Dependency_Audit
 .audit-reports/
+# Capturas de tela dos testes E2E
+tests/e2e/screenshots/

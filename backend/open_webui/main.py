@@ -380,7 +380,9 @@ from open_webui.tasks import (
     list_task_ids_by_chat_id,
     stop_task,
     list_tasks,
+    task_owners,
 )  # Import from tasks.py
+from open_webui.utils.rocket_security import task_access_allowed, tasks_visible_to
 
 from open_webui.utils.redis import get_sentinels_from_env
 
@@ -1220,6 +1222,12 @@ async def chat_action(
 
 @app.post("/api/tasks/stop/{task_id}")
 async def stop_task_endpoint(task_id: str, user=Depends(get_verified_user)):
+    # Own_Fix GHSA-8jjp-r2w2-4v22: só o dono da tarefa ou um administrador.
+    if not task_access_allowed(task_owners, task_id, user.id, user.role):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Task with ID {task_id} not found.",
+        )
     try:
         result = await stop_task(task_id)
         return result
@@ -1229,7 +1237,7 @@ async def stop_task_endpoint(task_id: str, user=Depends(get_verified_user)):
 
 @app.get("/api/tasks")
 async def list_tasks_endpoint(user=Depends(get_verified_user)):
-    return {"tasks": list_tasks()}
+    return {"tasks": tasks_visible_to(task_owners, list_tasks(), user.id, user.role)}
 
 
 @app.get("/api/tasks/chat/{chat_id}")
