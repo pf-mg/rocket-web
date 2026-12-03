@@ -10,6 +10,7 @@
 		updateLdapConfig,
 		updateLdapServer
 	} from '$lib/apis/auths';
+	import { getAllowedDomains, setAllowedDomains } from '$lib/apis/rocket';
 	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
 	import Switch from '$lib/components/common/Switch.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
@@ -31,6 +32,7 @@
 
 	let adminConfig = null;
 	let webhookUrl = '';
+	let allowedDomainsText = '';
 
 	// LDAP
 	let ENABLE_LDAP = false;
@@ -77,6 +79,17 @@
 
 	const updateHandler = async () => {
 		webhookUrl = await updateWebhookUrl(localStorage.token, webhookUrl);
+
+		try {
+			const saved = await setAllowedDomains(
+				localStorage.token,
+				allowedDomainsText.split(',').map((d) => d.trim())
+			);
+			allowedDomainsText = saved.join(', ');
+		} catch (error) {
+			toast.error(`Domínios de e-mail inválidos: ${error}`);
+			return;
+		}
 		const res = await updateAdminConfig(localStorage.token, adminConfig);
 		await updateLdapServerHandler();
 
@@ -95,6 +108,11 @@
 				adminConfig = await getAdminConfig(localStorage.token);
 			})(),
 
+			(async () => {
+				allowedDomainsText = (
+					await getAllowedDomains(localStorage.token).catch(() => [] as string[])
+				).join(', ');
+			})(),
 			(async () => {
 				webhookUrl = await getWebhookUrl(localStorage.token);
 			})(),
@@ -650,6 +668,23 @@
 								placeholder={`https://example.com/webhook`}
 								bind:value={webhookUrl}
 							/>
+						</div>
+					</div>
+
+					<div class="mt-2.5 w-full justify-between">
+						<div class=" self-center text-xs font-medium">Domínios de e-mail permitidos</div>
+
+						<div class="flex mt-2 space-x-2">
+							<input
+								class="w-full rounded-lg py-2 px-4 text-sm bg-gray-50 dark:text-gray-300 dark:bg-gray-850 outline-hidden"
+								type="text"
+								placeholder="exemplo.com, outro.com"
+								bind:value={allowedDomainsText}
+							/>
+						</div>
+						<div class="mt-1 text-xs text-gray-500">
+							Separe os domínios por vírgula. Deixe vazio para aceitar qualquer domínio. A alteração
+							vale para os próximos logins, sem reiniciar.
 						</div>
 					</div>
 				</div>

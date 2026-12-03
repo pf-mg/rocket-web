@@ -37,6 +37,7 @@
 
 	import '../tailwind.css';
 	import '../app.css';
+	import '../rocket-theme.css';
 
 	import 'tippy.js/dist/tippy.css';
 

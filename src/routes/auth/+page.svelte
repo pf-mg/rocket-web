@@ -15,6 +15,7 @@
 
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import OnBoarding from '$lib/components/OnBoarding.svelte';
+	import WebCredit from '$lib/components/common/WebCredit.svelte';
 
 	const i18n = getContext('i18n');
 
@@ -27,6 +28,16 @@
 	let password = '';
 
 	let ldapUsername = '';
+
+	// Rocket: login failures are always shown in pt-BR. Backend details are already pt-BR;
+	// anything else (network error, English text) falls back to a generic pt-BR message.
+	const LOGIN_FAILURE_FALLBACK = 'Não foi possível entrar. Tente novamente.';
+	const loginFailureMessage = (error) => {
+		const text = typeof error === 'string' ? error : (error?.detail ?? error?.message ?? '');
+		return typeof text === 'string' && /[ãõçéíáêôú]|Entre|Fale|Verifique|Use /.test(text)
+			? text
+			: LOGIN_FAILURE_FALLBACK;
+	};
 
 	const querystringValue = (key) => {
 		const querystring = window.location.search;
@@ -53,7 +64,7 @@
 
 	const signInHandler = async () => {
 		const sessionUser = await userSignIn(email, password).catch((error) => {
-			toast.error(`${error}`);
+			toast.error(loginFailureMessage(error));
 			return null;
 		});
 
@@ -63,7 +74,7 @@
 	const signUpHandler = async () => {
 		const sessionUser = await userSignUp(name, email, password, generateInitialsImage(name)).catch(
 			(error) => {
-				toast.error(`${error}`);
+				toast.error(loginFailureMessage(error));
 				return null;
 			}
 		);
@@ -73,7 +84,7 @@
 
 	const ldapSignInHandler = async () => {
 		const sessionUser = await ldapUserSignIn(ldapUsername, password).catch((error) => {
-			toast.error(`${error}`);
+			toast.error(loginFailureMessage(error));
 			return null;
 		});
 		await setSessionUser(sessionUser);
@@ -103,7 +114,7 @@
 			return;
 		}
 		const sessionUser = await getSessionUser(token).catch((error) => {
-			toast.error(`${error}`);
+			toast.error(loginFailureMessage(error));
 			return null;
 		});
 		if (!sessionUser) {
@@ -218,7 +229,7 @@
 							}}
 						>
 							<div class="mb-1">
-								<div class=" text-2xl font-medium">
+								<div class="rocket-title text-2xl font-medium">
 									{#if $config?.onboarding ?? false}
 										{$i18n.t(`Get started with {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
 									{:else if mode === 'ldap'}
@@ -478,6 +489,9 @@
 						{/if}
 					</div>
 				{/if}
+				<div class="pb-6">
+					<WebCredit />
+				</div>
 			</div>
 		</div>
 	{/if}

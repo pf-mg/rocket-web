@@ -1,0 +1,120 @@
+/*
+ * Rocket theme (Rocket_Web patch, see CHANGELOG.rocket.md).
+ *
+ * Maps the Rocket palette (rocket-tokens.css, copied from docs/brand/assets)
+ * onto the Tailwind gray scale used by the imported UI, and loads the
+ * Typeface_Set from local files only (static/assets/fonts). No CDN.
+ *
+ * Contrast (WCAG 2.1), text steps used as foreground:
+ *   Light (#FFFFFF / #F7F5F0): gray-400 #6B6E74 5.11 / 4.69, gray-500 #5B5E64 6.50 / 5.97,
+ *     gray-600 #4A4D53 and darker >= 7.7, gold-on-light #856A1A 5.15 / 4.73,
+ *     cyan-on-light #0E7480 5.49 / 5.03
+ *   Dark (#0B0C0E, surfaces #15161A and #1B1C21): gray-400 #A5A8AE 8.21,
+ *     gray-500 #8A8D93 5.88 / 5.43 / 5.11, gold #D4AF37 9.31, cyan #3FD0E0 10.54
+ * Gray steps below 400 (borders, dividers) are not used as text.
+ */
+@import './rocket-tokens.css';
+
+@font-face {
+	font-family: 'Fraunces';
+	src: url('/assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Hanken Grotesk';
+	src: url('/assets/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Hanken Grotesk';
+	src: url('/assets/fonts/hanken-grotesk-latin-wght-italic.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	src: url('/assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* Light_Mode */
+:root:not(.dark) {
+	--color-gray-50: #f7f5f0;
+	--color-gray-100: #efece4;
+	--color-gray-200: #e3dfd4;
+	--color-gray-300: #cfcabd;
+	--color-gray-400: #6b6e74;
+	--color-gray-500: #5b5e64;
+	--color-gray-600: #4a4d53;
+	--color-gray-700: #3a3c41;
+	--color-gray-800: #2a2c30;
+	--color-gray-850: #1f2023;
+	--color-gray-900: #1a1b1e;
+	--color-gray-950: #0b0c0e;
+
+	--rocket-accent: var(--color-gold-on-light);
+	--rocket-link: var(--color-cyan-on-light);
+	--rocket-focus: var(--color-cyan-on-light);
+}
+
+/* Dark_Mode (main mode) */
+.dark {
+	--color-gray-50: #f5f1e8;
+	--color-gray-100: #e6e2d9;
+	--color-gray-200: #cfccc4;
+	--color-gray-300: #b9b8b3;
+	--color-gray-400: #a5a8ae;
+	--color-gray-500: #8a8d93;
+	--color-gray-600: #55585e;
+	--color-gray-700: #3a3d42;
+	--color-gray-800: #1b1c21;
+	--color-gray-850: #15161a;
+	--color-gray-900: #0b0c0e;
+	--color-gray-950: #060607;
+
+	--rocket-accent: var(--color-gold-primary);
+	--rocket-link: var(--color-cyan-accent);
+	--rocket-focus: var(--color-cyan-accent);
+}
+
+/* Typeface_Set: Hanken Grotesk body, Fraunces titles, JetBrains Mono code */
+html,
+pre,
+.font-primary {
+	font-family: var(--font-body);
+}
+
+.font-secondary,
+.rocket-title {
+	font-family: var(--font-display);
+}
+
+code,
+.hljs,
+.font-mono {
+	font-family: var(--font-mono);
+}
+
+.markdown a {
+	color: var(--rocket-link);
+}
+
+:focus-visible {
+	outline: 2px solid var(--rocket-focus);
+	outline-offset: 2px;
+}
+
+::selection {
+	background-color: var(--rocket-accent);
+	color: var(--color-black-bg);
+}

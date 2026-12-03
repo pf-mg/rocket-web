@@ -16,9 +16,12 @@ ARG USE_RERANKING_MODEL=""
 ARG USE_TIKTOKEN_ENCODING_NAME="cl100k_base"
 
 ARG BUILD_HASH=dev-build
-# Override at your own risk - non-root configurations are untested
-ARG UID=0
-ARG GID=0
+# Rocket: version metadata only. Never pass secrets through build args.
+ARG ROCKET_WEB_VERSION=dev
+ARG BASE_VERSION=0.6.5
+# Rocket: the image runs as a non-root user by default (upstream default was 0).
+ARG UID=1000
+ARG GID=1000
 
 ######## WebUI frontend ########
 FROM --platform=$BUILDPLATFORM node:22-alpine3.20 AS build
@@ -44,6 +47,12 @@ ARG USE_EMBEDDING_MODEL
 ARG USE_RERANKING_MODEL
 ARG UID
 ARG GID
+ARG ROCKET_WEB_VERSION
+ARG BASE_VERSION
+
+# Rocket: image metadata (version labels only, no secrets)
+LABEL rocket.version="${ROCKET_WEB_VERSION}" \
+    rocket.base-version="${BASE_VERSION}"
 
 ## Basis ##
 ENV ENV=prod \
@@ -159,6 +168,10 @@ RUN pip3 install --no-cache-dir uv && \
 COPY --chown=$UID:$GID --from=build /app/build /app/build
 COPY --chown=$UID:$GID --from=build /app/CHANGELOG.md /app/CHANGELOG.md
 COPY --chown=$UID:$GID --from=build /app/package.json /app/package.json
+
+# Rocket: license and notice (BSD-3-Clause attribution) at a documented path
+COPY --chown=$UID:$GID --from=build /app/LICENSE /usr/share/doc/rocket-web/LICENSE
+COPY --chown=$UID:$GID --from=build /app/NOTICE /usr/share/doc/rocket-web/NOTICE
 
 # copy backend files
 COPY --chown=$UID:$GID ./backend .

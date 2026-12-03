@@ -76,6 +76,8 @@ from open_webui.routers import (
     tools,
     users,
     utils,
+    rocket_admin,
+    rocket_key,
 )
 
 from open_webui.routers.retrieval import (
@@ -279,6 +281,7 @@ from open_webui.config import (
     OAUTH_USERNAME_CLAIM,
     OAUTH_ALLOWED_ROLES,
     OAUTH_ADMIN_ROLES,
+    OAUTH_ALLOWED_DOMAINS,
     # WebUI (LDAP)
     ENABLE_LDAP,
     LDAP_SERVER_LABEL,
@@ -558,6 +561,8 @@ app.state.config.ENABLE_OAUTH_ROLE_MANAGEMENT = ENABLE_OAUTH_ROLE_MANAGEMENT
 app.state.config.OAUTH_ROLES_CLAIM = OAUTH_ROLES_CLAIM
 app.state.config.OAUTH_ALLOWED_ROLES = OAUTH_ALLOWED_ROLES
 app.state.config.OAUTH_ADMIN_ROLES = OAUTH_ADMIN_ROLES
+app.state.config.OAUTH_ALLOWED_DOMAINS = OAUTH_ALLOWED_DOMAINS
+app.state.config.OAUTH_ALLOWED_DOMAINS = OAUTH_ALLOWED_DOMAINS
 
 app.state.config.ENABLE_LDAP = ENABLE_LDAP
 app.state.config.LDAP_SERVER_LABEL = LDAP_SERVER_LABEL
@@ -924,6 +929,11 @@ async def inspect_websocket(request: Request, call_next):
     return await call_next(request)
 
 
+# Rocket: optional IP_Allowlist for /oauth/*/callback (off by default).
+from open_webui.utils.rocket_ip_allowlist import IPAllowlistMiddleware
+
+app.add_middleware(IPAllowlistMiddleware)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ALLOW_ORIGIN,
@@ -970,6 +980,10 @@ app.include_router(
     evaluations.router, prefix="/api/v1/evaluations", tags=["evaluations"]
 )
 app.include_router(utils.router, prefix="/api/v1/utils", tags=["utils"])
+app.include_router(
+    rocket_admin.router, prefix="/api/v1/rocket", tags=["rocket"]
+)
+app.include_router(rocket_key.router, prefix="/api/v1/rocket", tags=["rocket"])
 
 
 try:
