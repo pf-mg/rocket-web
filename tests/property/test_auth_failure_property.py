@@ -6,7 +6,7 @@ Limitation: the Open WebUI backend (authlib, FastAPI, SQLAlchemy) is not install
 this environment, so ``open_webui.utils.oauth.handle_callback`` cannot be imported or run.
 Instead the test drives the real Mock_OIDC fixture over HTTP (authorize -> token ->
 JWKS/userinfo) and applies a reference callback (``reference_callback``) that mirrors the
-checks of ``OAuthManager.handle_callback`` in ``web/backend/open_webui/utils/oauth.py``
+checks of ``OAuthManager.handle_callback`` in ``backend/open_webui/utils/oauth.py``
 (token exchange, signature/issuer/audience/expiry validation, userinfo fallback, e-mail
 required, Allowed_Domains rule, 400 + ERROR_MESSAGES.INVALID_CRED, session only at the end).
 The pt-BR message is read from the real ``constants.py`` source, not hard-coded. The

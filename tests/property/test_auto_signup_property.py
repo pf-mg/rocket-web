@@ -9,7 +9,7 @@ installed in this environment, so ``OAuthManager.handle_callback`` cannot be
 imported. The test therefore drives the real Mock_OIDC fixture (authorize ->
 token over HTTP) to obtain genuine id_token claims, and feeds them to a
 reference model of the user-resolution branch of ``handle_callback``
-(web/backend/open_webui/utils/oauth.py: lowercase e-mail, lookup by oauth sub,
+(backend/open_webui/utils/oauth.py: lowercase e-mail, lookup by oauth sub,
 else ENABLE_OAUTH_SIGNUP insert) backed by an isolated temporary SQLite DB with
 a UNIQUE e-mail constraint. It does not exercise the production code itself.
 

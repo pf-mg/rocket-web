@@ -4,16 +4,16 @@
 # script exits non-zero and names the file, leaving the tree untouched.
 #
 # Overridable for tests:
-#   BRAND_ASSETS_DIR   source directory (default: <repo>/docs/brand/assets)
-#   WEB_DIR            web directory   (default: <repo>/web)
+#   BRAND_ASSETS_DIR   source directory (default: <repo>/brand/assets)
+#   WEB_DIR            web directory   (default: <repo>)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WEB_DIR="${WEB_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
-REPO_DIR="$(cd "$WEB_DIR/.." && pwd)"
-BRAND_ASSETS_DIR="${BRAND_ASSETS_DIR:-$REPO_DIR/docs/brand/assets}"
+REPO_DIR="$WEB_DIR"
+BRAND_ASSETS_DIR="${BRAND_ASSETS_DIR:-$REPO_DIR/brand/assets}"
 
-# Source files required in docs/brand/assets/ (logo, symbol, favicon, app icon).
+# Source files required in brand/assets/ (logo, symbol, favicon, app icon).
 REQUIRED_ASSETS=(
   app-icon.svg
   favicon-dark.svg

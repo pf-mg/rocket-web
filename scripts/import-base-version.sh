@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Imports the Open WebUI Base_Version (tag v0.6.5) into web/ with provenance.
+# Imports the Open WebUI Base_Version (tag v0.6.5) into  with provenance.
 #
 # Usage:
-#   UPSTREAM_REPO_URL=<upstream git url> web/scripts/import-base-version.sh
+#   UPSTREAM_REPO_URL=<upstream git url> scripts/import-base-version.sh
 #
 # - Fetches ONLY the pinned tag and verifies it resolves to the pinned commit.
-# - Copies the tree without .git. Files already present in web/ are never
-#   overwritten, so Rocket changes and the scripts in web/scripts/ are safe.
-# - Writes web/NOTICE and, if missing, web/CHANGELOG.rocket.md.
+# - Copies the tree without .git. Files already present in  are never
+#   overwritten, so Rocket changes and the scripts in scripts/ are safe.
+# - Writes NOTICE and, if missing, CHANGELOG.rocket.md.
 # - Never merges, cherry-picks or backports commits after the tag.
 set -euo pipefail
 
@@ -21,10 +21,10 @@ die() { printf '[import-base-version] ERROR: %s\n' "$*" >&2; exit 1; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WEB_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-REPO_DIR="$(cd "${WEB_DIR}/.." && pwd)"
+REPO_DIR="${WEB_DIR}"
 
 branch="$(git -C "${REPO_DIR}" branch --show-current)"
-[ "${branch}" = "rocket-web" ] || die "current branch is '${branch}', expected 'rocket-web'"
+[ "${branch}" = "main" ] || die "current branch is '${branch}', expected 'main'"
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
@@ -44,7 +44,7 @@ git -C "${TMP_DIR}/src" archive --format=tar "${BASE_COMMIT}" \
 
 [ -f "${WEB_DIR}/LICENSE" ] || die "upstream LICENSE missing after import"
 copyright_line="$(grep -m1 -i 'copyright' "${WEB_DIR}/LICENSE" || true)"
-[ -n "${copyright_line}" ] || die "no copyright line found in web/LICENSE"
+[ -n "${copyright_line}" ] || die "no copyright line found in LICENSE"
 
 import_date="$(date -u +%Y-%m-%d)"
 
@@ -74,7 +74,7 @@ forma independente.
 O nome "Open WebUI" e os nomes dos contribuidores não são usados para endossar
 ou promover o Rocket.
 EOF
-log "wrote web/NOTICE"
+log "wrote NOTICE"
 
 if [ ! -f "${WEB_DIR}/CHANGELOG.rocket.md" ]; then
   cat > "${WEB_DIR}/CHANGELOG.rocket.md" <<EOF
@@ -85,9 +85,9 @@ registrada aqui, com data, área afetada e motivo.
 
 | Data | Área afetada | Motivo |
 | --- | --- | --- |
-| ${import_date} | Árvore inteira (\`web/\`) | Importação da Base_Version ${BASE_TAG} (commit ${BASE_COMMIT}) sem alterações de código. |
+| ${import_date} | Árvore inteira (\`\`) | Importação da Base_Version ${BASE_TAG} (commit ${BASE_COMMIT}) sem alterações de código. |
 EOF
-  log "wrote web/CHANGELOG.rocket.md"
+  log "wrote CHANGELOG.rocket.md"
 fi
 
 if [ -x "${SCRIPT_DIR}/apply-brand-patches.sh" ]; then

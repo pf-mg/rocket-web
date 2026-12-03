@@ -18,8 +18,8 @@ Levantamento dos CVEs e dos GitHub Security Advisories do Open WebUI publicados 
 Critério de aplicabilidade:
 
 1. O intervalo `vulnerable_version_range` do advisory contém a v0.6.5. Intervalos em aberto (`<= X`) indicam que o advisory não fixa o início, então a v0.6.5 entra.
-2. O componente citado existe em `web/`. Quando o arquivo ou recurso não existe no fork, o item vai para "componente ausente". Essa checagem foi feita pela existência dos caminhos citados no advisory e é uma triagem, não uma prova.
-3. "Confirmado no código" significa que o trecho do advisory foi comparado com o arquivo correspondente em `web/`. Os demais itens aplicáveis são "aplicável pelo intervalo" e a confirmação por teste ocorre na tarefa 9.2.
+2. O componente citado existe em ``. Quando o arquivo ou recurso não existe no fork, o item vai para "componente ausente". Essa checagem foi feita pela existência dos caminhos citados no advisory e é uma triagem, não uma prova.
+3. "Confirmado no código" significa que o trecho do advisory foi comparado com o arquivo correspondente em ``. Os demais itens aplicáveis são "aplicável pelo intervalo" e a confirmação por teste ocorre na tarefa 9.2.
 
 Os intervalos vêm dos próprios advisories e podem estar imprecisos. A versão corrigida citada em cada advisory não foi usada como fonte de código.
 
@@ -33,9 +33,9 @@ Fonte: [advisory](https://github.com/open-webui/open-webui/security/advisories/G
 
 **Avaliação contra a v0.6.5 e `authlib==1.4.1`.**
 
-| Verificação | Evidência em `web/` | Resultado |
+| Verificação | Evidência em `` | Resultado |
 | --- | --- | --- |
-| O endpoint de troca de token existe? | Busca por `token/exchange`, `token_exchange` e `ENABLE_OAUTH_TOKEN_EXCHANGE` em `web/backend/open_webui/**/*.py` não encontrou nada. As rotas OAuth de `routers/auths.py` e o callback `/oauth/{provider}/callback` (em `main.py`) não aceitam token do provedor entregue pelo chamador. | Ausente. O vetor descrito não existe. |
+| O endpoint de troca de token existe? | Busca por `token/exchange`, `token_exchange` e `ENABLE_OAUTH_TOKEN_EXCHANGE` em `backend/open_webui/**/*.py` não encontrou nada. As rotas OAuth de `routers/auths.py` e o callback `/oauth/{provider}/callback` (em `main.py`) não aceitam token do provedor entregue pelo chamador. | Ausente. O vetor descrito não existe. |
 | Como o token é obtido no fluxo existente? | `utils/oauth.py`, `OAuthManager.handle_callback` (linha 235): `token = await client.authorize_access_token(request)`. É a troca de `code` por token com `client_id` e `client_secret` do Rocket Web, registrados em `config.py` (função `oidc_oauth_register`, linhas 614 a 637). | O token é obtido por Authorization Code, autenticado pelo segredo do cliente, e fica preso ao cliente do Rocket Web. |
 | O `id_token` tem a audiência verificada? | `config.py` registra o cliente OIDC com `server_metadata_url=OPENID_PROVIDER_URL` e `client_id=OAUTH_CLIENT_ID`. O `authorize_access_token` do `authlib` 1.4.1 (`authlib.integrations.starlette_client`) lê o `id_token`, carrega o JWKS da discovery e chama `parse_id_token`, que valida assinatura, `iss`, `aud` (deve conter o `client_id` configurado), `exp`, `iat`, `nonce` e `at_hash`. Nada em `oauth.py` desliga isso: não há `claims_options` customizado, `verify=False` ou `leeway` alterado. | Audiência verificada pela biblioteca, com a ressalva abaixo. |
 | Há caminho que usa token sem o `id_token`? | Se o provedor não devolver `id_token`, o `authlib` não valida audiência. Nesse caso `handle_callback` cai para `client.userinfo(token=token)`. O token ainda vem da troca autenticada por segredo, então não há injeção por chamador externo. | Risco residual baixo. A configuração do Rocket Web exige o escopo `openid` (ver guias de SSO). |
@@ -65,7 +65,7 @@ Todos têm status **Pendente (Own_Fix ou controle compensatório na tarefa 9.2)*
 | --- | --- |
 | GHSA-2r4p-jpmg-48f4 | `routers/auths.py`, `ldap_auth` (linhas 167 a 254): a senha do formulário vai direto ao `bind` do LDAP, sem teste de senha vazia. |
 | GHSA-4v7r-f4w8-8972 | `retrieval/web/utils.py`, `validate_url` (linha 45): o bloqueio de endereços locais depende só de `ENABLE_RAG_LOCAL_WEB_FETCH`. |
-| GHSA-24c9-2m8q-qhmh | `web/backend/open_webui/utils/oauth.py`, `handle_callback`: a URL da imagem vinda do provedor é baixada sem validação de destino, com o token de acesso no cabeçalho. |
+| GHSA-24c9-2m8q-qhmh | `backend/open_webui/utils/oauth.py`, `handle_callback`: a URL da imagem vinda do provedor é baixada sem validação de destino, com o token de acesso no cabeçalho. |
 | GHSA-57q6-fvp4-pqmm | Não verificado em código; confirmar na tarefa 9.2. |
 | GHSA-8jjp-r2w2-4v22 | `main.py`, `POST /api/tasks/stop/{task_id}` (linha 1221): exige apenas usuário verificado e não confere o dono da tarefa. |
 | GHSA-3wgj-c2hg-vm6q | `oauth.py`: o tipo MIME da imagem é deduzido da extensão da URL e o conteúdo é gravado como data URI em `profile_image_url`, sem filtrar SVG. |
@@ -265,7 +265,7 @@ A Base_Version v0.6.5 é de abril de 2025. O fork congela essa base por causa da
 - Toda vulnerabilidade corrigida depois da v0.6.5 está ausente do fork, a menos que o Rocket Web a corrija por Own_Fix.
 - Em 2026-12-03, 87 advisories listados afetam a v0.6.5 pelo intervalo, entre eles 1 críticos e 43 de severidade alta. As duas primeiras falhas (GHSA-8gh5-qqh8-hq3x e GHSA-9f4f-jv96-8766, XSS armazenado) foram publicadas logo depois da v0.6.5 (5 de maio de 2025) e estão presentes no fork.
 - Novos advisories continuam saindo (levas grandes em maio, junho, agosto e setembro de 2026). O número de itens aplicáveis tende a crescer.
-- As dependências Python e npm da v0.6.5 também envelhecem. O Dependency_Audit (`web/scripts/dependency-audit.sh`) cobre essa parte.
+- As dependências Python e npm da v0.6.5 também envelhecem. O Dependency_Audit (`scripts/dependency-audit.sh`) cobre essa parte.
 - Correções posteriores só podem ser reimplementadas a partir da descrição do problema, sem copiar o código corrigido.
 
 ## 7. Security_Maintenance_Process (Requisito 9.7)
@@ -278,7 +278,7 @@ A Base_Version v0.6.5 é de abril de 2025. O fork congela essa base por causa da
 | API de advisories do repositório | https://api.github.com/repos/open-webui/open-webui/security-advisories | Lista completa para comparar com este documento |
 | Notas de versão do Open WebUI | https://github.com/open-webui/open-webui/releases | Seção de segurança de cada release |
 | GitHub Advisory Database | https://github.com/advisories?query=ecosystem%3Apip+open-webui | CVEs do pacote `open-webui` e das dependências |
-| `pip audit` e `npm audit` | `web/scripts/dependency-audit.sh` | Dependências Python e do frontend |
+| `pip audit` e `npm audit` | `scripts/dependency-audit.sh` | Dependências Python e do frontend |
 | Avisos da biblioteca `authlib` | https://github.com/lepture/authlib/security/advisories | Fluxo OIDC |
 
 ### 7.2 Frequência
@@ -289,7 +289,7 @@ A Base_Version v0.6.5 é de abril de 2025. O fork congela essa base por causa da
 
 ### 7.3 Responsável
 
-**Responsável de Segurança do Rocket Web**: papel do mantenedor do diretório `web/`. O nome da pessoa não consta na fonte e **precisa ser preenchido antes do primeiro deploy** (Requisito 9.2). Enquanto o campo estiver vazio, a revisão não pode ser considerada concluída.
+**Responsável de Segurança do Rocket Web**: papel do mantenedor do diretório ``. O nome da pessoa não consta na fonte e **precisa ser preenchido antes do primeiro deploy** (Requisito 9.2). Enquanto o campo estiver vazio, a revisão não pode ser considerada concluída.
 
 | Campo | Valor |
 | --- | --- |
@@ -312,10 +312,10 @@ Itens críticos ou altos já aplicáveis hoje (seção 3) têm prazo contado a p
 ### 7.5 Passos de cada revisão
 
 1. Listar advisories novos nas fontes acima e acrescentar linhas a este documento.
-2. Classificar a aplicabilidade à v0.6.5 pelo intervalo e pela existência do componente em `web/`.
-3. Para item aplicável, abrir Own_Fix: escrever o teste que reproduz o problema, corrigir de forma independente a partir da descrição do problema, e registrar identificador, problema, abordagem e teste em `web/CHANGELOG.rocket.md`.
+2. Classificar a aplicabilidade à v0.6.5 pelo intervalo e pela existência do componente em ``.
+3. Para item aplicável, abrir Own_Fix: escrever o teste que reproduz o problema, corrigir de forma independente a partir da descrição do problema, e registrar identificador, problema, abordagem e teste em `CHANGELOG.rocket.md`.
 4. Rodar o Provenance_Check e o Neutrality_Scan para garantir que nenhum código de Forbidden_Version entrou.
-5. Registrar a data da revisão, a versão da imagem e o resultado do Dependency_Audit e da varredura da imagem em `web/docs/version-record.md`.
+5. Registrar a data da revisão, a versão da imagem e o resultado do Dependency_Audit e da varredura da imagem em `docs/version-record.md`.
 6. Regra de revisão de código do fork: não adicionar endpoint que troque token emitido por provedor externo por sessão sem verificar para qual cliente o token foi emitido (seção 2.1).
 
 ## 8. Estado atual
@@ -332,4 +332,4 @@ Itens críticos ou altos já aplicáveis hoje (seção 3) têm prazo contado a p
 - [GHSA-4qg5-cxx4-g927](https://github.com/open-webui/open-webui/security/advisories/GHSA-4qg5-cxx4-g927)
 - [API de advisories do repositório open-webui](https://api.github.com/repos/open-webui/open-webui/security-advisories)
 - [Licença e marca do Open WebUI](https://docs.openwebui.com/license/)
-- `web/docs/base-version.md`, `web/docs/version-record.md`, `web/docs/dependency-exceptions.md`
+- `docs/base-version.md`, `docs/version-record.md`, `docs/dependency-exceptions.md`

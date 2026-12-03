@@ -4,7 +4,7 @@ Registro do tratamento dos 87 advisories aplicáveis de `security-advisory-revie
 
 **Regra de proveniência.** Todas as correções abaixo foram escritas a partir da descrição do problema no advisory. Nenhum código de versão >= v0.6.6 foi consultado ou copiado. O código novo está em `backend/open_webui/utils/rocket_security.py` (só biblioteca padrão) e nos pontos de uso listados.
 
-**Responsável nomeado nos controles:** "Responsável de Segurança do Rocket Web" (papel do mantenedor de `web/`). A seção 7.3 de `security-advisory-review.md` ainda não tem pessoa nomeada. Até alguém ser nomeado, nenhum prazo abaixo tem responsável individual e o primeiro deploy continua bloqueado.
+**Responsável nomeado nos controles:** "Responsável de Segurança do Rocket Web" (papel do mantenedor de ``). A seção 7.3 de `security-advisory-review.md` ainda não tem pessoa nomeada. Até alguém ser nomeado, nenhum prazo abaixo tem responsável individual e o primeiro deploy continua bloqueado.
 
 ## 1. Resumo honesto
 
@@ -17,11 +17,11 @@ Registro do tratamento dos 87 advisories aplicáveis de `security-advisory-revie
 
 Os controles compensatórios são **decisões e requisitos de implantação documentados**. Nenhum deles foi verificado em ambiente real nesta tarefa. Eles não são correções: os itens correspondentes seguem **abertos em código** até o prazo e entram na lista de bloqueio do primeiro deploy (seção 5).
 
-Os testes rodam sem as dependências do backend (`web/tests/unit/test_own_fixes.py`, 53 casos, passando). Eles provam a lógica das funções e que as rotas chamam a função corrigida (inspeção de AST). Não há teste de integração com FastAPI, LDAP ou aiohttp reais; isso fica para a tarefa 11 / ambiente com dependências.
+Os testes rodam sem as dependências do backend (`tests/unit/test_own_fixes.py`, 53 casos, passando). Eles provam a lógica das funções e que as rotas chamam a função corrigida (inspeção de AST). Não há teste de integração com FastAPI, LDAP ou aiohttp reais; isso fica para a tarefa 11 / ambiente com dependências.
 
 ## 2. Own_Fix implementadas
 
-| Advisory | Severidade | Problema | Abordagem | Teste (`web/tests/unit/test_own_fixes.py`) |
+| Advisory | Severidade | Problema | Abordagem | Teste (`tests/unit/test_own_fixes.py`) |
 | --- | --- | --- | --- | --- |
 | GHSA-2r4p-jpmg-48f4 | Crítica | `POST /ldap` passava a senha do formulário direto ao bind. Com senha vazia o servidor LDAP trata o bind como anônimo e ele "funciona", autenticando qualquer usuário existente. | `is_acceptable_ldap_password` recusa senha ausente, vazia, não textual ou com byte nulo. `ldap_auth` chama a função logo depois de checar `ENABLE_LDAP`, antes de qualquer `Connection`/`bind`. Resposta 400 "Authentication failed." | `test_ldap_rejects_unusable_passwords`, `test_ldap_accepts_nonempty_passwords`, `test_ldap_route_checks_password_before_any_bind` |
 | GHSA-8jjp-r2w2-4v22 | Alta | Qualquer usuário verificado listava e parava tarefas de outros usuários. | `tasks.py` guarda o dono (`task_owners`, preenchido com `metadata["user_id"]` em `create_task`) e o limpa ao fim da tarefa. `POST /api/tasks/stop/{id}` só aceita o dono ou admin (404 caso contrário, sem revelar a existência). `GET /api/tasks` filtra a lista pelo mesmo critério. Tarefa sem dono registrado: só admin. | `test_task_access_owner_admin_and_unknown`, `test_tasks_visible_only_own`, `test_stop_and_list_endpoints_enforce_ownership`, `test_chat_task_creation_records_owner` |

@@ -1,6 +1,6 @@
 # Rocket (web)
 
-O Rocket é a interface web de chat e o portal de autenticação e de chaves de API pessoais do ecossistema Rocket. Este diretório (`web/`) contém o código dela. Internamente o projeto se chama Rocket_Web; na interface aparece somente "Rocket".
+O Rocket é a interface web de chat e o portal de autenticação e de chaves de API pessoais do ecossistema Rocket. Este diretório (``) contém o código dela. Internamente o projeto se chama Rocket_Web; na interface aparece somente "Rocket".
 
 Powered by Open WebUI. O código parte de um fork do [Open WebUI](https://github.com/open-webui/open-webui) na tag `v0.6.5` (licença BSD-3-Clause). O texto original do README upstream continua em [`../README.md`](../README.md), abaixo do aviso inicial.
 
@@ -21,10 +21,10 @@ Powered by Open WebUI. O código parte de um fork do [Open WebUI](https://github
 
 ## 1. Decisão de fork
 
-- **Decisão:** o Rocket_Web é um fork (não um overlay) do Open WebUI na tag `v0.6.5`, importado para `web/`. Isso substitui o modelo anterior de overlay sobre a imagem oficial e os modos de branding `full|credit-only|upstream`.
+- **Decisão:** o Rocket_Web é um fork (não um overlay) do Open WebUI na tag `v0.6.5`, importado para ``. Isso substitui o modelo anterior de overlay sobre a imagem oficial e os modos de branding `full|credit-only|upstream`.
 - **Motivo:** a partir da `v0.6.6` o Open WebUI passa a ter uma cláusula de branding que restringe a troca de nome e logo a no máximo 50 usuários em uma janela de 30 dias. Esperam-se mais de 50 usuários. A `v0.6.5` e as anteriores seguem a BSD-3-Clause sem essa restrição. Fonte: <https://docs.openwebui.com/license/>.
 - **Proibições:** nenhum código de versão `>= v0.6.6` e nenhum backport (cherry-pick) de commits posteriores à `v0.6.5`. Correções posteriores, inclusive de segurança, são reimplementadas de forma independente a partir da descrição do problema. O `scripts/provenance-check.py` falha se algum manifesto ou o `NOTICE` declarar versão `>= 0.6.6`.
-- **Obrigações da BSD-3-Clause atendidas:** `web/LICENSE` inalterada, `web/NOTICE` com origem e modificações, crédito "Powered by Open WebUI" na interface, e nenhum uso do nome "Open WebUI" ou de seus contribuidores para endossar o Rocket. O `scripts/license-check.py` verifica a presença da linha de copyright upstream.
+- **Obrigações da BSD-3-Clause atendidas:** `LICENSE` inalterada, `NOTICE` com origem e modificações, crédito "Powered by Open WebUI" na interface, e nenhum uso do nome "Open WebUI" ou de seus contribuidores para endossar o Rocket. O `scripts/license-check.py` verifica a presença da linha de copyright upstream.
 - **Branch de trabalho:** `rocket-web`.
 - **Registro das modificações:** [`../CHANGELOG.rocket.md`](../CHANGELOG.rocket.md). Procedência: [`base-version.md`](base-version.md).
 - **Mais detalhes:** a decisão também consta em `docs/DECISIONS.md` na raiz do repositório.
@@ -36,7 +36,7 @@ Documentação e textos exibidos ao usuário ficam em pt-BR. Identificadores, co
 ## 3. Estrutura
 
 ```
-web/
+
 ├── LICENSE, NOTICE            licença BSD-3-Clause e atribuição ao upstream
 ├── CHANGELOG.rocket.md        modificações sobre a Base_Version
 ├── backend/                   backend FastAPI (upstream + adições próprias)
@@ -48,7 +48,7 @@ web/
 └── docs/                      documentação (este arquivo, guias de SSO, contratos)
 ```
 
-Documentos relacionados em `web/docs/`:
+Documentos relacionados em `docs/`:
 
 | Documento | Conteúdo |
 |---|---|
@@ -60,31 +60,31 @@ Documentos relacionados em `web/docs/`:
 | [`env-verification.md`](env-verification.md) | verificação das variáveis no código da Base_Version |
 | `security-advisory-review.md` | levantamento de advisories posteriores à Base_Version |
 
-Os arquivos `web/docs/*.md` que já existiam (por exemplo `CONTRIBUTING.md`, `SECURITY.md`, `apache.md`) vêm do upstream.
+Os arquivos `docs/*.md` que já existiam (por exemplo `CONTRIBUTING.md`, `SECURITY.md`, `apache.md`) vêm do upstream.
 
 ## 4. Build
 
 A imagem é construída localmente na máquina do mantenedor, sem registry. A Stack usa a Local_Image_Tag no campo `image` do serviço.
 
 ```bash
-web/scripts/build-image.sh
+scripts/build-image.sh
 ```
 
 O script, em ordem:
 
 1. roda `provenance-check.py`, `license-check.py` e `neutrality-scan.sh`; qualquer falha aborta o build;
-2. calcula a tag `rocket-web:<versão>-owui0.6.5` (versão de `ROCKET_WEB_VERSION` ou de `web/VERSION`);
+2. calcula a tag `rocket-web:<versão>-owui0.6.5` (versão de `ROCKET_WEB_VERSION` ou de `VERSION`);
 3. executa `docker build` com `ROCKET_WEB_VERSION` e `BASE_VERSION` como únicos `--build-arg` (nenhum segredo);
 4. varre a imagem em busca de vulnerabilidades (`trivy`, quando instalado);
 5. registra tag, digest e resultado em [`version-record.md`](version-record.md).
 
 Detalhes: [`build-image.md`](build-image.md). A imagem expõe a porta 8080, mantém o volume de dados do upstream, roda como usuário não-root e vem com a telemetria desligada.
 
-Para auditar dependências: `web/scripts/dependency-audit.sh` (`pip audit` e `npm audit`; relatório em `web/.audit-reports/`, fora do Git). Achados `high` ou `critical` sem exceção documentada em `dependency-exceptions.md` retornam código não-zero.
+Para auditar dependências: `scripts/dependency-audit.sh` (`pip audit` e `npm audit`; relatório em `.audit-reports/`, fora do Git). Achados `high` ou `critical` sem exceção documentada em `dependency-exceptions.md` retornam código não-zero.
 
 ## 5. Variáveis de ambiente
 
-Copie `web/.env.example` para `.env` e preencha. O `.env` real nunca vai para o Git. Todo valor institucional (domínio, URL, IP, realm, tenant, client ID, segredo, nome da instituição) vem de variável de ambiente em tempo de execução.
+Copie `.env.example` para `.env` e preencha. O `.env` real nunca vai para o Git. Todo valor institucional (domínio, URL, IP, realm, tenant, client ID, segredo, nome da instituição) vem de variável de ambiente em tempo de execução.
 
 | Variável | Para que serve | Padrão no exemplo |
 |---|---|---|
@@ -165,7 +165,7 @@ Para criar a lista:
    export NEUTRALITY_TERMS_FILE="$HOME/.neutrality/terms.txt"
    ```
 
-4. Rode `web/scripts/neutrality-scan.sh`. A saída mostra apenas `arquivo:linha regra`, nunca o termo encontrado. Código de saída `0` significa limpo; `1`, achados ou lista inválida; `2`, erro de configuração.
+4. Rode `scripts/neutrality-scan.sh`. A saída mostra apenas `arquivo:linha regra`, nunca o termo encontrado. Código de saída `0` significa limpo; `1`, achados ou lista inválida; `2`, erro de configuração.
 
 Sem a lista, o scanner roda só os padrões genéricos de segredo e avisa que a checagem de termos foi pulada. Nunca coloque a lista, nem uma cópia dela, dentro do repositório; o `.gitignore` exclui `neutrality-terms.txt` e os `.env` reais.
 

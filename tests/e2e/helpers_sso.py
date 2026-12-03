@@ -32,7 +32,7 @@ from pathlib import Path
 import pytest
 
 WEB = Path(__file__).resolve().parents[2]
-REPO = WEB.parent
+REPO = WEB
 sys.path.insert(0, str(WEB / "tests"))
 
 from fixtures import MockOIDC, MockOpenAI  # noqa: E402
@@ -41,7 +41,7 @@ from fixtures.mock_oidc import DEFAULT_CLIENT_ID, DEFAULT_CLIENT_SECRET  # noqa:
 MOCK_HOST = "e2e-mock"
 HEALTH_TIMEOUT_S = 120
 SCREENSHOT_DIR = Path(__file__).resolve().parent / "screenshots"  # git-ignored
-FAVICON_SOURCE = REPO / "docs" / "brand" / "assets" / "favicon-light.svg"
+FAVICON_SOURCE = REPO / "brand" / "assets" / "favicon-light.svg"
 IMAGE_TAG_GLOB = re.compile(r"^rocket-web:.+-owui0\.6\.5$")
 MOCK_API_KEY = "mock-backend-key"  # placeholder, not a secret
 
@@ -77,7 +77,7 @@ def require_docker_image() -> str:
     )
     tags = [t for t in r.stdout.split() if IMAGE_TAG_GLOB.match(t)]
     if not tags:
-        unavailable("no local image rocket-web:<version>-owui0.6.5 (build with web/scripts/build-image.sh)")
+        unavailable("no local image rocket-web:<version>-owui0.6.5 (build with scripts/build-image.sh)")
     return sorted(tags)[-1]
 
 

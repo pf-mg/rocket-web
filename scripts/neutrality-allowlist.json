@@ -1,0 +1,10 @@
+{
+  "description": "Allowlist for harmless Generic_Checks matches only. Terms_File matches can never be allowlisted. Each entry has a repo-relative path and a rule identifier (for example generic:email). The optional comment field explains why the entry is safe.",
+  "entries": [
+    {
+      "path": "scripts/neutrality-inventory.test.mjs",
+      "rule": "generic:email",
+      "comment": "Throwaway git identity on a reserved .test domain, used only to create commits in a temporary fixture repository."
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 Validates: Requirements 10.4, 10.5
 
 Needs a built image, Docker and Chromium; otherwise every test is skipped with
-the reason (see helpers_keys.py). Run: pytest web/tests/e2e/test_e2e_keys.py -rs
+the reason (see helpers_keys.py). Run: pytest tests/e2e/test_e2e_keys.py -rs
 """
 
 from __future__ import annotations

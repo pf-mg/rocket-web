@@ -7,7 +7,7 @@ LIMITATION: fastapi, pydantic, SQLAlchemy and the rest of the ``open_webui``
 package are not installed here, so the modules cannot be imported. Instead:
   * ``create_api_key``, ``get_http_authorization_cred`` and
     ``get_current_user_by_api_key`` are extracted by ``ast`` from the real
-    web/backend/open_webui/utils/auth.py and executed unchanged;
+    backend/open_webui/utils/auth.py and executed unchanged;
   * the real ``rocket_key.py`` source is executed unchanged;
   * only their dependencies are stand-ins: fastapi (APIRouter, HTTPException,
     Request, status), HTTPAuthorizationCredentials, ERROR_MESSAGES and the

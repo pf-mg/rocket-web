@@ -10,7 +10,7 @@ Este documento define como o Pleiades valida a chave de API pessoal (API_Key_Per
 | Caminho | `/api/v1/rocket/key-status` |
 | Cabeçalho obrigatório | `Authorization: Bearer <chave>` |
 | Corpo da requisição | nenhum |
-| Origem | adição própria do Rocket_Web (`web/backend/open_webui/routers/rocket_key.py`), registrada no `CHANGELOG.rocket.md` |
+| Origem | adição própria do Rocket_Web (`backend/open_webui/routers/rocket_key.py`), registrada no `CHANGELOG.rocket.md` |
 
 A rota aceita somente a chave no cabeçalho `Authorization`. Ela não lê cookies, não aceita sessão de navegador e não define cookie de sessão na resposta.
 

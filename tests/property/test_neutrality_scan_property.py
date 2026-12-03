@@ -19,7 +19,7 @@ import pytest
 from hypothesis import given, settings, strategies as st
 
 NODE = shutil.which("node")
-SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "check-neutrality.mjs"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "check-neutrality.mjs"
 
 pytestmark = pytest.mark.skipif(NODE is None, reason="node not available")
 

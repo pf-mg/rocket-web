@@ -2,7 +2,7 @@
 # Rocket Web Neutrality_Scan: thin wrapper over scripts/check-neutrality.mjs.
 #
 # Usage:
-#   NEUTRALITY_TERMS_FILE=/path/outside/git/terms.txt web/scripts/neutrality-scan.sh [--summary] [--report-dir DIR]
+#   NEUTRALITY_TERMS_FILE=/path/outside/git/terms.txt scripts/neutrality-scan.sh [--summary] [--report-dir DIR]
 #
 # - Reuses the repository scanner (does not reimplement it). It scans the files
 #   tracked by Git (plus untracked, non-ignored files) from the repo root.
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SCANNER="${REPO_DIR}/scripts/check-neutrality.mjs"
 
 if ! command -v node >/dev/null 2>&1; then

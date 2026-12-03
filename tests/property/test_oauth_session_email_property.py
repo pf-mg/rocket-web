@@ -9,7 +9,7 @@ the allowed domain, the created session belongs exactly to that e-mail.
 Environment limitation: the Open WebUI backend (authlib, fastapi, peewee/sqlalchemy,
 ...) is not installed here, so ``open_webui`` cannot be imported. To stay faithful, the
 test extracts the *real* ``OAuthManager.handle_callback`` source from
-``web/backend/open_webui/utils/oauth.py`` with ``ast`` and executes it unchanged,
+``backend/open_webui/utils/oauth.py`` with ``ast`` and executes it unchanged,
 against:
   * a real Mock_OIDC server over HTTP (authorize -> code -> token exchange, with the
     id_token RS256 signature, issuer and audience verified by the stub client);

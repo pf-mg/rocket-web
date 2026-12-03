@@ -1,7 +1,7 @@
 """Property 7: a planted secret never appears in build artifacts.
 
-Feature: rocket-web, Property 7. Static checks on web/Dockerfile and
-web/scripts/build-image.sh (no docker build needed): no secret-bearing
+Feature: rocket-web, Property 7. Static checks on Dockerfile and
+scripts/build-image.sh (no docker build needed): no secret-bearing
 ARG/ENV/LABEL, labels carry only version values, and build-image.sh passes only
 the two version --build-arg entries. The checker is exercised with planted
 secrets (it must flag them), and the neutrality scan must report a secret
@@ -22,7 +22,7 @@ import pytest
 from hypothesis import given, settings, strategies as st
 
 WEB = Path(__file__).resolve().parents[2]
-REPO = WEB.parent
+REPO = WEB
 DOCKERFILE = WEB / "Dockerfile"
 BUILD_SH = WEB / "scripts" / "build-image.sh"
 NODE = shutil.which("node")

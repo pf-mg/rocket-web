@@ -8,22 +8,22 @@
 #   4. Varre a imagem (trivy, se instalado) e grava tag, digest e resultado em docs/version-record.md.
 #
 # Variaveis:
-#   ROCKET_WEB_VERSION        versao do Rocket Web (padrao: conteudo de web/VERSION)
+#   ROCKET_WEB_VERSION        versao do Rocket Web (padrao: conteudo de VERSION)
 #   NEUTRALITY_TERMS_FILE     lista de termos institucionais, fora do Git
-#   NEUTRALITY_SCOPE          prefixo de caminho que decide o build (padrao: web/)
+#   NEUTRALITY_SCOPE          prefixo de caminho que decide o build (padrao: vazio = repositorio inteiro)
 #   SKIP_IMAGE_SCAN=1         nao varre a imagem (registra "nao executada")
 #   DOCKER_BUILD_ARGS         argumentos extras do docker build (nunca segredos)
 set -euo pipefail
 
 WEB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO_ROOT="$(cd "$WEB_ROOT/.." && pwd)"
+REPO_ROOT="$WEB_ROOT"
 SCRIPTS="$WEB_ROOT/scripts"
 RECORD="$WEB_ROOT/docs/version-record.md"
 REPORT_DIR="$WEB_ROOT/.audit-reports"
 PY="${PYTHON:-python3}"
 command -v "$PY" >/dev/null 2>&1 || PY=python
 BASE_VERSION="0.6.5"
-SCOPE="${NEUTRALITY_SCOPE:-web/}"
+SCOPE="${NEUTRALITY_SCOPE:-}"
 
 die() { echo "build-image: $*" >&2; exit 1; }
 
@@ -35,7 +35,7 @@ echo "build-image: license-check"
 "$PY" "$SCRIPTS/license-check.py" "$WEB_ROOT" || die "license-check falhou; build abortado."
 
 # O scanner varre o repositorio inteiro. O build decide so pelos achados dentro de
-# $SCOPE (a imagem so contem web/). Nada e removido da saida: os achados de fora
+# $SCOPE (a imagem so contem ). Nada e removido da saida: os achados de fora
 # do escopo sao contados e avisados, e os de dentro abortam o build. O allowlist
 # do scanner (scripts/neutrality-allowlist.json) so aceita achados genericos
 # exatos (caminho + regra); achados de termo nunca sao aceitos.
@@ -105,7 +105,7 @@ if [ ! -f "$RECORD" ]; then
 
 Relaciona as versões da Rocket_Web_Image, da Base_Version e do Pleiades/LiteLLM
 testadas em conjunto, com o resultado das varreduras. As linhas da tabela de
-imagens são acrescentadas por `web/scripts/build-image.sh`.
+imagens são acrescentadas por `scripts/build-image.sh`.
 
 | Data (UTC) | Tag local | Digest (ID da imagem) | Base_Version | Pleiades/LiteLLM | Dependency_Audit | Varredura da imagem |
 | --- | --- | --- | --- | --- | --- | --- |

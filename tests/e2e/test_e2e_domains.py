@@ -7,7 +7,7 @@ call the admin panel (General.svelte) makes on save. The panel form itself is
 not driven by the browser here.
 
 Needs a built image, Docker and Chromium; otherwise every test is skipped with
-the reason (see helpers_keys.py). Run: pytest web/tests/e2e/test_e2e_domains.py -rs
+the reason (see helpers_keys.py). Run: pytest tests/e2e/test_e2e_domains.py -rs
 """
 
 from __future__ import annotations

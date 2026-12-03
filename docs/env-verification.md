@@ -1,8 +1,8 @@
 # Verificação das variáveis de ambiente na Base_Version
 
-Registro da conferência de cada variável de `web/.env.example` contra o código
+Registro da conferência de cada variável de `.env.example` contra o código
 da Base_Version (Open WebUI v0.6.5). Todos os caminhos são relativos a
-`web/backend/open_webui/`.
+`backend/open_webui/`.
 
 ## Variáveis de SSO
 
@@ -45,14 +45,14 @@ da Base_Version (Open WebUI v0.6.5). Todos os caminhos são relativos a
 | `ENABLE_SIGNUP` | `True` (com `WEBUI_AUTH` ligado) | `config.py`. O exemplo desliga. |
 | `ENABLE_LOGIN_FORM` | `True` | `config.py`. O exemplo desliga. `routers/auths.py` só aceita cadastro por formulário se `ENABLE_SIGNUP` e `ENABLE_LOGIN_FORM` estiverem ligados. |
 | `ENABLE_API_KEY` | `True` | `config.py`. |
-| `WEBUI_NAME` | `Open WebUI` | `env.py`. **Atenção:** qualquer valor diferente de `Open WebUI` recebe o sufixo ` (Open WebUI)`. Com `WEBUI_NAME=Rocket` o nome vira `Rocket (Open WebUI)` na Base_Version. A remoção do sufixo é uma mudança de código à parte e deve ser registrada em `web/CHANGELOG.rocket.md`. |
+| `WEBUI_NAME` | `Open WebUI` | `env.py`. **Atenção:** qualquer valor diferente de `Open WebUI` recebe o sufixo ` (Open WebUI)`. Com `WEBUI_NAME=Rocket` o nome vira `Rocket (Open WebUI)` na Base_Version. A remoção do sufixo é uma mudança de código à parte e deve ser registrada em `CHANGELOG.rocket.md`. |
 
 ## Variáveis que não existem na Base_Version
 
 - `ENABLE_IP_ALLOWLIST` e `IP_ALLOWLIST_RANGES` não existem no código v0.6.5.
   São introduzidas pelo Rocket Web (middleware da tarefa 5.3, em
   `backend/open_webui/utils/rocket_ip_allowlist.py`, registrado em `main.py`).
-  Veja `web/docs/ip-allowlist.md`.
+  Veja `docs/ip-allowlist.md`.
 
 ## Telemetria
 
@@ -62,7 +62,7 @@ permanecem como no upstream.
 ## Segredos
 
 O `.env.example` contém apenas placeholders (`idp.example.com`,
-`example.com`, `troque-este-segredo`). O `web/.gitignore` exclui `.env` e
+`example.com`, `troque-este-segredo`). O `.gitignore` exclui `.env` e
 `.env.*`, exceto `.env.example`.
 
 ## Rota de validação de chave e `API_KEY_ALLOWED_ENDPOINTS`

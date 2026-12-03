@@ -2,7 +2,7 @@
 
 Validates: Requirements 10.1, 10.2, 10.3, 10.6, 10.9, 10.10, 10.11, 10.12.
 
-Run: python -m pytest web/tests/e2e/test_e2e_sso_brand_network.py
+Run: python -m pytest tests/e2e/test_e2e_sso_brand_network.py
 Without the image, Docker or Playwright every test is skipped with the reason
 (see helpers_sso.unavailable). A skip means "not executed", not "passed".
 Any failed check makes pytest exit non-zero.
