@@ -26,9 +26,39 @@ from open_webui.constants import ERROR_MESSAGES
 from open_webui.routers.openai import get_all_models_responses
 
 from open_webui.utils.auth import get_admin_user
+from open_webui.utils.rocket_security import (
+    connection_index,
+    path_inside,
+    safe_path_segment,
+    safe_upload_filename,
+)
 
 log = logging.getLogger(__name__)
 log.setLevel(SRC_LOG_LEVELS["MAIN"])
+
+
+# Rocket: timeout for calls to the admin-configured pipelines servers.
+PIPELINES_TIMEOUT = 30
+
+
+def _pipeline_connection(request, urlIdx):
+    """URL and key of the admin-configured connection, or 400 for a bad index."""
+    urls = request.app.state.config.OPENAI_API_BASE_URLS
+    idx = connection_index(urlIdx, len(urls))
+    if idx is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid connection index"
+        )
+    return urls[idx], request.app.state.config.OPENAI_API_KEYS[idx]
+
+
+def _pipeline_segment(pipeline_id):
+    segment = safe_path_segment(pipeline_id)
+    if segment is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid pipeline id"
+        )
+    return segment
 
 
 ##################################
@@ -196,17 +226,24 @@ async def upload_pipeline(
     file: UploadFile = File(...),
     user=Depends(get_admin_user),
 ):
-    log.info(f"upload_pipeline: urlIdx={urlIdx}, filename={file.filename}")
-    # Check if the uploaded file is a python file
-    if not (file.filename and file.filename.endswith(".py")):
+    log.info(f"upload_pipeline: urlIdx={urlIdx}")
+    # Rocket: only a plain "name.py" is accepted; any directory part is rejected
+    # so the write and the cleanup below stay inside the upload folder.
+    filename = safe_upload_filename(file.filename)
+    if filename is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Only Python (.py) files are allowed.",
+            detail="Only Python (.py) files with a plain file name are allowed.",
         )
+    url, key = _pipeline_connection(request, urlIdx)
 
     upload_folder = f"{CACHE_DIR}/pipelines"
     os.makedirs(upload_folder, exist_ok=True)
-    file_path = os.path.join(upload_folder, file.filename)
+    file_path = os.path.join(upload_folder, filename)
+    if not path_inside(upload_folder, file_path):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid file name"
+        )
 
     r = None
     try:
@@ -214,14 +251,12 @@ async def upload_pipeline(
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
-        url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]
-        key = request.app.state.config.OPENAI_API_KEYS[urlIdx]
-
         with open(file_path, "rb") as f:
             files = {"file": f}
-            r = requests.post(
+            r = requests.post(  # nosemgrep: ssrf-requests -- host from the admin-configured connection list
                 f"{url}/pipelines/upload",
                 headers={"Authorization": f"Bearer {key}"},
+                timeout=PIPELINES_TIMEOUT,
                 files=files,
             )
 
@@ -265,14 +300,12 @@ async def add_pipeline(
 ):
     r = None
     try:
-        urlIdx = form_data.urlIdx
+        url, key = _pipeline_connection(request, form_data.urlIdx)
 
-        url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]
-        key = request.app.state.config.OPENAI_API_KEYS[urlIdx]
-
-        r = requests.post(
+        r = requests.post(  # nosemgrep: ssrf-requests -- host from the admin-configured connection list
             f"{url}/pipelines/add",
             headers={"Authorization": f"Bearer {key}"},
+            timeout=PIPELINES_TIMEOUT,
             json={"url": form_data.url},
         )
 
@@ -310,14 +343,12 @@ async def delete_pipeline(
 ):
     r = None
     try:
-        urlIdx = form_data.urlIdx
+        url, key = _pipeline_connection(request, form_data.urlIdx)
 
-        url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]
-        key = request.app.state.config.OPENAI_API_KEYS[urlIdx]
-
-        r = requests.delete(
+        r = requests.delete(  # nosemgrep: ssrf-requests -- host from the admin-configured connection list
             f"{url}/pipelines/delete",
             headers={"Authorization": f"Bearer {key}"},
+            timeout=PIPELINES_TIMEOUT,
             json={"id": form_data.id},
         )
 
@@ -350,10 +381,13 @@ async def get_pipelines(
 ):
     r = None
     try:
-        url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]
-        key = request.app.state.config.OPENAI_API_KEYS[urlIdx]
+        url, key = _pipeline_connection(request, urlIdx)
 
-        r = requests.get(f"{url}/pipelines", headers={"Authorization": f"Bearer {key}"})
+        r = requests.get(  # nosemgrep: ssrf-requests -- host from the admin-configured connection list
+            f"{url}/pipelines",
+            headers={"Authorization": f"Bearer {key}"},
+            timeout=PIPELINES_TIMEOUT,
+        )
 
         r.raise_for_status()
         data = r.json()
@@ -387,11 +421,12 @@ async def get_pipeline_valves(
 ):
     r = None
     try:
-        url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]
-        key = request.app.state.config.OPENAI_API_KEYS[urlIdx]
+        url, key = _pipeline_connection(request, urlIdx)
 
-        r = requests.get(
-            f"{url}/{pipeline_id}/valves", headers={"Authorization": f"Bearer {key}"}
+        r = requests.get(  # nosemgrep: ssrf-requests -- host from the admin-configured connection list
+            f"{url}/{_pipeline_segment(pipeline_id)}/valves",
+            headers={"Authorization": f"Bearer {key}"},
+            timeout=PIPELINES_TIMEOUT,
         )
 
         r.raise_for_status()
@@ -426,12 +461,12 @@ async def get_pipeline_valves_spec(
 ):
     r = None
     try:
-        url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]
-        key = request.app.state.config.OPENAI_API_KEYS[urlIdx]
+        url, key = _pipeline_connection(request, urlIdx)
 
-        r = requests.get(
-            f"{url}/{pipeline_id}/valves/spec",
+        r = requests.get(  # nosemgrep: ssrf-requests -- host from the admin-configured connection list
+            f"{url}/{_pipeline_segment(pipeline_id)}/valves/spec",
             headers={"Authorization": f"Bearer {key}"},
+            timeout=PIPELINES_TIMEOUT,
         )
 
         r.raise_for_status()
@@ -467,12 +502,12 @@ async def update_pipeline_valves(
 ):
     r = None
     try:
-        url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]
-        key = request.app.state.config.OPENAI_API_KEYS[urlIdx]
+        url, key = _pipeline_connection(request, urlIdx)
 
-        r = requests.post(
-            f"{url}/{pipeline_id}/valves/update",
+        r = requests.post(  # nosemgrep: ssrf-requests -- host from the admin-configured connection list
+            f"{url}/{_pipeline_segment(pipeline_id)}/valves/update",
             headers={"Authorization": f"Bearer {key}"},
+            timeout=PIPELINES_TIMEOUT,
             json={**form_data},
         )
 

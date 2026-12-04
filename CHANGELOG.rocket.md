@@ -35,3 +35,4 @@ registrada aqui, com data, área afetada e motivo.
 | 2026-12-04 | `package.json`, `package-lock.json` | Dependências npm atualizadas dentro das versões principais, jspdf 4, uuid 14 e katex 0.19, `overrides` para `ws` e `tar` corrigidos. Removidos `cypress` e `vitest` (sem testes no projeto). |
 | 2026-12-04 | `Dockerfile` | Imagem base `python:3.11-slim-trixie`; pip, setuptools e wheel atualizados; compiladores removidos da imagem final. |
 | 2026-12-04 | `docker-compose.yaml` | `CORS_ALLOW_ORIGIN` restrito à URL do Rocket Web (antes `*`). |
+| 2026-12-04 | `routers/pipelines.py`, `utils/rocket_security.py`, `models/chats.py`, `retrieval/utils.py` | SAST: correção do path traversal no upload de pipelines (GHSA-j3fw-wc48-29g3), validação do índice de conexão, `pipeline_id` codificado na URL, timeout nas chamadas, SQL estático anotado, MD5 trocado por SHA-256. |

@@ -59,7 +59,7 @@ Prazo para correção em código: **2026-12-17** (14 dias, seção 7.4 da revis�
 | GHSA-jjp7-g2jw-wh3j, GHSA-7r82-qhg4-6wvj, GHSA-4g37-7p2c-38r9, GHSA-r472-mw7m-967f, GHSA-26g9-27vm-x3q8, GHSA-vrhc-3fr6-pc3c | Arquivos, conhecimento, pastas | C4 |
 | GHSA-jxwr-g6r6-j3fx, GHSA-hmjq-crxp-7rjw | Canais, memórias | C4 |
 | GHSA-74h3-cxq7-vc5q | `socket/main.py` (session_id do chamador) | C2, C4 |
-| GHSA-j3fw-wc48-29g3 | Escrita de arquivo por path traversal | C4; verificação de caminho em código é a próxima Own_Fix (prioridade 1 da lista abaixo) |
+| GHSA-j3fw-wc48-29g3 | Escrita de arquivo por path traversal | Corrigido em 2026-12-04 (ver seção abaixo) |
 | GHSA-h3ww-q6xx-w7x3 | Corrida do primeiro usuário (LDAP/OAuth) | C5 |
 
 ## 4. Controles compensatórios: médios e baixos
@@ -86,3 +86,9 @@ Todos os itens das seções 3 e 4 (36 altos, 41 médios e 2 baixos) continuam **
 3. Próximas Own_Fix, em ordem: GHSA-j3fw-wc48-29g3 (path traversal), redirecionamento e DNS rebinding nos loaders (GHSA-rh5x, GHSA-c6xv, GHSA-jrfp), GHSA-h3ww (corrida do primeiro admin), IDOR de arquivos e conhecimento, XSS no frontend (sanitização de Markdown, Mermaid, pré-visualização de arquivo, banners).
 4. Rodar o Provenance_Check e o Neutrality_Scan sobre o diff desta tarefa.
 5. Atualizar `security-advisory-review.md` seção 8 (feito junto com esta tarefa) e repetir a revisão a cada semana.
+
+## GHSA-j3fw-wc48-29g3: escrita e exclusão de arquivo por path traversal (pipelines)
+
+- **Problema:** `routers/pipelines.py` gravava o arquivo enviado em `os.path.join(pasta, file.filename)` e depois o apagava pelo mesmo caminho. Um nome como `../../x.py` escrevia e apagava fora da pasta de upload.
+- **Correção:** `safe_upload_filename` aceita só um nome simples `nome.py` (rejeita qualquer parte de diretório, barra invertida ou byte nulo) e `path_inside` confere que o caminho final fica dentro da pasta. As demais rotas validam o índice da conexão (`connection_index`, 400 em vez de 500), codificam o `pipeline_id` como um único segmento de URL (`safe_path_segment`, bloqueia `../`) e usam timeout de 30 s.
+- **Testes:** `tests/unit/test_own_fixes.py` (nomes aceitos e rejeitados, contenção de caminho, segmento de URL, índice e a ligação nas rotas por AST).

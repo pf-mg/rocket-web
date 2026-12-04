@@ -224,3 +224,52 @@ def test_chat_task_creation_records_owner():
         if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "create_task":
             found |= any(k.arg == "user_id" for k in n.keywords)
     assert found
+
+
+# --- GHSA-j3fw-wc48-29g3: pipelines upload path traversal (write and delete) --
+
+@pytest.mark.parametrize("name", ["ok.py", "my_pipe-1.2.py", "A.py"])
+def test_pipeline_upload_filename_accepts_plain_names(name):
+    assert rs.safe_upload_filename(name) == name
+
+
+@pytest.mark.parametrize("name", [
+    None, "", "x.txt", ".py", "../x.py", "../../etc/x.py", "a/b.py", "a\\b.py",
+    "C:\\x.py", "/abs/x.py", "x.py\x00.txt", "..py", "-x.py", "x" * 200 + ".py",
+])
+def test_pipeline_upload_filename_rejects_paths(name):
+    assert rs.safe_upload_filename(name) is None
+
+
+def test_path_inside(tmp_path):
+    base = str(tmp_path)
+    assert rs.path_inside(base, str(tmp_path / "a.py"))
+    assert not rs.path_inside(base, str(tmp_path / ".." / "a.py"))
+    assert not rs.path_inside(base, base)
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("abc", "abc"), ("a b", "a%20b"), ("../admin", "..%2Fadmin"), ("a/b", "a%2Fb"),
+    ("", None), (".", None), ("..", None), (None, None),
+])
+def test_safe_path_segment(value, expected):
+    assert rs.safe_path_segment(value) == expected
+
+
+@pytest.mark.parametrize("value,size,expected", [
+    (0, 2, 0), (1, 2, 1), (2, 2, None), (-1, 2, None), (None, 2, None), (True, 2, None), ("0", 2, None),
+])
+def test_connection_index(value, size, expected):
+    assert rs.connection_index(value, size) == expected
+
+
+def test_pipelines_routes_use_the_checks():
+    tree = _tree("routers/pipelines.py")
+    upload = _func(tree, "upload_pipeline")
+    calls = _calls(upload)
+    assert "safe_upload_filename" in calls and "path_inside" in calls
+    src = (BACKEND / "routers" / "pipelines.py").read_text(encoding="utf-8")
+    router_part = src.split("@router.", 1)[1]
+    assert "url = request.app.state.config.OPENAI_API_BASE_URLS[urlIdx]" not in router_part
+    assert 'f"{url}/{pipeline_id}/' not in src
+    assert router_part.count("timeout=PIPELINES_TIMEOUT") >= 7

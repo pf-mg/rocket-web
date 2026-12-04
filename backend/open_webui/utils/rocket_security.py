@@ -9,6 +9,7 @@ Cada função cita o advisory que trata; ver `web/docs/own-fixes.md`.
 
 import base64
 import ipaddress
+import re
 import socket
 from typing import Awaitable, Callable, Iterable, Optional, Tuple
 from urllib.parse import urljoin, urlparse
@@ -169,3 +170,49 @@ def task_access_allowed(owners: dict, task_id: str, user_id: str, role: str) -> 
 
 def tasks_visible_to(owners: dict, task_ids: Iterable[str], user_id: str, role: str):
     return [t for t in task_ids if task_access_allowed(owners, t, user_id, role)]
+
+
+# --- Pipelines (GHSA-j3fw-wc48-29g3 and path injection) ---------------------
+
+_SAFE_PY_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.py$")
+
+
+def safe_upload_filename(filename) -> Optional[str]:
+    """Base name of an uploaded pipeline file, or None if it is not a plain .py name.
+
+    Any directory part is rejected (not stripped), so "../x.py", "a/b.py" and
+    "C:\\x.py" never reach the file system.
+    """
+    if not isinstance(filename, str) or not filename:
+        return None
+    if "/" in filename or "\\" in filename or "\x00" in filename:
+        return None
+    return filename if _SAFE_PY_NAME.match(filename) else None
+
+
+def path_inside(base: str, candidate: str) -> bool:
+    """True when candidate resolves to a path inside base."""
+    import os
+
+    base_real = os.path.realpath(base)
+    cand_real = os.path.realpath(candidate)
+    return (
+        os.path.commonpath([base_real, cand_real]) == base_real
+        and cand_real != base_real
+    )
+
+
+def safe_path_segment(value) -> Optional[str]:
+    """URL-encoded single path segment, or None for empty, "." or ".." values."""
+    from urllib.parse import quote
+
+    if not isinstance(value, str) or value in ("", ".", "..") or "\x00" in value:
+        return None
+    return quote(value, safe="")
+
+
+def connection_index(value, size: int) -> Optional[int]:
+    """Validated index into the admin-configured connection list, or None."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value if 0 <= value < size else None
