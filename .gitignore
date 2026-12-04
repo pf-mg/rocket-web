@@ -320,3 +320,7 @@ tests/e2e/screenshots/
 
 # Rocket: organization branding (local only, never committed)
 /org-branding/
+
+# Rocket: local developer tools (portable Node for scripts/dev.ps1)
+/.tools/
+/.venv/

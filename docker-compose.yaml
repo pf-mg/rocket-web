@@ -1,13 +1,17 @@
 # Rocket Web - um unico compose para desenvolvimento e producao.
 #
-#   docker compose up -d --build
+# Tudo vem do .env (modelo em .env.example). COMPOSE_PROFILES escolhe os servicos:
+#   app       Rocket Web em conteiner (producao, ou para validar a imagem)
+#   https     proxy HTTPS (Caddy) na frente do Rocket Web (producao)
+#   keycloak  provedor OIDC simulado (desenvolvimento local)
+#   devdb     publica o Postgres em 127.0.0.1 para o Rocket Web rodando na maquina
 #
-# Tudo vem do .env (modelo em .env.example). COMPOSE_PROFILES escolhe os
-# servicos opcionais:
-#   keycloak  provedor OIDC simulado, so para desenvolvimento local
-#   https     proxy HTTPS (Caddy) na frente do Rocket Web, para producao
+# Producao:       COMPOSE_PROFILES=app,https   e  docker compose up -d --build
+# Desenvolvimento: COMPOSE_PROFILES=keycloak,devdb  e  scripts/dev.ps1 (recarregamento
+#                  automatico na porta ROCKET_WEB_PORT). Ver docs/desenvolvimento-local.md.
 services:
   rocket-web:
+    profiles: ["app"]
     build:
       context: .
       args:
@@ -70,12 +74,6 @@ services:
       PERMISSIONS_POLICY: "${PERMISSIONS_POLICY:-camera=(),geolocation=(),payment=(),usb=(),midi=(),microphone=(self)}"
       XPERMITTED_CROSS_DOMAIN_POLICIES: none
       CONTENT_SECURITY_POLICY: "${CONTENT_SECURITY_POLICY:-default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'}"
-      # Desenvolvimento com recarregamento automatico (perfil hotreload)
-      ROCKET_WEB_RELOAD: ${ROCKET_WEB_RELOAD:-false}
-      WATCHFILES_FORCE_POLLING: ${ROCKET_WEB_RELOAD:-false}
-      # Dados e arquivos estaticos sempre na imagem (tambem com o codigo montado)
-      DATA_DIR: /app/backend/data
-      STATIC_DIR: /app/backend/open_webui/static
       # Identidade visual opcional da organizacao (pasta local, fora do Git)
       ROCKET_ORG_BRANDING_DIR: /app/org-branding
       # Telemetria desligada
@@ -85,8 +83,6 @@ services:
     volumes:
       - rocket-web-data:/app/backend/data
       - ${ROCKET_ORG_BRANDING_DIR:-./org-branding}:/app/org-branding:ro
-      # Codigo do backend para o recarregamento automatico (so usado com ROCKET_WEB_RELOAD=true)
-      - ./backend:/app/dev-backend:ro
     ports:
       - "${ROCKET_WEB_BIND:-127.0.0.1}:${ROCKET_WEB_PORT:-17100}:8080"
 
@@ -120,7 +116,6 @@ services:
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Lidos pelo arquivo de realm importado (${NOME}).
       ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
-      ROCKET_WEB_DEV_PORT: ${ROCKET_WEB_DEV_PORT:-17102}
       ROCKET_OIDC_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
       ROCKET_PASSWORD_ADMIN: ${ROCKET_PASSWORD_ADMIN:-}
       ROCKET_PASSWORD_USUARIO1: ${ROCKET_PASSWORD_USUARIO1:-}
@@ -133,24 +128,16 @@ services:
     ports:
       - "127.0.0.1:${KEYCLOAK_PORT:-17101}:8080"
 
-  # Frontend com recarregamento automatico (perfil hotreload): http://localhost:<ROCKET_WEB_DEV_PORT>
-  frontend-dev:
-    image: node:22-alpine3.20
-    profiles: ["hotreload"]
-    working_dir: /app
-    command: ["sh", "-c", "[ -d node_modules/.bin ] || npm ci --ignore-scripts; npx vite dev"]
-    environment:
-      ROCKET_WEB_BACKEND_URL: http://rocket-web:8080
-      ROCKET_WEB_DEV_PORT: ${ROCKET_WEB_DEV_PORT:-17102}
-      CHOKIDAR_USEPOLLING: "true"
-      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
-    volumes:
-      - .:/app
-      - frontend-node-modules:/app/node_modules
+  # Desenvolvimento: publica o Postgres so em 127.0.0.1 para o Rocket Web rodando
+  # na maquina (perfil devdb). Em producao o banco continua sem porta publicada.
+  postgres-dev-port:
+    image: alpine/socat:1.8.0.3
+    profiles: ["devdb"]
+    command: ["tcp-listen:5432,fork,reuseaddr", "tcp-connect:postgres:5432"]
     depends_on:
-      - rocket-web
+      - postgres
     ports:
-      - "127.0.0.1:${ROCKET_WEB_DEV_PORT:-17102}:5173"
+      - "127.0.0.1:${POSTGRES_DEV_PORT:-17103}:5432"
 
   proxy:
     image: caddy:2.8
@@ -168,7 +155,6 @@ services:
       - "${ROCKET_WEB_BIND:-127.0.0.1}:${ROCKET_WEB_HTTPS_PORT:-443}:443"
 
 volumes:
-  frontend-node-modules:
   rocket-web-data:
   postgres-data:
   keycloak-data:

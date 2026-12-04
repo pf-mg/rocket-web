@@ -37,14 +37,12 @@ export default defineConfig({
 build: {
 sourcemap: true
 },
-// Rocket: dev server (hot reload). Backend routes go to the running backend;
-// polling makes file changes on Windows bind mounts visible inside Docker.
+// Rocket: dev server with hot reload (scripts/dev.ps1). Backend routes go to the
+// backend running on the host (ROCKET_WEB_BACKEND_URL).
 server: {
-host: '0.0.0.0',
-port: 5173,
+host: '127.0.0.1',
+port: Number(process.env.ROCKET_WEB_PORT) || 17100,
 strictPort: true,
-		// The browser reaches the dev server on the published host port.
-		hmr: { clientPort: Number(process.env.ROCKET_WEB_DEV_PORT) || undefined },
 watch: { usePolling: process.env.CHOKIDAR_USEPOLLING === 'true', interval: 300 },
 proxy: Object.fromEntries(
 ['/api', '/oauth', '/ollama', '/openai', '/health', '/manifest.json', '/opensearch.xml', '/cache', '/ws'].map(

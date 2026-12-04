@@ -65,11 +65,4 @@ if [ -n "$SPACE_ID" ]; then
   export WEBUI_URL=${SPACE_HOST}
 fi
 
-# Rocket: development hot reload. With ROCKET_WEB_RELOAD=true and the repository
-# backend mounted at /app/dev-backend, run that code and restart on every change.
-if [ "${ROCKET_WEB_RELOAD:-false}" = "true" ] && [ -d /app/dev-backend/open_webui ]; then
-  cd /app/dev-backend || exit
-  WEBUI_SECRET_KEY="$WEBUI_SECRET_KEY" exec uvicorn open_webui.main:app --host "$HOST" --port "$PORT" --forwarded-allow-ips '*' \
-    --reload --reload-dir /app/dev-backend/open_webui
-fi
 WEBUI_SECRET_KEY="$WEBUI_SECRET_KEY" exec uvicorn open_webui.main:app --host "$HOST" --port "$PORT" --forwarded-allow-ips '*' --workers "${UVICORN_WORKERS:-1}"
