@@ -1,10 +1,13 @@
 <script lang="ts">
-import { onDestroy, onMount } from 'svelte';
+import { createEventDispatcher, onDestroy, onMount } from 'svelte';
 
 // Rocket: no bundled photos; the images come from the organization branding.
 export let imageUrls: string[] = [];
 export let duration = 6000;
+// once: show each image a single time, stop on the last one and emit "done".
+export let once = false;
 
+const dispatch = createEventDispatcher();
 let selectedImageIdx = 0;
 let loaded: number[] = [0];
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -12,8 +15,31 @@ let timer: ReturnType<typeof setInterval> | undefined;
 const bg = (url: string, idx: number, ready: number[]) =>
 ready.includes(idx) ? "background-image: url('" + url + "');" : '';
 
+const stop = () => {
+if (timer) clearInterval(timer);
+timer = undefined;
+};
+
 onMount(() => {
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const last = imageUrls.length - 1;
+if (once) {
+// Short intro: images are small and cached, so load them all up front.
+loaded = imageUrls.map((_, i) => i);
+if (reduceMotion || last <= 0) {
+selectedImageIdx = Math.max(last, 0);
+dispatch('done');
+return;
+}
+timer = setInterval(() => {
+selectedImageIdx += 1;
+if (selectedImageIdx >= last) {
+stop();
+setTimeout(() => dispatch('done'), duration);
+}
+}, duration);
+return;
+}
 if (imageUrls.length > 1 && !reduceMotion) {
 loaded = [0, 1];
 timer = setInterval(() => {
@@ -25,9 +51,7 @@ if (!loaded.includes(next)) loaded = [...loaded, next];
 }
 });
 
-onDestroy(() => {
-if (timer) clearInterval(timer);
-});
+onDestroy(stop);
 </script>
 
 {#each imageUrls as imageUrl, idx (imageUrl)}
@@ -47,7 +71,7 @@ width: 100%;
 height: 100%;
 background-size: cover;
 background-position: center;
-transition: opacity 1s ease-in-out;
+transition: opacity 0.5s ease-in-out;
 opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {

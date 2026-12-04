@@ -128,6 +128,7 @@
 
 	let onboarding = false;
 	let orgSlides = [];
+	let introDone = true;
 
 	async function setLogoImage() {
 		await tick();
@@ -161,7 +162,10 @@
 
 		loaded = true;
 		setLogoImage();
-		getOrgSlides().then((s) => (orgSlides = s));
+		getOrgSlides().then((s) => {
+			introDone = s.length === 0;
+			orgSlides = s;
+		});
 
 		if (($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false) {
 			await signInHandler();
@@ -187,10 +191,15 @@
 
 <div class="w-full h-screen max-h-[100dvh] text-white relative">
 	<div class="w-full h-full absolute top-0 left-0 bg-white dark:bg-black"></div>
-	{#if orgSlides.length}
-		<!-- Rocket: organization slides behind the sign-in panel. -->
-		<SlideShow imageUrls={orgSlides} />
-	{/if}
+{#if orgSlides.length}
+<!-- Rocket: organization slides play once, then the dark sign-in screen fades in
+     over the last image, which stays faintly visible in the background. -->
+<SlideShow imageUrls={orgSlides} once duration={1400} on:done={() => (introDone = true)} />
+<div
+class="w-full h-full absolute top-0 left-0 bg-black transition-opacity duration-700"
+style="opacity: {introDone ? 0.86 : 0};"
+></div>
+{/if}
 
 	<div class="w-full absolute top-0 left-0 right-0 h-8 drag-region" />
 
@@ -209,14 +218,13 @@
 			</div>
 		</div>
 
-		<div
-			class="fixed bg-transparent min-h-screen w-full flex justify-center font-primary z-50 text-black dark:text-white"
-		>
-			<div
-				class="w-full sm:max-w-md px-10 min-h-screen flex flex-col text-center {orgSlides.length
-					? 'bg-white/85 dark:bg-black/75 backdrop-blur-md'
-					: ''}"
-			>
+<div
+class="fixed bg-transparent min-h-screen w-full flex justify-center font-primary z-50 text-black dark:text-white transition-opacity duration-700 {orgSlides.length
+? 'dark text-white'
+: ''}"
+style="opacity: {introDone ? 1 : 0}; pointer-events: {introDone ? 'auto' : 'none'};"
+>
+<div class="w-full sm:max-w-md px-10 min-h-screen flex flex-col text-center">
 				{#if ($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false}
 					<div class=" my-auto pb-10 w-full">
 						<div
@@ -240,8 +248,17 @@
 								submitHandler();
 							}}
 						>
-							<div class="mb-1">
-								<div class="rocket-title text-2xl font-medium">
+<div class="mb-1">
+<!-- Rocket: brand logo in evidence above the title. -->
+<div class="flex justify-center mb-6">
+{#if orgSlides.length}
+<img src="{WEBUI_BASE_URL}/static/logo-vertical-dark.svg" alt="Rocket" class="h-28 w-auto" />
+{:else}
+<img src="{WEBUI_BASE_URL}/static/logo-vertical-light.svg" alt="Rocket" class="h-28 w-auto dark:hidden" />
+<img src="{WEBUI_BASE_URL}/static/logo-vertical-dark.svg" alt="Rocket" class="h-28 w-auto hidden dark:block" />
+{/if}
+</div>
+<div class="rocket-title text-2xl font-medium">
 									{#if $config?.onboarding ?? false}
 										{$i18n.t(`Get started with {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}
 									{:else if mode === 'ldap'}
