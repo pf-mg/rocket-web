@@ -161,7 +161,16 @@ class Stack:
             "DO_NOT_TRACK": "true",
             "ANONYMIZED_TELEMETRY": "false",
         }
+        from pgvector_sidecar import PgvectorSidecar
+
+        try:
+            self.pg = PgvectorSidecar(self.docker).start()
+        except RuntimeError as exc:
+            self.stop()
+            pytest.fail(str(exc))
+        env.update(self.pg.env())
         cmd = [self.docker, "run", "-d", "--name", self.name,
+               "--network", self.pg.network,
                "--add-host", f"{MOCK_HOST}:host-gateway",
                "-p", f"127.0.0.1:{self.port}:8080"]
         for k, v in env.items():
@@ -191,6 +200,9 @@ class Stack:
 
     def stop(self) -> None:
         subprocess.run([self.docker, "rm", "-f", self.name], capture_output=True)
+        if getattr(self, "pg", None):
+            self.pg.stop()
+            self.pg = None
         self.oidc.stop()
         self.openai.stop()
 
@@ -203,5 +215,16 @@ def session_email(page_or_context_request, base_url: str) -> str | None:
     return resp.json().get("email")
 
 
+def dismiss_onboarding(page) -> None:
+    """Close the first-run welcome screen (shown while there are no users)."""
+    start = page.locator("xpath=//div[normalize-space()='Get started']/preceding-sibling::button")
+    try:
+        start.first.wait_for(state="visible", timeout=3000)
+        start.first.click()
+    except Exception:
+        pass
+
+
 def click_sso(page) -> None:
+    dismiss_onboarding(page)
     page.get_by_role("button", name=re.compile("SSO")).first.click()

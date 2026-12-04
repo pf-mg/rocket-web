@@ -90,7 +90,10 @@ def require_browser():
         pytest.skip("E2E not executed: playwright package is not installed")
     pw = sync_playwright().start()
     try:
-        browser = pw.chromium.launch()
+        # The container reaches the mock OIDC as host.docker.internal; the browser
+        # maps the same name to loopback (on Windows the LAN address is often firewalled).
+        host = os.environ.get("ROCKET_WEB_E2E_HOST", "host.docker.internal")
+        browser = pw.chromium.launch(args=[f"--host-resolver-rules=MAP {host} 127.0.0.1"])
     except Exception as exc:  # browser binary missing or cannot start
         pw.stop()
         pytest.skip(f"E2E not executed: chromium unavailable ({type(exc).__name__})")
@@ -146,7 +149,16 @@ class Stack:
             "DO_NOT_TRACK": "true",
             "ANONYMIZED_TELEMETRY": "false",
         }
-        cmd = ["run", "-d", "--name", self.name, "-p", f"127.0.0.1:{self.port}:8080",
+        from pgvector_sidecar import PgvectorSidecar
+
+        try:
+            self.pg = PgvectorSidecar().start()
+        except RuntimeError as exc:
+            self.stop()
+            pytest.fail(str(exc))
+        env.update(self.pg.env())
+        cmd = ["run", "-d", "--name", self.name, "--network", self.pg.network,
+               "-p", f"127.0.0.1:{self.port}:8080",
                "--add-host", "host.docker.internal:host-gateway"]
         for k, v in env.items():
             cmd += ["-e", f"{k}={v}"]
@@ -178,6 +190,9 @@ class Stack:
 
     def stop(self) -> None:
         _docker("rm", "-f", self.name)
+        if getattr(self, "pg", None):
+            self.pg.stop()
+            self.pg = None
         self.oidc.stop()
 
 
