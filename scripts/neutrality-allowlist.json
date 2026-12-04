@@ -85,6 +85,11 @@
       "path": "tests/property/test_secrets_in_artifacts_property.py",
       "rule": "generic:email",
       "comment": "Rocket test: value planted in a temporary repository to prove the scanner reports it."
+    },
+    {
+      "path": "package-lock.json",
+      "rule": "generic:email",
+      "comment": "npm registry metadata: deprecation notice of a third-party package quoting its maintainer contact address. Not institutional."
     }
   ]
 }

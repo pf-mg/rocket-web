@@ -21,6 +21,8 @@ services:
         required: false
     environment:
       WEBUI_URL: ${WEBUI_URL:-}
+      # Origem aceita pelo CORS: a URL do proprio Rocket Web (nunca "*").
+      CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-${WEBUI_URL:-http://localhost:17100}}
       WEBUI_NAME: Rocket
       WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?defina WEBUI_SECRET_KEY no .env}
       ENABLE_PERSISTENT_CONFIG: ${ENABLE_PERSISTENT_CONFIG:-true}

@@ -1,6 +1,6 @@
 # Varredura de segurança
 
-Última execução: 2026-12-03, na imagem `rocket-web:0.1.0-owui0.6.5` e no código da branch `main`. Os relatórios completos ficam em `.audit-reports/`, fora do Git.
+Última execução: 2026-12-04, na imagem `rocket-web:0.1.0-owui0.6.5` e no código da branch `main`. Os relatórios completos ficam em `.audit-reports/`, fora do Git.
 
 ## Como rodar
 
@@ -14,22 +14,31 @@
 
 ## Resultado
 
-| Tipo | Críticas | Altas | Situação |
+Antes e depois da atualização de dependências de 2026-12-04 (críticas / altas):
+
+| Tipo | Antes | Depois | Situação |
 | --- | --- | --- | --- |
-| Dependências Python (`backend/requirements.txt`) | 17 | 128 | Abertas. Versões de abril de 2025 (por exemplo authlib 1.4.1, PyJWT 2.10.1, pillow 11.1.0, aiohttp 3.11.11, nltk 3.9.1). Há versão corrigida para quase todas. |
-| Dependências npm (`package-lock.json`) | 5 | 87 | Abertas (por exemplo jspdf, protobufjs, tar, cross-spawn). |
-| Pacotes do sistema da imagem (Debian bookworm) | 20 | 746 | Abertas. A maioria sem correção publicada no bookworm (kernel headers, ffmpeg, krb5). Saída: trocar a imagem base. |
-| Segredos na imagem | 0 | 0 | Nenhum segredo encontrado. |
-| SAST | 9 erros, 1 aviso | | `routers/pipelines.py`: 7 requisições a URLs de pipelines, que só o administrador configura. `models/chats.py`: 2 usos de `text()` do SQLAlchemy a revisar. 1 uso de MD5. |
-| DAST | 0 falhas | | Cabeçalhos de segurança corrigidos (CSP, X-Frame-Options, X-Content-Type-Options, Permissions-Policy, Referrer-Policy). Restam avisos: CSP com `unsafe-inline` e `unsafe-eval` (exigidos pelo frontend), conteúdo armazenável em cache, ausência de Cross-Origin-Embedder-Policy. |
+| Dependências Python (`backend/requirements.txt`) | 17 / 128 | 2 / 2 | Restam só as do chromadb 1.5.9, sem versão corrigida publicada. O Rocket usa o chromadb embutido (`PersistentClient`), sem servidor HTTP do Chroma exposto. Alternativa: trocar o banco vetorial (`VECTOR_DB`, por exemplo pgvector). |
+| Dependências npm (`package-lock.json`) | 5 / 87 | 0 / 5 | Vite 5 e SvelteKit 2: a correção exige Vite 6+ e Kit 3, que pedem a migração do frontend para Svelte 5. O build é estático (`adapter-static`), então as falhas do servidor de desenvolvimento e do SSR não vão para produção. `sharp` (indireto), `@huggingface/transformers` e `kokoro-js`: sem correção publicada. |
+| Pacotes do sistema da imagem | 20 / 746 (bookworm) | 10 / 489 (trixie) | Cerca de 400 das altas vêm do ffmpeg e das bibliotecas libav, sem correção no Debian. O ffmpeg é usado pelos recursos de áudio (voz para texto). Compiladores (`build-essential`, `gcc`, `python3-dev`) removidos da imagem final. |
+| Pacotes de linguagem na imagem | 17 / 155 | 2 / 9 | chromadb (acima), advisories do próprio Open WebUI 0.6.5 (tratados em `security-advisory-review.md` e `own-fixes.md`) e um setuptools 70.3.0 que não existe no sistema de arquivos final (verificado com `find`; resto de camada intermediária). |
+| Segredos na imagem | 0 | 0 | |
+| SAST | 9 erros, 1 aviso | igual | `routers/pipelines.py`: 7 requisições a URLs de pipelines, que só o administrador configura. `models/chats.py`: 2 usos de `text()` do SQLAlchemy a revisar. 1 uso de MD5. |
+| DAST | 0 falhas | 0 falhas | Cabeçalhos de segurança ligados. Avisos restantes: CSP com `unsafe-inline` e `unsafe-eval` (exigidos pelo frontend), conteúdo armazenável em cache, ausência de Cross-Origin-Embedder-Policy. |
 
 O ZAP baseline é passivo e não faz login. Uma varredura ativa autenticada ainda não foi feita.
 
+## Versões principais após a atualização
+
+FastAPI 0.165.1, Starlette 1.10.0, uvicorn 0.55.0, authlib 1.9.11, PyJWT 2.15.1, aiohttp 3.14.5, requests 2.34.2, passlib 1.9.6 com bcrypt 5.1.0, NumPy 2.4.6, pandas 3.1.2, chromadb 1.5.9, langchain 1.5.2 (com `langchain-classic` e `langchain-text-splitters`), pillow 13.0.0, pypdf 7.2.0, nltk 3.10.4, unstructured 0.27.39, sentence-transformers 6.3.0, OpenTelemetry 1.45.3. Imagem base `python:3.11-slim-trixie`. Removidos: `python-jose` (sem uso), `cypress` e `vitest` (sem testes no projeto).
+
 ## Próximos passos
 
-1. Atualizar as dependências Python e npm para as versões corrigidas, com build e testes a cada grupo.
-2. Trocar a imagem base para uma versão com correções (Debian trixie) e repetir a varredura da imagem.
-3. Revisar os achados de SAST em `pipelines.py` e `chats.py`.
-4. Rodar o ZAP em modo ativo com sessão autenticada no ambiente local.
+1. Migrar o frontend para Svelte 5, o que libera Vite e SvelteKit atuais.
+2. Decidir se os recursos de áudio são necessários; sem eles, o ffmpeg sai da imagem.
+3. Avaliar trocar o chromadb por pgvector.
+4. Revisar os achados de SAST em `pipelines.py` e `chats.py`.
+5. Rodar o ZAP em modo ativo com sessão autenticada no ambiente local.
+6. Planejar a ida para Python 3.12 ou 3.13 (o 3.11 perde suporte de algumas bibliotecas em 2027).
 
 Ver também `security-advisory-review.md` (advisories do Open WebUI) e `own-fixes.md`.
