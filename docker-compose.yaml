@@ -68,12 +68,15 @@ services:
       PERMISSIONS_POLICY: "${PERMISSIONS_POLICY:-camera=(),geolocation=(),payment=(),usb=(),midi=(),microphone=(self)}"
       XPERMITTED_CROSS_DOMAIN_POLICIES: none
       CONTENT_SECURITY_POLICY: "${CONTENT_SECURITY_POLICY:-default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'}"
+      # Identidade visual opcional da organizacao (pasta local, fora do Git)
+      ROCKET_ORG_BRANDING_DIR: /app/org-branding
       # Telemetria desligada
       SCARF_NO_ANALYTICS: "true"
       DO_NOT_TRACK: "true"
       ANONYMIZED_TELEMETRY: "false"
     volumes:
       - rocket-web-data:/app/backend/data
+      - ${ROCKET_ORG_BRANDING_DIR:-./org-branding}:/app/org-branding:ro
     ports:
       - "${ROCKET_WEB_BIND:-127.0.0.1}:${ROCKET_WEB_PORT:-17100}:8080"
 

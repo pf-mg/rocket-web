@@ -5,10 +5,17 @@
 	import { WEBUI_BASE_URL } from '$lib/constants';
 
 	import Marquee from './common/Marquee.svelte';
+	import SlideShow from './common/SlideShow.svelte';
+	import { getOrgSlides } from '$lib/apis/rocket';
 	import ArrowRightCircle from './icons/ArrowRightCircle.svelte';
 
 	export let show = true;
 	export let getStartedHandler = () => {};
+
+	let slides = [];
+	onMount(async () => {
+		slides = await getOrgSlides();
+	});
 
 	function setLogoImage() {
 		const logo = document.getElementById('logo');
@@ -38,11 +45,19 @@
 </script>
 
 {#if show}
-	<!-- Rocket: brand gradient instead of the upstream photo slideshow. -->
+	<!-- Rocket: brand gradient by default; organization slides when configured. -->
 	<div
 		class="w-full h-screen max-h-[100dvh] text-white relative"
 		style="background: linear-gradient(160deg, #0B0C0E 0%, #0B0C0E 45%, #2A2410 100%);"
 	>
+		{#if slides.length}
+			<SlideShow imageUrls={slides} />
+			<div
+				class="w-full h-full absolute top-0 left-0 bg-linear-to-t from-20% from-black to-transparent"
+			></div>
+			<div class="w-full h-full absolute top-0 left-0 bg-black/40"></div>
+		{/if}
+
 		<div class="fixed m-10 z-50">
 			<div class="flex space-x-2">
 				<div class=" self-center">

@@ -16,6 +16,8 @@
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import OnBoarding from '$lib/components/OnBoarding.svelte';
 	import WebCredit from '$lib/components/common/WebCredit.svelte';
+	import SlideShow from '$lib/components/common/SlideShow.svelte';
+	import { getOrgSlides } from '$lib/apis/rocket';
 
 	const i18n = getContext('i18n');
 
@@ -125,6 +127,7 @@
 	};
 
 	let onboarding = false;
+	let orgSlides = [];
 
 	async function setLogoImage() {
 		await tick();
@@ -158,6 +161,7 @@
 
 		loaded = true;
 		setLogoImage();
+		getOrgSlides().then((s) => (orgSlides = s));
 
 		if (($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false) {
 			await signInHandler();
@@ -183,6 +187,10 @@
 
 <div class="w-full h-screen max-h-[100dvh] text-white relative">
 	<div class="w-full h-full absolute top-0 left-0 bg-white dark:bg-black"></div>
+	{#if orgSlides.length}
+		<!-- Rocket: organization slides behind the sign-in panel. -->
+		<SlideShow imageUrls={orgSlides} />
+	{/if}
 
 	<div class="w-full absolute top-0 left-0 right-0 h-8 drag-region" />
 
@@ -204,7 +212,11 @@
 		<div
 			class="fixed bg-transparent min-h-screen w-full flex justify-center font-primary z-50 text-black dark:text-white"
 		>
-			<div class="w-full sm:max-w-md px-10 min-h-screen flex flex-col text-center">
+			<div
+				class="w-full sm:max-w-md px-10 min-h-screen flex flex-col text-center {orgSlides.length
+					? 'bg-white/85 dark:bg-black/75 backdrop-blur-md'
+					: ''}"
+			>
 				{#if ($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false}
 					<div class=" my-auto pb-10 w-full">
 						<div

@@ -317,3 +317,6 @@ cypress/screenshots
 .audit-reports/
 # Capturas de tela dos testes E2E
 tests/e2e/screenshots/
+
+# Rocket: organization branding (local only, never committed)
+/org-branding/
