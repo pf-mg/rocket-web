@@ -24,7 +24,7 @@ ARG UID=1000
 ARG GID=1000
 
 ######## WebUI frontend ########
-FROM --platform=$BUILDPLATFORM node:22-alpine3.20 AS build
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 ARG BUILD_HASH
 
 WORKDIR /app
@@ -40,7 +40,7 @@ RUN npm run build
 
 ######## WebUI backend ########
 # Rocket: Debian trixie base (current stable) for OS security fixes.
-FROM python:3.11-slim-trixie AS base
+FROM python:3.14-slim-trixie AS base
 
 # Use args
 ARG USE_CUDA

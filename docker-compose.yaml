@@ -4,10 +4,9 @@
 #   app       Rocket Web em conteiner (producao, ou para validar a imagem)
 #   https     proxy HTTPS (Caddy) na frente do Rocket Web (producao)
 #   keycloak  provedor OIDC simulado (desenvolvimento local)
-#   devdb     publica o Postgres em 127.0.0.1 para o Rocket Web rodando na maquina
 #
 # Producao:       COMPOSE_PROFILES=app,https   e  docker compose up -d --build
-# Desenvolvimento: COMPOSE_PROFILES=keycloak,devdb  e  scripts/dev.ps1 (recarregamento
+# Desenvolvimento: COMPOSE_PROFILES=keycloak  e  scripts/dev.ps1 (recarregamento
 #                  automatico na porta ROCKET_WEB_PORT). Ver docs/desenvolvimento-local.md.
 services:
   rocket-web:
@@ -39,9 +38,9 @@ services:
       DEFAULT_USER_ROLE: ${DEFAULT_USER_ROLE:-pending}
       # Idioma inicial da interface; o usuario pode trocar (fica salvo no navegador).
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-pt-BR}
-      # Banco vetorial (RAG): Postgres com pgvector, so na rede interna
+      # Banco principal (usuarios, conversas) e vetorial no mesmo Postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rocket}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/${POSTGRES_DB:-rocket}
       VECTOR_DB: pgvector
-      PGVECTOR_DB_URL: postgresql://${POSTGRES_USER:-rocket}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/${POSTGRES_DB:-rocket}
       # SSO (OIDC generico: Keycloak local, Entra ID ou outro provedor)
       OAUTH_PROVIDER_NAME: ${OAUTH_PROVIDER_NAME:-SSO}
       OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:-}
@@ -101,7 +100,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-    # Sem porta publicada: so o Rocket Web acessa, pela rede interna do compose.
+    # Publicado so em 127.0.0.1 (acesso local para o desenvolvimento e manutencao);
+    # nunca na rede. O Rocket Web em conteiner usa a rede interna do compose.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-17102}:5432"
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
@@ -112,7 +114,7 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-}
       KC_HTTP_ENABLED: "true"
       # URL que o navegador usa; o Rocket Web alcanca o Keycloak por keycloak:8080.
-      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-17101}
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-17103}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Lidos pelo arquivo de realm importado (${NOME}).
       ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
@@ -126,18 +128,7 @@ services:
       - ./local/keycloak/rocket-realm.json:/opt/keycloak/data/import/rocket-realm.json:ro
       - keycloak-data:/opt/keycloak/data
     ports:
-      - "127.0.0.1:${KEYCLOAK_PORT:-17101}:8080"
-
-  # Desenvolvimento: publica o Postgres so em 127.0.0.1 para o Rocket Web rodando
-  # na maquina (perfil devdb). Em producao o banco continua sem porta publicada.
-  postgres-dev-port:
-    image: alpine/socat:1.8.0.3
-    profiles: ["devdb"]
-    command: ["tcp-listen:5432,fork,reuseaddr", "tcp-connect:postgres:5432"]
-    depends_on:
-      - postgres
-    ports:
-      - "127.0.0.1:${POSTGRES_DEV_PORT:-17103}:5432"
+      - "127.0.0.1:${KEYCLOAK_PORT:-17103}:8080"
 
   proxy:
     image: caddy:2.8

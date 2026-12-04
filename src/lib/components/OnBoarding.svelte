@@ -1,121 +1,76 @@
 <script>
-	import { getContext, onMount } from 'svelte';
-	const i18n = getContext('i18n');
+import { createEventDispatcher, getContext } from 'svelte';
+import ArrowRightCircle from './icons/ArrowRightCircle.svelte';
 
-	import { WEBUI_BASE_URL } from '$lib/constants';
+const i18n = getContext('i18n');
+const dispatch = createEventDispatcher();
 
-	import Marquee from './common/Marquee.svelte';
-	import SlideShow from './common/SlideShow.svelte';
-	import { getOrgSlides } from '$lib/apis/rocket';
-	import ArrowRightCircle from './icons/ArrowRightCircle.svelte';
-
-	export let show = true;
-	export let getStartedHandler = () => {};
-
-	let slides = [];
-	onMount(async () => {
-		slides = await getOrgSlides();
-	});
-
-	function setLogoImage() {
-		const logo = document.getElementById('logo');
-
-		if (logo) {
-			const isDarkMode = document.documentElement.classList.contains('dark');
-
-			if (isDarkMode) {
-				const darkImage = new Image();
-				darkImage.src = '/static/favicon-dark.png';
-
-				darkImage.onload = () => {
-					logo.src = '/static/favicon-dark.png';
-					logo.style.filter = ''; // Ensure no inversion is applied if splash-dark.png exists
-				};
-
-				darkImage.onerror = () => {
-					logo.style.filter = 'invert(1)'; // Invert image if splash-dark.png is missing
-				};
-			}
-		}
-	}
-
-	$: if (show) {
-		setLogoImage();
-	}
+// Rocket: intro shown before the sign-in panel. The phrase builds up once,
+// in three parts on one line, and stays; then the continue arrow appears.
+export let show = true;
+// true when organization slides are behind; otherwise the brand gradient.
+export let hasSlides = false;
 </script>
 
 {#if show}
-	<!-- Rocket: brand gradient by default; organization slides when configured. -->
-	<div
-		class="w-full h-screen max-h-[100dvh] text-white relative"
-		style="background: linear-gradient(160deg, #0B0C0E 0%, #0B0C0E 45%, #2A2410 100%);"
-	>
-		{#if slides.length}
-			<SlideShow imageUrls={slides} />
-			<div
-				class="w-full h-full absolute top-0 left-0 bg-linear-to-t from-20% from-black to-transparent"
-			></div>
-			<div class="w-full h-full absolute top-0 left-0 bg-black/40"></div>
-		{/if}
+<div
+class="rocket-intro fixed inset-0 z-50 text-white"
+style={hasSlides
+? ''
+: 'background: linear-gradient(160deg, #0B0C0E 0%, #0B0C0E 45%, #2A2410 100%);'}
+>
+<div
+class="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent pointer-events-none"
+></div>
 
-		<div class="fixed m-10 z-50">
-			<div class="flex space-x-2">
-				<div class=" self-center">
-					<img
-						id="logo"
-						crossorigin="anonymous"
-						src="{WEBUI_BASE_URL}/static/favicon.png"
-						class=" w-6 rounded-full"
-						alt="logo"
-					/>
-				</div>
-			</div>
-		</div>
+<div class="relative h-full flex flex-col justify-end items-center pb-16 px-6 text-center">
+<p class="rocket-phrase font-secondary leading-tight md:whitespace-nowrap">
+<span class="part" style="--d: 300ms">{$i18n.t('Human potential.')}</span>
+<span class="part" style="--d: 1100ms">{$i18n.t('Artificial intelligence.')}</span>
+<span class="part" style="--d: 1900ms">{$i18n.t('Institutional purpose.')}</span>
+</p>
 
-
-		<div
-			class="w-full h-full absolute top-0 left-0 bg-linear-to-t from-20% from-black to-transparent"
-		></div>
-
-
-		<div class="relative bg-transparent w-full min-h-screen flex z-10">
-			<div class="flex flex-col justify-end w-full items-center pb-10 text-center">
-				<div class="text-5xl lg:text-7xl font-secondary">
-					<Marquee
-						duration={5000}
-						words={[
-							$i18n.t('Explore the cosmos'),
-							$i18n.t('Unlock mysteries'),
-							$i18n.t('Chart new frontiers'),
-							$i18n.t('Dive into knowledge'),
-							$i18n.t('Discover wonders'),
-							$i18n.t('Ignite curiosity'),
-							$i18n.t('Forge new paths'),
-							$i18n.t('Unravel secrets'),
-							$i18n.t('Pioneer insights'),
-							$i18n.t('Embark on adventures')
-						]}
-					/>
-
-					<div class="mt-0.5">{$i18n.t(`wherever you are`)}</div>
-				</div>
-
-				<div class="flex justify-center mt-8">
-					<div class="flex flex-col justify-center items-center">
-						<button
-							class="relative z-20 flex p-1 rounded-full bg-white/5 hover:bg-white/10 transition font-medium text-sm"
-							on:click={() => {
-								getStartedHandler();
-							}}
-						>
-							<ArrowRightCircle className="size-6" />
-						</button>
-						<div class="mt-1.5 font-primary text-base font-medium">{$i18n.t(`Get started`)}</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- <div class="absolute bottom-12 left-0 right-0 w-full"></div> -->
-		</div>
-	</div>
+<div class="part mt-10 flex flex-col items-center" style="--d: 2800ms">
+<button
+class="flex p-1 rounded-full bg-white/10 hover:bg-white/20 transition"
+aria-label={$i18n.t('Continue')}
+on:click={() => dispatch('continue')}
+>
+<ArrowRightCircle className="size-8" />
+</button>
+<div class="mt-2 font-primary text-base font-medium">{$i18n.t('Continue')}</div>
+</div>
+</div>
+</div>
 {/if}
+
+<style>
+.part {
+display: inline-block;
+opacity: 0;
+transform: translateY(8px);
+filter: blur(4px);
+animation: rocket-part-in 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--d) forwards;
+}
+.rocket-phrase {
+	font-size: clamp(1.5rem, 2.6vw, 3.25rem);
+}
+.rocket-phrase .part + .part {
+margin-left: 0.05em;
+}
+@keyframes rocket-part-in {
+to {
+opacity: 1;
+transform: none;
+filter: none;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+.part {
+animation: none;
+opacity: 1;
+transform: none;
+filter: none;
+}
+}
+</style>

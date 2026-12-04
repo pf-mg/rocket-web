@@ -8,7 +8,7 @@ license = { file = "LICENSE" }
 dependencies = [
     "fastapi==0.165.1",
     "uvicorn[standard]==0.55.0",
-    "pydantic==2.10.6",
+    "pydantic==2.14.4",
     "python-multipart==0.0.34",
 
     "python-socketio==5.19.0",
@@ -54,10 +54,10 @@ dependencies = [
     "langchain-text-splitters==1.2.0",
 
     "fake-useragent==2.1.0",
-    "pymilvus==2.5.0",
-    "qdrant-client~=1.12.0",
+    "pymilvus==3.0.4",
+    "qdrant-client==1.20.0",
     "opensearch-py==2.8.0",
-    "playwright==1.49.1",
+    "playwright==1.65.3",
     "elasticsearch==8.17.1",
 
     "transformers",
@@ -91,7 +91,7 @@ dependencies = [
     "rapidocr-onnxruntime==1.4.4",
     "rank-bm25==0.2.2",
 
-    "onnxruntime==1.20.1",
+    "onnxruntime==1.32.0",
 
     "faster-whisper==1.1.1",
 
@@ -105,6 +105,7 @@ dependencies = [
 
     "extract_msg",
     "pydub",
+    "audioop-lts==0.2.2",
     "duckduckgo-search~=8.0.0",
 
     "google-api-python-client",
@@ -118,7 +119,7 @@ dependencies = [
     "googleapis-common-protos==1.63.2",
     "google-cloud-storage==2.19.0",
 
-    "azure-identity==1.20.0",
+    "azure-identity==1.21.0",
     "azure-storage-blob==12.24.1",
 
     "ldap3==2.9.1",
@@ -133,7 +134,7 @@ dependencies = [
 
 ]
 readme = "README.md"
-requires-python = ">= 3.11, < 3.13.0a1"
+requires-python = ">= 3.14, < 3.15"
 dynamic = ["version"]
 classifiers = [
     "Development Status :: 4 - Beta",

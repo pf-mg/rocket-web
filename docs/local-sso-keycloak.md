@@ -8,7 +8,7 @@ Enquanto o provedor OIDC real da instituição não está disponível, o Rocket 
 
 1. Copie `.env.example` para `.env` e troque as senhas e segredos (ou use o `.env` já gerado). O `.env` está no `.gitignore`. Os valores padrão do modelo já são os de desenvolvimento, com `COMPOSE_PROFILES=keycloak`.
 2. `docker compose up -d --build`
-3. Rocket Web: http://localhost:17100 (`ROCKET_WEB_PORT`). Console do Keycloak: http://localhost:17101 (`KEYCLOAK_PORT`), realm `master`, usuário e senha `KEYCLOAK_ADMIN_*` do `.env`.
+3. Rocket Web: http://localhost:17100 (`ROCKET_WEB_PORT`). Console do Keycloak: http://localhost:17103 (`KEYCLOAK_PORT`), realm `master`, usuário e senha `KEYCLOAK_ADMIN_*` do `.env`.
 
 Para trocar uma porta, mude a variável no `.env` e rode `docker compose up -d` de novo. As URLs de retorno do Keycloak usam `${ROCKET_WEB_PORT}`, mas o realm só é importado na primeira subida: depois de trocar `ROCKET_WEB_PORT`, rode `docker compose down` e `docker volume rm rocket-web_keycloak-data` para reimportar.
 

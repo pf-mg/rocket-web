@@ -129,7 +129,7 @@
 
 	let onboarding = false;
 	let orgSlides = [];
-	let introDone = true;
+	let intro = false;
 	let languages = [];
 
 	async function setLogoImage() {
@@ -165,16 +165,14 @@
 		loaded = true;
 		setLogoImage();
 		getLanguages().then((l) => (languages = l));
-		getOrgSlides().then((s) => {
-			introDone = s.length === 0;
-			orgSlides = s;
-		});
+		getOrgSlides().then((s) => (orgSlides = s));
 
 		if (($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false) {
 			await signInHandler();
-		} else {
-			onboarding = $config?.onboarding ?? false;
-		}
+} else if ($user === undefined && !window.location.hash.includes('token=')) {
+// Rocket: intro (phrase + continue) before the sign-in panel.
+intro = true;
+}
 	});
 </script>
 
@@ -184,23 +182,17 @@
 	</title>
 </svelte:head>
 
-<OnBoarding
-	bind:show={onboarding}
-	getStartedHandler={() => {
-		onboarding = false;
-		mode = $config?.features.enable_ldap ? 'ldap' : 'signup';
-	}}
-/>
+<OnBoarding show={intro} hasSlides={orgSlides.length > 0} on:continue={() => (intro = false)} />
 
 <div class="w-full h-screen max-h-[100dvh] text-white relative">
 	<div class="w-full h-full absolute top-0 left-0 bg-white dark:bg-black"></div>
 {#if orgSlides.length}
 <!-- Rocket: organization slides play once, then the dark sign-in screen fades in
      over the last image, which stays faintly visible in the background. -->
-		<SlideShow imageUrls={orgSlides} once duration={1000} on:done={() => (introDone = true)} />
+<SlideShow imageUrls={orgSlides} once duration={1000} />
 <div
 class="w-full h-full absolute top-0 left-0 bg-black transition-opacity duration-700"
-style="opacity: {introDone ? 0.86 : 0};"
+style="opacity: {intro ? 0.25 : 0.86};"
 ></div>
 {/if}
 
@@ -223,8 +215,8 @@ style="opacity: {introDone ? 0.86 : 0};"
 
 <!-- Rocket: language selector on the sign-in screen (saved only when changed). -->
 <div
-class="fixed top-0 right-0 m-6 z-[60] transition-opacity duration-700"
-style="opacity: {introDone ? 1 : 0};"
+class="fixed top-0 right-0 m-6 z-[70]"
+style="opacity: 1;"
 >
 <label class="sr-only" for="rocket-login-lang">{$i18n.t('Language')}</label>
 <select
@@ -245,7 +237,7 @@ class="text-xs rounded-lg px-2 py-1.5 outline-hidden {orgSlides.length
 class="fixed bg-transparent min-h-screen w-full flex justify-center font-primary z-50 text-black dark:text-white transition-opacity duration-700 {orgSlides.length
 ? 'dark text-white'
 : ''}"
-style="opacity: {introDone ? 1 : 0}; pointer-events: {introDone ? 'auto' : 'none'};"
+style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 >
 <div class="w-full sm:max-w-md px-10 min-h-screen flex flex-col text-center">
 				{#if ($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false}
