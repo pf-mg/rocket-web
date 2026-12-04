@@ -18,6 +18,7 @@
 	import WebCredit from '$lib/components/common/WebCredit.svelte';
 	import SlideShow from '$lib/components/common/SlideShow.svelte';
 	import { getOrgSlides } from '$lib/apis/rocket';
+	import { getLanguages, changeLanguage } from '$lib/i18n';
 
 	const i18n = getContext('i18n');
 
@@ -129,6 +130,7 @@
 	let onboarding = false;
 	let orgSlides = [];
 	let introDone = true;
+	let languages = [];
 
 	async function setLogoImage() {
 		await tick();
@@ -162,6 +164,7 @@
 
 		loaded = true;
 		setLogoImage();
+		getLanguages().then((l) => (languages = l));
 		getOrgSlides().then((s) => {
 			introDone = s.length === 0;
 			orgSlides = s;
@@ -194,7 +197,7 @@
 {#if orgSlides.length}
 <!-- Rocket: organization slides play once, then the dark sign-in screen fades in
      over the last image, which stays faintly visible in the background. -->
-<SlideShow imageUrls={orgSlides} once duration={1400} on:done={() => (introDone = true)} />
+		<SlideShow imageUrls={orgSlides} once duration={1000} on:done={() => (introDone = true)} />
 <div
 class="w-full h-full absolute top-0 left-0 bg-black transition-opacity duration-700"
 style="opacity: {introDone ? 0.86 : 0};"
@@ -217,6 +220,26 @@ style="opacity: {introDone ? 0.86 : 0};"
 				</div>
 			</div>
 		</div>
+
+<!-- Rocket: language selector on the sign-in screen (saved only when changed). -->
+<div
+class="fixed top-0 right-0 m-6 z-[60] transition-opacity duration-700"
+style="opacity: {introDone ? 1 : 0};"
+>
+<label class="sr-only" for="rocket-login-lang">{$i18n.t('Language')}</label>
+<select
+id="rocket-login-lang"
+class="text-xs rounded-lg px-2 py-1.5 outline-hidden {orgSlides.length
+? 'bg-white/10 text-gray-100'
+: 'bg-gray-700/5 dark:bg-gray-100/10 text-gray-800 dark:text-gray-200'}"
+				value={$i18n.language}
+				on:change={(e) => changeLanguage(e.currentTarget.value, true)}
+>
+{#each languages as language}
+<option class="text-black" value={language['code']}>{language['title']}</option>
+{/each}
+</select>
+</div>
 
 <div
 class="fixed bg-transparent min-h-screen w-full flex justify-center font-primary z-50 text-black dark:text-white transition-opacity duration-700 {orgSlides.length

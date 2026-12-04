@@ -53,7 +53,9 @@ export const initI18n = (defaultLocale?: string | undefined) => {
 			debug: false,
 			detection: {
 				order: detectionOrder,
-				caches: ['localStorage'],
+				// Rocket: never cache the detected/default language; only an explicit
+				// choice (changeLanguage(lang, true)) is saved.
+				caches: [],
 				lookupQuerystring: 'lang',
 				lookupLocalStorage: 'locale'
 			},
@@ -78,9 +80,12 @@ export const getLanguages = async () => {
 	const languages = (await import(`./locales/languages.json`)).default;
 	return languages;
 };
-export const changeLanguage = (lang: string) => {
+export const changeLanguage = (lang: string, persist = false) => {
 	document.documentElement.setAttribute('lang', lang);
 	i18next.changeLanguage(lang);
+	if (persist) {
+		localStorage.locale = lang;
+	}
 };
 
 export default i18n;

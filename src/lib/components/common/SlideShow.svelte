@@ -58,7 +58,7 @@ onDestroy(stop);
 <div
 aria-hidden="true"
 class="image"
-style="opacity: {selectedImageIdx === idx ? 1 : 0}; {bg(imageUrl, idx, loaded)}"
+		style="opacity: {selectedImageIdx === idx ? 1 : 0}; transform: scale({selectedImageIdx === idx ? 1 : 1.06}); {bg(imageUrl, idx, loaded)}"
 ></div>
 {/each}
 
@@ -71,7 +71,10 @@ width: 100%;
 height: 100%;
 background-size: cover;
 background-position: center;
-transition: opacity 0.5s ease-in-out;
+		transition:
+			opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1),
+			transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+		will-change: opacity, transform;
 opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {

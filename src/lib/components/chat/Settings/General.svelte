@@ -265,7 +265,7 @@
 						bind:value={lang}
 						placeholder="Select a language"
 						on:change={(e) => {
-							changeLanguage(lang);
+						changeLanguage(lang, true);
 						}}
 					>
 						{#each languages as language}
