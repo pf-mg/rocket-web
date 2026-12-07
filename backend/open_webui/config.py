@@ -781,11 +781,13 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 # DIRECT CONNECTIONS
 ####################################
 
-ENABLE_DIRECT_CONNECTIONS = PersistentConfig(
-    "ENABLE_DIRECT_CONNECTIONS",
-    "direct.enable",
-    os.environ.get("ENABLE_DIRECT_CONNECTIONS", "True").lower() == "true",
-)
+# As conexoes diretas (o navegador faz as chamadas ao modelo) foram removidas do
+# Rocket Web: a variavel de ambiente e o valor persistido sao lidos e descartados.
+ENABLE_DIRECT_CONNECTIONS = False
+if os.environ.get("ENABLE_DIRECT_CONNECTIONS", "false").lower() == "true":
+    logging.getLogger(__name__).warning(
+        "ENABLE_DIRECT_CONNECTIONS ignorado: as conexoes diretas foram removidas do Rocket Web"
+    )
 
 ####################################
 # OLLAMA (removido)

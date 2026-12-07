@@ -46,11 +46,12 @@ class DirectConnectionsConfigForm(BaseModel):
     ENABLE_DIRECT_CONNECTIONS: bool
 
 
+# As conexoes diretas foram removidas do Rocket Web. Os endpoints continuam so para
+# que a tela atual de administracao funcione ate a tarefa 7.1: o valor enviado e
+# aceito e descartado, e a resposta sempre traz o recurso desligado.
 @router.get("/direct_connections", response_model=DirectConnectionsConfigForm)
 async def get_direct_connections_config(request: Request, user=Depends(get_admin_user)):
-    return {
-        "ENABLE_DIRECT_CONNECTIONS": request.app.state.config.ENABLE_DIRECT_CONNECTIONS,
-    }
+    return {"ENABLE_DIRECT_CONNECTIONS": False}
 
 
 @router.post("/direct_connections", response_model=DirectConnectionsConfigForm)
@@ -59,12 +60,7 @@ async def set_direct_connections_config(
     form_data: DirectConnectionsConfigForm,
     user=Depends(get_admin_user),
 ):
-    request.app.state.config.ENABLE_DIRECT_CONNECTIONS = (
-        form_data.ENABLE_DIRECT_CONNECTIONS
-    )
-    return {
-        "ENABLE_DIRECT_CONNECTIONS": request.app.state.config.ENABLE_DIRECT_CONNECTIONS,
-    }
+    return {"ENABLE_DIRECT_CONNECTIONS": False}
 
 
 ############################

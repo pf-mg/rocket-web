@@ -492,12 +492,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
 
     # Initialize events to store additional event to be sent to the client
     # Initialize contexts and citation
-    if getattr(request.state, "direct", False) and hasattr(request.state, "model"):
-        models = {
-            request.state.model["id"]: request.state.model,
-        }
-    else:
-        models = request.app.state.MODELS
+    models = request.app.state.MODELS
 
     task_model_id = get_task_model_id(
         form_data["model"],
