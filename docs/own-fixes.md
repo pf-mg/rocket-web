@@ -123,7 +123,7 @@ Execução no código atual (branch `main`), antes de qualquer correção da spe
 | `test_model_chain_property.py::test_disabled_backend_index_is_refused` | 1.9 | índice 1 desligado via `models`: status 200 | 10.4 |
 | `test_api_key_header_property.py::test_x_api_key_equivalent_to_authorization` | GHSA-57q6 | `/api/v1/memories/`, chave `sk-0`: `Authorization` dá 401 e `x-api-key` dá 403 | 11.1 |
 | `test_message_cycle_property.py::test_cyclic_history_terminates_without_repeated_ids` | GHSA-jqhh | `get_message_list` não terminou em 3 s | 12.1 |
-| `test_advisories_backend.py::test_ghsa_7rw5_login_time_independent_of_account_existence` | GHSA-7rw5 | mediana 341,1 ms (conta existente) contra 9,8 ms (inexistente), 97 % de diferença | 11.2 |
+| `test_advisories_backend.py::test_ghsa_7rw5_login_time_independent_of_account_existence` | GHSA-7rw5 | mediana 341,1 ms (conta existente) contra 9,8 ms (inexistente), 97 % de diferença | 11.2 (corrigido) |
 | `test_advisories_backend.py::test_ghsa_h3ww_simultaneous_first_logins_create_one_admin` | GHSA-h3ww | 20 logins simultâneos geraram 20 admins | 11.3 |
 | `test_advisories_backend.py::test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored` | GHSA-74h3 | eventos emitidos para `foreign-sid-of-user-b` | 12.4 |
 | `test_advisories_backend.py::test_ghsa_m8f9_audio_extension_comes_from_fixed_list` | GHSA-m8f9 | arquivo gravado como `<uuid>.html` | 12.3 |

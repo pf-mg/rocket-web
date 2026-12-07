@@ -197,6 +197,9 @@ async def signin(request: Request, response: Response, form_data: SigninForm):
 
             user = Auths.authenticate_user(admin_email.lower(), admin_password)
     else:
+        if not request.app.state.config.ENABLE_LOGIN_FORM:
+            # No lookup, no hashing: same fast answer for any account (GHSA-7rw5).
+            raise HTTPException(status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.ACTION_PROHIBITED)
         user = Auths.authenticate_user(form_data.email.lower(), form_data.password)
 
     if user:

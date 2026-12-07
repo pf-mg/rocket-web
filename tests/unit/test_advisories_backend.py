@@ -36,10 +36,26 @@ def _unauthenticated_client(webui_app):
 
 
 # ---------------------------------------------------------------- GHSA-7rw5
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.10 (GHSA-7rw5): signin returns early when the account does not exist; fixed by task 11.2",
-)
+def test_ghsa_7rw5_login_form_disabled_answers_403_for_any_account(webui_app, client):
+    """GHSA-7rw5-9f7q-xj36: with ENABLE_LOGIN_FORM=false signin is 403 at once, for known and unknown accounts."""
+    from fixtures.webui_app import create_user
+
+    cfg = webui_app.app.state.config
+    saved = cfg.ENABLE_LOGIN_FORM
+    cfg.ENABLE_LOGIN_FORM = False
+    try:
+        existing = create_user("nologin")
+        for email in (existing.email, f"nobody-{uuid.uuid4().hex[:6]}@example.test"):
+            t0 = time.perf_counter()
+            r = client.post(
+                "/api/v1/auths/signin", json={"email": email, "password": "x"}
+            )
+            assert r.status_code == 403, r.text
+            assert time.perf_counter() - t0 < 0.15  # no bcrypt round
+    finally:
+        cfg.ENABLE_LOGIN_FORM = saved
+
+
 def test_ghsa_7rw5_login_time_independent_of_account_existence(webui_app, client):
     """GHSA-7rw5-9f7q-xj36: login timing reveals whether an account exists.
 

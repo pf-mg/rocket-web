@@ -7,7 +7,7 @@ from open_webui.models.users import UserModel, Users
 from open_webui.env import SRC_LOG_LEVELS
 from pydantic import BaseModel
 from sqlalchemy import Boolean, Column, String, Text
-from open_webui.utils.auth import verify_password
+from open_webui.utils.auth import DUMMY_PASSWORD_HASH, verify_password
 
 log = logging.getLogger(__name__)
 log.setLevel(SRC_LOG_LEVELS["MODELS"])
@@ -126,15 +126,15 @@ class AuthsTable:
         log.info(f"authenticate_user: {email}")
         try:
             with get_db() as db:
-                auth = db.query(Auth).filter_by(email=email, active=True).first()
-                if auth:
+                auth = db.query(Auth).filter_by(email=email).first()
+                # GHSA-7rw5: exactly one bcrypt comparison per attempt, whether or not
+                # the account exists or is active, so timing does not reveal it.
+                if auth and auth.active:
                     if verify_password(password, auth.password):
-                        user = Users.get_user_by_id(auth.id)
-                        return user
-                    else:
-                        return None
-                else:
+                        return Users.get_user_by_id(auth.id)
                     return None
+                verify_password(password, DUMMY_PASSWORD_HASH)
+                return None
         except Exception:
             return None
 

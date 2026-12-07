@@ -115,6 +115,11 @@ def get_password_hash(password):
     return pwd_context.hash(password)
 
 
+# Hash of a random secret, computed once with the same bcrypt cost as real hashes.
+# Compared against when an account does not exist (GHSA-7rw5).
+DUMMY_PASSWORD_HASH = pwd_context.hash(uuid.uuid4().hex)
+
+
 def create_token(data: dict, expires_delta: Union[timedelta, None] = None) -> str:
     payload = data.copy()
 
