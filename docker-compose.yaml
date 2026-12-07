@@ -114,7 +114,9 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-}
       KC_HTTP_ENABLED: "true"
       # URL que o navegador usa; o Rocket Web alcanca o Keycloak por keycloak:8080.
-      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-17103}
+      # Para outro servidor usar este Keycloak, defina KEYCLOAK_PUBLIC_URL com o IP
+      # da maquina na rede (e KEYCLOAK_BIND=0.0.0.0).
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:${KEYCLOAK_PORT:-17103}}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Lidos pelo arquivo de realm importado (${NOME}).
       ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
@@ -128,7 +130,7 @@ services:
       - ./local/keycloak/rocket-realm.json:/opt/keycloak/data/import/rocket-realm.json:ro
       - keycloak-data:/opt/keycloak/data
     ports:
-      - "127.0.0.1:${KEYCLOAK_PORT:-17103}:8080"
+      - "${KEYCLOAK_BIND:-127.0.0.1}:${KEYCLOAK_PORT:-17103}:8080"
 
   proxy:
     image: caddy:2.8

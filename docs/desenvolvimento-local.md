@@ -29,3 +29,14 @@ Só quando for publicar ou validar o pacote final: acrescente `app` em `COMPOSE_
 ## Produção
 
 `COMPOSE_PROFILES=app,https`, sem `keycloak`.
+
+## Usar o Keycloak local a partir de outro servidor
+
+Para um piloto em outro servidor autenticar no Keycloak desta máquina:
+
+1. No `.env` local: `KEYCLOAK_BIND=0.0.0.0` e `KEYCLOAK_PUBLIC_URL=http://<ip-desta-maquina>:<KEYCLOAK_PORT>`. Depois rode `docker compose up -d keycloak`.
+2. Libere a porta `KEYCLOAK_PORT` no firewall só para a faixa de rede necessária. O navegador de cada usuário é redirecionado ao Keycloak, então quem for logar também precisa alcançar esta máquina.
+3. No client `rocket-web` do realm, acrescente `http://<servidor>:<porta>/oauth/oidc/callback` em *Valid redirect URIs* e a origem em *Web origins*.
+4. No `.env` do servidor: `OPENID_PROVIDER_URL=http://<ip-desta-maquina>:<KEYCLOAK_PORT>/realms/rocket/.well-known/openid-configuration` e `OPENID_REDIRECT_URI` com o endereço do servidor.
+
+Se o IP desta máquina mudar, atualize `KEYCLOAK_PUBLIC_URL` aqui e `OPENID_PROVIDER_URL` no servidor.
