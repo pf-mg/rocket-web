@@ -334,7 +334,7 @@ def test_completion_allowed_iff_every_link_accessible(
 def test_model_chain_accessible_function(webui_app, user_a, user_b, factories):
     """Adapter check against ``rocket_acl.model_chain_accessible`` (task 10.1)."""
     from open_webui.models.users import Users
-    from open_webui.utils import rocket_acl  # ImportError until task 10.1
+    from open_webui.utils import rocket_acl
 
     b = Users.get_user_by_id(user_b.id)
 
@@ -348,11 +348,6 @@ def test_model_chain_accessible_function(webui_app, user_a, user_b, factories):
         )
 
     run()
-
-
-test_model_chain_accessible_function = pytest.mark.xfail(
-    strict=True, reason="bug 1.9: rocket_acl added by task 10.1"
-)(test_model_chain_accessible_function)
 
 
 # ---- backend index ---------------------------------------------------------
