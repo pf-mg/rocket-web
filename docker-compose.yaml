@@ -9,7 +9,7 @@
 # Desenvolvimento: COMPOSE_PROFILES=keycloak  e  scripts/dev.ps1 (recarregamento
 #                  automatico na porta ROCKET_WEB_PORT). Ver docs/desenvolvimento-local.md.
 services:
-  rocket-web:
+  app:
     profiles: ["app"]
     build:
       context: .
@@ -137,7 +137,7 @@ services:
     profiles: ["https"]
     restart: unless-stopped
     depends_on:
-      - rocket-web
+      - app
     environment:
       ROCKET_WEB_DOMAIN: ${ROCKET_WEB_DOMAIN:-localhost}
       ROCKET_WEB_TLS: ${ROCKET_WEB_TLS:-internal}

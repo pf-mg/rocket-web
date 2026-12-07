@@ -39,7 +39,7 @@ Pode-se deixar `ENABLE_IP_ALLOWLIST=false` e restringir no proxy. Exemplo Caddy:
 @blocked not remote_ip 192.0.2.0/24 198.51.100.0/24
 handle @callback {
     respond @blocked 403
-    reverse_proxy rocket-web:8080
+    reverse_proxy app:8080
 }
 ```
 

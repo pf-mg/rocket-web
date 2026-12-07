@@ -6,7 +6,7 @@ O Rocket Web mostra a identidade do Rocket por padrão. O administrador de cada 
 
 1. Crie a pasta definida em `ROCKET_ORG_BRANDING_DIR` (padrão `./org-branding`, na raiz do projeto) e, dentro dela, a pasta `slides/`.
 2. Coloque as fotos em `slides/`. Aceita JPEG, PNG e WebP, até 10 arquivos de até 25 MB cada. A ordem é a alfabética do nome do arquivo (use `01-...`, `02-...`).
-3. Reinicie o Rocket Web: `docker compose up -d --force-recreate rocket-web`.
+3. Reinicie o Rocket Web: `docker compose up -d --force-recreate app`.
 
 As fotos aparecem atrás do painel de login e na tela de boas-vindas. Sem fotos, vale o gradiente do Rocket.
 

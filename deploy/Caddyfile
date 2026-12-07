@@ -4,5 +4,5 @@
 {$ROCKET_WEB_DOMAIN} {
 	tls {$ROCKET_WEB_TLS}
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
-	reverse_proxy rocket-web:8080
+	reverse_proxy app:8080
 }

@@ -34,7 +34,7 @@ $pgDb        = Get-Env 'POSTGRES_DB' 'rocket'
 $pgPass      = Get-Env 'POSTGRES_PASSWORD' ''
 $origin      = "http://localhost:$webPort"
 
-# 2) Same fixed settings as the rocket-web service in docker-compose.yaml, plus host addresses
+# 2) Same fixed settings as the app service in docker-compose.yaml, plus host addresses
 $overrides = @{
     WEBUI_NAME = 'Rocket'; WEBUI_URL = $origin; CORS_ALLOW_ORIGIN = $origin
     ENABLE_SIGNUP = 'false'; ENABLE_LOGIN_FORM = 'false'; ENABLE_OAUTH_SIGNUP = 'true'; ENABLE_API_KEY = 'true'
