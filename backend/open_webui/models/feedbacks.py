@@ -89,7 +89,8 @@ class FeedbackForm(BaseModel):
     data: Optional[RatingData] = None
     meta: Optional[dict] = None
     snapshot: Optional[SnapshotData] = None
-    model_config = ConfigDict(extra="allow")
+    # Unknown fields (id, user_id, ...) are dropped (rocket-web-hardening 10.5).
+    model_config = ConfigDict(extra="ignore")
 
 
 class FeedbackTable:
@@ -100,10 +101,10 @@ class FeedbackTable:
             id = str(uuid.uuid4())
             feedback = FeedbackModel(
                 **{
+                    **form_data.model_dump(),
                     "id": id,
                     "user_id": user_id,
                     "version": 0,
-                    **form_data.model_dump(),
                     "created_at": int(time.time()),
                     "updated_at": int(time.time()),
                 }

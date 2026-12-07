@@ -320,8 +320,8 @@ def _describe(ep, response, w, before, after) -> str:
 # Known-vulnerable areas (bug 1.8). Remove the entry when task 10 fixes it.
 # --------------------------------------------------------------------------
 
-XFAIL_STATE: set[str] = {"memories"}
-XFAIL_STATUS: set[str] = {"memories"}
+XFAIL_STATE: set[str] = set()
+XFAIL_STATUS: set[str] = set()
 
 
 def _area_param(area: str, xfail_set: set[str]):
@@ -417,7 +417,7 @@ def _create_cases(w) -> list[tuple[str, str, dict]]:
 
 
 CREATE_AREAS = ["feedbacks", "folders", "knowledge", "models", "memories"]
-XFAIL_CREATE: set[str] = {"feedbacks"}
+XFAIL_CREATE: set[str] = set()
 
 
 @pytest.mark.parametrize("area", [_area_param(a, XFAIL_CREATE) for a in CREATE_AREAS])

@@ -55,7 +55,7 @@ class FolderModel(BaseModel):
 
 class FolderForm(BaseModel):
     name: str
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="ignore")
 
 
 class FolderTable:

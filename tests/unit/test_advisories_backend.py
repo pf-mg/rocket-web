@@ -439,10 +439,6 @@ def test_ghsa_65pg_rag_status_requires_authentication(webui_app):
     assert r.status_code in (401, 403), f"{r.status_code}: {r.text[:200]}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.10 (GHSA-m69w): GET /memories/ef computes embeddings without authentication; fixed by task 10.5",
-)
 def test_ghsa_m69w_memory_embeddings_require_authentication(webui_app):
     """GHSA-m69w-p7m4-585j: unauthenticated memory embedding endpoint (cost and DoS)."""
     r = _unauthenticated_client(webui_app).get("/api/v1/memories/ef")
@@ -718,3 +714,15 @@ def test_ghsa_wch8_image_url_with_foreign_file_id_is_dropped(user_a, user_b, fac
     assert urls == [f"/api/v1/files/{own.id}/content", "data:image/png;base64,AAAA"]
     assert cleaned[1] == {"role": "user", "content": "plain"}
     assert messages[0]["content"][1]["image_url"]["url"].endswith(f"{secret.id}/content")
+
+
+def test_ghsa_hr43_folder_form_ignores_extra_fields(webui_app):
+    """GHSA-hr43-rjmr-7wmm: mass assignment via ``extra="allow"`` on FolderForm."""
+    from open_webui.models.feedbacks import FeedbackForm
+    from open_webui.models.folders import FolderForm
+
+    form = FolderForm(name="x", user_id="victim", id="forged", parent_id="p")
+    assert form.model_dump() == {"name": "x"}
+    fb = FeedbackForm(type="rating", user_id="victim", id="forged")
+    dumped = fb.model_dump()
+    assert "user_id" not in dumped and "id" not in dumped

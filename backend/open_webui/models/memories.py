@@ -71,10 +71,14 @@ class MemoriesTable:
     ) -> Optional[MemoryModel]:
         with get_db() as db:
             try:
-                db.query(Memory).filter_by(id=id, user_id=user_id).update(
-                    {"content": content, "updated_at": int(time.time())}
+                updated = (
+                    db.query(Memory)
+                    .filter_by(id=id, user_id=user_id)
+                    .update({"content": content, "updated_at": int(time.time())})
                 )
                 db.commit()
+                if not updated:
+                    return None
                 return self.get_memory_by_id(id)
             except Exception:
                 return None
@@ -127,10 +131,10 @@ class MemoriesTable:
     def delete_memory_by_id_and_user_id(self, id: str, user_id: str) -> bool:
         with get_db() as db:
             try:
-                db.query(Memory).filter_by(id=id, user_id=user_id).delete()
+                deleted = db.query(Memory).filter_by(id=id, user_id=user_id).delete()
                 db.commit()
 
-                return True
+                return deleted > 0
             except Exception:
                 return False
 
