@@ -63,7 +63,6 @@ from open_webui.utils.misc import (
     add_or_update_user_message,
     get_last_user_message,
     get_last_assistant_message,
-    prepend_to_first_user_message_content,
     convert_logit_bias_input_to_json,
 )
 
@@ -437,43 +436,34 @@ async def chat_completion_files_handler(
 
 def apply_params_to_form_data(form_data, model):
     params = form_data.pop("params", {})
-    if model.get("ollama"):
-        form_data["options"] = params
+    if "seed" in params and params["seed"] is not None:
+        form_data["seed"] = params["seed"]
 
-        if "format" in params:
-            form_data["format"] = params["format"]
+    if "stop" in params and params["stop"] is not None:
+        form_data["stop"] = params["stop"]
 
-        if "keep_alive" in params:
-            form_data["keep_alive"] = params["keep_alive"]
-    else:
-        if "seed" in params and params["seed"] is not None:
-            form_data["seed"] = params["seed"]
+    if "temperature" in params and params["temperature"] is not None:
+        form_data["temperature"] = params["temperature"]
 
-        if "stop" in params and params["stop"] is not None:
-            form_data["stop"] = params["stop"]
+    if "max_tokens" in params and params["max_tokens"] is not None:
+        form_data["max_tokens"] = params["max_tokens"]
 
-        if "temperature" in params and params["temperature"] is not None:
-            form_data["temperature"] = params["temperature"]
+    if "top_p" in params and params["top_p"] is not None:
+        form_data["top_p"] = params["top_p"]
 
-        if "max_tokens" in params and params["max_tokens"] is not None:
-            form_data["max_tokens"] = params["max_tokens"]
+    if "frequency_penalty" in params and params["frequency_penalty"] is not None:
+        form_data["frequency_penalty"] = params["frequency_penalty"]
 
-        if "top_p" in params and params["top_p"] is not None:
-            form_data["top_p"] = params["top_p"]
+    if "reasoning_effort" in params and params["reasoning_effort"] is not None:
+        form_data["reasoning_effort"] = params["reasoning_effort"]
 
-        if "frequency_penalty" in params and params["frequency_penalty"] is not None:
-            form_data["frequency_penalty"] = params["frequency_penalty"]
-
-        if "reasoning_effort" in params and params["reasoning_effort"] is not None:
-            form_data["reasoning_effort"] = params["reasoning_effort"]
-
-        if "logit_bias" in params and params["logit_bias"] is not None:
-            try:
-                form_data["logit_bias"] = json.loads(
-                    convert_logit_bias_input_to_json(params["logit_bias"])
-                )
-            except Exception as e:
-                print(f"Error parsing logit_bias: {e}")
+    if "logit_bias" in params and params["logit_bias"] is not None:
+        try:
+            form_data["logit_bias"] = json.loads(
+                convert_logit_bias_input_to_json(params["logit_bias"])
+            )
+        except Exception as e:
+            print(f"Error parsing logit_bias: {e}")
 
     return form_data
 
@@ -630,22 +620,10 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                 f"With a 0 relevancy threshold for RAG, the context cannot be empty"
             )
 
-        # Workaround for Ollama 2.0+ system prompt issue
-        # TODO: replace with add_or_update_system_message
-        if model.get("owned_by") == "ollama":
-            form_data["messages"] = prepend_to_first_user_message_content(
-                rag_template(
-                    request.app.state.config.RAG_TEMPLATE, context_string, prompt
-                ),
-                form_data["messages"],
-            )
-        else:
-            form_data["messages"] = add_or_update_system_message(
-                rag_template(
-                    request.app.state.config.RAG_TEMPLATE, context_string, prompt
-                ),
-                form_data["messages"],
-            )
+        form_data["messages"] = add_or_update_system_message(
+            rag_template(request.app.state.config.RAG_TEMPLATE, context_string, prompt),
+            form_data["messages"],
+        )
 
     # If there are citations, add them to the data_items
     sources = [source for source in sources if source.get("source", {}).get("name", "")]
