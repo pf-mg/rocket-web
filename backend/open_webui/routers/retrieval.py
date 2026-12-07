@@ -42,7 +42,7 @@ from open_webui.retrieval.loaders.youtube import YoutubeLoader
 
 # Web search engines
 from open_webui.retrieval.web.main import SearchResult
-from open_webui.retrieval.web.utils import get_web_loader
+from open_webui.retrieval.web.utils import get_web_loader, validate_url
 from open_webui.retrieval.web.brave import search_brave
 from open_webui.retrieval.web.kagi import search_kagi
 from open_webui.retrieval.web.mojeek import search_mojeek
@@ -1138,10 +1138,22 @@ def process_text(
         )
 
 
+def _require_public_url(url: str) -> None:
+    """400 genérico para URL recusada (o motivo vai para o log, sem a URL)."""
+    try:
+        validate_url(url)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="URL não permitida"
+        )
+
+
 @router.post("/process/youtube")
 def process_youtube_video(
     request: Request, form_data: ProcessUrlForm, user=Depends(get_verified_user)
 ):
+    # Own_Fix GHSA-4v7r, GHSA-c6xv: destino validado antes de qualquer conexão.
+    _require_public_url(form_data.url)
     try:
         collection_name = form_data.collection_name
         if not collection_name:
@@ -1186,6 +1198,8 @@ def process_youtube_video(
 def process_web(
     request: Request, form_data: ProcessUrlForm, user=Depends(get_verified_user)
 ):
+    # Own_Fix GHSA-4v7r, GHSA-c6xv: destino validado antes de qualquer conexão.
+    _require_public_url(form_data.url)
     try:
         collection_name = form_data.collection_name
         if not collection_name:

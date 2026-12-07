@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 import socket
 import ssl
 import urllib.parse
@@ -37,8 +38,12 @@ from open_webui.config import (
     TAVILY_EXTRACT_DEPTH,
 )
 from open_webui.env import SRC_LOG_LEVELS
-from open_webui.utils.rocket_security import ALLOWED_URL_SCHEMES, validate_public_url
-from open_webui.utils.rocket_safe_fetch import validate_destination
+from open_webui.utils.rocket_security import ALLOWED_URL_SCHEMES
+from open_webui.utils.rocket_safe_fetch import (
+    UnsafeURLError,
+    safe_get,
+    validate_destination,
+)
 
 log = logging.getLogger(__name__)
 log.setLevel(SRC_LOG_LEVELS["RAG"])
@@ -54,12 +59,13 @@ def validate_url(url: Union[str, Sequence[str]]):
             # Own_Fix GHSA-4v7r-f4w8-8972, GHSA-8w7q-q5jp-jvgx, GHSA-34r3-9m95-vq73:
             # todo endereço resolvido precisa ser público (loopback, link-local,
             # CGNAT, NAT64, IPv4 mapeado e metadados de nuvem são recusados).
-            # Limite conhecido: o loader resolve o nome de novo (DNS rebinding) e
-            # segue redirecionamentos; ver controles compensatórios em
-            # web/docs/own-fixes.md.
+            # O download em si usa safe_get (IP fixado, redirecionamentos
+            # revalidados); o Playwright valida cada requisição do navegador.
             try:
                 validate_destination(url, resolver=lambda h: _resolve_all(h))
-            except ValueError:
+            except ValueError as e:
+                # Motivo no log, sem a URL completa.
+                log.warning("URL recusada: %s", e)
                 raise ValueError(ERROR_MESSAGES.INVALID_URL)
         return True
     elif isinstance(url, Sequence):
@@ -149,8 +155,15 @@ class URLProcessingMixin:
         """Verify SSL certificate for a URL."""
         return verify_ssl_cert(url)
 
+    def _check_destination(self, url: str) -> None:
+        """Recusa destino interno antes de qualquer conexão (inclusive a
+        verificação do certificado). Respeita ENABLE_RAG_LOCAL_WEB_FETCH."""
+        if not ENABLE_RAG_LOCAL_WEB_FETCH:
+            validate_url(url)
+
     async def _safe_process_url(self, url: str) -> bool:
         """Perform safety checks before processing a URL."""
+        self._check_destination(url)
         if self.verify_ssl and not self._verify_ssl_cert(url):
             raise ValueError(f"SSL certificate verification failed for {url}")
         await self._wait_for_rate_limit()
@@ -158,6 +171,7 @@ class URLProcessingMixin:
 
     def _safe_process_url_sync(self, url: str) -> bool:
         """Synchronous version of safety checks."""
+        self._check_destination(url)
         if self.verify_ssl and not self._verify_ssl_cert(url):
             raise ValueError(f"SSL certificate verification failed for {url}")
         self._sync_wait_for_rate_limit()
@@ -372,6 +386,39 @@ class SafeTavilyLoader(BaseLoader, RateLimitMixin, URLProcessingMixin):
                 raise e
 
 
+def _route_allowed(url: str) -> bool:
+    """Own_Fix GHSA-c6xv-rcvw-v685: navegação e sub-recursos só para destinos
+    públicos. Esquemas locais do navegador (data:, blob:, about:) não saem da
+    máquina e passam."""
+    if ENABLE_RAG_LOCAL_WEB_FETCH:
+        return True
+    if url.split(":", 1)[0].lower() in ("data", "blob", "about"):
+        return True
+    try:
+        validate_destination(url, resolver=lambda h: _resolve_all(h))
+        return True
+    except ValueError as e:
+        log.warning("Requisição do navegador recusada: %s", e)
+        return False
+
+
+def _sync_route_guard(route, request):
+    if _route_allowed(request.url):
+        route.continue_()
+    else:
+        route.abort()
+
+
+async def _async_route_guard(route, request):
+    allowed = await asyncio.get_running_loop().run_in_executor(
+        None, _route_allowed, request.url
+    )
+    if allowed:
+        await route.continue_()
+    else:
+        await route.abort()
+
+
 class SafePlaywrightURLLoader(PlaywrightURLLoader, RateLimitMixin, URLProcessingMixin):
     """Load HTML pages safely with Playwright, supporting SSL verification, rate limiting, and remote browser connection.
 
@@ -442,6 +489,7 @@ class SafePlaywrightURLLoader(PlaywrightURLLoader, RateLimitMixin, URLProcessing
                 try:
                     self._safe_process_url_sync(url)
                     page = browser.new_page()
+                    page.route("**/*", _sync_route_guard)
                     response = page.goto(url, timeout=self.playwright_timeout)
                     if response is None:
                         raise ValueError(f"page.goto() returned None for url {url}")
@@ -473,6 +521,7 @@ class SafePlaywrightURLLoader(PlaywrightURLLoader, RateLimitMixin, URLProcessing
                 try:
                     await self._safe_process_url(url)
                     page = await browser.new_page()
+                    await page.route("**/*", _async_route_guard)
                     response = await page.goto(url, timeout=self.playwright_timeout)
                     if response is None:
                         raise ValueError(f"page.goto() returned None for url {url}")
@@ -486,6 +535,16 @@ class SafePlaywrightURLLoader(PlaywrightURLLoader, RateLimitMixin, URLProcessing
                         continue
                     raise e
             await browser.close()
+
+
+def _decode_body(resp) -> str:
+    match = re.search(r"charset=([\w-]+)", resp.headers.get("Content-Type", ""), re.I)
+    for enc in ([match.group(1)] if match else []) + ["utf-8"]:
+        try:
+            return resp.content.decode(enc)
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return resp.content.decode("utf-8", errors="replace")
 
 
 class SafeWebBaseLoader(WebBaseLoader):
@@ -502,6 +561,44 @@ class SafeWebBaseLoader(WebBaseLoader):
 
     async def _fetch(
         self, url: str, retries: int = 3, cooldown: int = 2, backoff: float = 1.5
+    ) -> str:
+        # Own_Fix GHSA-c6xv, GHSA-rh5x, GHSA-jrfp, GHSA-82r6, GHSA-h6x2: com a
+        # busca local desligada, o download vai por safe_get (IP validado e
+        # fixado, redirecionamentos revalidados, tamanho limitado).
+        if not ENABLE_RAG_LOCAL_WEB_FETCH:
+            return await self._fetch_safe(url, retries, cooldown, backoff)
+        return await self._fetch_unrestricted(url, retries, cooldown, backoff)
+
+    async def _fetch_safe(
+        self, url: str, retries: int, cooldown: int, backoff: float
+    ) -> str:
+        headers = dict(self.session.headers)
+        for i in range(retries):
+            try:
+                resp = await safe_get(
+                    url,
+                    headers=headers,
+                    verify_ssl=bool(self.session.verify),
+                    timeout=15,
+                )
+            except UnsafeURLError as e:
+                log.warning("Download recusado: %s", e)
+                raise
+            except (aiohttp.ClientConnectionError, asyncio.TimeoutError) as e:
+                if i == retries - 1:
+                    raise
+                log.warning(
+                    f"Error fetching with attempt {i + 1}/{retries}: {e}. Retrying..."
+                )
+                await asyncio.sleep(cooldown * backoff**i)
+                continue
+            if self.raise_for_status and resp.status >= 400:
+                raise ValueError(f"HTTP {resp.status}")
+            return _decode_body(resp)
+        raise ValueError("retry count exceeded")
+
+    async def _fetch_unrestricted(
+        self, url: str, retries: int, cooldown: int, backoff: float
     ) -> str:
         async with aiohttp.ClientSession(trust_env=self.trust_env) as session:
             for i in range(retries):

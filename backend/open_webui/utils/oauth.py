@@ -351,37 +351,13 @@ class OAuthManager:
                             # Own_Fix GHSA-24c9-2m8q-qhmh, GHSA-226f-f24g-524w,
                             # GHSA-3wgj-c2hg-vm6q: destino validado a cada salto,
                             # token só na URL original, tipo pelo conteúdo, sem SVG.
-                            first_url = picture_url
-
-                            async def _fetch(target):
-                                headers = (
-                                    get_kwargs.get("headers", {})
-                                    if target == first_url
-                                    else {}
-                                )
-                                async with aiohttp.ClientSession() as session:
-                                    async with session.get(
-                                        target,
-                                        headers=headers,
-                                        allow_redirects=False,
-                                        timeout=aiohttp.ClientTimeout(total=10),
-                                    ) as resp:
-                                        if 300 <= resp.status < 400:
-                                            return (
-                                                resp.status,
-                                                resp.headers.get("Location"),
-                                                None,
-                                            )
-                                        if not resp.ok:
-                                            return resp.status, None, None
-                                        body = await resp.content.read(
-                                            MAX_PICTURE_BYTES + 1
-                                        )
-                                        return resp.status, None, body
-
-                            picture = await fetch_with_validated_redirects(
-                                first_url, _fetch
+                            resp = await safe_get(
+                                picture_url,
+                                headers=get_kwargs.get("headers"),
+                                timeout=10,
+                                max_bytes=MAX_PICTURE_BYTES,
                             )
+                            picture = resp.content if resp.status < 300 else None
                             picture_url = picture_data_uri(picture) or "/user.png"
                         except Exception as e:
                             log.error(

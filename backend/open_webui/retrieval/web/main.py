@@ -5,6 +5,8 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel
 
+from open_webui.utils.rocket_safe_fetch import host_allowed
+
 
 def get_filtered_results(results, filter_list):
     if not filter_list:
@@ -14,8 +16,8 @@ def get_filtered_results(results, filter_list):
         url = result.get("url") or result.get("link", "")
         if not validators.url(url):
             continue
-        domain = urlparse(url).netloc
-        if any(domain.endswith(filtered_domain) for filtered_domain in filter_list):
+        # Own_Fix GHSA-qg3f-8x3j-ggf2: comparação por rótulos inteiros do host.
+        if host_allowed(url, filter_list):
             filtered_results.append(result)
     return filtered_results
 

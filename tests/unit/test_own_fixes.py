@@ -164,10 +164,9 @@ def test_svg_html_empty_and_oversized_are_rejected(data):
 def test_oauth_callback_uses_fixed_picture_pipeline():
     fn = _func(_tree("utils/oauth.py"), "handle_callback")
     calls = _calls(fn)
-    assert "fetch_with_validated_redirects" in calls and "picture_data_uri" in calls
+    assert "safe_get" in calls and "picture_data_uri" in calls
     assert "guess_type" not in calls  # tipo não vem mais da extensão da URL
-    src = ast.unparse(fn)
-    assert "allow_redirects=False" in src
+    assert "fetch_with_validated_redirects" not in calls
 
 
 # ---- GHSA-8jjp-r2w2-4v22: dono da tarefa ----------------------------------

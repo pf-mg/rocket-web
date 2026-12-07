@@ -295,6 +295,11 @@ async def _get_once(
             return resp.status, dict(resp.headers), b"".join(chunks), None
 
 
+def _origin(url: str):
+    p = urlparse(url)
+    return (p.scheme.lower(), (p.hostname or "").lower(), p.port)
+
+
 async def safe_get(
     url: str,
     *,
@@ -309,6 +314,7 @@ async def safe_get(
     destino (ou algum salto) é interno, ao exceder os redirecionamentos ou o
     tamanho máximo."""
     current = url
+    origin = _origin(url)
     loop = asyncio.get_running_loop()
     for _ in range(max_redirects + 1):
         # A resolução (bloqueante) roda fora do loop; o IP validado é o que
@@ -316,8 +322,11 @@ async def safe_get(
         target = await loop.run_in_executor(
             None, lambda u=current: validate_destination(u, resolver)
         )
+        # Cabeçalhos do chamador (por exemplo, um token) só vão para a origem
+        # original, nunca para o destino de um redirecionamento.
+        hop_headers = headers if _origin(current) == origin else None
         status, hdrs, body, location = await _get_once(
-            target, headers, timeout, max_bytes, bool(verify_ssl)
+            target, hop_headers, timeout, max_bytes, bool(verify_ssl)
         )
         if location is not None:
             current = urljoin(current, location)
@@ -328,4 +337,12 @@ async def safe_get(
 
 def safe_get_sync(url: str, **kwargs) -> SafeResponse:
     """Versão síncrona, para código que roda em threads sem loop de eventos."""
-    return asyncio.run(safe_get(url, **kwargs))
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(safe_get(url, **kwargs))
+    # Chamado de dentro de um loop (handler async): roda em outra thread.
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(lambda: asyncio.run(safe_get(url, **kwargs))).result()

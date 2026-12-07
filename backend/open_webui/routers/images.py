@@ -10,6 +10,7 @@ from typing import Optional
 
 import requests
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
+from open_webui.utils.rocket_safe_fetch import UnsafeURLError, safe_get_sync
 from open_webui.config import CACHE_DIR
 from open_webui.constants import ERROR_MESSAGES
 from open_webui.env import ENABLE_FORWARD_USER_INFO_HEADERS, SRC_LOG_LEVELS
@@ -415,6 +416,9 @@ class GenerateImageForm(BaseModel):
     negative_prompt: Optional[str] = None
 
 
+MAX_REMOTE_IMAGE_BYTES = 25 * 1024 * 1024
+
+
 def load_b64_image_data(b64_str):
     try:
         if "," in b64_str:
@@ -431,20 +435,25 @@ def load_b64_image_data(b64_str):
 
 
 def load_url_image_data(url, headers=None):
+    """Baixa uma imagem remota indicada pelo provedor de imagens.
+
+    Own_Fix GHSA-c6xv-rcvw-v685: o destino passa por ``safe_get`` (IP público
+    validado e fixado, redirecionamentos revalidados, tamanho limitado). O
+    parâmetro ``headers`` é ignorado de propósito: a chave de API do provedor
+    não deve ir para um endereço que veio na resposta dele.
+    """
     try:
-        if headers:
-            r = requests.get(url, headers=headers)
-        else:
-            r = requests.get(url)
-
-        r.raise_for_status()
-        if r.headers["content-type"].split("/")[0] == "image":
-            mime_type = r.headers["content-type"]
-            return r.content, mime_type
-        else:
-            log.error("Url does not point to an image.")
-            return None
-
+        r = safe_get_sync(url, max_bytes=MAX_REMOTE_IMAGE_BYTES, timeout=30)
+        if r.status >= 400:
+            raise ValueError(f"HTTP {r.status}")
+        content_type = r.headers.get("Content-Type") or r.headers.get("content-type", "")
+        if content_type.split("/")[0] == "image":
+            return r.content, content_type
+        log.error("Url does not point to an image.")
+        return None
+    except UnsafeURLError as e:
+        log.warning("Download de imagem recusado: %s", e)
+        return None
     except Exception as e:
         log.exception(f"Error saving image: {e}")
         return None
