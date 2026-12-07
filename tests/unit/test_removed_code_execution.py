@@ -98,32 +98,8 @@ def test_app_config_reports_code_features_off(client, user_a):
     assert features.get("enable_code_interpreter") is False
 
 
-def test_admin_code_execution_config_is_ignored(client, admin, user_a):
-    body = {
-        "ENABLE_CODE_EXECUTION": True,
-        "CODE_EXECUTION_ENGINE": "jupyter",
-        "CODE_EXECUTION_JUPYTER_URL": "http://169.254.169.254",
-        "CODE_EXECUTION_JUPYTER_AUTH": "token",
-        "CODE_EXECUTION_JUPYTER_AUTH_TOKEN": "t",
-        "CODE_EXECUTION_JUPYTER_AUTH_PASSWORD": "p",
-        "CODE_EXECUTION_JUPYTER_TIMEOUT": 60,
-        "ENABLE_CODE_INTERPRETER": True,
-        "CODE_INTERPRETER_ENGINE": "jupyter",
-        "CODE_INTERPRETER_PROMPT_TEMPLATE": "x",
-        "CODE_INTERPRETER_JUPYTER_URL": "http://x",
-        "CODE_INTERPRETER_JUPYTER_AUTH": "token",
-        "CODE_INTERPRETER_JUPYTER_AUTH_TOKEN": "t",
-        "CODE_INTERPRETER_JUPYTER_AUTH_PASSWORD": "p",
-        "CODE_INTERPRETER_JUPYTER_TIMEOUT": 60,
-    }
-    r = client.post("/api/v1/configs/code_execution", json=body, headers=admin.headers)
-    assert r.status_code == 200
-    data = r.json()
-    assert data["ENABLE_CODE_EXECUTION"] is False
-    assert data["ENABLE_CODE_INTERPRETER"] is False
-    assert data["CODE_EXECUTION_JUPYTER_URL"] is None
-    r = client.get("/api/v1/configs/code_execution", headers=admin.headers)
-    assert r.status_code == 200 and r.json()["ENABLE_CODE_EXECUTION"] is False
-    # still admin-only
-    assert client.get("/api/v1/configs/code_execution", headers=user_a.headers).status_code in (401, 403)
-    assert client.get("/api/v1/configs/code_execution").status_code in (401, 403)
+def test_admin_code_execution_config_endpoint_is_gone(client, admin, user_a):
+    for method in ("get", "post"):
+        for headers in (admin.headers, user_a.headers, {}):
+            r = getattr(client, method)("/api/v1/configs/code_execution", headers=headers)
+            assert r.status_code == 404

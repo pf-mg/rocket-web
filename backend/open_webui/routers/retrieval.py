@@ -204,7 +204,6 @@ async def get_embedding_config(request: Request, user=Depends(get_admin_user)):
             "url": request.app.state.config.RAG_OPENAI_API_BASE_URL,
             "key": request.app.state.config.RAG_OPENAI_API_KEY,
         },
-        "ollama_config": {"url": "", "key": ""},  # removido; ate a tarefa 7.1
     }
 
 
@@ -281,7 +280,6 @@ async def update_embedding_config(
                 "url": request.app.state.config.RAG_OPENAI_API_BASE_URL,
                 "key": request.app.state.config.RAG_OPENAI_API_KEY,
             },
-            "ollama_config": {"url": "", "key": ""},  # removido; ate a tarefa 7.1
         }
     except Exception as e:
         log.exception(f"Problem updating embedding model: {e}")

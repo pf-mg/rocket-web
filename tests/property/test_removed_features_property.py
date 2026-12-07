@@ -5,8 +5,8 @@ connections and LDAP are still mounted. Every path under their prefixes must
 answer 404, for any HTTP method, with or without authentication, and even when
 the config flags that would enable the features are on.
 
-This test is EXPECTED TO FAIL on the current code (xfail strict). Tasks 6/7
-remove the routers and the marker below.
+Tasks 6 and 7 removed the routers, their admin screens and the tolerant config
+endpoints, so the property holds.
 
 Flags are set per example through ``app.state.config`` (the real runtime
 switch the routers read) and restored afterwards.
@@ -14,7 +14,6 @@ switch the routers read) and restored afterwards.
 **Validates: Requirements 2.5**
 """
 
-import pytest
 from hypothesis import given, settings, strategies as st
 
 REMOVED_PREFIXES = [
@@ -51,7 +50,6 @@ known_suffixes = st.sampled_from(
 )
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.5: fixed by tasks 6-7")
 @settings(max_examples=100, deadline=None)
 @given(
     prefix=st.sampled_from(REMOVED_PREFIXES),

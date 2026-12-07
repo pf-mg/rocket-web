@@ -33,12 +33,8 @@
 	export let prompt = '';
 	export let files = [];
 
-	export let selectedToolIds = [];
 	export let imageGenerationEnabled = false;
-	export let codeInterpreterEnabled = false;
 	export let webSearchEnabled = false;
-
-	export let toolServers = [];
 
 	let models = [];
 
@@ -191,12 +187,9 @@
 					bind:files
 					bind:prompt
 					bind:autoScroll
-					bind:selectedToolIds
 					bind:imageGenerationEnabled
-					bind:codeInterpreterEnabled
 					bind:webSearchEnabled
 					bind:atSelectedModel
-					{toolServers}
 					{transparentBackground}
 					{stopResponse}
 					{createMessagePair}

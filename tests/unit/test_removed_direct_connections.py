@@ -95,22 +95,11 @@ def test_chat_completed_ignores_model_item_direct(client, user_a):
     assert "Model not found" in r.text
 
 
-def test_config_endpoint_accepts_and_discards_value(client, admin):
-    r = client.post(
-        "/api/v1/configs/direct_connections",
-        json={"ENABLE_DIRECT_CONNECTIONS": True},
-        headers=admin.headers,
-    )
-    assert r.status_code == 200 and r.json() == {"ENABLE_DIRECT_CONNECTIONS": False}
-    r = client.get("/api/v1/configs/direct_connections", headers=admin.headers)
-    assert r.json() == {"ENABLE_DIRECT_CONNECTIONS": False}
-
-
-def test_config_endpoint_still_requires_admin(client, user_a):
-    assert (
-        client.get("/api/v1/configs/direct_connections", headers=user_a.headers).status_code
-        in (401, 403)
-    )
+def test_config_endpoint_is_gone(client, admin, user_a):
+    for method in ("get", "post"):
+        for headers in (admin.headers, user_a.headers, {}):
+            r = getattr(client, method)("/api/v1/configs/direct_connections", headers=headers)
+            assert r.status_code == 404
 
 
 def test_features_never_advertise_direct_connections(client, user_a):

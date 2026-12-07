@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { getVersionUpdates } from '$lib/apis';
-	import { getOllamaVersion } from '$lib/apis/ollama';
 	import { WEBUI_BUILD_HASH, WEBUI_VERSION } from '$lib/constants';
 	import { WEBUI_NAME, config, showChangelog } from '$lib/stores';
 	import { compareVersion } from '$lib/utils';
@@ -10,8 +9,6 @@
 	import WebCredit from '$lib/components/common/WebCredit.svelte';
 
 	const i18n = getContext('i18n');
-
-	let ollamaVersion = '';
 
 	let updateAvailable = null;
 	let version = {
@@ -35,10 +32,6 @@
 	};
 
 	onMount(async () => {
-		ollamaVersion = await getOllamaVersion(localStorage.token).catch((error) => {
-			return '';
-		});
-
 		checkForVersionUpdates();
 	});
 </script>
@@ -91,19 +84,6 @@
 				</button>
 			</div>
 		</div>
-
-		{#if ollamaVersion}
-			<hr class=" border-gray-100 dark:border-gray-850" />
-
-			<div>
-				<div class=" mb-2.5 text-sm font-medium">{$i18n.t('Ollama Version')}</div>
-				<div class="flex w-full">
-					<div class="flex-1 text-xs text-gray-700 dark:text-gray-200">
-						{ollamaVersion ?? 'N/A'}
-					</div>
-				</div>
-			</div>
-		{/if}
 
 		<hr class=" border-gray-100 dark:border-gray-850" />
 

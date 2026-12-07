@@ -74,16 +74,14 @@ def test_no_exec_based_loader_in_backend():
     assert offenders == []
 
 
-def test_tool_server_config_is_ignored(client, admin, webui_app):
-    body = {
-        "TOOL_SERVER_CONNECTIONS": [
-            {"url": "http://x.test", "path": "o.json", "auth_type": None, "key": None, "config": {}}
-        ]
-    }
-    r = client.post("/api/v1/configs/tool_servers", json=body, headers=admin.headers)
-    assert r.status_code == 200 and r.json()["TOOL_SERVER_CONNECTIONS"] == []
-    r = client.get("/api/v1/configs/tool_servers", headers=admin.headers)
-    assert r.json()["TOOL_SERVER_CONNECTIONS"] == []
+def test_tool_server_config_endpoints_are_gone(client, admin, webui_app):
+    for method, path in (
+        ("get", "/api/v1/configs/tool_servers"),
+        ("post", "/api/v1/configs/tool_servers"),
+        ("post", "/api/v1/configs/tool_servers/verify"),
+    ):
+        r = getattr(client, method)(path, headers=admin.headers)
+        assert r.status_code == 404
     assert not hasattr(webui_app.app.state.config, "TOOL_SERVER_CONNECTIONS")
 
 
