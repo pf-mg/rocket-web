@@ -1,0 +1,443 @@
+{
+  "grantee:knowledge/delete": {
+    "shape": "bool",
+    "status": 200
+  },
+  "grantee:knowledge/get": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "description",
+      "files",
+      "id",
+      "meta",
+      "name",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "grantee:knowledge/reset": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "description",
+      "files",
+      "id",
+      "meta",
+      "name",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "grantee:knowledge/update": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "description",
+      "files",
+      "id",
+      "meta",
+      "name",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "grantee:models/delete": {
+    "shape": "bool",
+    "status": 200
+  },
+  "grantee:models/get": {
+    "shape": [
+      "access_control",
+      "base_model_id",
+      "created_at",
+      "id",
+      "is_active",
+      "meta",
+      "name",
+      "params",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "grantee:models/toggle": {
+    "shape": [
+      "access_control",
+      "base_model_id",
+      "created_at",
+      "id",
+      "is_active",
+      "meta",
+      "name",
+      "params",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "grantee:models/update": {
+    "shape": [
+      "access_control",
+      "base_model_id",
+      "created_at",
+      "id",
+      "is_active",
+      "meta",
+      "name",
+      "params",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "grantee:retrieval/query-doc-kb": {
+    "shape": [
+      "distances",
+      "documents",
+      "ids",
+      "metadatas"
+    ],
+    "status": 200
+  },
+  "owner:feedbacks/create": {
+    "shape": [
+      "created_at",
+      "data",
+      "id",
+      "meta",
+      "snapshot",
+      "type",
+      "updated_at",
+      "user_id",
+      "version"
+    ],
+    "status": 200
+  },
+  "owner:feedbacks/delete": {
+    "shape": "bool",
+    "status": 200
+  },
+  "owner:feedbacks/get": {
+    "shape": [
+      "created_at",
+      "data",
+      "id",
+      "meta",
+      "snapshot",
+      "type",
+      "updated_at",
+      "user_id",
+      "version"
+    ],
+    "status": 200
+  },
+  "owner:feedbacks/update": {
+    "shape": [
+      "created_at",
+      "data",
+      "id",
+      "meta",
+      "snapshot",
+      "type",
+      "updated_at",
+      "user_id",
+      "version"
+    ],
+    "status": 200
+  },
+  "owner:files/data-content": {
+    "shape": [
+      "content"
+    ],
+    "status": 200
+  },
+  "owner:files/data-content-update": {
+    "shape": [
+      "content"
+    ],
+    "status": 200
+  },
+  "owner:files/delete": {
+    "shape": [
+      "message"
+    ],
+    "status": 200
+  },
+  "owner:files/get": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "filename",
+      "hash",
+      "id",
+      "meta",
+      "path",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:folders/create": {
+    "shape": [
+      "created_at",
+      "id",
+      "is_expanded",
+      "items",
+      "meta",
+      "name",
+      "parent_id",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:folders/delete": {
+    "shape": "bool",
+    "status": 200
+  },
+  "owner:folders/get": {
+    "shape": [
+      "created_at",
+      "id",
+      "is_expanded",
+      "items",
+      "meta",
+      "name",
+      "parent_id",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:folders/update-expanded": {
+    "shape": [
+      "created_at",
+      "id",
+      "is_expanded",
+      "items",
+      "meta",
+      "name",
+      "parent_id",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:folders/update-name": {
+    "shape": [
+      "created_at",
+      "id",
+      "is_expanded",
+      "items",
+      "meta",
+      "name",
+      "parent_id",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:knowledge/create": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "description",
+      "files",
+      "id",
+      "meta",
+      "name",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:knowledge/delete": {
+    "shape": "bool",
+    "status": 200
+  },
+  "owner:knowledge/get": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "description",
+      "files",
+      "id",
+      "meta",
+      "name",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:knowledge/reset": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "description",
+      "files",
+      "id",
+      "meta",
+      "name",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:knowledge/update": {
+    "shape": [
+      "access_control",
+      "created_at",
+      "data",
+      "description",
+      "files",
+      "id",
+      "meta",
+      "name",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:memories/add": {
+    "shape": [
+      "content",
+      "created_at",
+      "id",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:memories/delete": {
+    "shape": "bool",
+    "status": 200
+  },
+  "owner:memories/query": {
+    "shape": [
+      "distances",
+      "documents",
+      "ids",
+      "metadatas"
+    ],
+    "status": 200
+  },
+  "owner:memories/update": {
+    "shape": [
+      "content",
+      "created_at",
+      "id",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:models/create": {
+    "shape": [
+      "access_control",
+      "base_model_id",
+      "created_at",
+      "id",
+      "is_active",
+      "meta",
+      "name",
+      "params",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:models/delete": {
+    "shape": "bool",
+    "status": 200
+  },
+  "owner:models/get": {
+    "shape": [
+      "access_control",
+      "base_model_id",
+      "created_at",
+      "id",
+      "is_active",
+      "meta",
+      "name",
+      "params",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:models/toggle": {
+    "shape": [
+      "access_control",
+      "base_model_id",
+      "created_at",
+      "id",
+      "is_active",
+      "meta",
+      "name",
+      "params",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:models/update": {
+    "shape": [
+      "access_control",
+      "base_model_id",
+      "created_at",
+      "id",
+      "is_active",
+      "meta",
+      "name",
+      "params",
+      "updated_at",
+      "user_id"
+    ],
+    "status": 200
+  },
+  "owner:retrieval/process-text-own-collection": {
+    "shape": [
+      "collection_name",
+      "content",
+      "status"
+    ],
+    "status": 200
+  },
+  "owner:retrieval/query-collection": {
+    "shape": [
+      "distances",
+      "documents",
+      "metadatas"
+    ],
+    "status": 200
+  },
+  "owner:retrieval/query-doc-file": {
+    "shape": [
+      "distances",
+      "documents",
+      "ids",
+      "metadatas"
+    ],
+    "status": 200
+  },
+  "owner:retrieval/query-doc-kb": {
+    "shape": [
+      "distances",
+      "documents",
+      "ids",
+      "metadatas"
+    ],
+    "status": 200
+  }
+}
