@@ -3,7 +3,7 @@ from open_webui.models.users import Users, UserModel
 from open_webui.models.groups import Groups
 
 
-from open_webui.config import DEFAULT_USER_PERMISSIONS
+from open_webui.config import DEFAULT_USER_PERMISSIONS, force_removed_permissions_off
 import json
 
 
@@ -66,7 +66,8 @@ def get_permissions(
     # Ensure all fields from default_permissions are present and filled in
     permissions = fill_missing_permissions(permissions, default_permissions)
 
-    return permissions
+    # Recursos removidos nunca aparecem como permitidos (grupos ou valor salvo).
+    return force_removed_permissions_off(permissions)
 
 
 def has_permission(

@@ -206,6 +206,55 @@ ENABLE_PERSISTENT_CONFIG = (
 )
 
 
+####################################
+# Recursos removidos do Rocket Web
+####################################
+def _ignore_removed_env(name: str, feature: str) -> None:
+    """Le e descarta a variavel de ambiente de um recurso removido.
+
+    Registra um unico aviso quando a variavel tenta ligar o recurso."""
+    if os.environ.get(name, "").strip().lower() in ("true", "1", "yes", "on"):
+        logging.getLogger(__name__).warning(
+            f"{name} ignorado: {feature} foi removido do Rocket Web"
+        )
+
+
+# Permissoes que pertencem a recursos removidos. Ficam sempre em falso.
+REMOVED_PERMISSION_KEYS = {
+    "workspace": ("tools",),
+    "sharing": ("public_tools",),
+    "features": ("direct_tool_servers", "code_interpreter"),
+}
+
+
+def force_removed_permissions_off(permissions):
+    """Devolve uma copia das permissoes com os recursos removidos em falso."""
+    if not isinstance(permissions, dict):
+        return permissions
+    result = {
+        k: (dict(v) if isinstance(v, dict) else v) for k, v in permissions.items()
+    }
+    for section, keys in REMOVED_PERMISSION_KEYS.items():
+        if isinstance(result.get(section), dict):
+            for key in keys:
+                result[section][key] = False
+    return result
+
+
+# Motores de TTS que o servidor aceita. O Kokoro rodava no navegador e saiu.
+REMOVED_TTS_ENGINES = ("kokoro", "browser-kokoro")
+SUPPORTED_TTS_ENGINES = ("", "openai", "elevenlabs", "azure", "transformers")
+
+
+def sanitize_tts_engine(value, source: str = "TTS_ENGINE") -> str:
+    if isinstance(value, str) and value.strip().lower() in REMOVED_TTS_ENGINES:
+        logging.getLogger(__name__).warning(
+            f"{source}={value} ignorado: a voz Kokoro foi removida do Rocket Web"
+        )
+        return ""
+    return value
+
+
 class PersistentConfig(Generic[T]):
     def __init__(self, env_name: str, config_path: str, env_value: T):
         self.env_name = env_name
@@ -987,9 +1036,10 @@ USER_PERMISSIONS_WORKSPACE_PROMPTS_ACCESS = (
     == "true"
 )
 
-USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS = (
-    os.environ.get("USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS", "False").lower() == "true"
-)
+# Permissoes dos recursos removidos (ferramentas, servidores de ferramentas e
+# interpretador de codigo): valor fixo em falso, ambiente lido e descartado.
+USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS = False
+_ignore_removed_env("USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS", "ferramentas")
 
 USER_PERMISSIONS_WORKSPACE_MODELS_ALLOW_PUBLIC_SHARING = (
     os.environ.get(
@@ -1012,12 +1062,8 @@ USER_PERMISSIONS_WORKSPACE_PROMPTS_ALLOW_PUBLIC_SHARING = (
     == "true"
 )
 
-USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING = (
-    os.environ.get(
-        "USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING", "False"
-    ).lower()
-    == "true"
-)
+USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING = False
+_ignore_removed_env("USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING", "ferramentas")
 
 
 USER_PERMISSIONS_CHAT_CONTROLS = (
@@ -1062,10 +1108,8 @@ USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED = (
 )
 
 
-USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS = (
-    os.environ.get("USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS", "False").lower()
-    == "true"
-)
+USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS = False
+_ignore_removed_env("USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS", "servidores de ferramentas")
 
 USER_PERMISSIONS_FEATURES_WEB_SEARCH = (
     os.environ.get("USER_PERMISSIONS_FEATURES_WEB_SEARCH", "True").lower() == "true"
@@ -1076,10 +1120,8 @@ USER_PERMISSIONS_FEATURES_IMAGE_GENERATION = (
     == "true"
 )
 
-USER_PERMISSIONS_FEATURES_CODE_INTERPRETER = (
-    os.environ.get("USER_PERMISSIONS_FEATURES_CODE_INTERPRETER", "True").lower()
-    == "true"
-)
+USER_PERMISSIONS_FEATURES_CODE_INTERPRETER = False
+_ignore_removed_env("USER_PERMISSIONS_FEATURES_CODE_INTERPRETER", "a execucao de codigo")
 
 
 DEFAULT_USER_PERMISSIONS = {
@@ -1120,6 +1162,8 @@ USER_PERMISSIONS = PersistentConfig(
     "user.permissions",
     DEFAULT_USER_PERMISSIONS,
 )
+# O valor salvo no banco pode trazer permissoes dos recursos removidos ligadas.
+USER_PERMISSIONS.value = force_removed_permissions_off(USER_PERMISSIONS.value)
 
 # Canais foram removidos do Rocket Web: o valor de ambiente e o valor persistido
 # sao lidos e descartados. O recurso fica sempre desligado.
@@ -2444,7 +2488,11 @@ AUDIO_TTS_API_KEY = PersistentConfig(
 AUDIO_TTS_ENGINE = PersistentConfig(
     "AUDIO_TTS_ENGINE",
     "audio.tts.engine",
-    os.getenv("AUDIO_TTS_ENGINE", ""),
+    sanitize_tts_engine(os.getenv("AUDIO_TTS_ENGINE", ""), source="AUDIO_TTS_ENGINE"),
+)
+# A voz Kokoro foi removida: o valor salvo no banco tambem cai para o padrao.
+AUDIO_TTS_ENGINE.value = sanitize_tts_engine(
+    AUDIO_TTS_ENGINE.value, source="AUDIO_TTS_ENGINE (valor salvo)"
 )
 
 

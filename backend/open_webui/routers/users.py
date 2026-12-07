@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 
 from open_webui.utils.auth import get_admin_user, get_password_hash, get_verified_user
+from open_webui.config import force_removed_permissions_off
 from open_webui.utils.access_control import get_permissions
 
 
@@ -114,16 +115,16 @@ class UserPermissions(BaseModel):
 async def get_default_user_permissions(request: Request, user=Depends(get_admin_user)):
     return {
         "workspace": WorkspacePermissions(
-            **request.app.state.config.USER_PERMISSIONS.get("workspace", {})
+            **force_removed_permissions_off(request.app.state.config.USER_PERMISSIONS).get("workspace", {})
         ),
         "sharing": SharingPermissions(
-            **request.app.state.config.USER_PERMISSIONS.get("sharing", {})
+            **force_removed_permissions_off(request.app.state.config.USER_PERMISSIONS).get("sharing", {})
         ),
         "chat": ChatPermissions(
             **request.app.state.config.USER_PERMISSIONS.get("chat", {})
         ),
         "features": FeaturesPermissions(
-            **request.app.state.config.USER_PERMISSIONS.get("features", {})
+            **force_removed_permissions_off(request.app.state.config.USER_PERMISSIONS).get("features", {})
         ),
     }
 
@@ -132,7 +133,9 @@ async def get_default_user_permissions(request: Request, user=Depends(get_admin_
 async def update_default_user_permissions(
     request: Request, form_data: UserPermissions, user=Depends(get_admin_user)
 ):
-    request.app.state.config.USER_PERMISSIONS = form_data.model_dump()
+    request.app.state.config.USER_PERMISSIONS = force_removed_permissions_off(
+        form_data.model_dump()
+    )
     return request.app.state.config.USER_PERMISSIONS
 
 
