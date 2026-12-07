@@ -1,0 +1,463 @@
+"""Example tests per open advisory that Properties 1-10 do not fully cover (task 2.11, backend).
+
+Each ``test_ghsa_<id>_*`` documents one advisory and FAILS on the current code
+(``xfail(strict=True)``: the suite stays green now, and turns red with XPASS the
+moment the fix lands, which tells the fixing task to drop the marker).
+The ``guard`` tests pass today and must keep passing after the fix.
+
+**Validates: Requirements 2.6, 2.8, 2.9, 2.10, 2.11**
+"""
+
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import os
+import re
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+from pathlib import Path
+
+import pytest
+
+BACKEND_DIR = Path(__file__).resolve().parents[2] / "backend"
+
+
+def _unauthenticated_client(webui_app):
+    from fastapi.testclient import TestClient
+
+    # No lifespan, no cookies, and server errors become 500 responses.
+    return TestClient(webui_app.app, raise_server_exceptions=False)
+
+
+# ---------------------------------------------------------------- GHSA-7rw5
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.10 (GHSA-7rw5): signin returns early when the account does not exist; fixed by task 11.2",
+)
+def test_ghsa_7rw5_login_time_independent_of_account_existence(webui_app, client):
+    """GHSA-7rw5-9f7q-xj36: login timing reveals whether an account exists.
+
+    50 attempts for an existing account with a wrong password and 50 for an
+    unknown account. The medians must differ by less than 20 %. Today the
+    unknown account skips the password hash and answers much faster.
+    """
+    from fixtures.webui_app import create_user
+
+    cfg = webui_app.app.state.config
+    saved = cfg.ENABLE_LOGIN_FORM
+    cfg.ENABLE_LOGIN_FORM = True
+    try:
+        existing = create_user("timing")
+
+        def attempt(email: str) -> float:
+            t0 = time.perf_counter()
+            r = client.post(
+                "/api/v1/auths/signin",
+                json={"email": email, "password": "definitely-wrong-password"},
+            )
+            dt = time.perf_counter() - t0
+            assert r.status_code in (400, 401, 403), r.text
+            return dt
+
+        attempt(existing.email)  # warm-up
+        known, unknown = [], []
+        for i in range(50):  # interleaved to cancel machine drift
+            known.append(attempt(existing.email))
+            unknown.append(attempt(f"nobody-{i}-{uuid.uuid4().hex[:6]}@example.test"))
+        m_known, m_unknown = statistics.median(known), statistics.median(unknown)
+        diff = abs(m_known - m_unknown) / max(m_known, m_unknown)
+        assert diff < 0.20, (
+            f"median existing={m_known * 1000:.1f} ms, unknown={m_unknown * 1000:.1f} ms "
+            f"({diff:.0%} apart)"
+        )
+    finally:
+        cfg.ENABLE_LOGIN_FORM = saved
+
+
+# ---------------------------------------------------------------- GHSA-h3ww
+_RACE_SCRIPT = r"""
+import asyncio, json, sys, threading, time
+from types import SimpleNamespace
+sys.path.insert(0, sys.argv[1])
+import open_webui.utils.oauth as oauth_mod
+from starlette.responses import Response
+
+N = int(sys.argv[2])
+oauth_mod.auth_manager_config = SimpleNamespace(
+    DEFAULT_USER_ROLE="user", ENABLE_OAUTH_SIGNUP=True, ENABLE_OAUTH_ROLE_MANAGEMENT=False,
+    ENABLE_OAUTH_GROUP_MANAGEMENT=False, OAUTH_MERGE_ACCOUNTS_BY_EMAIL=False,
+    OAUTH_ALLOWED_DOMAINS=["*"], OAUTH_EMAIL_CLAIM="email", OAUTH_USERNAME_CLAIM="name",
+    OAUTH_PICTURE_CLAIM="", OAUTH_ROLES_CLAIM="roles", OAUTH_ALLOWED_ROLES=[],
+    OAUTH_ADMIN_ROLES=[], OAUTH_GROUPS_CLAIM="", WEBHOOK_URL=None, JWT_EXPIRES_IN="-1",
+)
+oauth_mod.OAUTH_PROVIDERS["oidc"] = {}
+
+# Widen the window between "count users" and "insert user" so that the race is deterministic.
+_orig = oauth_mod.Auths.insert_new_auth
+def _slow(*a, **k):
+    time.sleep(0.3)
+    return _orig(*a, **k)
+oauth_mod.Auths.insert_new_auth = _slow
+
+class Client:
+    async def authorize_access_token(self, request):
+        n = request.n
+        return {"userinfo": {"sub": f"sub-{n}", "email": f"user{n}@example.test", "name": f"U{n}"}, "id_token": "x"}
+
+mgr = oauth_mod.OAuthManager.__new__(oauth_mod.OAuthManager)
+mgr.get_client = lambda provider: Client()
+
+barrier = threading.Barrier(N)
+errors = []
+def run(n):
+    req = SimpleNamespace(n=n, base_url="http://localhost/", app=SimpleNamespace(
+        state=SimpleNamespace(config=SimpleNamespace(USER_PERMISSIONS={}))))
+    barrier.wait()
+    try:
+        asyncio.run(mgr.handle_callback(req, "oidc", Response()))
+    except Exception as e:
+        errors.append(repr(e))
+
+threads = [threading.Thread(target=run, args=(i,)) for i in range(N)]
+[t.start() for t in threads]; [t.join() for t in threads]
+
+from open_webui.internal.db import get_db
+from open_webui.models.users import User
+with get_db() as db:
+    roles = [u.role for u in db.query(User).all()]
+print("RESULT " + json.dumps({"admins": roles.count("admin"), "users": len(roles), "errors": errors[:3]}))
+"""
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.10 (GHSA-h3ww): first-user role is decided by an unlocked count; fixed by task 11.3",
+)
+def test_ghsa_h3ww_simultaneous_first_logins_create_one_admin():
+    """GHSA-h3ww-q6xx-w7x3: 20 simultaneous OAuth callbacks on an empty database.
+
+    Runs in a subprocess with its own temporary SQLite database (the session
+    fixture database already has users). ENABLE_OAUTH_ROLE_MANAGEMENT is off,
+    so the "first user becomes admin" rule applies; exactly one admin may exist.
+    """
+    with tempfile.TemporaryDirectory(prefix="rocket-race-") as tmp:
+        data = Path(tmp) / "data"
+        data.mkdir()
+        env = {
+            **os.environ,
+            "DATA_DIR": str(data),
+            "DATABASE_URL": f"sqlite:///{(data / 'webui.db').as_posix()}",
+            "WEBUI_SECRET_KEY": "test-secret-key-not-for-production",
+            "OFFLINE_MODE": "true",
+            "ENABLE_OAUTH_SIGNUP": "true",
+            "VECTOR_DB": "test-stub",
+            "ANONYMIZED_TELEMETRY": "false",
+            "SCARF_NO_ANALYTICS": "true",
+            "DO_NOT_TRACK": "true",
+        }
+        proc = subprocess.run(
+            [sys.executable, "-c", _RACE_SCRIPT, str(BACKEND_DIR), "20"],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        line = next((l for l in proc.stdout.splitlines() if l.startswith("RESULT ")), None)
+        assert line, f"race script failed:\n{proc.stdout[-1500:]}\n{proc.stderr[-1500:]}"
+        result = json.loads(line[len("RESULT "):])
+        assert result["admins"] == 1, f"20 simultaneous first logins produced {result}"
+
+
+# ---------------------------------------------------------------- GHSA-74h3
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.11 (GHSA-74h3): chat events/calls go to the session_id sent in the body; fixed by task 12.4",
+)
+def test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored(
+    webui_app, client, admin, user_b, monkeypatch
+):
+    """GHSA-74h3-cxq7-vc5q: ``session_id`` in the /api/chat/completions body is trusted.
+
+    The admin posts a body whose ``session_id`` is the Socket.IO sid of user B.
+    The event emitter built from the resulting metadata must never address
+    that sid (it is not a sid of the caller).
+    """
+    import open_webui.main as main_mod
+    import open_webui.socket.main as socket_mod
+
+    foreign = "foreign-sid-of-user-b"
+    emitted: list = []
+
+    async def fake_emit(event, data=None, to=None, **kw):
+        emitted.append(to)
+
+    async def fake_payload(request, form_data, user, metadata, model):
+        return form_data, metadata, {}
+
+    async def fake_handler(request, form_data, user):
+        return {}
+
+    async def fake_response(request, response, form_data, user, metadata, model, events, tasks):
+        await socket_mod.get_event_emitter(metadata, update_db=False)(
+            {"type": "status", "data": {"description": "probe", "done": True}}
+        )
+        return {"ok": True}
+
+    monkeypatch.setattr(socket_mod.sio, "emit", fake_emit)
+    monkeypatch.setattr(main_mod, "process_chat_payload", fake_payload)
+    monkeypatch.setattr(main_mod, "chat_completion_handler", fake_handler)
+    monkeypatch.setattr(main_mod, "process_chat_response", fake_response)
+    monkeypatch.setattr(webui_app.app.state, "MODELS", {"probe-model": {"id": "probe-model"}})
+    monkeypatch.setitem(socket_mod.SESSION_POOL, foreign, {"id": user_b.id})
+    monkeypatch.setitem(socket_mod.USER_POOL, user_b.id, [foreign])
+
+    r = client.post(
+        "/api/chat/completions",
+        headers=admin.headers,
+        json={
+            "model": "probe-model",
+            "messages": [{"role": "user", "content": "hi"}],
+            "session_id": foreign,
+            "chat_id": "probe-chat",
+            "id": "probe-message",
+        },
+    )
+    assert r.status_code in (200, 400, 403, 404), r.text
+    assert foreign not in emitted, f"events were sent to a foreign sid; emit targets: {emitted}"
+
+
+# ----------------------------------------------------- GHSA-m8f9 / GHSA-vvxm
+def _transcribe_write_path(client, user, monkeypatch, filename: str):
+    """Upload an 'audio' file named ``filename`` and return the path the server writes it to."""
+    import open_webui.routers.audio as audio_mod
+
+    written: list[str] = []
+
+    def fake_open(path, mode="r", *a, **k):
+        if "w" in mode and "transcriptions" in str(path).replace("\\", "/"):
+            written.append(str(path))
+            return io.BytesIO()
+        return open(path, mode, *a, **k)  # noqa: SIM115
+
+    monkeypatch.setattr(audio_mod, "open", fake_open, raising=False)
+    monkeypatch.setattr(audio_mod, "compress_audio", lambda p: p)
+    monkeypatch.setattr(audio_mod, "transcribe", lambda request, p: {"text": ""})
+    r = client.post(
+        "/api/v1/audio/transcriptions",
+        headers=user.headers,
+        files={"file": (filename, b"RIFFxxxxWAVE", "audio/wav")},
+    )
+    return r, written
+
+
+SAFE_AUDIO_NAME = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp3|wav|webm|m4a|ogg|mp4)$")
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.6 (GHSA-m8f9): the client file extension is used as is (e.g. .html); fixed by task 12.3",
+)
+def test_ghsa_m8f9_audio_extension_comes_from_fixed_list(client, user_a, monkeypatch):
+    """GHSA-m8f9-9whg-f4xr: stored XSS through the extension of an uploaded 'audio' file.
+
+    ``evil.html`` declared as ``audio/wav`` must not be stored as ``<uuid>.html``
+    (the cache is served with a content type guessed from the extension).
+    """
+    r, written = _transcribe_write_path(client, user_a, monkeypatch, "evil.html")
+    assert written, f"nothing written (status {r.status_code}): {r.text}"
+    name = os.path.basename(written[0].replace("\\", "/"))
+    assert SAFE_AUDIO_NAME.match(name), f"stored as {name!r}"
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.11 (GHSA-vvxm): path separators in the client extension reach the file path; fixed by task 12.3",
+)
+def test_ghsa_vvxm_audio_path_has_no_client_controlled_segments(client, user_a, monkeypatch):
+    """GHSA-vvxm-vxmr-624h: path injection through the filename of /audio/transcriptions.
+
+    ``x.a/b`` yields the extension ``a/b`` and the path ``<uuid>.a/b``. The
+    path must be exactly ``<transcriptions dir>/<uuid>.<fixed extension>``.
+    """
+    r, written = _transcribe_write_path(client, user_a, monkeypatch, "x.a/b")
+    assert written, f"nothing written (status {r.status_code}): {r.text}"
+    path = written[0].replace("\\", "/")
+    parent, name = path.rsplit("/", 1)
+    assert parent.endswith("audio/transcriptions"), f"parent directory is {parent!r}"
+    assert SAFE_AUDIO_NAME.match(name), f"stored as {name!r}"
+
+
+# ---------------------------------------------------------------- GHSA-8gh5
+@pytest.fixture()
+def stored_active_files(user_a, tmp_path):
+    from open_webui.models.files import FileForm, Files
+
+    out = {}
+    samples = {
+        "html": ("page.html", "text/html", "<script>alert(document.domain)</script>"),
+        "svg": ("pic.svg", "image/svg+xml", '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'),
+    }
+    for kind, (name, ctype, body) in samples.items():
+        path = tmp_path / name
+        path.write_text(body, encoding="utf-8")
+        fid = str(uuid.uuid4())
+        Files.insert_new_file(
+            user_a.id,
+            FileForm(
+                id=fid,
+                filename=name,
+                path=str(path),
+                meta={"name": name, "content_type": ctype, "size": len(body)},
+            ),
+        )
+        out[kind] = fid
+    return out
+
+
+def _is_inline_active(resp) -> bool:
+    disposition = resp.headers.get("content-disposition", "").lower()
+    ctype = resp.headers.get("content-type", "").lower()
+    active = ctype.startswith(("text/html", "image/svg", "application/xhtml"))
+    return active and not disposition.startswith("attachment")
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.6 (GHSA-8gh5): /files/{id}/content/html serves HTML/SVG inline; fixed by task 10.2",
+)
+@pytest.mark.parametrize("kind", ["html", "svg"])
+def test_ghsa_8gh5_uploaded_html_and_svg_are_not_served_inline(
+    client, user_a, stored_active_files, kind
+):
+    """GHSA-8gh5-qqh8-hq3x: limited stored XSS via an uploaded HTML file.
+
+    ``GET /files/{id}/content/html`` answers with ``text/html`` (or SVG) and no
+    ``Content-Disposition: attachment``, so the browser runs it in the app origin.
+    """
+    r = client.get(f"/api/v1/files/{stored_active_files[kind]}/content/html", headers=user_a.headers)
+    assert r.status_code in (200, 403, 404), r.text
+    assert not _is_inline_active(r), (
+        f"{kind}: content-type={r.headers.get('content-type')!r} "
+        f"content-disposition={r.headers.get('content-disposition')!r}"
+    )
+
+
+@pytest.mark.parametrize("kind", ["html", "svg"])
+def test_ghsa_8gh5_guard_content_endpoint_serves_active_types_as_attachment(
+    client, user_a, stored_active_files, kind
+):
+    """Guard for GHSA-8gh5: ``GET /files/{id}/content`` already forces download."""
+    r = client.get(f"/api/v1/files/{stored_active_files[kind]}/content", headers=user_a.headers)
+    assert r.status_code == 200, r.text
+    assert not _is_inline_active(r)
+
+
+# ----------------------------------------------- GHSA-6gh2 / j6w6 / v2qm
+BAD_SCHEMES = [
+    "javascript:alert(1)",
+    "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+    "data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+",
+]
+EXTERNAL_URL = "http://attacker.example/pixel.png?uid=1"
+
+
+def _stored_profile_image(client, user, value: str):
+    """Set the profile image through the API. Return (status, stored value or None)."""
+    r = client.post(
+        "/api/v1/auths/update/profile",
+        headers=user.headers,
+        json={"name": "probe", "profile_image_url": value},
+    )
+    if r.status_code != 200:
+        return r.status_code, None
+    return r.status_code, r.json().get("profile_image_url")
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.6 (GHSA-6gh2): profile_image_url accepts any scheme; fixed by task 11.4",
+)
+@pytest.mark.parametrize("value", BAD_SCHEMES)
+def test_ghsa_6gh2_profile_image_rejects_executable_schemes(client, user_a, value):
+    """GHSA-6gh2-q7cp-9qf6: stored XSS through the profile picture (``javascript:``, HTML/SVG data URLs)."""
+    status, stored = _stored_profile_image(client, user_a, value)
+    try:
+        assert status != 200 or stored not in BAD_SCHEMES, f"stored {stored!r}"
+        assert stored is None or not stored.lower().startswith(("javascript:", "data:text/html", "data:image/svg"))
+    finally:
+        _stored_profile_image(client, user_a, "/user.png")
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.6 (GHSA-j6w6): an external image URL is stored and loaded by other users' browsers; fixed by task 11.4",
+)
+def test_ghsa_j6w6_profile_image_external_url_is_not_stored_as_is(client, user_a):
+    """GHSA-j6w6-986j-2m2m: image URL pointing at another origin (CSRF/tracking via ``<img>``).
+
+    The server must refuse it or replace it by a local path / ``data:image`` raster.
+    """
+    status, stored = _stored_profile_image(client, user_a, EXTERNAL_URL)
+    try:
+        assert stored is None or not re.match(r"^https?://", stored, re.I), f"stored {stored!r}"
+    finally:
+        _stored_profile_image(client, user_a, "/user.png")
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.6 (GHSA-v2qm): model meta.profile_image_url accepts any scheme; fixed by task 11.4",
+)
+@pytest.mark.parametrize("value", BAD_SCHEMES + [EXTERNAL_URL])
+def test_ghsa_v2qm_model_profile_image_rejects_executable_and_external_urls(client, admin, value):
+    """GHSA-v2qm-5wxj-qhj7: stored XSS to account takeover through a model profile image."""
+    mid = f"probe-{uuid.uuid4().hex[:8]}"
+    r = client.post(
+        "/api/v1/models/create",
+        headers=admin.headers,
+        json={
+            "id": mid,
+            "name": mid,
+            "meta": {"profile_image_url": value},
+            "params": {},
+        },
+    )
+    try:
+        if r.status_code == 200:
+            stored = (r.json().get("meta") or {}).get("profile_image_url")
+            assert stored != value, f"model stored profile_image_url {stored!r}"
+    finally:
+        client.delete("/api/v1/models/model/delete", headers=admin.headers, params={"id": mid})
+
+
+# ---------------------------------------------------- GHSA-65pg / GHSA-m69w
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.10 (GHSA-65pg): GET /retrieval/ answers without authentication; fixed by task 10.2",
+)
+def test_ghsa_65pg_rag_status_requires_authentication(webui_app):
+    """GHSA-65pg-qhhw-mxwg: unauthenticated RAG configuration disclosure."""
+    r = _unauthenticated_client(webui_app).get("/api/v1/retrieval/")
+    assert r.status_code in (401, 403), f"{r.status_code}: {r.text[:200]}"
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="bug 1.10 (GHSA-m69w): GET /memories/ef computes embeddings without authentication; fixed by task 10.5",
+)
+def test_ghsa_m69w_memory_embeddings_require_authentication(webui_app):
+    """GHSA-m69w-p7m4-585j: unauthenticated memory embedding endpoint (cost and DoS)."""
+    r = _unauthenticated_client(webui_app).get("/api/v1/memories/ef")
+    assert r.status_code in (401, 403), f"{r.status_code}: {r.text[:200]}"
+
+
+def test_ghsa_65pg_m69w_guard_authenticated_routes_still_reject_anonymous_memories_list(webui_app):
+    """Guard: ``GET /memories/`` already requires a verified user."""
+    r = _unauthenticated_client(webui_app).get("/api/v1/memories/")
+    assert r.status_code in (401, 403)
