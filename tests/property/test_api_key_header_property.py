@@ -101,7 +101,23 @@ def _statuses(client, endpoint, key):
     return via_auth, via_x
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.10 (GHSA-57q6): fixed by task 11.1")
+def test_authorization_wins_when_both_headers_present(webui_app, client, valid_key):
+    """Precedence: with both headers, ``Authorization`` decides; x-api-key is ignored."""
+    _apply(webui_app, True, False, "")
+    client.cookies.clear()
+    good_auth = client.get(
+        "/api/v1/rocket/key-status",
+        headers={"Authorization": f"Bearer {valid_key}", "x-api-key": "sk-invalid"},
+    )
+    assert good_auth.status_code == 200
+    bad_auth = client.get(
+        "/api/v1/rocket/key-status",
+        headers={"Authorization": "Bearer sk-invalid", "x-api-key": valid_key},
+    )
+    assert bad_auth.status_code == 401
+    client.cookies.clear()
+
+
 def test_x_api_key_equivalent_to_authorization(webui_app, client, valid_key):
     @settings(max_examples=100, deadline=None, phases=NO_SHRINK)
     @given(data=st.data())

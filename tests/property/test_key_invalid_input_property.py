@@ -34,7 +34,7 @@ from hypothesis import given, settings, strategies as st
 BACKEND = Path(__file__).resolve().parents[2] / "backend" / "open_webui"
 AUTH_SRC = BACKEND / "utils" / "auth.py"
 KEY_SRC = BACKEND / "routers" / "rocket_key.py"
-WANTED = {"get_http_authorization_cred", "get_current_user_by_api_key"}
+WANTED = {"get_http_authorization_cred", "get_current_user_by_api_key", "extract_header_credential"}
 
 
 class HTTPException(Exception):
@@ -65,7 +65,7 @@ def _load():
     users = FakeUsers()
     status = SimpleNamespace(HTTP_401_UNAUTHORIZED=401, HTTP_403_FORBIDDEN=403)
     env = {
-        "uuid": uuid, "Optional": Optional, "HTTPException": HTTPException,
+        "uuid": uuid, "Optional": Optional, "Request": object, "HTTPException": HTTPException,
         "HTTPAuthorizationCredentials": HTTPAuthorizationCredentials,
         "status": status, "Users": users,
         "ERROR_MESSAGES": SimpleNamespace(INVALID_TOKEN="invalid token"),

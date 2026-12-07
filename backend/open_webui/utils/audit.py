@@ -193,7 +193,7 @@ class AuditLoggingMiddleware:
     async def _get_authenticated_user(self, request: Request) -> UserModel:
 
         auth_header = request.headers.get("Authorization")
-        assert auth_header
+        assert auth_header or request.headers.get("x-api-key")
         user = get_current_user(request, None, get_http_authorization_cred(auth_header))
 
         return user
@@ -202,7 +202,7 @@ class AuditLoggingMiddleware:
         if (
             request.method not in {"POST", "PUT", "PATCH", "DELETE"}
             or AUDIT_LOG_LEVEL == "NONE"
-            or not request.headers.get("authorization")
+            or not (request.headers.get("authorization") or request.headers.get("x-api-key"))
         ):
             return True
         # match either /api/<resource>/...(for the endpoint /api/chat case) or /api/v1/<resource>/...

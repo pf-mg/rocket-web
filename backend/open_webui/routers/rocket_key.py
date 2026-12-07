@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 
 from open_webui.utils.auth import (
     get_current_user_by_api_key,
-    get_http_authorization_cred,
+    extract_header_credential,
 )
 
 router = APIRouter()
@@ -23,13 +23,10 @@ def _unauthorized() -> HTTPException:
 
 @router.get("/key-status")
 async def get_key_status(request: Request):
-    # Only the Authorization header is read; request.cookies is never used.
-    cred = get_http_authorization_cred(request.headers.get("Authorization"))
-    if (
-        cred is None
-        or cred.scheme.lower() != "bearer"
-        or not cred.credentials.startswith("sk-")
-    ):
+    # Only headers are read (Authorization, or x-api-key as equivalent
+    # channel, Authorization winning); request.cookies is never used.
+    credential = extract_header_credential(request)
+    if credential is None or not credential.startswith("sk-"):
         raise _unauthorized()
 
     if not request.app.state.config.ENABLE_API_KEY:
@@ -39,7 +36,7 @@ async def get_key_status(request: Request):
         # Signature in this tree: get_current_user_by_api_key(api_key: str),
         # synchronous, raises HTTPException(401) when no user owns the key
         # (never issued, deleted, replaced or user removed).
-        user = get_current_user_by_api_key(cred.credentials)
+        user = get_current_user_by_api_key(credential)
     except HTTPException:
         raise _unauthorized()
 

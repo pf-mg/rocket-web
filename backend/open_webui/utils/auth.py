@@ -153,47 +153,89 @@ def get_http_authorization_cred(auth_header: Optional[str]):
         return None
 
 
+def enforce_api_key_policy(request: Request) -> None:
+    """Apply ENABLE_API_KEY and the endpoint restrictions to an API key request.
+
+    Single place for these rules, used for every channel that can carry a key.
+    """
+    if not request.app.state.config.ENABLE_API_KEY:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.API_KEY_NOT_ALLOWED
+        )
+
+    if request.app.state.config.ENABLE_API_KEY_ENDPOINT_RESTRICTIONS:
+        allowed_paths = [
+            path.strip()
+            for path in str(request.app.state.config.API_KEY_ALLOWED_ENDPOINTS).split(
+                ","
+            )
+        ]
+
+        # Check if the request path matches any allowed endpoint.
+        if not any(
+            request.url.path == allowed or request.url.path.startswith(allowed + "/")
+            for allowed in allowed_paths
+        ):
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.API_KEY_NOT_ALLOWED
+            )
+
+
+def extract_header_credential(
+    request: Request,
+    auth_token: Optional[HTTPAuthorizationCredentials] = None,
+) -> Optional[str]:
+    """Return the credential carried by request headers (never cookies).
+
+    ``Authorization: Bearer <cred>`` and ``x-api-key: <cred>`` are the two
+    channels. Precedence: when both are present, ``Authorization`` wins and
+    ``x-api-key`` is ignored. An empty ``x-api-key`` counts as absent.
+    """
+    if auth_token is not None and auth_token.credentials:
+        return auth_token.credentials
+    if auth_token is None:
+        cred = get_http_authorization_cred(request.headers.get("Authorization"))
+        if cred is not None and cred.scheme.lower() == "bearer" and cred.credentials:
+            return cred.credentials
+    x_api_key = (request.headers.get("x-api-key") or "").strip()
+    return x_api_key or None
+
+
+def extract_api_credential(
+    request: Request,
+    auth_token: Optional[HTTPAuthorizationCredentials] = None,
+    allow_cookie: bool = True,
+) -> Optional[str]:
+    """Single entry point that reads the credential of a request.
+
+    Reads ``Authorization`` and ``x-api-key`` (and, unless ``allow_cookie`` is
+    false, the ``token`` cookie as last resort). When the credential is an API
+    key (``sk-``) the same policy (ENABLE_API_KEY, endpoint restrictions) is
+    applied whatever the channel. Returns None when nothing was sent.
+    """
+    token = extract_header_credential(request, auth_token)
+
+    if token is None and allow_cookie and "token" in request.cookies:
+        token = request.cookies.get("token")
+
+    if token is not None and token.startswith("sk-"):
+        enforce_api_key_policy(request)
+
+    return token
+
+
 def get_current_user(
     request: Request,
     background_tasks: BackgroundTasks,
     auth_token: HTTPAuthorizationCredentials = Depends(bearer_security),
 ):
-    token = None
-
-    if auth_token is not None:
-        token = auth_token.credentials
-
-    if token is None and "token" in request.cookies:
-        token = request.cookies.get("token")
+    token = extract_api_credential(request, auth_token)
 
     if token is None:
         raise HTTPException(status_code=403, detail="Not authenticated")
 
-    # auth by api key
+    # auth by api key (policy already enforced by extract_api_credential)
     if token.startswith("sk-"):
-        if not request.state.enable_api_key:
-            raise HTTPException(
-                status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.API_KEY_NOT_ALLOWED
-            )
-
-        if request.app.state.config.ENABLE_API_KEY_ENDPOINT_RESTRICTIONS:
-            allowed_paths = [
-                path.strip()
-                for path in str(
-                    request.app.state.config.API_KEY_ALLOWED_ENDPOINTS
-                ).split(",")
-            ]
-
-            # Check if the request path matches any allowed endpoint.
-            if not any(
-                request.url.path == allowed
-                or request.url.path.startswith(allowed + "/")
-                for allowed in allowed_paths
-            ):
-                raise HTTPException(
-                    status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.API_KEY_NOT_ALLOWED
-                )
-
         return get_current_user_by_api_key(token)
 
     # auth by jwt token
