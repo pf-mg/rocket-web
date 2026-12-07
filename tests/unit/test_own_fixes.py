@@ -41,32 +41,6 @@ def _calls(node):
     return out
 
 
-# ---- GHSA-2r4p-jpmg-48f4 (crítica): LDAP com senha vazia ------------------
-@pytest.mark.parametrize("pw", ["", None, 123, "a\x00b", b"x"])
-def test_ldap_rejects_unusable_passwords(pw):
-    assert rs.is_acceptable_ldap_password(pw) is False
-
-
-@pytest.mark.parametrize("pw", ["x", "  ", "s3nha!"])
-def test_ldap_accepts_nonempty_passwords(pw):
-    assert rs.is_acceptable_ldap_password(pw) is True
-
-
-def test_ldap_route_checks_password_before_any_bind():
-    fn = _func(_tree("routers/auths.py"), "ldap_auth")
-    guard = None
-    first_bind = None
-    for n in ast.walk(fn):
-        if isinstance(n, ast.Call):
-            name = n.func.id if isinstance(n.func, ast.Name) else getattr(n.func, "attr", "")
-            if name == "is_acceptable_ldap_password":
-                guard = n.lineno if guard is None else min(guard, n.lineno)
-            if name in ("Connection", "bind"):
-                first_bind = n.lineno if first_bind is None else min(first_bind, n.lineno)
-    assert guard is not None, "ldap_auth não chama is_acceptable_ldap_password"
-    assert guard < first_bind
-
-
 # ---- SSRF: GHSA-4v7r, 8w7q, 34r3 ------------------------------------------
 @pytest.mark.parametrize(
     "ip",

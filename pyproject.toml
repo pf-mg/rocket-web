@@ -123,7 +123,6 @@ dependencies = [
     "azure-identity==1.21.0",
     "azure-storage-blob==12.24.1",
 
-    "ldap3==2.9.1",
 
     "firecrawl-py==1.12.0",
 

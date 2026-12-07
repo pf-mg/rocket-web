@@ -76,7 +76,7 @@ Todos têm status **Pendente (Own_Fix ou controle compensatório na tarefa 9.2)*
 
 | Advisory | CVE | Severidade (CVSS) | Componente | Intervalo afetado | Resumo | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [GHSA-2r4p-jpmg-48f4](https://github.com/open-webui/open-webui/security/advisories/GHSA-2r4p-jpmg-48f4) | CVE-2026-44551 | Crítica (9.1) | `routers/auths.py` | `<=0.8.12` | LDAP Empty Password Authentication Bypass | Pendente (9.2) · confirmado no código |
+| [GHSA-2r4p-jpmg-48f4](https://github.com/open-webui/open-webui/security/advisories/GHSA-2r4p-jpmg-48f4) | CVE-2026-44551 | Crítica (9.1) | `routers/auths.py` | `<=0.8.12` | LDAP Empty Password Authentication Bypass | Removido (LDAP removido, tarefa 6.6) |
 | [GHSA-9f4f-jv96-8766](https://github.com/open-webui/open-webui/security/advisories/GHSA-9f4f-jv96-8766) | CVE-2025-46719 | Alta | `ui/chat/Messages/Markdown/MarkdownTokens.svelte` | `0.6.5` | Stored XSS via unescaped markdown token in MarkdownTokens.svelte leading to full account takeover and RCE via functions | Pendente (9.2) |
 | [GHSA-cm35-v4vp-5xvx](https://github.com/open-webui/open-webui/security/advisories/GHSA-cm35-v4vp-5xvx) | CVE-2025-64496 | Alta (7.3) | ver resumo | `<= v0.6.34` | External Model Server (Direct Connections) Code Injection via SSE Events | Pendente (9.2) |
 | [GHSA-w7xj-8fx7-wfch](https://github.com/open-webui/open-webui/security/advisories/GHSA-w7xj-8fx7-wfch) | CVE-2025-64495 | Alta (8.7) | `ui/common/RichTextInput.svelte` | `<= 0.6.34` | Stored DOM XSS via prompts when 'Insert Prompt as Rich Text' is enabled resulting in ATO/RCE | Pendente (9.2) |

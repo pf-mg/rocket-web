@@ -29,18 +29,6 @@ _NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
 
 # --------------------------------------------------------------------------
-# GHSA-2r4p-jpmg-48f4: senha vazia no LDAP
-# --------------------------------------------------------------------------
-def is_acceptable_ldap_password(password) -> bool:
-    """Falso para senha ausente, vazia ou com byte nulo.
-
-    Um bind LDAP simples com senha vazia é tratado por muitos servidores como
-    bind anônimo e "dá certo"; a senha nunca pode chegar ao bind nesse caso.
-    """
-    return isinstance(password, str) and password != "" and "\x00" not in password
-
-
-# --------------------------------------------------------------------------
 # SSRF: GHSA-4v7r-f4w8-8972, GHSA-8w7q-q5jp-jvgx, GHSA-24c9-2m8q-qhmh,
 # GHSA-226f-f24g-524w, GHSA-34r3-9m95-vq73
 # --------------------------------------------------------------------------
