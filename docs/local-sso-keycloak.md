@@ -37,4 +37,4 @@ Mude três variáveis do Rocket Web: `OPENID_PROVIDER_URL`, `OAUTH_CLIENT_ID`, `
 
 ## Produção
 
-O mesmo `docker-compose.yaml` e o mesmo modelo `.env.example` servem para produção. No `.env` do servidor: `COMPOSE_PROFILES=https`, `ROCKET_WEB_BIND` com o IP da interface interna, `WEBUI_URL` e `OPENID_REDIRECT_URI` com o domínio, os dados do provedor real e `ENABLE_PERSISTENT_CONFIG=true`. As linhas marcadas com `[producao]` no `.env.example` indicam cada troca.
+O mesmo `docker-compose.yaml` e o mesmo modelo `.env.example` servem para produção. No `.env` do servidor: `COMPOSE_PROFILES=app,proxy`, `ROCKET_WEB_BIND` com o IP da interface interna, `ROCKET_WEB_TLS` e `ROCKET_WEB_SITE` (ver `docs/desenvolvimento-local.md`), `WEBUI_URL` e `OPENID_REDIRECT_URI` com o domínio, os dados do provedor real e `ENABLE_PERSISTENT_CONFIG=true`. As linhas marcadas com `[producao]` no `.env.example` indicam cada troca.

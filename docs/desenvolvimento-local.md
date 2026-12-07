@@ -28,7 +28,15 @@ Só quando for publicar ou validar o pacote final: acrescente `app` em `COMPOSE_
 
 ## Produção
 
-`COMPOSE_PROFILES=app,https`, sem `keycloak`.
+`COMPOSE_PROFILES=app,proxy`, sem `keycloak`. A entrada é o proxy Caddy nas portas `ROCKET_WEB_HTTP_PORT` (padrão 80) e `ROCKET_WEB_HTTPS_PORT` (padrão 443), publicadas em `ROCKET_WEB_BIND`. A porta 17100 da aplicação fica só em 127.0.0.1 (diagnóstico). `ROCKET_WEB_TLS` escolhe o modo:
+
+| `ROCKET_WEB_TLS` | `ROCKET_WEB_SITE` | Resultado |
+| --- | --- | --- |
+| `off` | `http://` | HTTP puro na porta 80, sem HSTS |
+| `internal` | nome ou IP | HTTPS com a CA local do Caddy; a porta 80 redireciona |
+| `acme` | nome DNS (mais `ROCKET_WEB_ACME_EMAIL`) | HTTPS com certificado público; a porta 80 redireciona |
+
+`WEBUI_URL` e `OPENID_REDIRECT_URI` devem usar o mesmo esquema e endereço do modo escolhido.
 
 ## Usar o Keycloak local a partir de outro servidor
 

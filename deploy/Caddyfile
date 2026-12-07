@@ -1,8 +1,26 @@
-# Proxy HTTPS do Rocket Web (perfil "https" do docker-compose.yaml).
-# ROCKET_WEB_DOMAIN: nome do servidor. ROCKET_WEB_TLS: "internal" (certificado
-# da CA local do Caddy) ou um e-mail para certificado publico via ACME.
-{$ROCKET_WEB_DOMAIN} {
-	tls {$ROCKET_WEB_TLS}
+# Proxy do Rocket Web (perfil "proxy" do docker-compose.yaml): a entrada de producao.
+#
+# ROCKET_WEB_TLS escolhe o modo:
+#   off       HTTP puro. Use com ROCKET_WEB_SITE=http:// (atende qualquer host na porta 80).
+#   internal  HTTPS com certificado da CA local do Caddy. ROCKET_WEB_SITE=<nome ou IP>.
+#             A porta 80 redireciona para a 443.
+#   acme      HTTPS com certificado publico (ACME). ROCKET_WEB_SITE=<nome DNS>,
+#             ROCKET_WEB_ACME_EMAIL=<e-mail>. A porta 80 redireciona para a 443.
+# Os cabecalhos de seguranca da aplicacao (CSP, X-Frame-Options etc.) passam sem alteracao.
+(tls-off) {
+}
+
+(tls-internal) {
+	tls internal
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
+(tls-acme) {
+	tls {$ROCKET_WEB_ACME_EMAIL}
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
+{$ROCKET_WEB_SITE} {
+	import tls-{$ROCKET_WEB_TLS}
 	reverse_proxy app:8080
 }

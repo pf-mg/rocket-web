@@ -6,6 +6,7 @@ Exploration test for bugs 1.1 to 1.4 (requirements 2.1, 2.4, 3.7). It runs
 """
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -44,6 +45,11 @@ def config(tmp_path_factory):
             "config", "--format", "json",
         ],
         cwd=ROOT, capture_output=True, text=True, timeout=60,
+        # Process env beats --env-file in compose; other tests may export these.
+        env={
+            k: v for k, v in os.environ.items()
+            if not k.startswith(("ROCKET_", "COMPOSE_", "POSTGRES_", "WEBUI_"))
+        },
     )
     if result.returncode != 0:
         pytest.skip(f"docker compose config unavailable: {result.stderr.strip()[:200]}")
@@ -58,7 +64,6 @@ def _published(service):
     ]
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.1-1.4: fixed by task 5")
 def test_production_compose_ports_names_and_volumes(config):
     services = config["services"]
     problems = []
