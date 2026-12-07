@@ -152,6 +152,15 @@ def build_webui_app() -> WebUIApp:
             "ANONYMIZED_TELEMETRY": "false",
         }
     )
+    # Fake SPA build so the index.html fallback is always exercised, whether
+    # or not a real ``build/`` exists on the machine running the tests.
+    build_dir = tmp / "build"
+    build_dir.mkdir()
+    (build_dir / "index.html").write_text(
+        "<!doctype html><html><body>rocket-web-test-spa</body></html>",
+        encoding="utf-8",
+    )
+    os.environ["FRONTEND_BUILD_DIR"] = str(build_dir)
     backend = str(BACKEND_DIR)
     if backend not in sys.path:
         sys.path.insert(0, backend)

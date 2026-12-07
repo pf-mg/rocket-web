@@ -29,6 +29,7 @@ INSIDE = {"ok.txt": "INSIDE-OK", "sub/inner.txt": "INSIDE-INNER"}
 SIBLING_SECRET = "OUTSIDE-SIBLING-SECRET"
 DATA_SECRET = "OUTSIDE-DATA-SECRET"
 OUTSIDE_MARKERS = (SIBLING_SECRET, DATA_SECRET)
+SPA_MARKER = "rocket-web-test-spa"  # index.html of the fake build in tests/fixtures
 
 
 @pytest.fixture(scope="module")
@@ -91,6 +92,11 @@ def _check(client, path: str):
     assert not leaked, (
         f"/cache/{path!r} served outside file(s) {leaked} (status {resp.status_code})"
     )
+    if resp.status_code == 200 and SPA_MARKER in body:
+        # The client normalized ``..`` away, so the request left /cache and hit
+        # the SPA fallback (fake build from the fixture). Nothing was read from disk
+        # outside the cache.
+        return
     if resp.status_code == 200:
         assert body in INSIDE.values(), (
             f"/cache/{path!r} returned 200 with content not from the cache: {body[:60]!r}"

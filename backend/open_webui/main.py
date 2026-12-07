@@ -349,13 +349,38 @@ log = logging.getLogger(__name__)
 log.setLevel(SRC_LOG_LEVELS["MAIN"])
 
 
+# Paths that belong to the API surface. A miss here must stay a plain 404
+# (never the SPA index.html), so removed routes do not answer 200 with HTML.
+NO_SPA_FALLBACK_PREFIXES = (
+    "api",
+    "ollama",
+    "openai",
+    "ws",
+    "oauth",
+    "cache",
+    "static",
+    "docs",
+    "openapi.json",
+    "health",
+)
+
+
+def _is_api_path(path: str) -> bool:
+    # StaticFiles hands over an OS-normalized path (backslashes on Windows).
+    first = path.replace("\\", "/").lstrip("/").split("/", 1)[0].lower()
+    return first in NO_SPA_FALLBACK_PREFIXES
+
+
 class SPAStaticFiles(StaticFiles):
     async def get_response(self, path: str, scope):
+        if _is_api_path(path):
+            # Before the method check, so POST/PUT/... also get 404, not 405.
+            raise StarletteHTTPException(status_code=404)
         try:
             return await super().get_response(path, scope)
         except (HTTPException, StarletteHTTPException) as ex:
             if ex.status_code == 404:
-                if path.endswith(".js"):
+                if path.endswith(".js") or _is_api_path(path):
                     # Return 404 for javascript files
                     raise ex
                 else:
