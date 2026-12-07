@@ -33,6 +33,7 @@ from fastapi.responses import RedirectResponse, Response
 from open_webui.config import OPENID_PROVIDER_URL, ENABLE_OAUTH_SIGNUP
 from pydantic import BaseModel
 from open_webui.utils.misc import parse_duration, validate_email_format
+from open_webui.utils.rocket_first_user_lock import first_user_lock
 from open_webui.utils.auth import (
     create_api_key,
     create_token,
@@ -281,14 +282,6 @@ async def signup(request: Request, response: Response, form_data: SignupForm):
         raise HTTPException(400, detail=ERROR_MESSAGES.EMAIL_TAKEN)
 
     try:
-        role = (
-            "admin" if user_count == 0 else request.app.state.config.DEFAULT_USER_ROLE
-        )
-
-        if user_count == 0:
-            # Disable signup after the first user is created
-            request.app.state.config.ENABLE_SIGNUP = False
-
         # The password passed to bcrypt must be 72 bytes or fewer. If it is longer, it will be truncated before hashing.
         if len(form_data.password.encode("utf-8")) > 72:
             raise HTTPException(
@@ -297,13 +290,27 @@ async def signup(request: Request, response: Response, form_data: SignupForm):
             )
 
         hashed = get_password_hash(form_data.password)
-        user = Auths.insert_new_auth(
-            form_data.email.lower(),
-            hashed,
-            form_data.name,
-            form_data.profile_image_url,
-            role,
-        )
+
+        # Own_Fix GHSA-h3ww: count, role decision and insert under one lock.
+        with first_user_lock():
+            user_count = Users.get_num_users()
+            role = (
+                "admin"
+                if user_count == 0
+                else request.app.state.config.DEFAULT_USER_ROLE
+            )
+
+            if user_count == 0:
+                # Disable signup after the first user is created
+                request.app.state.config.ENABLE_SIGNUP = False
+
+            user = Auths.insert_new_auth(
+                form_data.email.lower(),
+                hashed,
+                form_data.name,
+                form_data.profile_image_url,
+                role,
+            )
 
         if user:
             expires_delta = parse_duration(request.app.state.config.JWT_EXPIRES_IN)

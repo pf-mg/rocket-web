@@ -44,6 +44,7 @@ from open_webui.env import (
 from open_webui.utils.misc import parse_duration
 from open_webui.utils.auth import get_password_hash, create_token
 from open_webui.utils.webhook import post_webhook
+from open_webui.utils.rocket_first_user_lock import first_user_lock
 from open_webui.utils.rocket_security import (
     MAX_PICTURE_BYTES,
     fetch_with_validated_redirects,
@@ -376,18 +377,26 @@ class OAuthManager:
                     log.warning("Username claim is missing, using email as name")
                     name = email
 
-                role = self.get_user_role(None, user_data)
+                password_hash = get_password_hash(
+                    str(uuid.uuid4())
+                )  # Random password, not used
 
-                user = Auths.insert_new_auth(
-                    email=email,
-                    password=get_password_hash(
-                        str(uuid.uuid4())
-                    ),  # Random password, not used
-                    name=name,
-                    profile_image_url=picture_url,
-                    role=role,
-                    oauth_sub=provider_sub,
-                )
+                # Own_Fix GHSA-h3ww: the "first user is admin" decision and the
+                # insert happen under one lock, so only one callback sees an
+                # empty table. With role management on, the provider decides.
+                with first_user_lock():
+                    if Users.get_user_by_email(email):
+                        raise HTTPException(400, detail=ERROR_MESSAGES.EMAIL_TAKEN)
+                    role = self.get_user_role(None, user_data)
+
+                    user = Auths.insert_new_auth(
+                        email=email,
+                        password=password_hash,
+                        name=name,
+                        profile_image_url=picture_url,
+                        role=role,
+                        oauth_sub=provider_sub,
+                    )
 
                 if auth_manager_config.WEBHOOK_URL:
                     post_webhook(

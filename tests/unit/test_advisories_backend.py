@@ -106,13 +106,18 @@ from starlette.responses import Response
 
 N = int(sys.argv[2])
 oauth_mod.auth_manager_config = SimpleNamespace(
-    DEFAULT_USER_ROLE="user", ENABLE_OAUTH_SIGNUP=True, ENABLE_OAUTH_ROLE_MANAGEMENT=False,
+    DEFAULT_USER_ROLE="user", ENABLE_OAUTH_SIGNUP=True, ENABLE_OAUTH_ROLE_MANAGEMENT=(sys.argv[3] == "1"),
     ENABLE_OAUTH_GROUP_MANAGEMENT=False, OAUTH_MERGE_ACCOUNTS_BY_EMAIL=False,
     OAUTH_ALLOWED_DOMAINS=["*"], OAUTH_EMAIL_CLAIM="email", OAUTH_USERNAME_CLAIM="name",
-    OAUTH_PICTURE_CLAIM="", OAUTH_ROLES_CLAIM="roles", OAUTH_ALLOWED_ROLES=[],
-    OAUTH_ADMIN_ROLES=[], OAUTH_GROUPS_CLAIM="", WEBHOOK_URL=None, JWT_EXPIRES_IN="-1",
+    OAUTH_PICTURE_CLAIM="", OAUTH_ROLES_CLAIM="roles", OAUTH_ALLOWED_ROLES=["rocket-user", "rocket-admin"],
+    OAUTH_ADMIN_ROLES=["rocket-admin"], OAUTH_GROUPS_CLAIM="", WEBHOOK_URL=None, JWT_EXPIRES_IN="-1",
 )
 oauth_mod.OAUTH_PROVIDERS["oidc"] = {}
+
+# argv[4] == "1": drop the in-process lock, so only the database advisory lock serialises.
+if len(sys.argv) > 4 and sys.argv[4] == "1":
+    import contextlib, open_webui.utils.rocket_first_user_lock as lock_mod
+    lock_mod._PROCESS_LOCK = contextlib.nullcontext()
 
 # Widen the window between "count users" and "insert user" so that the race is deterministic.
 _orig = oauth_mod.Auths.insert_new_auth
@@ -124,7 +129,7 @@ oauth_mod.Auths.insert_new_auth = _slow
 class Client:
     async def authorize_access_token(self, request):
         n = request.n
-        return {"userinfo": {"sub": f"sub-{n}", "email": f"user{n}@example.test", "name": f"U{n}"}, "id_token": "x"}
+        return {"userinfo": {"sub": f"sub-{n}", "email": f"user{n}@example.test", "name": f"U{n}", "roles": ["rocket-admin" if n == 3 else "rocket-user"]}, "id_token": "x"}
 
 mgr = oauth_mod.OAuthManager.__new__(oauth_mod.OAuthManager)
 mgr.get_client = lambda provider: Client()
@@ -147,28 +152,20 @@ from open_webui.internal.db import get_db
 from open_webui.models.users import User
 with get_db() as db:
     roles = [u.role for u in db.query(User).all()]
-print("RESULT " + json.dumps({"admins": roles.count("admin"), "users": len(roles), "errors": errors[:3]}))
+    admin_emails = sorted(u.email for u in db.query(User).all() if u.role == "admin")
+print("RESULT " + json.dumps({"admins": roles.count("admin"), "admin_emails": admin_emails, "users": len(roles), "errors": errors[:3]}))
 """
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.10 (GHSA-h3ww): first-user role is decided by an unlocked count; fixed by task 11.3",
-)
-def test_ghsa_h3ww_simultaneous_first_logins_create_one_admin():
-    """GHSA-h3ww-q6xx-w7x3: 20 simultaneous OAuth callbacks on an empty database.
-
-    Runs in a subprocess with its own temporary SQLite database (the session
-    fixture database already has users). ENABLE_OAUTH_ROLE_MANAGEMENT is off,
-    so the "first user becomes admin" rule applies; exactly one admin may exist.
-    """
+def _run_race(role_management: bool, database_url: str | None = None, db_lock_only: bool = False) -> dict:
+    """Run 20 simultaneous first OAuth callbacks in a subprocess; return its RESULT json."""
     with tempfile.TemporaryDirectory(prefix="rocket-race-") as tmp:
         data = Path(tmp) / "data"
         data.mkdir()
         env = {
             **os.environ,
             "DATA_DIR": str(data),
-            "DATABASE_URL": f"sqlite:///{(data / 'webui.db').as_posix()}",
+            "DATABASE_URL": database_url or f"sqlite:///{(data / 'webui.db').as_posix()}",
             "WEBUI_SECRET_KEY": "test-secret-key-not-for-production",
             "OFFLINE_MODE": "true",
             "ENABLE_OAUTH_SIGNUP": "true",
@@ -178,7 +175,7 @@ def test_ghsa_h3ww_simultaneous_first_logins_create_one_admin():
             "DO_NOT_TRACK": "true",
         }
         proc = subprocess.run(
-            [sys.executable, "-c", _RACE_SCRIPT, str(BACKEND_DIR), "20"],
+            [sys.executable, "-c", _RACE_SCRIPT, str(BACKEND_DIR), "20", "1" if role_management else "0", "1" if db_lock_only else "0"],
             env=env,
             capture_output=True,
             text=True,
@@ -186,8 +183,81 @@ def test_ghsa_h3ww_simultaneous_first_logins_create_one_admin():
         )
         line = next((l for l in proc.stdout.splitlines() if l.startswith("RESULT ")), None)
         assert line, f"race script failed:\n{proc.stdout[-1500:]}\n{proc.stderr[-1500:]}"
-        result = json.loads(line[len("RESULT "):])
-        assert result["admins"] == 1, f"20 simultaneous first logins produced {result}"
+        return json.loads(line[len("RESULT "):])
+
+
+def test_ghsa_h3ww_simultaneous_first_logins_create_one_admin():
+    """GHSA-h3ww-q6xx-w7x3: 20 simultaneous OAuth callbacks on an empty database.
+
+    Runs in a subprocess with its own temporary SQLite database (the session
+    fixture database already has users). ENABLE_OAUTH_ROLE_MANAGEMENT is off,
+    so the "first user becomes admin" rule applies; exactly one admin may exist.
+    """
+    result = _run_race(role_management=False)
+    assert result["users"] == 20 and not result["errors"], result
+    assert result["admins"] == 1, f"20 simultaneous first logins produced {result}"
+
+
+def test_ghsa_h3ww_role_management_roles_come_from_provider():
+    """With ENABLE_OAUTH_ROLE_MANAGEMENT=true the first-user rule does not apply.
+
+    Only the callback whose provider roles contain ``rocket-admin`` (user 3)
+    is admin, however the callbacks interleave; the first one to arrive is not.
+    """
+    result = _run_race(role_management=True)
+    assert result["users"] == 20 and not result["errors"], result
+    assert result["admins"] == 1 and result["admin_emails"] == ["user3@example.test"], result
+
+
+def _postgres_admin_url() -> str | None:
+    env_file = Path(__file__).resolve().parents[2] / ".env"
+    if not env_file.exists():
+        return None
+    vals = {}
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            k, v = line.split("=", 1)
+            vals[k.strip()] = v.strip().strip('"').strip("'")
+    if not vals.get("POSTGRES_PASSWORD"):
+        return None
+    from urllib.parse import quote
+
+    return (
+        f"postgresql://{quote(vals.get('POSTGRES_USER', 'rocket'))}:{quote(vals['POSTGRES_PASSWORD'])}"
+        f"@127.0.0.1:{vals.get('POSTGRES_PORT', '17102')}"
+    )
+
+
+def test_ghsa_h3ww_advisory_lock_on_postgres():
+    """Same race against the local Postgres, in a temporary database that is dropped afterwards.
+
+    The in-process lock is disabled, so only ``pg_advisory_xact_lock`` can serialise the callbacks.
+    """
+    base = _postgres_admin_url()
+    if base is None:
+        pytest.skip("no Postgres credentials in .env")
+    sqlalchemy = pytest.importorskip("sqlalchemy")
+    admin = sqlalchemy.create_engine(f"{base}/postgres", isolation_level="AUTOCOMMIT")
+    name = f"rocket_race_{uuid.uuid4().hex[:8]}"
+    try:
+        with admin.connect() as c:
+            c.execute(sqlalchemy.text(f'CREATE DATABASE "{name}"'))
+    except Exception as exc:  # not reachable or no permission
+        pytest.skip(f"Postgres not available: {type(exc).__name__}")
+    try:
+        result = _run_race(role_management=False, database_url=f"{base}/{name}", db_lock_only=True)
+        assert result["users"] == 20 and not result["errors"], result
+        assert result["admins"] == 1, result
+    finally:
+        with admin.connect() as c:
+            c.execute(
+                sqlalchemy.text(
+                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = :n"
+                ),
+                {"n": name},
+            )
+            c.execute(sqlalchemy.text(f'DROP DATABASE IF EXISTS "{name}"'))
+        admin.dispose()
 
 
 # ---------------------------------------------------------------- GHSA-74h3

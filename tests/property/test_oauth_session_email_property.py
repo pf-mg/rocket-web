@@ -20,6 +20,7 @@ Not covered: authlib's own token validation, the real DB layer and FastAPI wirin
 import ast
 import asyncio
 import base64
+import contextlib
 import http.client
 import json
 import sys
@@ -180,6 +181,7 @@ def _run_callback(mock: MockOIDC, allowed_domains):
         "WEBUI_AUTH_COOKIE_SAME_SITE": "lax", "WEBUI_AUTH_COOKIE_SECURE": False,
         "ENABLE_OAUTH_SIGNUP": types.SimpleNamespace(value=True),
         "RedirectResponse": FakeRedirect,
+        "first_user_lock": contextlib.nullcontext,
     }
     exec(_CODE, ns)
     self_stub = types.SimpleNamespace(

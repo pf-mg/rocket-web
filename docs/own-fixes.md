@@ -65,7 +65,7 @@ Prazo para correção em código: **2026-12-17** (14 dias, seção 7.4 da revis�
 | GHSA-jxwr-g6r6-j3fx, GHSA-hmjq-crxp-7rjw | Canais, memórias | C4 |
 | GHSA-74h3-cxq7-vc5q | `socket/main.py` (session_id do chamador) | C2, C4 |
 | GHSA-j3fw-wc48-29g3 | Escrita de arquivo por path traversal | Corrigido em 2026-12-04 (ver seção abaixo) |
-| GHSA-h3ww-q6xx-w7x3 | Corrida do primeiro usuário (LDAP/OAuth) | C5 |
+| GHSA-h3ww-q6xx-w7x3 | Corrida do primeiro usuário (LDAP/OAuth) | Corrigido (tarefa 11.3, `test_ghsa_h3ww_*`) |
 
 ## 4. Controles compensatórios: médios e baixos
 
@@ -124,7 +124,7 @@ Execução no código atual (branch `main`), antes de qualquer correção da spe
 | `test_api_key_header_property.py::test_x_api_key_equivalent_to_authorization` | GHSA-57q6 | `/api/v1/memories/`, chave `sk-0`: `Authorization` dá 401 e `x-api-key` dá 403 | 11.1 |
 | `test_message_cycle_property.py::test_cyclic_history_terminates_without_repeated_ids` | GHSA-jqhh | `get_message_list` não terminou em 3 s | 12.1 |
 | `test_advisories_backend.py::test_ghsa_7rw5_login_time_independent_of_account_existence` | GHSA-7rw5 | mediana 341,1 ms (conta existente) contra 9,8 ms (inexistente), 97 % de diferença | 11.2 (corrigido) |
-| `test_advisories_backend.py::test_ghsa_h3ww_simultaneous_first_logins_create_one_admin` | GHSA-h3ww | 20 logins simultâneos geraram 20 admins | 11.3 |
+| `test_advisories_backend.py::test_ghsa_h3ww_simultaneous_first_logins_create_one_admin` | GHSA-h3ww | 20 logins simultâneos geraram 20 admins | 11.3 (corrigido) |
 | `test_advisories_backend.py::test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored` | GHSA-74h3 | eventos emitidos para `foreign-sid-of-user-b` | 12.4 |
 | `test_advisories_backend.py::test_ghsa_m8f9_audio_extension_comes_from_fixed_list` | GHSA-m8f9 | arquivo gravado como `<uuid>.html` | 12.3 |
 | `test_advisories_backend.py::test_ghsa_vvxm_audio_path_has_no_client_controlled_segments` | GHSA-vvxm | extensão controlada pelo cliente no nome (`<uuid>.a`) | 12.3 |
@@ -167,3 +167,8 @@ Os testes de `tests/frontend/sanitize.property.test.mjs` (Propriedade 2, por com
 - GHSA-hr43 e GHSA-rjmp: `FolderForm` e `FeedbackForm` passam a `extra="ignore"`. `insert_new_feedback` grava `id`, `user_id` e `version` depois do conteúdo do formulário, então nenhum campo do corpo sobrescreve o dono.
 - Revisão dos demais `extra="allow"` em `models/`: `RatingData`, `MetaData` e `SnapshotData` (feedbacks), `FileMeta` e `FileModel` (files), `ModelParams` e `ModelMeta` (models) e `UserSettings` (users) ficam em `allow`. São blobs JSON em que campos desconhecidos fazem parte do dado (`meta`, `data`, `params`, `settings`) e não formulários que escolhem colunas de dono. `FileModel` e `ModelModel` não são lidos do corpo da requisição. Nos routers não há `extra="allow"`.
 - Removidos da lista de falhas esperadas: `memories` em `test_other_users_object_gets_403_or_404` e `test_other_users_object_is_untouched_and_not_leaked`, `feedbacks` em `test_created_rows_belong_to_caller` e `test_ghsa_m69w_*`. Não restam falhas esperadas da tarefa 10.
+### Tarefa 11.3
+- GHSA-h3ww: `utils/rocket_first_user_lock.py` (novo) fornece `first_user_lock()`: uma trava de processo (`threading.RLock`, suficiente no SQLite, que tem um processo só) e, no Postgres, também `pg_advisory_xact_lock` numa conexão própria, que serializa vários workers ou réplicas. A contagem de usuários, a decisão do papel e o `insert_new_auth` ficam todos dentro da trava, no callback OAuth (`utils/oauth.py`, que também reconfere o e-mail dentro da trava) e no `signup` (`routers/auths.py`). O cadastro por cabeçalho confiável e o modo `WEBUI_AUTH=false` passam pelo `signup`. O LDAP foi removido na tarefa 6.6.
+- Com `ENABLE_OAUTH_ROLE_MANAGEMENT=true` (configuração do Rocket com Keycloak), o papel vem só das claims do provedor; a regra do primeiro usuário não se aplica (comportamento já existente em `get_user_role`, agora coberto por teste).
+- Testes em `tests/unit/test_advisories_backend.py`: `test_ghsa_h3ww_simultaneous_first_logins_create_one_admin` (20 callbacks simultâneos, SQLite, 1 admin), `test_ghsa_h3ww_role_management_roles_come_from_provider` (só o usuário com `rocket-admin` vira admin) e `test_ghsa_h3ww_advisory_lock_on_postgres` (Postgres local em banco temporário criado e apagado pelo teste, com a trava de processo desligada; pulado se o Postgres não estiver acessível). Sem a trava consultiva, este último gera 20 admins.
+- `tests/property/test_oauth_session_email_property.py` executa o corpo real de `handle_callback` num namespace próprio e passou a receber `first_user_lock` (sem efeito no teste).
