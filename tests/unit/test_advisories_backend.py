@@ -461,10 +461,6 @@ def _stored_profile_image(client, user, value: str):
     return r.status_code, r.json().get("profile_image_url")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.6 (GHSA-6gh2): profile_image_url accepts any scheme; fixed by task 11.4",
-)
 @pytest.mark.parametrize("value", BAD_SCHEMES)
 def test_ghsa_6gh2_profile_image_rejects_executable_schemes(client, user_a, value):
     """GHSA-6gh2-q7cp-9qf6: stored XSS through the profile picture (``javascript:``, HTML/SVG data URLs)."""
@@ -476,10 +472,6 @@ def test_ghsa_6gh2_profile_image_rejects_executable_schemes(client, user_a, valu
         _stored_profile_image(client, user_a, "/user.png")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.6 (GHSA-j6w6): an external image URL is stored and loaded by other users' browsers; fixed by task 11.4",
-)
 def test_ghsa_j6w6_profile_image_external_url_is_not_stored_as_is(client, user_a):
     """GHSA-j6w6-986j-2m2m: image URL pointing at another origin (CSRF/tracking via ``<img>``).
 
@@ -492,10 +484,6 @@ def test_ghsa_j6w6_profile_image_external_url_is_not_stored_as_is(client, user_a
         _stored_profile_image(client, user_a, "/user.png")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.6 (GHSA-v2qm): model meta.profile_image_url accepts any scheme; fixed by task 11.4",
-)
 @pytest.mark.parametrize("value", BAD_SCHEMES + [EXTERNAL_URL])
 def test_ghsa_v2qm_model_profile_image_rejects_executable_and_external_urls(client, admin, value):
     """GHSA-v2qm-5wxj-qhj7: stored XSS to account takeover through a model profile image."""

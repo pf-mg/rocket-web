@@ -128,9 +128,9 @@ Execução no código atual (branch `main`), antes de qualquer correção da spe
 | `test_advisories_backend.py::test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored` | GHSA-74h3 | eventos emitidos para `foreign-sid-of-user-b` | 12.4 |
 | `test_advisories_backend.py::test_ghsa_m8f9_audio_extension_comes_from_fixed_list` | GHSA-m8f9 | arquivo gravado como `<uuid>.html` | 12.3 |
 | `test_advisories_backend.py::test_ghsa_vvxm_audio_path_has_no_client_controlled_segments` | GHSA-vvxm | extensão controlada pelo cliente no nome (`<uuid>.a`) | 12.3 |
-| `test_advisories_backend.py::test_ghsa_6gh2_profile_image_rejects_executable_schemes[3 casos]` | GHSA-6gh2 | guardados `javascript:alert(1)`, `data:text/html;...` e `data:image/svg+xml;...` | 11.4 |
-| `test_advisories_backend.py::test_ghsa_j6w6_profile_image_external_url_is_not_stored_as_is` | GHSA-j6w6 | guardada `http://attacker.example/pixel.png?uid=1` | 11.4 |
-| `test_advisories_backend.py::test_ghsa_v2qm_model_profile_image_rejects_executable_and_external_urls[4 casos]` | GHSA-v2qm | modelo guarda `javascript:`, `data:text/html`, `data:image/svg+xml` e URL externa | 11.4 |
+| `test_advisories_backend.py::test_ghsa_6gh2_profile_image_rejects_executable_schemes[3 casos]` | GHSA-6gh2 | guardados `javascript:alert(1)`, `data:text/html;...` e `data:image/svg+xml;...` | 11.4 (corrigido) |
+| `test_advisories_backend.py::test_ghsa_j6w6_profile_image_external_url_is_not_stored_as_is` | GHSA-j6w6 | guardada `http://attacker.example/pixel.png?uid=1` | 11.4 (corrigido) |
+| `test_advisories_backend.py::test_ghsa_v2qm_model_profile_image_rejects_executable_and_external_urls[4 casos]` | GHSA-v2qm | modelo guarda `javascript:`, `data:text/html`, `data:image/svg+xml` e URL externa | 11.4 (corrigido) |
 | `test_advisories_backend.py::test_ghsa_m69w_memory_embeddings_require_authentication` | GHSA-m69w | resposta 200 com embeddings, sem token | 10.5 |
 
 ### Falhas esperadas (frontend)

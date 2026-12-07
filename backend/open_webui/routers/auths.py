@@ -34,6 +34,7 @@ from open_webui.config import OPENID_PROVIDER_URL, ENABLE_OAUTH_SIGNUP
 from pydantic import BaseModel
 from open_webui.utils.misc import parse_duration, validate_email_format
 from open_webui.utils.rocket_first_user_lock import first_user_lock
+from open_webui.utils.rocket_profile_image import normalize_profile_image_url
 from open_webui.utils.auth import (
     create_api_key,
     create_token,
@@ -119,9 +120,13 @@ async def update_profile(
     form_data: UpdateProfileForm, session_user=Depends(get_verified_user)
 ):
     if session_user:
+        # GHSA-6gh2, GHSA-j6w6: only local paths or raster data URIs are stored
+        profile_image_url = await normalize_profile_image_url(
+            form_data.profile_image_url
+        )
         user = Users.update_user_by_id(
             session_user.id,
-            {"profile_image_url": form_data.profile_image_url, "name": form_data.name},
+            {"profile_image_url": profile_image_url, "name": form_data.name},
         )
         if user:
             return user
@@ -290,6 +295,9 @@ async def signup(request: Request, response: Response, form_data: SignupForm):
             )
 
         hashed = get_password_hash(form_data.password)
+        form_data.profile_image_url = await normalize_profile_image_url(
+            form_data.profile_image_url
+        )
 
         # Own_Fix GHSA-h3ww: count, role decision and insert under one lock.
         with first_user_lock():
@@ -421,6 +429,10 @@ async def add_user(form_data: AddUserForm, user=Depends(get_admin_user)):
 
     if Users.get_user_by_email(form_data.email.lower()):
         raise HTTPException(400, detail=ERROR_MESSAGES.EMAIL_TAKEN)
+
+    form_data.profile_image_url = await normalize_profile_image_url(
+        form_data.profile_image_url
+    )
 
     try:
         hashed = get_password_hash(form_data.password)

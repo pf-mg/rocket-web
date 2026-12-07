@@ -671,12 +671,8 @@
 		}
 
 		if ($page.url.searchParams.get('q')) {
+			// GHSA-vmv4: a link only fills the input; the user decides to send.
 			prompt = $page.url.searchParams.get('q') ?? '';
-
-			if (prompt) {
-				await tick();
-				submitPrompt(prompt);
-			}
 		}
 
 		selectedModels = selectedModels.map((modelId) =>

@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 
 from open_webui.utils.auth import get_admin_user, get_password_hash, get_verified_user
+from open_webui.utils.rocket_profile_image import normalize_profile_image_url
 from open_webui.config import force_removed_permissions_off
 from open_webui.utils.access_control import get_permissions
 
@@ -306,6 +307,10 @@ async def update_user_by_id(
             hashed = get_password_hash(form_data.password)
             log.debug(f"hashed: {hashed}")
             Auths.update_user_password_by_id(user_id, hashed)
+
+        form_data.profile_image_url = await normalize_profile_image_url(
+            form_data.profile_image_url
+        )
 
         Auths.update_email_by_id(user_id, form_data.email.lower())
         updated_user = Users.update_user_by_id(

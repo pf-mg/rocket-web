@@ -21,7 +21,18 @@ from open_webui.utils.rocket_acl import (
 )
 
 
+from open_webui.utils.rocket_profile_image import normalize_profile_image_url
+
 router = APIRouter()
+
+
+async def _normalize_model_image(form_data: ModelForm) -> None:
+    """GHSA-v2qm, GHSA-j6w6: meta.profile_image_url is a local path or a raster data URI."""
+    meta = form_data.meta
+    if meta is not None and meta.profile_image_url is not None:
+        meta.profile_image_url = await normalize_profile_image_url(
+            meta.profile_image_url
+        )
 
 
 ###########################
@@ -79,6 +90,8 @@ async def create_new_model(
     # Base model and attached knowledge must be readable by the caller
     sanitize_model_form_references(user, form_data)
 
+    await _normalize_model_image(form_data)
+
     model = Models.insert_new_model(form_data, user.id)
     if model:
         return model
@@ -132,6 +145,7 @@ async def update_model_by_id(
 ):
     require_write(user, "model", Models.get_model_by_id(id))
     sanitize_model_form_references(user, form_data)
+    await _normalize_model_image(form_data)
     return Models.update_model_by_id(id, form_data)
 
 
