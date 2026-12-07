@@ -181,6 +181,7 @@ def test_raster_images_become_data_uri_by_content(data, mime):
         b"\x00" * (rs.MAX_PICTURE_BYTES + 1),
         PNG + b"\x00" * rs.MAX_PICTURE_BYTES,
     ],
+    ids=["svg-script", "svg-onload", "html", "empty", "none", "oversized-zeros", "oversized-png"],
 )
 def test_svg_html_empty_and_oversized_are_rejected(data):
     assert rs.picture_data_uri(data) is None

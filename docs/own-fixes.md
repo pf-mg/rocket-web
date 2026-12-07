@@ -92,3 +92,50 @@ Todos os itens das seções 3 e 4 (36 altos, 41 médios e 2 baixos) continuam **
 - **Problema:** `routers/pipelines.py` gravava o arquivo enviado em `os.path.join(pasta, file.filename)` e depois o apagava pelo mesmo caminho. Um nome como `../../x.py` escrevia e apagava fora da pasta de upload.
 - **Correção:** `safe_upload_filename` aceita só um nome simples `nome.py` (rejeita qualquer parte de diretório, barra invertida ou byte nulo) e `path_inside` confere que o caminho final fica dentro da pasta. As demais rotas validam o índice da conexão (`connection_index`, 400 em vez de 500), codificam o `pipeline_id` como um único segmento de URL (`safe_path_segment`, bloqueia `../`) e usam timeout de 30 s.
 - **Testes:** `tests/unit/test_own_fixes.py` (nomes aceitos e rejeitados, contenção de caminho, segmento de URL, índice e a ligação nas rotas por AST).
+
+## Estado inicial dos testes (tarefa 4 da spec de endurecimento)
+Execução no código atual (branch `main`), antes de qualquer correção da spec `rocket-web-hardening`.
+
+- **Backend:** `pytest tests/unit tests/property -q` dá 266 passed, 39 xfailed, 0 errors, 0 xpassed (329 s). Com `--runxfail`, os mesmos 39 testes falham, pelo motivo esperado (sem erro de preparação): 39 failed, 266 passed (335 s).
+- **Frontend:** `npm run test:frontend` dá 11 passed, 0 failed, 0 skipped (2,6 s). Os testes de exploração do frontend (Propriedade 2 e advisories) são wrappers de falha esperada e passam por falharem no código atual.
+- Os testes de preservação (3.1 e 3.2) passam.
+- Mais lentos: `test_brand_build_property.py` (40 s), `test_message_cycle_property.py` (23 s), `test_advisories_backend.py` (22 s de preparação e 18 s do teste de tempo do login), `test_neutrality_scan_property.py` (19 s), `test_acl_cross_user_property.py` (até 13 s por caso).
+
+### Falhas esperadas (backend)
+| Teste | Advisory ou cláusula | Contraexemplo | Tarefa que corrige |
+| --- | --- | --- | --- |
+| `test_compose_ports_and_names.py::test_production_compose_ports_names_and_volumes` | 1.1 a 1.4 | `no service named 'app'; services=['postgres', 'rocket-web']` | 5.1, 5.2 |
+| `test_removed_features_property.py::test_removed_feature_paths_return_404` | 1.5 | `GET /api/v1/channels` anônimo devolve 403 em vez de 404 | 6.1 a 6.6 |
+| `test_safe_fetch_destination_property.py::test_redirect_to_internal_target_is_refused` | GHSA-rh5x, GHSA-c6xv | o redirecionamento chegou ao alvo interno (`hits=['/r', '/secret']`) | 9.1, 9.2 |
+| `test_safe_fetch_destination_property.py::test_dns_rebinding_does_not_connect_to_internal_address` | GHSA-jrfp | conexão ao IP interno após a validação (`hits=['/']`) | 9.1, 9.2 |
+| `test_host_filter_property.py::test_host_filter_matches_label_model` | filtro de host (2.7) | `('https://example', ['example'])` | 9.1 |
+| `test_acl_cross_user_property.py::test_other_users_object_gets_403_or_404[retrieval, knowledge, models, memories]` | 1.8 | B recebe 200 em `process/file`, `knowledge/{id}`, `models/model` e `memories/{id}/update` de A | 10.2 a 10.5 |
+| `test_acl_cross_user_property.py::test_other_users_object_is_untouched_and_not_leaked[retrieval, memories]` | 1.8 | `process/file` e `memories/update` de B mudam o arquivo e o vector store de A | 10.2, 10.5 |
+| `test_acl_cross_user_property.py::test_created_rows_belong_to_caller[feedbacks, knowledge, models]` | GHSA-rjmp, GHSA-r472, GHSA-26gm | `user_id` do corpo vira dono do feedback; base e modelo criados apontam para objetos privados de A | 10.3, 10.4, 10.5 |
+| `test_model_chain_property.py::test_completion_allowed_iff_every_link_accessible[openai, openai-bypass-filter, api-chat]` | 1.9 | cadeia `public, shared, private, public` chega ao provedor com status 200 | 10.4 |
+| `test_model_chain_property.py::test_model_chain_accessible_function` | 1.9 | `ImportError: cannot import name 'rocket_acl'` (módulo ainda não existe, falha esperada) | 10.1 |
+| `test_model_chain_property.py::test_out_of_range_backend_index_is_refused` | 1.9 | índice 2 via `models`: status 599 | 10.4 |
+| `test_model_chain_property.py::test_disabled_backend_index_is_refused` | 1.9 | índice 1 desligado via `models`: status 200 | 10.4 |
+| `test_api_key_header_property.py::test_x_api_key_equivalent_to_authorization` | GHSA-57q6 | `/api/v1/memories/`, chave `sk-0`: `Authorization` dá 401 e `x-api-key` dá 403 | 11.1 |
+| `test_message_cycle_property.py::test_cyclic_history_terminates_without_repeated_ids` | GHSA-jqhh | `get_message_list` não terminou em 3 s | 12.1 |
+| `test_advisories_backend.py::test_ghsa_7rw5_login_time_independent_of_account_existence` | GHSA-7rw5 | mediana 341,1 ms (conta existente) contra 9,8 ms (inexistente), 97 % de diferença | 11.2 |
+| `test_advisories_backend.py::test_ghsa_h3ww_simultaneous_first_logins_create_one_admin` | GHSA-h3ww | 20 logins simultâneos geraram 20 admins | 11.3 |
+| `test_advisories_backend.py::test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored` | GHSA-74h3 | eventos emitidos para `foreign-sid-of-user-b` | 12.4 |
+| `test_advisories_backend.py::test_ghsa_m8f9_audio_extension_comes_from_fixed_list` | GHSA-m8f9 | arquivo gravado como `<uuid>.html` | 12.3 |
+| `test_advisories_backend.py::test_ghsa_vvxm_audio_path_has_no_client_controlled_segments` | GHSA-vvxm | extensão controlada pelo cliente no nome (`<uuid>.a`) | 12.3 |
+| `test_advisories_backend.py::test_ghsa_8gh5_uploaded_html_and_svg_are_not_served_inline[html, svg]` | GHSA-8gh5 | `content-type` `text/html` e `image/svg+xml`, sem `Content-Disposition` | 10.2 |
+| `test_advisories_backend.py::test_ghsa_6gh2_profile_image_rejects_executable_schemes[3 casos]` | GHSA-6gh2 | guardados `javascript:alert(1)`, `data:text/html;...` e `data:image/svg+xml;...` | 11.4 |
+| `test_advisories_backend.py::test_ghsa_j6w6_profile_image_external_url_is_not_stored_as_is` | GHSA-j6w6 | guardada `http://attacker.example/pixel.png?uid=1` | 11.4 |
+| `test_advisories_backend.py::test_ghsa_v2qm_model_profile_image_rejects_executable_and_external_urls[4 casos]` | GHSA-v2qm | modelo guarda `javascript:`, `data:text/html`, `data:image/svg+xml` e URL externa | 11.4 |
+| `test_advisories_backend.py::test_ghsa_65pg_rag_status_requires_authentication` | GHSA-65pg | resposta 200 com a config de RAG, sem token | 10.2 |
+| `test_advisories_backend.py::test_ghsa_m69w_memory_embeddings_require_authentication` | GHSA-m69w | resposta 200 com embeddings, sem token | 10.5 |
+
+### Falhas esperadas (frontend)
+Os testes de `tests/frontend/sanitize.property.test.mjs` (Propriedade 2, por componente: banner, placeholder, notification e outros) e de `tests/frontend/advisories.test.mjs` registram o código atual como falha esperada. A tarefa 13 troca os wrappers por asserções diretas.
+
+### Observações sobre o estado inicial
+- **Propriedade 10 (cache, GHSA-j2c8):** o teste passa no código atual (não está entre as falhas). O `StaticFiles` do Starlette 1.10 já bloqueia o prefixo irmão (`cache-irmao`), `..` e links simbólicos. A tarefa 12.2 deixa de ser correção de falha e vira endurecimento (rota própria com `is_relative_to`), com o teste mantido como guarda.
+- **Tarefa 2.3, parte (a):** o caso do redirecionamento por IP literal e a foto do OAuth já passam por uma Own_Fix anterior. Só os casos de redirecionamento por nome (`dotted`) e de DNS rebinding falham.
+- **Tarefa 2.7 (GHSA-57q6):** a v0.6.5 nunca lê `x-api-key` como credencial, então o defeito é a inconsistência entre os dois cabeçalhos (401 contra 403), e não um desvio de autenticação.
+- **GHSA-vvxm:** a travessia de diretório não é alcançável no código atual. O teste falha só porque a extensão vem do cliente, o que a tarefa 12.3 corrige.
+- **Correção de teste (sem mudança de comportamento):** `tests/unit/test_own_fixes.py::test_svg_html_empty_and_oversized_are_rejected` ganhou `ids=` curtos. O id gerado para o caso de bytes grandes passava de 32 767 caracteres e estourava o limite de variável de ambiente do Windows (`PYTEST_CURRENT_TEST`), o que causava 4 erros.
