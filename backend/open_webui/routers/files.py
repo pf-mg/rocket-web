@@ -442,8 +442,16 @@ async def get_html_file_content_by_id(id: str, user=Depends(get_verified_user)):
 
             # Check if the file already exists in the cache
             if file_path.is_file():
-                log.info(f"file_path: {file_path}")
-                return FileResponse(file_path)
+                # GHSA-8gh5: nunca servir HTML ou SVG ativo no origin do app.
+                filename = (file.meta or {}).get("name", file.filename)
+                return FileResponse(
+                    file_path,
+                    media_type="application/octet-stream",
+                    headers={
+                        "Content-Disposition": f"attachment; filename*=UTF-8'{quote(filename)}",
+                        "X-Content-Type-Options": "nosniff",
+                    },
+                )
             else:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,

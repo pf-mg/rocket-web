@@ -74,6 +74,11 @@ from open_webui.utils.misc import (
     calculate_sha256_string,
 )
 from open_webui.utils.auth import get_admin_user, get_verified_user
+from open_webui.utils.rocket_acl import (
+    KNOWLEDGE_META_COLLECTION,
+    collection_accessible,
+    require_write,
+)
 
 from open_webui.config import (
     ENV,
@@ -180,7 +185,10 @@ class SearchForm(BaseModel):
 
 
 @router.get("/")
-async def get_status(request: Request):
+async def get_status(request: Request, user=Depends(get_verified_user)):
+    if user.role != "admin":
+        # GHSA-65pg: configuração do RAG só para administrador.
+        return {"status": True}
     return {
         "status": True,
         "chunk_size": request.app.state.config.CHUNK_SIZE,
@@ -191,6 +199,24 @@ async def get_status(request: Request):
         "reranking_model": request.app.state.config.RAG_RERANKING_MODEL,
         "embedding_batch_size": request.app.state.config.RAG_EMBEDDING_BATCH_SIZE,
     }
+
+
+def _require_collection(user, name: str, permission: str, allow_new: bool = False):
+    """404 se o usuário não alcança a coleção (design 4, GHSA-jjp7 e afins).
+    ``allow_new``: nome livre ainda inexistente no banco vetorial pode ser criado.
+    """
+    if collection_accessible(user, name, permission):
+        return
+    if (
+        allow_new
+        and isinstance(name, str)
+        and not name.startswith(("file-", "user-memory-"))
+        and name != KNOWLEDGE_META_COLLECTION
+        and Knowledges.get_knowledge_by_id(name) is None
+        and not VECTOR_DB_CLIENT.has_collection(collection_name=name)
+    ):
+        return
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Não encontrado")
 
 
 @router.get("/embedding")
@@ -926,9 +952,13 @@ def process_file(
     form_data: ProcessFileForm,
     user=Depends(get_verified_user),
 ):
-    try:
-        file = Files.get_file_by_id(form_data.file_id)
+    # Autorização antes do try: HTTPException não pode virar 400.
+    file = Files.get_file_by_id(form_data.file_id)
+    require_write(user, "file", file)
+    if form_data.collection_name:
+        _require_collection(user, form_data.collection_name, "write")
 
+    try:
         collection_name = form_data.collection_name
 
         if collection_name is None:
@@ -1114,6 +1144,8 @@ def process_text(
     collection_name = form_data.collection_name
     if collection_name is None:
         collection_name = calculate_sha256_string(form_data.content)
+    else:
+        _require_collection(user, collection_name, "write", allow_new=True)
 
     docs = [
         Document(
@@ -1546,6 +1578,7 @@ def query_doc_handler(
     form_data: QueryDocForm,
     user=Depends(get_verified_user),
 ):
+    _require_collection(user, form_data.collection_name, "read")
     try:
         if request.app.state.config.ENABLE_RAG_HYBRID_SEARCH:
             collection_results = {}
@@ -1602,6 +1635,8 @@ def query_collection_handler(
     form_data: QueryCollectionsForm,
     user=Depends(get_verified_user),
 ):
+    for name in form_data.collection_names:
+        _require_collection(user, name, "read")
     try:
         if request.app.state.config.ENABLE_RAG_HYBRID_SEARCH:
             return query_collection_with_hybrid_search(
@@ -1738,9 +1773,17 @@ def process_files_batch(
     errors: List[BatchProcessFilesResult] = []
     collection_name = form_data.collection_name
 
+    _require_collection(user, collection_name, "write")
+    # O corpo do cliente nunca é confiável: cada arquivo vem do banco e exige escrita.
+    db_files: List[FileModel] = []
+    for client_file in form_data.files:
+        db_file = Files.get_file_by_id(client_file.id)
+        require_write(user, "file", db_file)
+        db_files.append(db_file)
+
     # Prepare all documents first
     all_docs: List[Document] = []
-    for file in form_data.files:
+    for file in db_files:
         try:
             text_content = file.data.get("content", "")
 

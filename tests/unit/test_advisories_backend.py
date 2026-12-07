@@ -327,10 +327,6 @@ def _is_inline_active(resp) -> bool:
     return active and not disposition.startswith("attachment")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.6 (GHSA-8gh5): /files/{id}/content/html serves HTML/SVG inline; fixed by task 10.2",
-)
 @pytest.mark.parametrize("kind", ["html", "svg"])
 def test_ghsa_8gh5_uploaded_html_and_svg_are_not_served_inline(
     client, user_a, stored_active_files, kind
@@ -437,10 +433,6 @@ def test_ghsa_v2qm_model_profile_image_rejects_executable_and_external_urls(clie
 
 
 # ---------------------------------------------------- GHSA-65pg / GHSA-m69w
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.10 (GHSA-65pg): GET /retrieval/ answers without authentication; fixed by task 10.2",
-)
 def test_ghsa_65pg_rag_status_requires_authentication(webui_app):
     """GHSA-65pg-qhhw-mxwg: unauthenticated RAG configuration disclosure."""
     r = _unauthenticated_client(webui_app).get("/api/v1/retrieval/")

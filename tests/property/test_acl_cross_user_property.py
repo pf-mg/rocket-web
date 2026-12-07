@@ -320,8 +320,8 @@ def _describe(ep, response, w, before, after) -> str:
 # Known-vulnerable areas (bug 1.8). Remove the entry when task 10 fixes it.
 # --------------------------------------------------------------------------
 
-XFAIL_STATE: set[str] = {"retrieval", "memories"}
-XFAIL_STATUS: set[str] = {"retrieval", "knowledge", "models", "memories"}
+XFAIL_STATE: set[str] = {"memories"}
+XFAIL_STATUS: set[str] = {"knowledge", "models", "memories"}
 
 
 def _area_param(area: str, xfail_set: set[str]):
