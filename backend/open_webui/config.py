@@ -909,11 +909,13 @@ OPENAI_API_BASE_URL = "https://api.openai.com/v1"
 ####################################
 
 
-TOOL_SERVER_CONNECTIONS = PersistentConfig(
-    "TOOL_SERVER_CONNECTIONS",
-    "tool_server.connections",
-    [],
-)
+# Servidores de ferramentas foram removidos do Rocket Web: o valor de ambiente
+# e o valor persistido sao lidos e descartados.
+TOOL_SERVER_CONNECTIONS = []
+if os.environ.get("TOOL_SERVER_CONNECTIONS"):
+    logging.getLogger(__name__).warning(
+        "TOOL_SERVER_CONNECTIONS ignorado: servidores de ferramentas foram removidos do Rocket Web"
+    )
 
 ####################################
 # WEBUI

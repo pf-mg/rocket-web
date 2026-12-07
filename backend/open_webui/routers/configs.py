@@ -7,7 +7,6 @@ from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.config import get_config, save_config
 from open_webui.config import BannerModel
 
-from open_webui.utils.tools import get_tool_server_data, get_tool_servers_data
 
 
 router = APIRouter()
@@ -89,9 +88,8 @@ class ToolServersConfigForm(BaseModel):
 
 @router.get("/tool_servers", response_model=ToolServersConfigForm)
 async def get_tool_servers_config(request: Request, user=Depends(get_admin_user)):
-    return {
-        "TOOL_SERVER_CONNECTIONS": request.app.state.config.TOOL_SERVER_CONNECTIONS,
-    }
+    # Servidores de ferramentas foram removidos do Rocket Web.
+    return {"TOOL_SERVER_CONNECTIONS": []}
 
 
 @router.post("/tool_servers", response_model=ToolServersConfigForm)
@@ -100,41 +98,18 @@ async def set_tool_servers_config(
     form_data: ToolServersConfigForm,
     user=Depends(get_admin_user),
 ):
-    request.app.state.config.TOOL_SERVER_CONNECTIONS = [
-        connection.model_dump() for connection in form_data.TOOL_SERVER_CONNECTIONS
-    ]
-
-    request.app.state.TOOL_SERVERS = await get_tool_servers_data(
-        request.app.state.config.TOOL_SERVER_CONNECTIONS
-    )
-
-    return {
-        "TOOL_SERVER_CONNECTIONS": request.app.state.config.TOOL_SERVER_CONNECTIONS,
-    }
+    # Valor aceito e descartado: servidores de ferramentas foram removidos.
+    return {"TOOL_SERVER_CONNECTIONS": []}
 
 
 @router.post("/tool_servers/verify")
 async def verify_tool_servers_config(
     request: Request, form_data: ToolServerConnection, user=Depends(get_admin_user)
 ):
-    """
-    Verify the connection to the tool server.
-    """
-    try:
-
-        token = None
-        if form_data.auth_type == "bearer":
-            token = form_data.key
-        elif form_data.auth_type == "session":
-            token = request.state.token.credentials
-
-        url = f"{form_data.url}/{form_data.path}"
-        return await get_tool_server_data(token, url)
-    except Exception as e:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Failed to connect to the tool server: {str(e)}",
-        )
+    raise HTTPException(
+        status_code=400,
+        detail="Tool servers were removed from Rocket Web",
+    )
 
 
 ############################
