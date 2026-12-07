@@ -1147,11 +1147,11 @@ USER_PERMISSIONS = PersistentConfig(
     DEFAULT_USER_PERMISSIONS,
 )
 
-ENABLE_CHANNELS = PersistentConfig(
-    "ENABLE_CHANNELS",
-    "channels.enable",
-    os.environ.get("ENABLE_CHANNELS", "False").lower() == "true",
-)
+# Canais foram removidos do Rocket Web: o valor de ambiente e o valor persistido
+# sao lidos e descartados. O recurso fica sempre desligado.
+ENABLE_CHANNELS = False
+if os.environ.get("ENABLE_CHANNELS", "false").lower() == "true":
+    logging.getLogger(__name__).warning("ENABLE_CHANNELS ignorado: canais foram removidos do Rocket Web")
 
 
 ENABLE_EVALUATION_ARENA_MODELS = PersistentConfig(

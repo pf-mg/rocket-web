@@ -64,11 +64,14 @@ def test_removed_feature_paths_return_404(
     webui_app, client, user_a, admin, prefix, suffix, method, who, flags
 ):
     config = webui_app.app.state.config
-    original = {name: getattr(config, name) for name in FLAGS}
+    # Flags of already removed features no longer exist in the config.
+    present = [name for name in FLAGS if hasattr(config, name)]
+    original = {name: getattr(config, name) for name in present}
     headers = {"anon": {}, "user": user_a.headers, "admin": admin.headers}[who]
     try:
         for name, value in flags.items():
-            setattr(config, name, value)
+            if name in original:
+                setattr(config, name, value)
         kwargs = {"json": {}} if method in ("POST", "PUT", "PATCH") else {}
         response = client.request(
             method, prefix + suffix, headers=headers, **kwargs
