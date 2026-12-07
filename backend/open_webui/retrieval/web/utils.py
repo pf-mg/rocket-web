@@ -38,6 +38,7 @@ from open_webui.config import (
 )
 from open_webui.env import SRC_LOG_LEVELS
 from open_webui.utils.rocket_security import ALLOWED_URL_SCHEMES, validate_public_url
+from open_webui.utils.rocket_safe_fetch import validate_destination
 
 log = logging.getLogger(__name__)
 log.setLevel(SRC_LOG_LEVELS["RAG"])
@@ -57,7 +58,7 @@ def validate_url(url: Union[str, Sequence[str]]):
             # segue redirecionamentos; ver controles compensatórios em
             # web/docs/own-fixes.md.
             try:
-                validate_public_url(url, resolver=lambda h: _resolve_all(h))
+                validate_destination(url, resolver=lambda h: _resolve_all(h))
             except ValueError:
                 raise ValueError(ERROR_MESSAGES.INVALID_URL)
         return True

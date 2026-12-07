@@ -22,38 +22,22 @@ ALLOWED_PICTURE_MIME = ("image/png", "image/jpeg", "image/gif", "image/webp")
 MAX_PICTURE_BYTES = 5 * 1024 * 1024
 MAX_REDIRECTS = 3
 
-# Endereço do canal de plataforma do Azure (GHSA-34r3-9m95-vq73). Não é global
-# em todas as redes, então é listado explicitamente.
-_EXTRA_BLOCKED = (ipaddress.ip_network("168.63.129.16/32"),)
-_NAT64 = ipaddress.ip_network("64:ff9b::/96")
+# A classificação de endereços vive em rocket_safe_fetch (spec rocket-web-hardening).
+try:
+    from open_webui.utils.rocket_safe_fetch import is_blocked_ip  # noqa: E402,F401
+except ImportError:  # carregado por caminho de arquivo, fora do pacote (testes)
+    import importlib.util as _ilu
+    import pathlib as _pl
 
+    _spec = _ilu.spec_from_file_location(
+        "_rocket_safe_fetch", _pl.Path(__file__).with_name("rocket_safe_fetch.py")
+    )
+    _mod = _ilu.module_from_spec(_spec)
+    import sys as _sys
 
-# --------------------------------------------------------------------------
-# SSRF: GHSA-4v7r-f4w8-8972, GHSA-8w7q-q5jp-jvgx, GHSA-24c9-2m8q-qhmh,
-# GHSA-226f-f24g-524w, GHSA-34r3-9m95-vq73
-# --------------------------------------------------------------------------
-def is_blocked_ip(address: str) -> bool:
-    """Verdadeiro se o endereço não é um destino público seguro."""
-    try:
-        ip = ipaddress.ip_address(address.split("%", 1)[0])
-    except ValueError:
-        return True  # não interpretável: bloquear
-
-    if isinstance(ip, ipaddress.IPv6Address):
-        if ip.ipv4_mapped is not None:
-            return is_blocked_ip(str(ip.ipv4_mapped))
-        if ip in _NAT64:
-            return is_blocked_ip(str(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)))
-        if ip.sixtofour is not None:
-            return is_blocked_ip(str(ip.sixtofour))
-        if ip.teredo is not None:
-            return True
-
-    if not ip.is_global:
-        return True
-    if ip.is_multicast or ip.is_loopback or ip.is_link_local or ip.is_unspecified:
-        return True
-    return any(ip.version == n.version and ip in n for n in _EXTRA_BLOCKED)
+    _sys.modules["_rocket_safe_fetch"] = _mod
+    _spec.loader.exec_module(_mod)
+    is_blocked_ip = _mod.is_blocked_ip
 
 
 def resolve_all(hostname: str) -> list:

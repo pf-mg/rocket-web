@@ -20,7 +20,7 @@ No real network: a local HTTP server on the loopback interface records every
 request, and ``socket.getaddrinfo`` is replaced by a fake resolver. Addresses
 are built from ``ipaddress`` networks, not written as literals.
 
-EXPECTED TO FAIL on the current code (xfail strict). Task 9 removes the marker.
+Parts (b) and (c) failed on the pre-fix code; they hold since task 9.1.
 
 **Validates: Requirements 2.7**
 """
@@ -144,7 +144,7 @@ def server_port(webui_app):
 
 
 @contextmanager
-def fake_dns():
+def fake_dns(connect_ip=LOOPBACK_IP):
     """First lookup of FAKE_HOST is public, every later lookup is loopback."""
     calls = defaultdict(int)
     real = socket.getaddrinfo
@@ -156,8 +156,22 @@ def fake_dns():
             return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port or 0))]
         return real(host, port, *args, **kwargs)
 
+    pinned = []
+
+    def pin(ip):
+        # Offline: the validated public address is never contacted. The
+        # connection goes to ``connect_ip``; the validated address is recorded.
+        pinned.append(ip)
+        return connect_ip
+
+    rsf = _rocket_safe_fetch()
     with mock.patch.object(socket, "getaddrinfo", fake):
-        yield calls
+        if rsf is None:
+            yield calls
+        else:
+            calls["pinned"] = pinned
+            with mock.patch.object(rsf, "_pin_address", pin):
+                yield calls
 
 
 # ---------------------------------------------------------------------------
@@ -247,7 +261,6 @@ def test_internal_address_in_any_encoding_is_refused(webui_app, data, path):
     pytest.fail(f"accepted internal destination {url} ({form} of {ip})")
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.7: fixed by task 9")
 @settings(max_examples=100, deadline=None)
 @given(
     hops=st.integers(0, 3),
@@ -273,16 +286,20 @@ def test_redirect_to_internal_target_is_refused(server_port, hops, form, target_
     ), f"redirect reached internal target via {form}; hits={_State.hits}"
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.7: fixed by task 9")
 @settings(max_examples=100, deadline=None)
 @given(path=st.sampled_from(["/", "/page", "/secret"]))
 def test_dns_rebinding_does_not_connect_to_internal_address(server_port, path):
     """(c) public at validation time, loopback at connection time."""
     _State.reset()
     url = f"http://{FAKE_HOST}:{server_port}{path}"
-    with fake_dns():
+    # Connections go to an address where nothing listens, so any hit on the
+    # local server would mean the fetch used a re-resolved internal address.
+    with fake_dns(connect_ip="127.0.0.2") as calls:
         try:
             fetch(url)
         except Exception:
             pass
     assert _State.hits == [], f"connected to internal address; hits={_State.hits}"
+    pinned = calls.get("pinned")
+    if pinned is not None:
+        assert pinned and set(pinned) <= {PUBLIC_IP}, f"pinned {pinned}"

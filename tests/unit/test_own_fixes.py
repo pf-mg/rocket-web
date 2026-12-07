@@ -83,7 +83,7 @@ def test_validate_public_url_unresolvable_host_is_rejected():
 
 def test_web_loader_validate_url_uses_shared_validator():
     fn = _func(_tree("retrieval/web/utils.py"), "validate_url")
-    assert "validate_public_url" in _calls(fn)
+    assert "validate_destination" in _calls(fn)
 
 
 # ---- Redirecionamento: GHSA-226f-f24g-524w --------------------------------

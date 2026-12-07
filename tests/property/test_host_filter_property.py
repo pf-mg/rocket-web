@@ -16,7 +16,7 @@ Adapter: uses ``open_webui.utils.rocket_safe_fetch.host_allowed`` when it
 exists (task 9). Until then it wraps the current ``get_filtered_results``,
 called with the full URL, as the search engines do.
 
-EXPECTED TO FAIL on the current code (xfail strict). Task 9 removes the marker.
+Failed on the pre-fix code (bug 1.7); holds since task 9.1 (rocket_safe_fetch).
 
 **Validates: Requirements 2.7**
 """
@@ -77,7 +77,6 @@ port = st.sampled_from(["", ":80", ":8080"])
 path = st.sampled_from(["", "/", "/a/b", "/example.com", "/x?next=example.com", "/?q=a.example.com#f"])
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.7 (GHSA-qg3f): fixed by task 9")
 @settings(max_examples=200, deadline=None)
 @given(host=domain, flt=filter_lists, user=userinfo, prt=port, p=path)
 def test_host_filter_matches_label_model(webui_app, host, flt, user, prt, p):
