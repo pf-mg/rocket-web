@@ -453,3 +453,100 @@ def test_ghsa_65pg_m69w_guard_authenticated_routes_still_reject_anonymous_memori
     """Guard: ``GET /memories/`` already requires a verified user."""
     r = _unauthenticated_client(webui_app).get("/api/v1/memories/")
     assert r.status_code in (401, 403)
+
+
+# ------------------------------------------- GHSA-r472 / 26gm / 7r7x (task 10.3)
+
+
+def _rw_acl(user):
+    return {
+        "read": {"group_ids": [], "user_ids": [user.id]},
+        "write": {"group_ids": [], "user_ids": [user.id]},
+    }
+
+
+def test_ghsa_r472_knowledge_create_drops_unreadable_file_ids(
+    client, user_a, user_b, factories, webui_app, monkeypatch
+):
+    """GHSA-r472-mw7m-967f: a base cannot reference another user's private file."""
+    import copy
+
+    config = webui_app.app.state.config
+    perms = copy.deepcopy(config.USER_PERMISSIONS)
+    perms.setdefault("workspace", {})["knowledge"] = True
+    monkeypatch.setattr(config, "USER_PERMISSIONS", perms, raising=False)
+    secret = factories.file(user_a, filename="secret-r472.txt")
+    own = factories.file(user_b, filename="own-r472.txt")
+    resp = client.post(
+        "/api/v1/knowledge/create",
+        json={
+            "name": "k",
+            "description": "d",
+            "data": {"file_ids": [secret.id, own.id]},
+        },
+        headers=user_b.headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["data"]["file_ids"] == [own.id]
+
+
+def test_ghsa_26gm_removing_file_from_shared_base_keeps_foreign_file(
+    client, user_a, user_b, factories
+):
+    """GHSA-26gm-93rw-cchf: a write-grantee of a base must not delete the owner's file."""
+    from open_webui.models.files import Files
+    from open_webui.models.knowledge import Knowledges
+
+    kb = factories.knowledge(user_a, name="shared", access_control=_rw_acl(user_b))
+    file = factories.file(user_a, filename="owner-file.txt")
+    Files.update_file_metadata_by_id(file.id, {"collection_name": kb.id})
+    Knowledges.update_knowledge_data_by_id(kb.id, {"file_ids": [file.id]})
+
+    resp = client.post(
+        f"/api/v1/knowledge/{kb.id}/file/remove",
+        json={"file_id": file.id},
+        headers=user_b.headers,
+    )
+    assert resp.status_code == 200, resp.text
+    assert Files.get_file_by_id(file.id) is not None
+    assert Knowledges.get_knowledge_by_id(kb.id).data["file_ids"] == []
+
+
+def test_ghsa_26gm_read_only_user_cannot_remove_file(client, user_a, user_b, factories):
+    from open_webui.models.files import Files
+    from open_webui.models.knowledge import Knowledges
+
+    acl = {"read": {"group_ids": [], "user_ids": [user_b.id]}, "write": {"group_ids": [], "user_ids": []}}
+    kb = factories.knowledge(user_a, name="ro", access_control=acl)
+    file = factories.file(user_a)
+    Knowledges.update_knowledge_data_by_id(kb.id, {"file_ids": [file.id]})
+    resp = client.post(
+        f"/api/v1/knowledge/{kb.id}/file/remove",
+        json={"file_id": file.id},
+        headers=user_b.headers,
+    )
+    assert resp.status_code == 403
+    assert Files.get_file_by_id(file.id) is not None
+
+
+def test_ghsa_7r7x_upload_into_foreign_knowledge_requires_write(
+    user_a, user_b, factories
+):
+    """GHSA-7r7x-gjvr-448g: ``knowledge_id`` in the upload metadata needs write on the base."""
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException
+
+    from open_webui.routers.files import upload_file
+
+    kb = factories.knowledge(user_a, name="private-7r7x", access_control={})
+    stub = SimpleNamespace(content_type="text/plain", filename="x.txt", file=None)
+    with pytest.raises(HTTPException) as exc:
+        upload_file(
+            request=None,
+            file=stub,
+            user=SimpleNamespace(id=user_b.id, role="user"),
+            file_metadata={"knowledge_id": kb.id},
+            process=False,
+        )
+    assert exc.value.status_code in (403, 404)

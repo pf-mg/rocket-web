@@ -114,9 +114,9 @@ Execução no código atual (branch `main`), antes de qualquer correção da spe
 | `test_safe_fetch_destination_property.py::test_redirect_to_internal_target_is_refused` | GHSA-rh5x, GHSA-c6xv | o redirecionamento chegou ao alvo interno (`hits=['/r', '/secret']`) | 9.1, 9.2 |
 | `test_safe_fetch_destination_property.py::test_dns_rebinding_does_not_connect_to_internal_address` | GHSA-jrfp | conexão ao IP interno após a validação (`hits=['/']`) | 9.1, 9.2 |
 | `test_host_filter_property.py::test_host_filter_matches_label_model` | filtro de host (2.7) | `('https://example', ['example'])` | 9.1 |
-| `test_acl_cross_user_property.py::test_other_users_object_gets_403_or_404[retrieval, knowledge, models, memories]` | 1.8 | B recebe 200 em `process/file`, `knowledge/{id}`, `models/model` e `memories/{id}/update` de A | 10.2 a 10.5 |
+| `test_acl_cross_user_property.py::test_other_users_object_gets_403_or_404[models, memories]` | 1.8 | B recebe 200 em `models/model` e `memories/{id}/update` de A | 10.4, 10.5 |
 | `test_acl_cross_user_property.py::test_other_users_object_is_untouched_and_not_leaked[retrieval, memories]` | 1.8 | `process/file` e `memories/update` de B mudam o arquivo e o vector store de A | 10.2, 10.5 |
-| `test_acl_cross_user_property.py::test_created_rows_belong_to_caller[feedbacks, knowledge, models]` | GHSA-rjmp, GHSA-r472, GHSA-26gm | `user_id` do corpo vira dono do feedback; base e modelo criados apontam para objetos privados de A | 10.3, 10.4, 10.5 |
+| `test_acl_cross_user_property.py::test_created_rows_belong_to_caller[feedbacks, models]` | GHSA-rjmp | `user_id` do corpo vira dono do feedback; modelo criado aponta para objetos privados de A | 10.4, 10.5 |
 | `test_model_chain_property.py::test_completion_allowed_iff_every_link_accessible[openai, openai-bypass-filter, api-chat]` | 1.9 | cadeia `public, shared, private, public` chega ao provedor com status 200 | 10.4 |
 | `test_model_chain_property.py::test_model_chain_accessible_function` | 1.9 | `ImportError: cannot import name 'rocket_acl'` (módulo ainda não existe, falha esperada) | 10.1 |
 | `test_model_chain_property.py::test_out_of_range_backend_index_is_refused` | 1.9 | índice 2 via `models`: status 599 | 10.4 |
@@ -146,3 +146,10 @@ Os testes de `tests/frontend/sanitize.property.test.mjs` (Propriedade 2, por com
 ### Tarefa 10.2
 - Corrigidos e removidos da lista de falhas esperadas: retrieval em 	est_acl_cross_user_property.py, GHSA-8gh5 e GHSA-65pg em 	est_advisories_backend.py.
 - GHSA-26g9 (ramo de chat compartilhado) e GHSA-vrhc (vínculo arquivo-chat) não têm código correspondente na v0.6.5; ficam marcados como corrigidos por ausência do ramo, com a autorização por dono, admin e base lida.
+### Tarefa 10.3
+- `routers/knowledge.py` passa a usar `require_read` e `require_write`: base inexistente ou invisível dá 404, base só legível dá 403 (antes, 400 em quase tudo e `GET /knowledge/{id}` devolvia 200 vazio ou 401). `GET /knowledge/{id}` de base alheia dá 404.
+- GHSA-r472: `create` e `update` filtram `data.file_ids` com `file_ids_accessible`. `file/add`, `file/update` e `files/batch/add` dão 404 para arquivo ilegível. A v0.6.5 não tem anexo de arquivo em pasta (`routers/folders.py` só trata nome, pai e expansão), então não havia onde filtrar nas pastas; `extra="ignore"` do `FolderForm` fica para a tarefa 10.5.
+- GHSA-26gm: `file/remove` e `file/update` exigem que o arquivo esteja na base e seja legível. Remover da base só apaga o arquivo e a coleção `file-<id>` se o chamador tem escrita no arquivo (`can_write`). Caso contrário o arquivo só sai da base.
+- GHSA-7r7x: `POST /files/` com `file_metadata.knowledge_id` exige escrita na base (404 ou 403). A v0.6.5 não lê esse campo para vincular o arquivo, então a checagem é preventiva.
+- Consequência da tarefa 10.2: `process/file` exige escrita no arquivo, então adicionar a uma base um arquivo que o usuário só pode ler é recusado (403 ou 404). Mantido de propósito. Erros 403 e 404 de `process_file` agora passam sem virar 400.
+- Removidos da lista de falhas esperadas: `knowledge` em `test_other_users_object_gets_403_or_404`, em `test_other_users_object_is_untouched_and_not_leaked` (já passava) e em `test_created_rows_belong_to_caller`. A linha de base de preservação não mudou.

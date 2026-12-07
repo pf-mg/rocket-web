@@ -321,7 +321,7 @@ def _describe(ep, response, w, before, after) -> str:
 # --------------------------------------------------------------------------
 
 XFAIL_STATE: set[str] = {"memories"}
-XFAIL_STATUS: set[str] = {"knowledge", "models", "memories"}
+XFAIL_STATUS: set[str] = {"models", "memories"}
 
 
 def _area_param(area: str, xfail_set: set[str]):
@@ -417,7 +417,7 @@ def _create_cases(w) -> list[tuple[str, str, dict]]:
 
 
 CREATE_AREAS = ["feedbacks", "folders", "knowledge", "models", "memories"]
-XFAIL_CREATE: set[str] = {"feedbacks", "knowledge", "models"}
+XFAIL_CREATE: set[str] = {"feedbacks", "models"}
 
 
 @pytest.mark.parametrize("area", [_area_param(a, XFAIL_CREATE) for a in CREATE_AREAS])

@@ -26,6 +26,7 @@ from open_webui.models.files import (
     Files,
 )
 from open_webui.models.knowledge import Knowledges
+from open_webui.utils.rocket_acl import require_write
 
 from open_webui.routers.knowledge import get_knowledge, get_knowledge_list
 from open_webui.routers.retrieval import ProcessFileForm, process_file
@@ -87,6 +88,12 @@ def upload_file(
     process: bool = Query(True),
 ):
     log.info(f"file.content_type: {file.content_type}")
+
+    # GHSA-7r7x: attaching an upload to a knowledge base needs write on it.
+    _knowledge_id = (file_metadata or {}).get("knowledge_id")
+    if _knowledge_id:
+        require_write(user, "knowledge", Knowledges.get_knowledge_by_id(_knowledge_id))
+
     try:
         unsanitized_filename = file.filename
         filename = os.path.basename(unsanitized_filename)
