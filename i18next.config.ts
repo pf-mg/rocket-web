@@ -5,7 +5,7 @@ import languages from './src/lib/i18n/locales/languages.json' with { type: 'json
 // Rocket: small local plugin for .svelte files. It keeps only the
 // $i18n.t('...') calls (script and markup) and hands them to the extractor as
 // plain JavaScript, so no third-party Svelte plugin is needed.
-const T_CALL = /\$i18n\.t\(\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g;
+const T_CALL = /(?<![\w.])\$?i18n\s*\.t\(\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g;
 const sveltePlugin = () => ({
 name: 'rocket-svelte-t-calls',
 onLoad(code: string, path: string) {
@@ -13,7 +13,7 @@ if (!path.endsWith('.svelte')) return undefined;
 const calls: string[] = [];
 for (const m of code.matchAll(T_CALL)) {
 if (m[1] === '`' && m[2].includes('${')) continue; // dynamic key
-calls.push(`t(${JSON.stringify(m[2].replace(/\\(['"`])/g, '$1'))});`);
+calls.push(`t(${JSON.stringify(m[2].replace(/\\(.)/g, (_s: string, ch: string) => (ch === 'n' ? '\n' : ch === 't' ? '\t' : ch)))});`);
 }
 return calls.join('\n');
 }
