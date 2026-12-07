@@ -324,3 +324,6 @@ tests/e2e/screenshots/
 # Rocket: local developer tools (portable Node for scripts/dev.ps1)
 /.tools/
 /.venv/
+
+# Local Kiro specs and settings (never published)
+.kiro/
