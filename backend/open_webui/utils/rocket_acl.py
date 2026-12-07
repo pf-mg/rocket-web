@@ -216,3 +216,126 @@ def model_chain_accessible(user: Any, model_id: str) -> bool:
             return False
         current = getattr(model, "base_model_id", None)
     return True
+
+
+# --------------------------------------------------------------------------
+# Modelos: conhecimento anexado, leitura sem escrita e referências a arquivos
+# --------------------------------------------------------------------------
+
+
+def filter_model_knowledge(user: Any, items: Any) -> list:
+    """Mantém só os itens de ``meta.knowledge`` que ``user`` pode ler.
+
+    Cada item aponta para uma base (``type: collection``, ``collection_name``
+    ou ``collection_names``) ou para um arquivo (``type: file``). Item sem
+    referência reconhecível, ou ilegível, sai da lista.
+    """
+    if not isinstance(items, list):
+        return []
+    kept: list = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        names = item.get("collection_names")
+        if isinstance(names, list) and names:
+            allowed = [
+                n for n in names if isinstance(n, str) and collection_accessible(user, n)
+            ]
+            if allowed:
+                kept.append({**item, "collection_names": allowed})
+            continue
+        name = item.get("collection_name")
+        if isinstance(name, str) and name:
+            if collection_accessible(user, name):
+                kept.append(item)
+            continue
+        ref = item.get("id")
+        if not isinstance(ref, str) or not ref:
+            continue
+        if item.get("type") == "file":
+            if collection_accessible(user, f"file-{ref}"):
+                kept.append(item)
+        elif collection_accessible(user, ref):
+            kept.append(item)
+    return kept
+
+
+def sanitize_model_form_references(user: Any, form: Any) -> None:
+    """Remove de um ``ModelForm`` o que ``user`` não pode referenciar.
+
+    ``meta.knowledge`` é filtrado por leitura. ``base_model_id`` que aponte
+    para um modelo que o usuário não lê levanta 404.
+    """
+    base = getattr(form, "base_model_id", None)
+    if base and not model_chain_accessible(user, base):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Não encontrado")
+    meta = getattr(form, "meta", None)
+    knowledge = getattr(meta, "knowledge", None) if meta is not None else None
+    if knowledge is None and meta is not None:
+        extra = getattr(meta, "model_extra", None) or {}
+        knowledge = extra.get("knowledge")
+    if knowledge is not None:
+        setattr(meta, "knowledge", filter_model_knowledge(user, knowledge))
+
+
+def model_for_viewer(user: Any, model: Any, as_dict: bool = False) -> Any:
+    """Esconde prompt de sistema e ``params`` de quem só lê o modelo.
+
+    Dono, administrador e quem tem escrita recebem o modelo inteiro.
+    """
+    if can_write(user, "model", model):
+        return model
+    if isinstance(model, dict):
+        return {**model, "params": {}}
+    return model.model_copy(update={"params": type(model.params)()})
+
+
+_FILE_URL = None
+
+
+def _file_id_from_url(url: str) -> Optional[str]:
+    global _FILE_URL
+    if _FILE_URL is None:
+        import re
+
+        _FILE_URL = re.compile(r"/files/([^/?#\s]+)")
+    match = _FILE_URL.search(url or "")
+    return match.group(1) if match else None
+
+
+def filter_message_file_refs(user: Any, messages: Any) -> Any:
+    """Tira das mensagens as partes ``image_url`` que citam um arquivo do
+    servidor (``/api/v1/files/<id>/...``) que ``user`` não pode ler."""
+    if not isinstance(messages, list):
+        return messages
+    refs: dict = {}
+    for message in messages:
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, list):
+            continue
+        for part in content:
+            if isinstance(part, dict) and part.get("type") == "image_url":
+                image = part.get("image_url")
+                url = image.get("url") if isinstance(image, dict) else image
+                file_id = _file_id_from_url(url) if isinstance(url, str) else None
+                if file_id:
+                    refs[file_id] = True
+    if not refs:
+        return messages
+    allowed = file_ids_accessible(user, list(refs))
+    cleaned = []
+    for message in messages:
+        content = message.get("content") if isinstance(message, dict) else None
+        if isinstance(content, list):
+            parts = []
+            for part in content:
+                if isinstance(part, dict) and part.get("type") == "image_url":
+                    image = part.get("image_url")
+                    url = image.get("url") if isinstance(image, dict) else image
+                    file_id = _file_id_from_url(url) if isinstance(url, str) else None
+                    if file_id and file_id not in allowed:
+                        continue
+                parts.append(part)
+            message = {**message, "content": parts}
+        cleaned.append(message)
+    return cleaned

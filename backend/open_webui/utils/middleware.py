@@ -507,6 +507,20 @@ async def process_chat_payload(request, form_data, user, metadata, model):
     user_message = get_last_user_message(form_data["messages"])
     model_knowledge = model.get("info", {}).get("meta", {}).get("knowledge", False)
 
+    # Knowledge attached to a model is limited to what the model's owner can
+    # read (GHSA-vjqm). The caller does not need access to it.
+    if model_knowledge:
+        from open_webui.models.models import Models as _Models
+        from open_webui.models.users import Users as _Users
+        from open_webui.utils.rocket_acl import filter_model_knowledge
+
+        _info = _Models.get_model_by_id(model.get("id"))
+        if _info:
+            _owner = _Users.get_user_by_id(_info.user_id)
+            model_knowledge = (
+                filter_model_knowledge(_owner, model_knowledge) if _owner else []
+            )
+
     if model_knowledge:
         await event_emitter(
             {

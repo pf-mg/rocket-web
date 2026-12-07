@@ -550,3 +550,171 @@ def test_ghsa_7r7x_upload_into_foreign_knowledge_requires_write(
             process=False,
         )
     assert exc.value.status_code in (403, 404)
+
+
+# ----------------------------------------------- models and completions (task 10.4)
+
+
+def _read_only_acl(user):
+    return {
+        "read": {"group_ids": [], "user_ids": [user.id]},
+        "write": {"group_ids": [], "user_ids": []},
+    }
+
+
+def _model_with_system_prompt(owner, secret, access_control):
+    from open_webui.models.models import ModelForm, ModelMeta, ModelParams, Models
+
+    mid = f"sp-{uuid.uuid4().hex[:8]}"
+    model = Models.insert_new_model(
+        ModelForm(
+            id=mid,
+            base_model_id="base-x",
+            name=mid,
+            meta=ModelMeta(),
+            params=ModelParams(system=secret, temperature=0.1),
+            access_control=access_control,
+        ),
+        owner.id,
+    )
+    assert model is not None
+    return model
+
+
+def test_ghsa_h2cw_jh9g_model_detail_hides_system_prompt_from_read_only(
+    client, user_a, user_b, admin
+):
+    """GHSA-h2cw-7qw9-56xr and GHSA-jh9g-8jqw-m2qx: read-only viewers do not
+    receive the system prompt or params; the owner and the admin do."""
+    secret = f"SYSTEM-{uuid.uuid4().hex}"
+    model = _model_with_system_prompt(user_a, secret, _read_only_acl(user_b))
+
+    as_b = client.get("/api/v1/models/model", params={"id": model.id}, headers=user_b.headers)
+    assert as_b.status_code == 200, as_b.text
+    assert secret not in as_b.text
+    assert as_b.json()["params"] == {}
+
+    for who in (user_a, admin):
+        full = client.get("/api/v1/models/model", params={"id": model.id}, headers=who.headers)
+        assert full.status_code == 200
+        assert full.json()["params"]["system"] == secret
+
+
+def test_ghsa_h2cw_jh9g_models_listing_hides_system_prompt_from_read_only(
+    client, webui_app, user_a, user_b
+):
+    """The ``/api/models`` listing applies the same rule."""
+    from open_webui.main import _hide_model_details
+
+    secret = f"SYSTEM-{uuid.uuid4().hex}"
+    model = _model_with_system_prompt(user_a, secret, _read_only_acl(user_b))
+    entry = {"id": model.id, "name": model.id, "info": model.model_dump()}
+    from open_webui.models.users import Users
+
+    shown_b = _hide_model_details(entry, Users.get_user_by_id(user_b.id))
+    shown_a = _hide_model_details(entry, Users.get_user_by_id(user_a.id))
+    assert secret not in json.dumps(shown_b, default=str)
+    assert shown_a["info"]["params"]["system"] == secret
+    assert entry["info"]["params"]["system"] == secret  # shared state is not mutated
+
+
+def test_ghsa_v6qf_bypass_filter_query_parameter_is_ignored(client, user_b, user_a, factories):
+    """GHSA-v6qf-75pr-p96m: ``?bypass_filter=true`` does not skip the access check."""
+    private = factories.model(user_a, base_model_id="base-x", access_control={})
+    r = client.post(
+        "/openai/chat/completions?bypass_filter=true",
+        json={"model": private.id, "messages": [{"role": "user", "content": "hi"}]},
+        headers=user_b.headers,
+    )
+    assert r.status_code in (403, 404)
+
+
+def test_ghsa_hp5m_openai_passthrough_requires_accessible_model(client, user_a, user_b, factories):
+    """GHSA-hp5m-24vp-vq2q: the passthrough route refuses unregistered and private models."""
+    private = factories.model(user_a, base_model_id="base-x", access_control={})
+    for model in ("base-x", private.id, None):
+        body = {"input": "x"} if model is None else {"model": model, "input": "x"}
+        r = client.post("/openai/responses", json=body, headers=user_b.headers)
+        assert r.status_code == 403, (model, r.status_code)
+
+
+def test_ghsa_vjqm_forged_model_knowledge_is_filtered_on_create(
+    client, webui_app, user_a, user_b, factories, monkeypatch
+):
+    """GHSA-vjqm-6gcc-62cr: ``meta.knowledge`` keeps only what the creator can read."""
+    import copy
+
+    from open_webui.models.models import Models
+
+    private_kb = factories.knowledge(user_a, name="kb-vjqm", access_control={})
+    own_kb = factories.knowledge(user_b, name="own-vjqm", access_control={})
+    secret_file = factories.file(user_a, filename="vjqm.txt")
+    mid = f"vjqm-{uuid.uuid4().hex[:8]}"
+    config = webui_app.app.state.config
+    perms = copy.deepcopy(config.USER_PERMISSIONS)
+    perms.setdefault("workspace", {})["models"] = True
+    monkeypatch.setattr(config, "USER_PERMISSIONS", perms, raising=False)
+    r = client.post(
+        "/api/v1/models/create",
+        json={
+            "id": mid,
+            "base_model_id": "base-x",
+            "name": mid,
+            "meta": {
+                "knowledge": [
+                    {"id": private_kb.id, "type": "collection", "name": "x"},
+                    {"id": own_kb.id, "type": "collection", "name": "y"},
+                    {"id": secret_file.id, "type": "file", "name": "z"},
+                    {"collection_name": private_kb.id},
+                ]
+            },
+            "params": {},
+            "access_control": None,
+        },
+        headers=user_b.headers,
+    )
+    assert r.status_code == 200, r.text
+    kept = Models.get_model_by_id(mid).meta.model_dump()["knowledge"]
+    assert [k.get("id") for k in kept] == [own_kb.id]
+
+
+def test_ghsa_hm62_unknown_or_disabled_backend_index_is_404(client, user_b, webui_app):
+    """GHSA-hm62-64q2-6gxw: an explicit backend index is checked against the configured connections."""
+    config = webui_app.app.state.config
+    saved = (config.OPENAI_API_BASE_URLS, config.OPENAI_API_KEYS, config.OPENAI_API_CONFIGS)
+    config.OPENAI_API_BASE_URLS = ["http://a.test/v1", "http://b.test/v1"]
+    config.OPENAI_API_KEYS = ["k0", "k1"]
+    config.OPENAI_API_CONFIGS = {"1": {"enable": False}}
+    try:
+        for idx in (-1, 2, 99, 1):
+            r = client.get(f"/openai/models/{idx}", headers=user_b.headers)
+            assert r.status_code == 404, (idx, r.status_code)
+    finally:
+        config.OPENAI_API_BASE_URLS, config.OPENAI_API_KEYS, config.OPENAI_API_CONFIGS = saved
+
+
+def test_ghsa_wch8_image_url_with_foreign_file_id_is_dropped(user_a, user_b, factories):
+    """GHSA-wch8-mhj5-9frg: ``image_url`` parts that cite a file the caller cannot read are removed."""
+    from open_webui.models.users import Users
+    from open_webui.utils.rocket_acl import filter_message_file_refs
+
+    secret = factories.file(user_a, filename="wch8.png")
+    own = factories.file(user_b, filename="own.png")
+    b = Users.get_user_by_id(user_b.id)
+    messages = [
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": "look"},
+                {"type": "image_url", "image_url": {"url": f"/api/v1/files/{secret.id}/content"}},
+                {"type": "image_url", "image_url": {"url": f"/api/v1/files/{own.id}/content"}},
+                {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}},
+            ],
+        },
+        {"role": "user", "content": "plain"},
+    ]
+    cleaned = filter_message_file_refs(b, messages)
+    urls = [p["image_url"]["url"] for p in cleaned[0]["content"] if p["type"] == "image_url"]
+    assert urls == [f"/api/v1/files/{own.id}/content", "data:image/png;base64,AAAA"]
+    assert cleaned[1] == {"role": "user", "content": "plain"}
+    assert messages[0]["content"][1]["image_url"]["url"].endswith(f"{secret.id}/content")

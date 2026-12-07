@@ -291,8 +291,8 @@ def _complete(client, webui_app, channel, user, model):
 # Properties
 # --------------------------------------------------------------------------
 
-# Channels vulnerable today (bug 1.9). Remove an entry when task 10.4 fixes it.
-XFAIL_CHANNELS = {"openai", "openai-bypass-filter", "api-chat"}
+# Channels still vulnerable (bug 1.9). Empty since task 10.4.
+XFAIL_CHANNELS: set[str] = set()
 
 
 def _channel_param(channel):
@@ -360,7 +360,6 @@ def test_valid_backend_index_still_works(client, user_b):
     assert CALLS and CALLS[0]["url"].startswith(UPSTREAM_URL)
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.9: fixed by task 10.4")
 def test_out_of_range_backend_index_is_refused(client, user_b, admin):
     @settings(max_examples=100, deadline=None, phases=NO_SHRINK)
     @given(
@@ -387,7 +386,6 @@ def test_out_of_range_backend_index_is_refused(client, user_b, admin):
     run()
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.9: fixed by task 10.4")
 def test_disabled_backend_index_is_refused(client, user_b, admin):
     @settings(max_examples=100, deadline=None, phases=NO_SHRINK)
     @given(route=st.sampled_from(["models", "completion"]))

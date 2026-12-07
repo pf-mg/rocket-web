@@ -319,6 +319,11 @@ from open_webui.utils.chat import (
 )
 from open_webui.utils.middleware import process_chat_payload, process_chat_response
 from open_webui.utils.access_control import has_access
+from open_webui.utils.rocket_acl import (
+    can_write,
+    filter_message_file_refs,
+    model_chain_accessible,
+)
 
 from open_webui.utils.auth import (
     get_license_data,
@@ -913,6 +918,15 @@ if audit_level != AuditLevel.NONE:
 ##################################
 
 
+def _hide_model_details(model, user):
+    info = model.get("info")
+    if model.get("arena") or not isinstance(info, dict) or not info.get("id"):
+        return model
+    if can_write(user, "model", info):
+        return model
+    return {**model, "info": {**info, "params": {}}}
+
+
 @app.get("/api/models")
 async def get_models(request: Request, user=Depends(get_verified_user)):
     def get_filtered_models(models, user):
@@ -974,6 +988,10 @@ async def get_models(request: Request, user=Depends(get_verified_user)):
     if user.role == "user" and not BYPASS_MODEL_ACCESS_CONTROL:
         models = get_filtered_models(models, user)
 
+    # Readers without write access do not get the system prompt or params
+    # of a model (GHSA-h2cw, GHSA-jh9g).
+    models = [_hide_model_details(model, user) for model in models]
+
     log.debug(
         f"/api/models returned filtered models accessible to the user: {json.dumps([model['id'] for model in models])}"
     )
@@ -1014,6 +1032,18 @@ async def chat_completion(
                 check_model_access(user, model)
             except Exception as e:
                 raise e
+
+        # Every link of the base-model chain must be readable (GHSA-9vvh, GHSA-gfm2)
+        if not BYPASS_MODEL_ACCESS_CONTROL and not model_chain_accessible(
+            user, model_id
+        ):
+            raise Exception("Model not found")
+
+        # Drop references to files the caller cannot read (GHSA-wch8)
+        if "messages" in form_data:
+            form_data["messages"] = filter_message_file_refs(
+                user, form_data["messages"]
+            )
 
         metadata = {
             "user_id": user.id,

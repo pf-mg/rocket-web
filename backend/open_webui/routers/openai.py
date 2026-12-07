@@ -42,6 +42,7 @@ from open_webui.utils.misc import (
 
 from open_webui.utils.auth import get_admin_user, get_verified_user
 from open_webui.utils.access_control import has_access
+from open_webui.utils.rocket_acl import model_chain_accessible
 
 
 log = logging.getLogger(__name__)
@@ -54,6 +55,35 @@ log.setLevel(SRC_LOG_LEVELS["OPENAI"])
 #
 ##########################################
 
+
+def get_connection(request: Request, idx) -> tuple:
+    """Return ``(url, key, api_config)`` of an enabled connection.
+
+    An index that is not an integer, is out of range or points to a disabled
+    connection answers 404, so a caller cannot reach a provider that the
+    administrator did not enable (GHSA-hm62).
+    """
+    config = request.app.state.config
+    urls = config.OPENAI_API_BASE_URLS
+    if (
+        not isinstance(idx, int)
+        or isinstance(idx, bool)
+        or idx < 0
+        or idx >= len(urls)
+        or not config.ENABLE_OPENAI_API
+    ):
+        raise HTTPException(status_code=404, detail="Model not found")
+
+    api_config = config.OPENAI_API_CONFIGS.get(
+        str(idx),
+        config.OPENAI_API_CONFIGS.get(urls[idx], {}),  # Legacy support
+    )
+    if not api_config.get("enable", True):
+        raise HTTPException(status_code=404, detail="Model not found")
+
+    keys = config.OPENAI_API_KEYS
+    key = keys[idx] if idx < len(keys) else ""
+    return urls[idx], key, api_config
 
 async def send_get_request(url, key=None, user: UserModel = None):
     timeout = aiohttp.ClientTimeout(total=AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST)
@@ -457,8 +487,7 @@ async def get_models(
     if url_idx is None:
         models = await get_all_models(request, user=user)
     else:
-        url = request.app.state.config.OPENAI_API_BASE_URLS[url_idx]
-        key = request.app.state.config.OPENAI_API_KEYS[url_idx]
+        url, key, _ = get_connection(request, url_idx)
 
         r = None
         async with aiohttp.ClientSession(
@@ -586,22 +615,43 @@ async def verify_connection(
 
 
 @router.post("/chat/completions")
-async def generate_chat_completion(
+async def chat_completions_route(
     request: Request,
     form_data: dict,
     user=Depends(get_verified_user),
-    bypass_filter: Optional[bool] = False,
+):
+    # ``bypass_filter`` is not a parameter of the route: a client can never
+    # skip the access check (GHSA-v6qf).
+    return await generate_chat_completion(request, form_data, user)
+
+
+async def generate_chat_completion(
+    request: Request,
+    form_data: dict,
+    user,
+    bypass_filter: bool = False,
 ):
     if BYPASS_MODEL_ACCESS_CONTROL:
         bypass_filter = True
 
     idx = 0
 
+    if not isinstance(form_data.get("model"), str):
+        raise HTTPException(status_code=404, detail="Model not found")
+
     payload = {**form_data}
     metadata = payload.pop("metadata", None)
 
     model_id = form_data.get("model")
     model_info = Models.get_model_by_id(model_id)
+
+    # Every link of the base-model chain must be readable (GHSA-9vvh, GHSA-gfm2)
+    if not bypass_filter:
+        if model_info:
+            if not model_chain_accessible(user, model_id):
+                raise HTTPException(status_code=403, detail="Model not found")
+        elif user.role != "admin":
+            raise HTTPException(status_code=403, detail="Model not found")
 
     # Check model info and override the payload
     if model_info:
@@ -613,25 +663,6 @@ async def generate_chat_completion(
         payload = apply_model_params_to_body_openai(params, payload)
         payload = apply_model_system_prompt_to_body(params, payload, metadata, user)
 
-        # Check if user has access to the model
-        if not bypass_filter and user.role == "user":
-            if not (
-                user.id == model_info.user_id
-                or has_access(
-                    user.id, type="read", access_control=model_info.access_control
-                )
-            ):
-                raise HTTPException(
-                    status_code=403,
-                    detail="Model not found",
-                )
-    elif not bypass_filter:
-        if user.role != "admin":
-            raise HTTPException(
-                status_code=403,
-                detail="Model not found",
-            )
-
     await get_all_models(request, user=user)
     model = request.app.state.OPENAI_MODELS.get(model_id)
     if model:
@@ -642,13 +673,8 @@ async def generate_chat_completion(
             detail="Model not found",
         )
 
-    # Get the API config for the model
-    api_config = request.app.state.config.OPENAI_API_CONFIGS.get(
-        str(idx),
-        request.app.state.config.OPENAI_API_CONFIGS.get(
-            request.app.state.config.OPENAI_API_BASE_URLS[idx], {}
-        ),  # Legacy support
-    )
+    # Refuses an invalid or disabled backend index (GHSA-hm62)
+    url, key, api_config = get_connection(request, idx)
 
     prefix_id = api_config.get("prefix_id", None)
     if prefix_id:
@@ -662,9 +688,6 @@ async def generate_chat_completion(
             "email": user.email,
             "role": user.role,
         }
-
-    url = request.app.state.config.OPENAI_API_BASE_URLS[idx]
-    key = request.app.state.config.OPENAI_API_KEYS[idx]
 
     # Fix: o1,o3 does not support the "max_tokens" parameter, Modify "max_tokens" to "max_completion_tokens"
     is_o1_o3 = payload["model"].lower().startswith(("o1", "o3-"))
@@ -774,9 +797,21 @@ async def proxy(path: str, request: Request, user=Depends(get_verified_user)):
 
     body = await request.body()
 
-    idx = 0
-    url = request.app.state.config.OPENAI_API_BASE_URLS[idx]
-    key = request.app.state.config.OPENAI_API_KEYS[idx]
+    # Non-admin callers may only name a registered model whose whole chain
+    # they can read (GHSA-hp5m). Anything else is refused.
+    if user.role != "admin" and not BYPASS_MODEL_ACCESS_CONTROL:
+        try:
+            requested = json.loads(body).get("model") if body else None
+        except Exception:
+            requested = None
+        if (
+            not isinstance(requested, str)
+            or Models.get_model_by_id(requested) is None
+            or not model_chain_accessible(user, requested)
+        ):
+            raise HTTPException(status_code=403, detail="Model not found")
+
+    url, key, _ = get_connection(request, 0)
 
     r = None
     session = None
