@@ -59,6 +59,12 @@ def read_backend_version(root):
         m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
         if m:
             return m.group(1), "pyproject.toml"
+        # Dynamic version (hatch reads package.json): the Open WebUI release the
+        # backend is based on is package.json "rocketWeb.baseVersion".
+        if re.search(r'^dynamic\s*=\s*\[[^\]]*["\']version["\']', text, re.M):
+            base = read_package_version(root)
+            if base is not None:
+                return base, "pyproject.toml (dynamic version from package.json rocketWeb.baseVersion)"
     text = _read(os.path.join(root, "backend", "open_webui", "env.py"))
     if text:
         m = re.search(r'^VERSION\s*=\s*["\']([^"\']+)["\']', text, re.M)

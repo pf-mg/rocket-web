@@ -68,3 +68,18 @@ def test_rocket_version_not_confused_with_base_version():
             (root / "NOTICE").write_text(f"Based on Open WebUI v{BASE}\n", encoding="utf-8")
             assert (pc.main([str(root)]) == 0) == ok
 
+
+def test_dynamic_pyproject_version_uses_package_base_version():
+    # pyproject declares dynamic = ["version"]; the check must resolve it, not skip it.
+    root_files = {"pyproject.toml": '[project]\ndynamic = ["version"]\n'}
+    for base_v, ok in [("0.6.5", True), ("0.6.6", False)]:
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "package.json").write_text(
+                json.dumps({"version": "0.1.0", "rocketWeb": {"baseVersion": base_v}}), encoding="utf-8"
+            )
+            (root / "NOTICE").write_text(f"Based on Open WebUI v{BASE}\n", encoding="utf-8")
+            for name, text in root_files.items():
+                (root / name).write_text(text, encoding="utf-8")
+            assert pc.read_backend_version(str(root))[0] == base_v
+            assert (pc.main([str(root)]) == 0) == ok
