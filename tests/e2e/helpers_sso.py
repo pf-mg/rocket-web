@@ -225,6 +225,18 @@ def dismiss_onboarding(page) -> None:
         pass
 
 
+def pass_intro(page) -> None:
+    """Advance past the Rocket intro overlay on the login screen, if shown."""
+    btn = page.locator(".rocket-intro button[aria-label]")
+    try:
+        btn.first.wait_for(state="visible", timeout=15000)
+        btn.first.click()
+        page.locator(".rocket-intro").first.wait_for(state="hidden", timeout=10000)
+    except Exception:
+        pass  # intro not shown or already gone
+
+
 def click_sso(page) -> None:
     dismiss_onboarding(page)
+    pass_intro(page)
     page.get_by_role("button", name=re.compile("SSO")).first.click()
