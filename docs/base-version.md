@@ -25,6 +25,12 @@ atender mais de 50 usuários, então nenhuma versão a partir da v0.6.6 é usada
 
 O fork não depende da permissão de marca das versões a partir da v0.6.6.
 
+## Onde a versão é declarada
+
+- `package.json`: `name` é `rocket-web`, `version` é a versão do Rocket Web (0.1.0) e `rocketWeb.baseVersion` é a versão base (0.6.5).
+- O backend lê `VERSION` (Rocket Web) e `BASE_VERSION` (base) de `package.json`. `/api/version` e `/api/config` devolvem `version` e `base_version`. A tela Sobre mostra as duas e mantém o crédito Open WebUI.
+- O Provenance_Check confere `rocketWeb.baseVersion` (deve ser menor que 0.6.6). A tag da imagem continua `rocket-web:<versão>-owui0.6.5`.
+
 ## Proibição de backport
 
 - É proibido incorporar qualquer commit posterior à v0.6.5, seja por merge,

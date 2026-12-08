@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getVersionUpdates } from '$lib/apis';
-	import { WEBUI_BUILD_HASH, WEBUI_VERSION } from '$lib/constants';
+	import { WEBUI_BASE_VERSION, WEBUI_BUILD_HASH, WEBUI_VERSION } from '$lib/constants';
 	import { WEBUI_NAME, config, showChangelog } from '$lib/stores';
 	import { compareVersion } from '$lib/utils';
 	import { onMount, getContext } from 'svelte';
@@ -52,16 +52,16 @@
 							v{WEBUI_VERSION}
 						</Tooltip>
 
-						<a
-							href="https://github.com/open-webui/open-webui/releases/tag/v{version.latest}"
-							target="_blank"
-						>
+						<span>
 							{updateAvailable === null
 								? $i18n.t('Checking for updates...')
 								: updateAvailable
 									? `(v${version.latest} ${$i18n.t('available!')})`
 									: $i18n.t('(latest)')}
-						</a>
+						</span>
+					</div>
+					<div class="text-gray-500 dark:text-gray-400">
+						{$i18n.t('Based on Open WebUI')} v{$config?.base_version ?? WEBUI_BASE_VERSION}
 					</div>
 
 					<button

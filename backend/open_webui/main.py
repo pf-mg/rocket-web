@@ -293,6 +293,7 @@ from open_webui.env import (
     SAFE_MODE,
     SRC_LOG_LEVELS,
     VERSION,
+    BASE_VERSION,
     WEBUI_BUILD_HASH,
     WEBUI_SECRET_KEY,
     WEBUI_SESSION_COOKIE_SAME_SITE,
@@ -1189,6 +1190,7 @@ async def get_app_config(request: Request):
         "status": True,
         "name": app.state.WEBUI_NAME,
         "version": VERSION,
+        "base_version": BASE_VERSION,
         "default_locale": str(DEFAULT_LOCALE),
         "oauth": {
             "providers": {
@@ -1290,6 +1292,7 @@ async def update_webhook_url(form_data: UrlForm, user=Depends(get_admin_user)):
 async def get_app_version():
     return {
         "version": VERSION,
+        "base_version": BASE_VERSION,
     }
 
 

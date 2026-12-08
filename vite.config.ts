@@ -1,5 +1,9 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
+
+// Rocket: the Open WebUI release the fork is based on comes from package.json.
+const rocketBaseVersion = JSON.parse(readFileSync('./package.json', 'utf-8')).rocketWeb?.baseVersion;
 
 
 // /** @type {import('vite').Plugin} */
@@ -22,6 +26,7 @@ export default defineConfig({
 	],
 	define: {
 		APP_VERSION: JSON.stringify(process.env.npm_package_version),
+		APP_BASE_VERSION: JSON.stringify(rocketBaseVersion),
 		APP_BUILD_HASH: JSON.stringify(process.env.APP_BUILD_HASH || 'dev-build')
 	},
 build: {

@@ -43,7 +43,10 @@ def read_package_version(root):
     if text is None:
         return None
     try:
-        value = json.loads(text).get("version")
+        data = json.loads(text)
+        # Rocket Web: package.json "version" is the Rocket Web version; the Open WebUI
+        # release the fork is based on is "rocketWeb.baseVersion" (checked instead).
+        value = (data.get("rocketWeb") or {}).get("baseVersion") or data.get("version")
     except (ValueError, AttributeError):
         return None
     return value if isinstance(value, str) else None
@@ -76,9 +79,9 @@ def check(root):
 
     pkg = read_package_version(root)
     if pkg is None:
-        errors.append("package.json: version not found")
+        errors.append("package.json: base version not found")
     elif is_forbidden(pkg):
-        errors.append(f"package.json: forbidden version {pkg} (>= 0.6.6)")
+        errors.append(f"package.json: forbidden base version {pkg} (>= 0.6.6)")
 
     backend = read_backend_version(root)
     if backend is not None:

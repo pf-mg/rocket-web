@@ -120,14 +120,17 @@ ENV = os.environ.get("ENV", "dev")
 FROM_INIT_PY = os.environ.get("FROM_INIT_PY", "False").lower() == "true"
 
 if FROM_INIT_PY:
-    PACKAGE_DATA = {"version": importlib.metadata.version("open-webui")}
+    PACKAGE_DATA = {"version": importlib.metadata.version("rocket_web")}
 else:
     try:
         PACKAGE_DATA = json.loads((BASE_DIR / "package.json").read_text())
     except Exception:
         PACKAGE_DATA = {"version": "0.0.0"}
 
+# Rocket: VERSION is the fork version. BASE_VERSION is the Open WebUI
+# release the fork is based on (package.json "rocketWeb.baseVersion").
 VERSION = PACKAGE_DATA["version"]
+BASE_VERSION = (PACKAGE_DATA.get("rocketWeb") or {}).get("baseVersion", "0.6.5")
 
 
 # Function to parse each section

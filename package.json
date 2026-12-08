@@ -1,6 +1,9 @@
 {
-	"name": "open-webui",
-	"version": "0.6.5",
+	"name": "rocket-web",
+	"version": "0.1.0",
+	"rocketWeb": {
+		"baseVersion": "0.6.5"
+	},
 	"private": true,
 	"scripts": {
 		"dev": "vite dev --host",

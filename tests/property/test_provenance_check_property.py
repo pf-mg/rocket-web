@@ -55,3 +55,16 @@ def test_boundary_examples():
     assert _run("0.6.6", "package") != 0
     assert _run("0.7.0", "backend") != 0
     assert _run("1.0.0", "notice") != 0
+
+
+def test_rocket_version_not_confused_with_base_version():
+    # package.json carries the Rocket Web version (any value) and rocketWeb.baseVersion.
+    for rocket_v, base_v, ok in [("0.1.0", "0.6.5", True), ("1.2.0", "0.6.5", True), ("0.1.0", "0.6.6", False)]:
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "package.json").write_text(
+                json.dumps({"version": rocket_v, "rocketWeb": {"baseVersion": base_v}}), encoding="utf-8"
+            )
+            (root / "NOTICE").write_text(f"Based on Open WebUI v{BASE}\n", encoding="utf-8")
+            assert (pc.main([str(root)]) == 0) == ok
+
