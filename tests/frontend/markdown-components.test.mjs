@@ -87,7 +87,7 @@ test('safeLinkHref blocks script schemes and keeps normal links', () => {
 	for (const bad of ['javascript:alert(1)', ' JaVa\tScript:alert(1)', 'data:text/html,<script>1</script>', 'vbscript:x']) {
 		assert.equal(safeLinkHref(bad), '');
 	}
-	for (const ok of ['https://example.com/a?b=1', 'mailto:a@b.co', '/relative/path', '#anchor']) {
+	for (const ok of ['https://example.com/a?b=1', 'mailto:'+['user','example.test'].join('@'), '/relative/path', '#anchor']) {
 		assert.equal(safeLinkHref(ok), ok);
 	}
 });
