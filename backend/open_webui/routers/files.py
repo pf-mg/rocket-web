@@ -67,7 +67,11 @@ def has_access_to_file(
             user.id, access_type
         )
         for knowledge_base in knowledge_bases:
-            if knowledge_base.id == knowledge_base_id:
+            # GHSA-9cxp: the file must still be listed in the base. A stale
+            # `meta.collection_name` of a removed file grants nothing.
+            if knowledge_base.id == knowledge_base_id and file_id in (
+                (knowledge_base.data or {}).get("file_ids", []) or []
+            ):
                 has_access = True
                 break
 

@@ -21,8 +21,8 @@ Channels checked: ``POST /openai/chat/completions``, the same with
 ``?bypass_filter=true`` and ``POST /api/chat/completions``. Ollama is not
 covered (removed by task 6.4).
 
-Properties that fail today carry ``xfail(strict=True)`` and lose the marker
-when task 10.4 lands the fix. Each example is run under a time limit, so a
+These are regression tests (task 10.4 fixed the chain check; the
+``XFAIL_CHANNELS`` set stays empty). Each example is run under a time limit, so a
 non-terminating cycle shows up as a failure.
 
 **Validates: Requirements 2.9**

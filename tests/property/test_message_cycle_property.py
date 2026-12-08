@@ -12,8 +12,8 @@ Reference model (written here): walk from the start id through ``parentId``,
 stop at a missing/empty parent or at the first id already seen, and return the
 visited messages in root-to-start order, without repeated ids.
 
-The cyclic property fails today and carries ``xfail(strict=True)``. The
-acyclic property passes today and is kept as a guard.
+Both properties are regression tests (task 12.1 fixed the cyclic case; the
+acyclic one guards the normal walk).
 
 **Validates: Requirements 2.11**
 """

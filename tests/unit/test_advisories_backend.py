@@ -1,9 +1,9 @@
 """Example tests per open advisory that Properties 1-10 do not fully cover (task 2.11, backend).
 
-Each ``test_ghsa_<id>_*`` documents one advisory and FAILS on the current code
-(``xfail(strict=True)``: the suite stays green now, and turns red with XPASS the
-moment the fix lands, which tells the fixing task to drop the marker).
-The ``guard`` tests pass today and must keep passing after the fix.
+Each ``test_ghsa_<id>_*`` is the regression test of one advisory fixed or
+removed by the spec rocket-web-hardening (they failed before the fix and now
+pass). The ``guard`` tests cover code paths that do not exist, or were not
+exploitable, in v0.6.5 and keep them that way.
 
 **Validates: Requirements 2.6, 2.8, 2.9, 2.10, 2.11**
 """
@@ -820,3 +820,41 @@ def test_ghsa_hr43_folder_form_ignores_extra_fields(webui_app):
     fb = FeedbackForm(type="rating", user_id="victim", id="forged")
     dumped = fb.model_dump()
     assert "user_id" not in dumped and "id" not in dumped
+
+
+# ------------------------------------------------ GHSA-9cxp / 26g9 / vrhc (task 15.3)
+def test_ghsa_9cxp_removed_file_grants_no_access_through_stale_metadata(
+    user_a, user_b, factories
+):
+    """GHSA-9cxp-636w-4997: a collaborator keeps read/write on a file removed from the base."""
+    from open_webui.models.files import Files
+    from open_webui.models.knowledge import Knowledges
+    from open_webui.routers.files import has_access_to_file
+
+    kb = factories.knowledge(user_a, name="shared-9cxp", access_control=_rw_acl(user_b))
+    file = factories.file(user_a, filename="owner-9cxp.txt")
+    Files.update_file_metadata_by_id(file.id, {"collection_name": kb.id})
+    Knowledges.update_knowledge_data_by_id(kb.id, {"file_ids": [file.id]})
+    assert has_access_to_file(file.id, "read", user_b) is True
+    assert has_access_to_file(file.id, "write", user_b) is True
+
+    # The file leaves the base but ``meta.collection_name`` stays behind.
+    Knowledges.update_knowledge_data_by_id(kb.id, {"file_ids": []})
+    assert has_access_to_file(file.id, "read", user_b) is False
+    assert has_access_to_file(file.id, "write", user_b) is False
+
+
+def test_ghsa_26g9_vrhc_guard_unrelated_user_has_no_file_access(user_a, user_b, factories):
+    """GHSA-26g9-27vm-x3q8 and GHSA-vrhc-3fr6-pc3c: this version has no shared-chat branch
+    and no chat-file link. Access comes only from owner, admin or a readable base, so a
+    forged ``collection_name`` or a base the user cannot read gives nothing."""
+    from open_webui.models.files import Files
+    from open_webui.routers.files import has_access_to_file
+
+    private_kb = factories.knowledge(user_a, name="private-26g9", access_control={})
+    file = factories.file(user_a, filename="owner-26g9.txt")
+    Files.update_file_metadata_by_id(file.id, {"collection_name": private_kb.id})
+    assert has_access_to_file(file.id, "read", user_b) is False
+    assert has_access_to_file(file.id, "write", user_b) is False
+    Files.update_file_metadata_by_id(file.id, {"collection_name": "forged-id"})
+    assert has_access_to_file(file.id, "read", user_b) is False

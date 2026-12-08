@@ -16,9 +16,8 @@ owning private objects (fresh objects per example):
   fields (and references to A's private objects) only create rows owned by B
   that do not reference A's private objects.
 
-Areas that are protected today run as regular regression guards. Areas that
-are vulnerable today carry ``xfail(strict=True)`` and lose the marker when
-task 10 lands the fix.
+These are regression tests: every area is protected (task 10) and runs without
+expected-failure markers. The ``XFAIL_*`` sets stay empty.
 
 **Validates: Requirements 2.8**
 """
