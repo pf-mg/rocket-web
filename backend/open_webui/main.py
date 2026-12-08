@@ -1393,7 +1393,9 @@ async def healthcheck_with_db():
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
-app.mount("/cache", StaticFiles(directory=CACHE_DIR), name="cache")
+from open_webui.utils.rocket_cache import build_cache_router
+
+app.include_router(build_cache_router(CACHE_DIR), prefix="/cache")
 
 
 def swagger_ui_html(*args, **kwargs):
