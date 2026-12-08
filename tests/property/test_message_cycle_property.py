@@ -42,7 +42,7 @@ def _function_source(name: str) -> str:
     raise AssertionError(f"{name} not found in {MISC}")
 
 
-RUNNER = _function_source("get_message_list") + """
+RUNNER = "import logging\nlog = logging.getLogger('t')\n" + _function_source("get_message_list") + """
 import json, sys
 data = json.load(sys.stdin)
 res = get_message_list(data["messages"], data["start"])
@@ -127,7 +127,6 @@ def test_acyclic_history_returns_root_to_start_path(case):
     assert ids == reference(messages, start)
 
 
-@pytest.mark.xfail(strict=True, reason="bug 1.11 (GHSA-jqhh): fixed by task 12.1")
 @SETTINGS
 @given(histories(cyclic=True))
 def test_cyclic_history_terminates_without_repeated_ids(case):

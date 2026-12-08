@@ -25,9 +25,12 @@ def deep_update(d, u):
     return d
 
 
-def get_message_list(messages, message_id):
+def get_message_list(messages, message_id, max_depth=10000):
     """
     Reconstructs a list of messages in order up to the specified message_id.
+
+    The walk stops at the first repeated id (cycle) or after max_depth
+    messages, and logs a single warning without message content (GHSA-jqhh).
 
     :param message_id: ID of the message to reconstruct the chain
     :param messages: Message history dict containing all messages
@@ -42,14 +45,20 @@ def get_message_list(messages, message_id):
 
     # Reconstruct the chain by following the parentId links
     message_list = []
+    visited = set()
+    current_id = message_id
 
     while current_message:
-        message_list.insert(
-            0, current_message
-        )  # Insert the message at the beginning of the list
+        if current_id in visited or len(message_list) >= max_depth:
+            log.warning("Message history has a cycle or is too deep; walk stopped")
+            break
+        visited.add(current_id)
+        message_list.append(current_message)
         parent_id = current_message["parentId"]
+        current_id = parent_id
         current_message = messages.get(parent_id) if parent_id else None
 
+    message_list.reverse()
     return message_list
 
 
