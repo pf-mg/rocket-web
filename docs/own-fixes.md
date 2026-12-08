@@ -174,3 +174,5 @@ Os testes de `tests/frontend/sanitize.property.test.mjs` (Propriedade 2, por com
 - `tests/property/test_oauth_session_email_property.py` executa o corpo real de `handle_callback` num namespace próprio e passou a receber `first_user_lock` (sem efeito no teste).
 
 - **GHSA-vvxm / GHSA-m8f9 (tarefa 12.3):** o upload de áudio usa `uuid4` e extensão de tabela fixa pelo tipo de mídia declarado (tipo fora da tabela: 400). O `Content-Type` servido vem dessa extensão pela rota de `/cache`. Os testes `test_ghsa_m8f9_*` e `test_ghsa_vvxm_*` passam sem marcador xfail.
+
+- **GHSA-74h3 (tarefa 12.4):** get_event_emitter envia só para os sids do usuário autenticado (USER_POOL), e get_event_call ignora o session_id do corpo quando ele não é um sid do chamador (devolve None). O session_id do próprio usuário continua funcionando. Os testes 	est_ghsa_74h3_* passam sem xfail.

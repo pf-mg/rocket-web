@@ -247,16 +247,10 @@ def get_event_emitter(request_info, update_db=True):
     async def __event_emitter__(event_data):
         user_id = request_info["user_id"]
 
-        session_ids = list(
-            set(
-                USER_POOL.get(user_id, [])
-                + (
-                    [request_info.get("session_id")]
-                    if request_info.get("session_id")
-                    else []
-                )
-            )
-        )
+        # GHSA-74h3: only sids that belong to the authenticated user; a
+        # session_id coming from a request body is never addressed unless it
+        # is one of the caller's own sids.
+        session_ids = list(set(USER_POOL.get(user_id, [])))
 
         for session_id in session_ids:
             await sio.emit(
@@ -311,6 +305,10 @@ def get_event_emitter(request_info, update_db=True):
 
 def get_event_call(request_info):
     async def __event_caller__(event_data):
+        # GHSA-74h3: the target sid must belong to the authenticated user.
+        sid = request_info.get("session_id")
+        if not sid or sid not in USER_POOL.get(request_info.get("user_id"), []):
+            return None
         response = await sio.call(
             "chat-events",
             {
@@ -318,7 +316,7 @@ def get_event_call(request_info):
                 "message_id": request_info.get("message_id", None),
                 "data": event_data,
             },
-            to=request_info["session_id"],
+            to=sid,
         )
         return response
 

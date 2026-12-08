@@ -261,10 +261,6 @@ def test_ghsa_h3ww_advisory_lock_on_postgres():
 
 
 # ---------------------------------------------------------------- GHSA-74h3
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.11 (GHSA-74h3): chat events/calls go to the session_id sent in the body; fixed by task 12.4",
-)
 def test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored(
     webui_app, client, admin, user_b, monkeypatch
 ):
@@ -316,6 +312,38 @@ def test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored(
     )
     assert r.status_code in (200, 400, 403, 404), r.text
     assert foreign not in emitted, f"events were sent to a foreign sid; emit targets: {emitted}"
+
+
+def test_ghsa_74h3_own_session_id_still_receives_events(monkeypatch):
+    """The caller's own sid keeps receiving chat events and calls; a foreign sid gets no call."""
+    import asyncio
+
+    import open_webui.socket.main as socket_mod
+
+    emitted: list = []
+    called: list = []
+
+    async def fake_emit(event, data=None, to=None, **kw):
+        emitted.append(to)
+
+    async def fake_call(event, data=None, to=None, **kw):
+        called.append(to)
+        return "ok"
+
+    monkeypatch.setattr(socket_mod.sio, "emit", fake_emit)
+    monkeypatch.setattr(socket_mod.sio, "call", fake_call)
+    monkeypatch.setitem(socket_mod.SESSION_POOL, "own-sid", {"id": "u-own"})
+    monkeypatch.setitem(socket_mod.USER_POOL, "u-own", ["own-sid"])
+
+    info = {"user_id": "u-own", "session_id": "own-sid", "chat_id": "c", "message_id": "m"}
+    asyncio.run(socket_mod.get_event_emitter(info, update_db=False)({"type": "status", "data": {}}))
+    assert emitted == ["own-sid"]
+    assert asyncio.run(socket_mod.get_event_call(info)({"type": "input"})) == "ok"
+    assert called == ["own-sid"]
+
+    foreign_info = {**info, "session_id": "someone-elses-sid"}
+    assert asyncio.run(socket_mod.get_event_call(foreign_info)({"type": "input"})) is None
+    assert called == ["own-sid"]
 
 
 # ----------------------------------------------------- GHSA-m8f9 / GHSA-vvxm
