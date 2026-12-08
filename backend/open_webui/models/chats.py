@@ -595,7 +595,8 @@ class ChatTable:
                     query = query.filter(
                         and_(
                             *[
-                                text(f"""
+                                text(  # nosemgrep: avoid-sqlalchemy-text  (only the int index is interpolated; tag value is bound)
+                                    f"""
                                     EXISTS (
                                         SELECT 1
                                         FROM json_each(Chat.meta, '$.tags') AS tag
@@ -633,7 +634,8 @@ class ChatTable:
                     query = query.filter(
                         and_(
                             *[
-                                text(f"""
+                                text(  # nosemgrep: avoid-sqlalchemy-text  (only the int index is interpolated; tag value is bound)
+                                    f"""
                                     EXISTS (
                                         SELECT 1
                                         FROM json_array_elements_text(Chat.meta->'tags') AS tag

@@ -59,7 +59,8 @@ $py = Join-Path $root '.venv\Scripts\python.exe'
 if ($Install -or -not (Test-Path $py)) {
     uv venv .venv --python 3.14
     uv pip install --python $py torch --index-url https://download.pytorch.org/whl/cpu
-    uv pip install --python $py -r backend\requirements.txt
+    # requirements-dev.txt = runtime requirements + test tools (pytest, hypothesis)
+    uv pip install --python $py -r backend\requirements-dev.txt
 }
 if ($Install -or -not (Test-Path node_modules\.bin)) {
     $env:ONNXRUNTIME_NODE_INSTALL_CUDA = 'skip'

@@ -107,11 +107,8 @@ google-api-python-client
 google-auth-httplib2
 google-auth-oauthlib
 
-## Tests
-docker~=7.1.0
-pytest~=8.3.2
-pytest-docker~=3.1.1
-hypothesis==6.170.32
+## Transitive security floor (filelock < 4.3.0 has 5 CVEs)
+filelock>=4.3.0
 
 googleapis-common-protos==1.63.2
 google-cloud-storage==2.19.0

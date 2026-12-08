@@ -25,6 +25,27 @@ from pathlib import Path
 
 import pytest
 
+def _set_config_attr(monkeypatch, config, name, value):
+    """Set a dynamic AppConfig attribute and restore it at teardown.
+
+    pytest 9 resolves monkeypatch.setattr targets statically, so AppConfig's
+    and Starlette State dynamic attributes look missing and teardown would delattr them.
+    """
+    old = getattr(config, name)
+    setattr(config, name, value)
+    _RESTORE.append((config, name, old))
+
+
+_RESTORE: list = []
+
+
+@pytest.fixture(autouse=True)
+def _restore_config_attrs():
+    yield
+    while _RESTORE:
+        config, name, old = _RESTORE.pop()
+        setattr(config, name, old)
+
 BACKEND_DIR = Path(__file__).resolve().parents[2] / "backend"
 
 
@@ -295,7 +316,7 @@ def test_ghsa_74h3_foreign_session_id_in_chat_body_is_ignored(
     monkeypatch.setattr(main_mod, "process_chat_payload", fake_payload)
     monkeypatch.setattr(main_mod, "chat_completion_handler", fake_handler)
     monkeypatch.setattr(main_mod, "process_chat_response", fake_response)
-    monkeypatch.setattr(webui_app.app.state, "MODELS", {"probe-model": {"id": "probe-model"}})
+    _set_config_attr(monkeypatch, webui_app.app.state, "MODELS", {"probe-model": {"id": "probe-model"}})
     monkeypatch.setitem(socket_mod.SESSION_POOL, foreign, {"id": user_b.id})
     monkeypatch.setitem(socket_mod.USER_POOL, user_b.id, [foreign])
 
@@ -564,7 +585,7 @@ def test_ghsa_r472_knowledge_create_drops_unreadable_file_ids(
     config = webui_app.app.state.config
     perms = copy.deepcopy(config.USER_PERMISSIONS)
     perms.setdefault("workspace", {})["knowledge"] = True
-    monkeypatch.setattr(config, "USER_PERMISSIONS", perms, raising=False)
+    _set_config_attr(monkeypatch, config, "USER_PERMISSIONS", perms)
     secret = factories.file(user_a, filename="secret-r472.txt")
     own = factories.file(user_b, filename="own-r472.txt")
     resp = client.post(
@@ -743,7 +764,7 @@ def test_ghsa_vjqm_forged_model_knowledge_is_filtered_on_create(
     config = webui_app.app.state.config
     perms = copy.deepcopy(config.USER_PERMISSIONS)
     perms.setdefault("workspace", {})["models"] = True
-    monkeypatch.setattr(config, "USER_PERMISSIONS", perms, raising=False)
+    _set_config_attr(monkeypatch, config, "USER_PERMISSIONS", perms)
     r = client.post(
         "/api/v1/models/create",
         json={

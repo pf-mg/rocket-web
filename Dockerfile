@@ -146,7 +146,9 @@ RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel uv && \
     # Rocket: pip is not needed at runtime (uv installed everything). pip 26.x vendors
     # pkg_resources from setuptools 70.3.0, which Trivy reports (CVE-2025-47273) via
     # pip/_vendor/bom.cdx.json. Remove pip and its bundled wheel from the final image.
-    pip3 uninstall -y pip && \
+    # Rocket: uv is a build-time tool only; its bundled Rust crates (rsa) are flagged by Trivy.
+    pip3 uninstall -y pip uv && \
+    rm -f /usr/local/bin/uv /usr/local/bin/uvx && \
     rm -rf /usr/local/lib/python3.14/ensurepip/_bundled/*.whl /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.* && \
     rm -rf /var/lib/apt/lists/*
 
