@@ -1,5 +1,6 @@
 <script lang="ts">
-	import DOMPurify from 'dompurify';
+	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
+	import { renderHtmlToken, embedSandbox } from '$lib/utils/rocketRender';
 	import { createEventDispatcher, onMount, getContext } from 'svelte';
 	const i18n = getContext('i18n');
 
@@ -267,23 +268,22 @@
 			</div>
 		</Collapsible>
 	{:else if token.type === 'html'}
-		{@const html = DOMPurify.sanitize(token.text)}
-		{#if html && html.includes('<video')}
-			{@html html}
-		{:else if token.text.includes(`<iframe src="${WEBUI_BASE_URL}/api/v1/files/`)}
-			{@html `${token.text}`}
-		{:else if token.text.includes(`<source_id`)}
+		{@const rendered = renderHtmlToken(token.text, false)}
+		{#if rendered.kind === 'html'}
+			{@html sanitizeHtml(rendered.html)}
+		{:else if rendered.kind === 'source'}
 			<Source {id} {token} onClick={onSourceClick} />
 		{:else}
 			{token.text}
 		{/if}
 	{:else if token.type === 'iframe'}
 		<iframe
-			src="{WEBUI_BASE_URL}/api/v1/files/{token.fileId}/content"
+			src="{WEBUI_BASE_URL}/api/v1/files/{encodeURIComponent(token.fileId)}/content"
 			title={token.fileId}
 			width="100%"
+			height="400"
 			frameborder="0"
-			onload="this.style.height=(this.contentWindow.document.body.scrollHeight+20)+'px';"
+			sandbox={embedSandbox()}
 		></iframe>
 	{:else if token.type === 'paragraph'}
 		<p dir="auto">

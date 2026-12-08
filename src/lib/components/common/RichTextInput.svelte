@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { marked } from 'marked';
+	import { sanitizeEditorContent } from '$lib/utils/rocketRender';
 	import TurndownService from 'turndown';
 	const turndownService = new TurndownService({
 		codeBlockStyle: 'fenced',
@@ -108,7 +109,7 @@
 	}
 
 	export const setContent = (content) => {
-		editor.commands.setContent(content);
+		editor.commands.setContent(sanitizeEditorContent(content));
 	};
 
 	const selectTemplate = () => {
@@ -162,6 +163,7 @@
 			// Usage example
 			content = await tryParse(value);
 		}
+		content = sanitizeEditorContent(content);
 
 		editor = new Editor({
 			element: element,
@@ -372,14 +374,14 @@
 					.replace(/\u00a0/g, ' '))
 	) {
 		if (raw) {
-			editor.commands.setContent(value);
+			editor.commands.setContent(sanitizeEditorContent(value));
 		} else {
 			preserveBreaks
-				? editor.commands.setContent(value)
+				? editor.commands.setContent(sanitizeEditorContent(value))
 				: editor.commands.setContent(
-						marked.parse(value.replaceAll(`\n<br/>`, `<br/>`), {
+						sanitizeEditorContent(marked.parse(value.replaceAll(`\n<br/>`, `<br/>`), {
 							breaks: false
-						})
+						}))
 					); // Update editor content
 		}
 

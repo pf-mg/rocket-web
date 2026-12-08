@@ -7,6 +7,7 @@
 	import { chatId, settings, showArtifacts, showControls } from '$lib/stores';
 	import XMark from '../icons/XMark.svelte';
 	import { copyToClipboard, createMessagesList } from '$lib/utils';
+	import { embedSandbox } from '$lib/utils/rocketRender';
 	import ArrowsPointingOut from '../icons/ArrowsPointingOut.svelte';
 	import Tooltip from '../common/Tooltip.svelte';
 	import SvgPanZoom from '../common/SVGPanZoom.svelte';
@@ -140,6 +141,13 @@
 	}
 
 	const iframeLoadHandler = () => {
+		// The iframe is sandboxed with a unique origin, so its window is not reachable.
+		if (!iframeElement?.contentWindow) return;
+		try {
+			void iframeElement.contentWindow.document;
+		} catch {
+			return;
+		}
 		iframeElement.contentWindow.addEventListener(
 			'click',
 			function (e) {
@@ -305,11 +313,7 @@
 								title="Content"
 								srcdoc={contents[selectedContentIdx].content}
 								class="w-full border-0 h-full rounded-none"
-								sandbox="allow-scripts{($settings?.iframeSandboxAllowForms ?? false)
-									? ' allow-forms'
-									: ''}{($settings?.iframeSandboxAllowSameOrigin ?? false)
-									? ' allow-same-origin'
-									: ''}"
+								sandbox={embedSandbox($settings?.iframeSandboxAllowForms ?? false)}
 								on:load={iframeLoadHandler}
 							></iframe>
 						{:else if contents[selectedContentIdx].type === 'svg'}

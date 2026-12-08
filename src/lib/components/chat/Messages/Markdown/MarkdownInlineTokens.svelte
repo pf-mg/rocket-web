@@ -1,5 +1,6 @@
 <script lang="ts">
-	import DOMPurify from 'dompurify';
+	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
+	import { renderHtmlToken, safeLinkHref, embedSandbox } from '$lib/utils/rocketRender';
 	import { toast } from 'svelte-sonner';
 
 	import type { Token } from 'marked';
@@ -23,26 +24,36 @@
 	{#if token.type === 'escape'}
 		{unescapeHtml(token.text)}
 	{:else if token.type === 'html'}
-		{@const html = DOMPurify.sanitize(token.text)}
-		{#if html && html.includes('<video')}
-			{@html html}
-		{:else if token.text.includes(`<iframe src="${WEBUI_BASE_URL}/api/v1/files/`)}
-			{@html `${token.text}`}
-		{:else if token.text.includes(`<source_id`)}
+		{@const rendered = renderHtmlToken(token.text, true)}
+		{#if rendered.kind === 'html'}
+			{@html sanitizeHtml(rendered.html)}
+		{:else if rendered.kind === 'source'}
 			<Source {id} {token} onClick={onSourceClick} />
-		{:else}
-			{@html html}
 		{/if}
 	{:else if token.type === 'link'}
-		{#if token.tokens}
-			<a href={token.href} target="_blank" rel="nofollow" title={token.title}>
+		{@const href = safeLinkHref(token.href)}
+		{#if !href}
+			{#if token.tokens}
+				<svelte:self id={`${id}-a`} tokens={token.tokens} {onSourceClick} />
+			{:else}
+				{token.text}
+			{/if}
+		{:else if token.tokens}
+			<a {href} target="_blank" rel="nofollow noopener noreferrer" title={token.title}>
 				<svelte:self id={`${id}-a`} tokens={token.tokens} {onSourceClick} />
 			</a>
 		{:else}
-			<a href={token.href} target="_blank" rel="nofollow" title={token.title}>{token.text}</a>
+			<a {href} target="_blank" rel="nofollow noopener noreferrer" title={token.title}
+				>{token.text}</a
+			>
 		{/if}
 	{:else if token.type === 'image'}
-		<Image src={token.href} alt={token.text} />
+		{@const src = safeLinkHref(token.href)}
+		{#if src}
+			<Image {src} alt={token.text} />
+		{:else}
+			{token.text}
+		{/if}
 	{:else if token.type === 'strong'}
 		<strong><svelte:self id={`${id}-strong`} tokens={token.tokens} {onSourceClick} /></strong>
 	{:else if token.type === 'em'}
@@ -67,11 +78,12 @@
 		{/if}
 	{:else if token.type === 'iframe'}
 		<iframe
-			src="{WEBUI_BASE_URL}/api/v1/files/{token.fileId}/content"
+			src="{WEBUI_BASE_URL}/api/v1/files/{encodeURIComponent(token.fileId)}/content"
 			title={token.fileId}
 			width="100%"
+			height="400"
 			frameborder="0"
-			onload="this.style.height=(this.contentWindow.document.body.scrollHeight+20)+'px';"
+			sandbox={embedSandbox()}
 		></iframe>
 	{:else if token.type === 'text'}
 		{token.raw}

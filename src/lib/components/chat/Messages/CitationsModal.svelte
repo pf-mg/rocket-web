@@ -3,6 +3,8 @@
 	import Modal from '$lib/components/common/Modal.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import { WEBUI_API_BASE_URL } from '$lib/constants';
+	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
+	import { embedSandbox } from '$lib/utils/rocketRender';
 
 	const i18n = getContext('i18n');
 
@@ -168,8 +170,8 @@
 						{#if document.metadata?.html}
 							<iframe
 								class="w-full border-0 h-auto rounded-none"
-								sandbox="allow-scripts allow-forms allow-same-origin"
-								srcdoc={document.document}
+								sandbox={embedSandbox(true)}
+								srcdoc={sanitizeHtml(document.document)}
 								title={$i18n.t('Content')}
 							></iframe>
 						{:else}
