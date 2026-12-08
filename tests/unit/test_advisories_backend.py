@@ -345,10 +345,6 @@ def _transcribe_write_path(client, user, monkeypatch, filename: str):
 SAFE_AUDIO_NAME = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(mp3|wav|webm|m4a|ogg|mp4)$")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.6 (GHSA-m8f9): the client file extension is used as is (e.g. .html); fixed by task 12.3",
-)
 def test_ghsa_m8f9_audio_extension_comes_from_fixed_list(client, user_a, monkeypatch):
     """GHSA-m8f9-9whg-f4xr: stored XSS through the extension of an uploaded 'audio' file.
 
@@ -361,10 +357,6 @@ def test_ghsa_m8f9_audio_extension_comes_from_fixed_list(client, user_a, monkeyp
     assert SAFE_AUDIO_NAME.match(name), f"stored as {name!r}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="bug 1.11 (GHSA-vvxm): path separators in the client extension reach the file path; fixed by task 12.3",
-)
 def test_ghsa_vvxm_audio_path_has_no_client_controlled_segments(client, user_a, monkeypatch):
     """GHSA-vvxm-vxmr-624h: path injection through the filename of /audio/transcriptions.
 

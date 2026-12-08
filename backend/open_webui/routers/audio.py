@@ -745,12 +745,29 @@ def transcribe(request: Request, file_path):
             )
 
 
+AUDIO_EXTENSIONS = {
+    "audio/mpeg": "mp3",
+    "audio/mp3": "mp3",
+    "audio/wav": "wav",
+    "audio/x-wav": "wav",
+    "audio/wave": "wav",
+    "audio/webm": "webm",
+    "video/webm": "webm",
+    "audio/x-m4a": "m4a",
+    "audio/m4a": "m4a",
+    "audio/mp4": "mp4",
+    "video/mp4": "mp4",
+    "audio/ogg": "ogg",
+}
+
+
 def compress_audio(file_path):
     if os.path.getsize(file_path) > MAX_FILE_SIZE:
         file_dir = os.path.dirname(file_path)
         audio = AudioSegment.from_file(file_path)
         audio = audio.set_frame_rate(16000).set_channels(1)  # Compress audio
-        compressed_path = f"{file_dir}/{id}_compressed.opus"
+        stem = os.path.splitext(os.path.basename(file_path))[0]
+        compressed_path = f"{file_dir}/{stem}_compressed.opus"
         audio.export(compressed_path, format="opus", bitrate="32k")
         log.debug(f"Compressed audio to {compressed_path}")
 
@@ -771,16 +788,18 @@ def transcription(
 ):
     log.info(f"file.content_type: {file.content_type}")
 
-    supported_filetypes = ("audio/mpeg", "audio/wav", "audio/ogg", "audio/x-m4a")
+    # The stored extension comes only from the declared media type, via a fixed
+    # table. The client file name is never used (GHSA-vvxm, GHSA-m8f9).
+    media_type = (file.content_type or "").split(";")[0].strip().lower()
+    ext = AUDIO_EXTENSIONS.get(media_type)
 
-    if not file.content_type.startswith(supported_filetypes):
+    if ext is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=ERROR_MESSAGES.FILE_NOT_SUPPORTED,
         )
 
     try:
-        ext = file.filename.split(".")[-1]
         id = uuid.uuid4()
 
         filename = f"{id}.{ext}"
