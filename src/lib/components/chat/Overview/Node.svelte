@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { WEBUI_BASE_URL } from '$lib/constants';
 	import { Handle, Position, type NodeProps } from '@xyflow/svelte';
 
@@ -21,7 +22,7 @@
 		{#if data.message.role === 'user'}
 			<div class="flex w-full">
 				<ProfileImage
-					src={data.user?.profile_image_url ?? '/user.png'}
+					src={safeImageSrc(data.user?.profile_image_url, '/user.png')}
 					className={'size-5 -translate-y-[1px]'}
 				/>
 				<div class="ml-2">
@@ -41,7 +42,7 @@
 		{:else}
 			<div class="flex w-full">
 				<ProfileImage
-					src={data?.model?.info?.meta?.profile_image_url ?? ''}
+					src={safeImageSrc(data?.model?.info?.meta?.profile_image_url, '')}
 					className={'size-5 -translate-y-[1px]'}
 				/>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { toast } from 'svelte-sonner';
 	import { v4 as uuidv4 } from 'uuid';
 
@@ -851,7 +852,7 @@
 						>
 							<div class=" self-center mr-3">
 								<img
-									src={$user?.profile_image_url}
+									src={safeImageSrc($user?.profile_image_url)}
 									class=" max-w-[30px] object-cover rounded-full"
 									alt="User profile"
 								/>

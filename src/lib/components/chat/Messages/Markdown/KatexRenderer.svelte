@@ -7,4 +7,4 @@
 	export let displayMode: boolean = false;
 </script>
 
-{@html katex.renderToString(content, { displayMode, throwOnError: false })}
+{@html katex.renderToString(content, { displayMode, throwOnError: false, trust: false })}

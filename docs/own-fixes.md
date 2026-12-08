@@ -176,3 +176,23 @@ Os testes de `tests/frontend/sanitize.property.test.mjs` (Propriedade 2, por com
 - **GHSA-vvxm / GHSA-m8f9 (tarefa 12.3):** o upload de áudio usa `uuid4` e extensão de tabela fixa pelo tipo de mídia declarado (tipo fora da tabela: 400). O `Content-Type` servido vem dessa extensão pela rota de `/cache`. Os testes `test_ghsa_m8f9_*` e `test_ghsa_vvxm_*` passam sem marcador xfail.
 
 - **GHSA-74h3 (tarefa 12.4):** get_event_emitter envia só para os sids do usuário autenticado (USER_POOL), e get_event_call ignora o session_id do corpo quando ele não é um sid do chamador (devolve None). O session_id do próprio usuário continua funcionando. Os testes 	est_ghsa_74h3_* passam sem xfail.
+
+### Tarefa 13.3
+Revisão de todos os `{@html}` em `src/` (10 usos; os 13 da v0.6.5 caíram com a remoção de canais, ferramentas e prévias de arquivo). O teste `tests/frontend/html-sinks.test.mjs` falha se surgir um `{@html}` que não passe pelo sanitizador nem esteja na lista de exceções do teste.
+
+| Arquivo | Origem do conteúdo | Tratamento |
+| --- | --- | --- |
+| `NotificationToast.svelte` | Texto da notificação (pode vir de mensagem de outro usuário) | `renderMarkdownHtml(content, marked.parse)`: converte e depois `sanitizeHtml` (GHSA-gf5m). O `<form>` que o DOMPurify padrão deixava passar é removido |
+| `common/Banner.svelte` | Conteúdo do banner configurado pelo admin | `renderMarkdownHtml`: antes sanitizava e depois convertia (GHSA-cqp4, GHSA-fq3v) |
+| `chat/Placeholder.svelte`, `chat/ChatPlaceholder.svelte` | `meta.description` do modelo (dono do modelo) | `renderMarkdownHtml`: antes só escapava `<` e `>` e deixava `javascript:` em links |
+| `layout/Sidebar/RecursiveFolder.svelte` | Texto i18n com o nome da pasta | `sanitizeHtml` (antes DOMPurify padrão) |
+| `admin/Settings/General.svelte` | `license_metadata.html` da configuração | `sanitizeHtml` |
+| `Markdown/MarkdownTokens.svelte`, `MarkdownInlineTokens.svelte` | Tokens `html` do markdown | `renderHtmlToken` + `sanitizeHtml` (tarefa 13.2) |
+| `Markdown/KatexRenderer.svelte` | Fórmula LaTeX | Exceção justificada: saída do KaTeX com `trust: false` (explícito) e `throwOnError: false`. O KaTeX escapa a entrada e só gera seus próprios elementos |
+| `common/SVGPanZoom.svelte` | SVG de Mermaid ou artefato SVG do chat | Deixou de usar `{@html}`: o SVG vai em `<img src="data:image/svg+xml,...">` (`svgToImgSrc`). Imagem não executa script (GHSA-r29h, GHSA-v8qj). O download continua baixando o SVG |
+
+Outros pontos da tarefa:
+- Mermaid usa `securityLevel: 'strict'` nos dois temas (GHSA-v8qj).
+- `AccountPending.svelte` e `FileItemModal.svelte` não têm mais `{@html}` na base atual: a primeira mostra só texto e a segunda mostra o texto extraído ou um `<iframe>` de PDF. As prévias de Excel e DOCX da v0.6.5 não existem aqui, então GHSA-jwf8 e GHSA-hcwp não têm superfície. O teste de lista de exceções impede que voltem sem sanitização (GHSA-gf5m para `AccountPending`).
+- Avatares: `safeImageSrc` (`utils/rocketRender.ts`) aceita só caminho relativo do mesmo servidor (sem `//host`), `data:image` raster e Gravatar; o resto vira a imagem padrão. A checagem `src.startsWith(WEBUI_BASE_URL)` era sempre verdadeira com `WEBUI_BASE_URL = ''` (GHSA-j6w6). Aplicado em `ProfileImage.svelte`, `UserList.svelte`, `Groups/Users.svelte` e em todos os `src={...profile_image_url}` de modelos e usuários (GHSA-v2qm). `CallOverlay.svelte` monta o `background-image` com `safeCssImageUrl`, que não deixa aspas nem parênteses saírem do `url(...)`.
+- `Chat.svelte` (GHSA-3vv5): o filtro de origem já existia; `action:submit` e `input:prompt:submit` agora pedem `confirm(...)` antes de enviar. `input:prompt` continua só preenchendo o campo.

@@ -5,7 +5,7 @@
 	import { toast } from 'svelte-sonner';
 
 	import panzoom, { type PanZoom } from 'panzoom';
-	import DOMPurify from 'dompurify';
+	import { svgToImgSrc } from '$lib/utils/rocketRender';
 
 	import { onMount, getContext } from 'svelte';
 	const i18n = getContext('i18n');
@@ -49,7 +49,8 @@
 
 <div bind:this={sceneParentElement} class="relative {className}">
 	<div bind:this={sceneElement} class="flex h-full max-h-full justify-center items-center">
-		{@html svg}
+		<!-- The SVG goes through <img>: images never run scripts, so it is not inserted as HTML. -->
+		<img src={svgToImgSrc(svg)} alt="diagram" class="max-w-full max-h-full" draggable="false" />
 	</div>
 
 	{#if content}

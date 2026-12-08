@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { onMount, getContext, tick } from 'svelte';
 	import { models, knowledge as knowledgeCollections, user } from '$lib/stores';
 
@@ -340,7 +341,7 @@
 						>
 							{#if info.meta.profile_image_url}
 								<img
-									src={info.meta.profile_image_url}
+									src={safeImageSrc(info.meta.profile_image_url)}
 									alt="model profile"
 									class="rounded-xl size-72 md:size-60 object-cover shrink-0"
 								/>

@@ -4,7 +4,7 @@
 	const i18n = getContext('i18n');
 	const dispatch = createEventDispatcher();
 
-	import DOMPurify from 'dompurify';
+	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
@@ -340,7 +340,7 @@
 	}}
 >
 	<div class=" text-sm text-gray-700 dark:text-gray-300 flex-1 line-clamp-3">
-		{@html DOMPurify.sanitize(
+		{@html sanitizeHtml(
 			$i18n.t('This will delete <strong>{{NAME}}</strong> and <strong>all its contents</strong>.', {
 				NAME: folders[folderId].name
 			})

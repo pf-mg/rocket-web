@@ -117,13 +117,13 @@
 			mermaid.initialize({
 				startOnLoad: true,
 				theme: 'dark',
-				securityLevel: 'loose'
+				securityLevel: 'strict'
 			});
 		} else {
 			mermaid.initialize({
 				startOnLoad: true,
 				theme: 'default',
-				securityLevel: 'loose'
+				securityLevel: 'strict'
 			});
 		}
 	});

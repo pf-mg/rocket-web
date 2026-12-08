@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { getContext, createEventDispatcher } from 'svelte';
 	const dispatch = createEventDispatcher();
 	const i18n = getContext('i18n');
@@ -27,7 +28,7 @@
 		<div class="flex flex-col flex-1">
 			<div class="flex gap-2.5 items-center">
 				<img
-					src={model.meta.profile_image_url}
+					src={safeImageSrc(model.meta.profile_image_url)}
 					alt={model.name}
 					class="size-8 rounded-full object-cover shrink-0"
 				/>

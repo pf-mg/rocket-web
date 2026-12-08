@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { marked } from 'marked';
 
 	import { toast } from 'svelte-sonner';
@@ -246,7 +247,7 @@
 								: 'opacity-50 dark:opacity-50'} "
 						>
 							<img
-								src={model?.meta?.profile_image_url ?? '/static/favicon.png'}
+								src={safeImageSrc(model?.meta?.profile_image_url, '/static/favicon.png')}
 								alt="modelfile profile"
 								class=" rounded-full w-full h-auto object-cover"
 							/>

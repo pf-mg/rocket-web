@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { settings, playingNotificationSound, isLastActiveTab } from '$lib/stores';
-	import DOMPurify from 'dompurify';
+	import { renderMarkdownHtml } from '$lib/utils/rocketRender';
 
 	import { marked } from 'marked';
 	import { createEventDispatcher, onMount } from 'svelte';
@@ -47,7 +47,7 @@
 		{/if}
 
 		<div class=" line-clamp-2 text-xs self-center dark:text-gray-300 font-normal">
-			{@html DOMPurify.sanitize(marked(content))}
+			{@html renderMarkdownHtml(content, marked.parse)}
 		</div>
 	</div>
 </button>

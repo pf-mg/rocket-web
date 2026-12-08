@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { DropdownMenu } from 'bits-ui';
 	import { marked } from 'marked';
 	import Fuse from 'fuse.js';
@@ -278,7 +279,7 @@
 												placement="top-start"
 											>
 												<img
-													src={item.model?.info?.meta?.profile_image_url ?? '/static/favicon.png'}
+													src={safeImageSrc(item.model?.info?.meta?.profile_image_url, '/static/favicon.png')}
 													alt="Model"
 													class="rounded-full size-5 flex items-center mr-2"
 												/>

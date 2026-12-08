@@ -2,7 +2,7 @@
 	import type { Banner } from '$lib/types';
 	import { onMount, createEventDispatcher } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import DOMPurify from 'dompurify';
+	import { renderMarkdownHtml } from '$lib/utils/rocketRender';
 	import { marked } from 'marked';
 
 	const dispatch = createEventDispatcher();
@@ -84,7 +84,7 @@
 				</div>
 
 				<div class="flex-1 text-xs text-gray-700 dark:text-white">
-					{@html marked.parse(DOMPurify.sanitize(banner.content))}
+					{@html renderMarkdownHtml(banner.content, marked.parse)}
 				</div>
 			</div>
 

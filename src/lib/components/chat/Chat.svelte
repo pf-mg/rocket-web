@@ -313,7 +313,7 @@
 		if (event.data.type === 'action:submit') {
 			console.debug(event.data.text);
 
-			if (prompt !== '') {
+			if (prompt !== '' && confirm($i18n.t('An embedded page wants to send this message. Send it?'))) {
 				await tick();
 				submitPrompt(prompt);
 			}
@@ -322,7 +322,10 @@
 		if (event.data.type === 'input:prompt:submit') {
 			console.debug(event.data.text);
 
-			if (event.data.text !== '') {
+			if (
+				event.data.text !== '' &&
+				confirm($i18n.t('An embedded page wants to send this message. Send it?'))
+			) {
 				await tick();
 				submitPrompt(event.data.text);
 			}

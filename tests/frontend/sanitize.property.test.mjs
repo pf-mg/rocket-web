@@ -1,50 +1,27 @@
 // Property 2: Sanitização não deixa script.
 // **Validates: Requirements 2.6**
 //
-// Pipelines under test (all produce HTML that components insert with {@html}):
-//  - banner:      src/lib/components/common/Banner.svelte:87
-//                 marked.parse(DOMPurify.sanitize(banner.content))   (sanitize BEFORE convert)
-//  - placeholder: src/lib/components/chat/Placeholder.svelte:161 + src/lib/utils/index.ts sanitizeResponseContent
-//                 marked.parse(escape '<' and '>' of the text)       (no sanitizer, links unfiltered)
-//  - notification: src/lib/components/NotificationToast.svelte:50
-//                 DOMPurify.sanitize(marked(content))                (correct order, default DOMPurify)
-// marked 9.1.6 and DOMPurify 3.5.1 run with default options, as in the app.
-//
-// Task 13.1 added src/lib/utils/rocketSanitize.ts. It is transpiled on the fly (see
-// helpers/load-rocket-sanitize.mjs), so no generated .js is kept in the source tree.
-// The pipeline sanitizeHtml(marked.parse(x)) runs as a plain property. The three legacy
-// pipelines stay as expected-failure wrappers until tasks 13.2/13.3 rewire Banner, Placeholder
-// and NotificationToast; then replace each wrapper with the plain property.
+// Pipelines under test (components insert the result with {@html}); each one calls the same helper
+// (renderMarkdownHtml in src/lib/utils/rocketRender.ts) that the component uses:
+//  - banner:       Banner.svelte        renderMarkdownHtml(content, marked.parse)
+//  - placeholder:  Placeholder.svelte and ChatPlaceholder.svelte (model description)
+//  - notification: NotificationToast.svelte
+// marked 9.1.6 and the rocket sanitizer run as in the app.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fc from 'fast-check';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
 import { marked } from 'marked';
-import { loadRocketSanitize } from './helpers/load-rocket-sanitize.mjs';
+import { loadRocketModules } from './helpers/load-rocket-modules.mjs';
 
 const window = new JSDOM('<!doctype html><html><body></body></html>').window;
 const DOMPurify = createDOMPurify(window);
 
-const rocketModule = await loadRocketSanitize();
+const { sanitize: rocketModule, render: rocketRender } = await loadRocketModules();
 const { safeUrl, createSanitizer } = rocketModule;
 const sanitizeHtml = createSanitizer(window);
 
-const sanitizeResponseContent = (c) =>
-	c
-		.replace(/<\|[a-z]*$/, '')
-		.replace(/<\|[a-z]+\|$/, '')
-		.replace(/<$/, '')
-		.replaceAll(/<\|[a-z]+\|>/g, ' ')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.trim();
-
-const legacyPipelines = {
-	banner: (x) => marked.parse(DOMPurify.sanitize(x)),
-	placeholder: (x) => marked.parse(sanitizeResponseContent(x)),
-	notification: (x) => DOMPurify.sanitize(marked.parse(x))
-};
 
 // ---- checker -------------------------------------------------------------
 const FORBIDDEN_TAGS = ['script', 'iframe', 'object', 'embed', 'form', 'foreignobject'];
@@ -114,13 +91,16 @@ test('Property 2 (rocket): sanitizeHtml(marked.parse(x)) has no script, forbidde
 	assert.equal(r.failed, false, r.errorInstance?.message);
 });
 
-for (const [name, render] of Object.entries(legacyPipelines)) {
-	// Exploration: the property must currently FAIL for the legacy pipelines.
-	// 'notification' has the right order, but default DOMPurify keeps <form>, which Requirement 2.6 forbids.
-	test(`Property 2 (${name}) [current code, expected failure]`, () => {
+const pipelines = {
+	banner: (x) => rocketRender.renderMarkdownHtml(x, marked.parse, sanitizeHtml),
+	placeholder: (x) => rocketRender.renderMarkdownHtml(x, marked.parse, sanitizeHtml),
+	notification: (x) => rocketRender.renderMarkdownHtml(x, marked.parse, sanitizeHtml)
+};
+
+for (const [name, render] of Object.entries(pipelines)) {
+	test(`Property 2 (${name}): no script, forbidden element or unsafe URL scheme`, () => {
 		const r = run(render);
-		assert.equal(r.failed, true, `Property 2 now HOLDS for "${name}": the fix landed. Replace this expected-failure wrapper with the plain property.`);
-		console.log(`counterexample [${name}]:`, String(r.counterexample?.[0]), '\n', r.errorInstance?.message);
+		assert.equal(r.failed, false, r.errorInstance?.message);
 	});
 }
 

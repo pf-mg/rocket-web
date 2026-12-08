@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc, safeCssImageUrl } from '$lib/utils/rocketRender';
 	import { config, models, settings, showCallOverlay } from '$lib/stores';
 	import { onMount, tick, getContext, onDestroy, createEventDispatcher } from 'svelte';
 
@@ -746,7 +747,7 @@
 							: 'bg-black dark:bg-white'}  bg-black dark:bg-white"
 						style={(model?.info?.meta?.profile_image_url ?? '/static/favicon.png') !==
 						'/static/favicon.png'
-							? `background-image: url('${model?.info?.meta?.profile_image_url}');`
+							? `background-image: url('${safeCssImageUrl(model?.info?.meta?.profile_image_url)}');`
 							: ''}
 					/>
 				{/if}
@@ -828,7 +829,7 @@
 								: 'bg-black dark:bg-white'} "
 							style={(model?.info?.meta?.profile_image_url ?? '/static/favicon.png') !==
 							'/static/favicon.png'
-								? `background-image: url('${model?.info?.meta?.profile_image_url}');`
+								? `background-image: url('${safeCssImageUrl(model?.info?.meta?.profile_image_url)}');`
 								: ''}
 						/>
 					{/if}

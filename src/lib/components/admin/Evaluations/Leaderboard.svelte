@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { onMount, getContext } from 'svelte';
 	import { models } from '$lib/stores';
 
@@ -200,7 +201,7 @@
 							<div class="flex items-center gap-2">
 								<div class="shrink-0">
 									<img
-										src={model?.info?.meta?.profile_image_url ?? '/favicon.png'}
+										src={safeImageSrc(model?.info?.meta?.profile_image_url, '/favicon.png')}
 										alt={model.name}
 										class="size-5 rounded-full object-cover shrink-0"
 									/>

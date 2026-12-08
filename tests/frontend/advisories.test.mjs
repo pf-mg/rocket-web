@@ -2,10 +2,8 @@
 // **Validates: Requirements 2.6, 2.10**
 //
 // These are SOURCE-LEVEL checks (static inspection of the Svelte files): the components
-// cannot be mounted under node:test. Each check fails on the current code. node:test has no
-// strict xfail, so `expectedFailure` wraps each one: the wrapper passes while the check fails
-// and turns red as soon as the check holds ("fix landed, replace the wrapper by the plain test").
-// Guards (no wrapper) pass today and must keep passing.
+// cannot be mounted under node:test. The pipelines they rely on are exercised for real in
+// sanitize.property.test.mjs and html-sinks.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,25 +11,9 @@ import path from 'node:path';
 
 const read = (rel) => fs.readFileSync(path.resolve(rel), 'utf8');
 
-const expectedFailure = (name, fixingTask, check) =>
-	test(`${name} [expected failure until ${fixingTask}]`, () => {
-		let failure = null;
-		try {
-			check();
-		} catch (e) {
-			failure = e;
-		}
-		assert.ok(
-			failure,
-			`${name} now HOLDS: the fix landed. ${fixingTask} must replace this expected-failure wrapper with the plain test.`
-		);
-		console.log(`counterexample [${name}]: ${String(failure.message).split('\n')[0]}`);
-	});
-
 const CHAT = 'src/lib/components/chat/Chat.svelte';
 
-// Text of the block that starts at `startMarker` up to the next top-level `if (` at the same
-// indentation (good enough for these handlers).
+// Text of the block that starts at `startMarker`.
 const slice = (src, startMarker, len = 400) => {
 	const i = src.indexOf(startMarker);
 	assert.notEqual(i, -1, `marker not found: ${startMarker}`);
@@ -50,36 +32,45 @@ test('GHSA-3vv5 guard: postMessage handler ignores other origins', () => {
 	assert.match(block, /event\.origin\s*!==\s*window\.origin/);
 });
 
-expectedFailure('GHSA-3vv5: action:submit and input:prompt:submit need user confirmation', 'task 13.3', () => {
+test('GHSA-3vv5: action:submit and input:prompt:submit need user confirmation', () => {
 	const src = read(CHAT);
 	for (const type of ['action:submit', 'input:prompt:submit']) {
 		const block = slice(src, `event.data.type === '${type}'`, 350);
-		assert.match(
-			block,
-			/confirm\(|showConfirm|ConfirmDialog|await\s+requestConfirmation/,
-			`'${type}' calls submitPrompt without asking the user:\n${block}`
-		);
+		assert.match(block, /confirm\(/, `'${type}' calls submitPrompt without asking the user:\n${block}`);
+		assert.ok(block.indexOf('confirm(') < block.indexOf('submitPrompt('), `'${type}' confirms after submitting`);
 	}
 });
 
 // GHSA-v8qj-hxv7-mgvv: stored XSS in the Mermaid preview.
-expectedFailure('GHSA-v8qj: mermaid runs with securityLevel strict and its SVG is sanitized', 'task 13.3', () => {
+test('GHSA-v8qj: mermaid runs with securityLevel strict and its SVG is shown as an image', () => {
 	const code = read('src/lib/components/chat/Messages/CodeBlock.svelte');
 	assert.ok(!/securityLevel:\s*'loose'/.test(code), "mermaid.initialize uses securityLevel: 'loose'");
-	assert.match(code, /securityLevel:\s*'strict'/);
+	assert.equal((code.match(/securityLevel:\s*'strict'/g) ?? []).length, 2);
 	const pan = read('src/lib/components/common/SVGPanZoom.svelte');
-	assert.ok(
-		!/\{@html\s+svg\}/.test(pan) || /sanitizeHtml/.test(pan),
-		'SVGPanZoom inserts the diagram with {@html svg} without sanitizeHtml'
-	);
+	assert.ok(!/\{@html/.test(pan), 'SVGPanZoom must not insert SVG with {@html}');
+	assert.match(pan, /svgToImgSrc/);
 });
 
 // GHSA-j6w6-986j-2m2m: CSRF via image URL. In production WEBUI_BASE_URL is '', and
-// ''.startsWith('') is true, so any absolute URL passes the check in ProfileImage.svelte.
-expectedFailure('GHSA-j6w6: ProfileImage does not load images from other origins', 'task 13.3', () => {
+// ''.startsWith('') is true, so any absolute URL passed the old check in ProfileImage.svelte.
+test('GHSA-j6w6: ProfileImage does not load images from other origins', () => {
 	const src = read('src/lib/components/chat/Messages/ProfileImage.svelte');
-	const constants = read('src/lib/constants.ts');
-	assert.match(constants, /WEBUI_BASE_URL\s*=\s*''/, "precondition: WEBUI_BASE_URL is ''");
-	const unguarded = /src\.startsWith\(WEBUI_BASE_URL\)/.test(src) && !/WEBUI_BASE_URL\s*&&\s*src\.startsWith/.test(src);
-	assert.ok(!unguarded || /safeUrl/.test(src), "src.startsWith(WEBUI_BASE_URL) is always true when WEBUI_BASE_URL is '' (production)");
+	assert.match(read('src/lib/constants.ts'), /WEBUI_BASE_URL\s*=\s*''/, "precondition: WEBUI_BASE_URL is ''");
+	assert.ok(!/startsWith\(WEBUI_BASE_URL\)/.test(src), "startsWith(WEBUI_BASE_URL) is always true when it is ''");
+	assert.match(src, /safeImageSrc/);
+});
+
+test('GHSA-j6w6 / GHSA-v2qm: no avatar uses startsWith(WEBUI_BASE_URL) as its only check', () => {
+	const walk = (dir) =>
+		fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+			const p = path.join(dir, e.name);
+			return e.isDirectory() ? walk(p) : p.endsWith('.svelte') ? [p] : [];
+		});
+	const offenders = walk('src').filter((f) => /profile_image_url\.startsWith\(WEBUI_BASE_URL\)/.test(fs.readFileSync(f, 'utf8')));
+	assert.deepEqual(offenders, []);
+});
+
+// KaTeX output is inserted with {@html}: it must run with trust disabled.
+test('KaTeX renders with trust: false', () => {
+	assert.match(read('src/lib/components/chat/Messages/Markdown/KatexRenderer.svelte'), /trust:\s*false/);
 });

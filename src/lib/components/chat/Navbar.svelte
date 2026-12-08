@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -168,7 +169,7 @@
 							>
 								<div class=" self-center">
 									<img
-										src={$user?.profile_image_url}
+										src={safeImageSrc($user?.profile_image_url)}
 										class="size-6 object-cover rounded-full"
 										alt="User profile"
 										draggable="false"

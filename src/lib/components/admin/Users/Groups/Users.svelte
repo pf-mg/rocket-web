@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { safeImageSrc, safeCssImageUrl } from '$lib/utils/rocketRender';
 	import { getContext } from 'svelte';
 	const i18n = getContext('i18n');
 
@@ -94,11 +95,7 @@
 								<div class="flex">
 									<img
 										class=" rounded-full size-5 object-cover mr-2.5"
-										src={user.profile_image_url.startsWith(WEBUI_BASE_URL) ||
-										user.profile_image_url.startsWith('https://www.gravatar.com/avatar/') ||
-										user.profile_image_url.startsWith('data:')
-											? user.profile_image_url
-											: `/user.png`}
+										src={safeImageSrc(user.profile_image_url)}
 										alt="user"
 									/>
 

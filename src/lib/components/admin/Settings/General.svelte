@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DOMPurify from 'dompurify';
+	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 
 	import { getBackendConfig, getVersionUpdates, getWebhookUrl, updateWebhookUrl } from '$lib/apis';
 	import { getAdminConfig, updateAdminConfig } from '$lib/apis/auths';
@@ -219,7 +219,7 @@
 									</a>
 									{#if $config?.license_metadata?.html}
 										<div class="mt-0.5">
-											{@html DOMPurify.sanitize($config?.license_metadata?.html)}
+											{@html sanitizeHtml($config?.license_metadata?.html)}
 										</div>
 									{/if}
 								{:else}
