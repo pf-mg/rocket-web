@@ -3,8 +3,7 @@
 	import Selector from './Knowledge/Selector.svelte';
 	import FileItem from '$lib/components/common/FileItem.svelte';
 
-	export let selectedKnowledge = [];
-	export let collections = [];
+	let { selectedKnowledge = $bindable([]), collections = [] } = $props();
 
 	const i18n = getContext('i18n');
 </script>
@@ -39,9 +38,7 @@
 
 		<div class="flex flex-wrap text-sm font-medium gap-1.5 mt-2">
 			<Selector
-				on:select={(e) => {
-					const item = e.detail;
-
+				onselect={(item) => {
 					if (!selectedKnowledge.find((k) => k.id === item.id)) {
 						selectedKnowledge = [
 							...selectedKnowledge,

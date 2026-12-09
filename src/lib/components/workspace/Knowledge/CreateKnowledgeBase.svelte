@@ -8,11 +8,11 @@
 	import { knowledge, user } from '$lib/stores';
 	import AccessControl from '../common/AccessControl.svelte';
 
-	let loading = false;
+	let loading = $state(false);
 
-	let name = '';
-	let description = '';
-	let accessControl = {};
+	let name = $state('');
+	let description = $state('');
+	let accessControl = $state({});
 
 	const submitHandler = async () => {
 		loading = true;
@@ -47,7 +47,7 @@
 <div class="w-full max-h-full">
 	<button
 		class="flex space-x-1"
-		on:click={() => {
+		onclick={() => {
 			goto('/workspace/knowledge');
 		}}
 	>
@@ -70,7 +70,8 @@
 
 	<form
 		class="flex flex-col max-w-lg mx-auto mt-10 mb-10"
-		on:submit|preventDefault={() => {
+		onsubmit={(e) => {
+			e.preventDefault();
 			submitHandler();
 		}}
 	>
@@ -104,7 +105,7 @@
 							bind:value={description}
 							placeholder={$i18n.t('Describe your knowledge base and objectives')}
 							required
-						/>
+						></textarea>
 					</div>
 				</div>
 			</div>

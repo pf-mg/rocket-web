@@ -27,30 +27,15 @@
 	import { capitalizeFirstLetter } from '$lib/utils';
 	import Tooltip from '../common/Tooltip.svelte';
 
-	let loaded = false;
+	let loaded = $state(false);
 
-	let query = '';
-	let selectedItem = null;
-	let showDeleteConfirm = false;
+	let query = $state('');
+	let selectedItem = $state(null);
+	let showDeleteConfirm = $state(false);
 
-	let fuse = null;
-
-	let knowledgeBases = [];
-	let filteredItems = [];
-
-	$: if (knowledgeBases) {
-		fuse = new Fuse(knowledgeBases, {
-			keys: ['name', 'description']
-		});
-	}
-
-	$: if (fuse) {
-		filteredItems = query
-			? fuse.search(query).map((e) => {
-					return e.item;
-				})
-			: knowledgeBases;
-	}
+	let knowledgeBases = $state([]);
+	let fuse = $derived(new Fuse(knowledgeBases, { keys: ['name', 'description'] }));
+	let filteredItems = $derived(query ? fuse.search(query).map((e) => e.item) : knowledgeBases);
 
 	const deleteHandler = async (item) => {
 		const res = await deleteKnowledgeById(localStorage.token, item.id).catch((e) => {
@@ -88,7 +73,7 @@
 		<div class="flex justify-between items-center">
 			<div class="flex md:self-center text-xl font-medium px-0.5 items-center">
 				{$i18n.t('Knowledge')}
-				<div class="flex self-center w-[1px] h-6 mx-2.5 bg-gray-50 dark:bg-gray-850" />
+				<div class="flex self-center w-[1px] h-6 mx-2.5 bg-gray-50 dark:bg-gray-850"></div>
 				<span class="text-lg font-medium text-gray-500 dark:text-gray-300"
 					>{filteredItems.length}</span
 				>
@@ -111,7 +96,7 @@
 				<button
 					class=" px-2 py-2 rounded-xl hover:bg-gray-700/10 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition font-medium text-sm flex items-center space-x-1"
 					aria-label={$i18n.t('Create Knowledge')}
-					on:click={() => {
+					onclick={() => {
 						goto('/workspace/knowledge/create');
 					}}
 				>
@@ -125,7 +110,7 @@
 		{#each filteredItems as item}
 			<button
 				class=" flex space-x-4 cursor-pointer text-left w-full px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-850 transition rounded-xl"
-				on:click={() => {
+				onclick={() => {
 					if (item?.meta?.document) {
 						toast.error(
 							$i18n.t(
@@ -147,7 +132,7 @@
 
 						<div class=" flex self-center -mr-1 translate-y-1">
 							<ItemMenu
-								on:delete={() => {
+								ondelete={() => {
 									selectedItem = item;
 									showDeleteConfirm = true;
 								}}

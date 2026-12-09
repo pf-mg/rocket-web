@@ -1,15 +1,16 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { createEventDispatcher } from 'svelte';
 	import { onMount, getContext } from 'svelte';
 
 	import Modal from '../../common/Modal.svelte';
 
 	const i18n = getContext('i18n');
-	const dispatch = createEventDispatcher();
+	interface Props {
+		show?: boolean;
+		manifest?: any;
+	}
 
-	export let show = false;
-	export let manifest = {};
+	let { show = $bindable(false), manifest = {} }: Props = $props();
 </script>
 
 <Modal size="sm" bind:show>
@@ -18,7 +19,7 @@
 			<div class=" text-lg font-medium self-center">{$i18n.t('Show your support!')}</div>
 			<button
 				class="self-center"
-				on:click={() => {
+				onclick={() => {
 					show = false;
 				}}
 			>
@@ -39,7 +40,8 @@
 			<div class=" flex flex-col w-full sm:flex-row sm:justify-center sm:space-x-6">
 				<form
 					class="flex flex-col w-full"
-					on:submit|preventDefault={() => {
+					onsubmit={(e) => {
+						e.preventDefault();
 						show = false;
 					}}
 				>

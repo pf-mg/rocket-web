@@ -1,13 +1,21 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
-	const dispatch = createEventDispatcher();
-
 	import FileItem from '$lib/components/common/FileItem.svelte';
 
-	export let selectedFileId = null;
-	export let files = [];
+	interface Props {
+		ondelete?: (detail?: any) => void;
+		onclick?: (detail?: any) => void;
+		selectedFileId?: any;
+		files?: any;
+		small?: boolean;
+	}
 
-	export let small = false;
+	let {
+		selectedFileId = null,
+		files = [],
+		small = false,
+		onclick = () => {},
+		ondelete = () => {}
+	}: Props = $props();
 </script>
 
 <div class=" max-h-full flex flex-col w-full">
@@ -30,14 +38,14 @@
 						return;
 					}
 
-					dispatch('click', file.id);
+					onclick(file.id);
 				}}
 				ondismiss={() => {
 					if (file.status === 'uploading') {
 						return;
 					}
 
-					dispatch('delete', file.id);
+					ondelete(file.id);
 				}}
 			/>
 		</div>

@@ -2,22 +2,25 @@
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 
-	import { onMount, getContext, createEventDispatcher } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	const i18n = getContext('i18n');
-	const dispatch = createEventDispatcher();
-
 	import Modal from '$lib/components/common/Modal.svelte';
 	import RichTextInput from '$lib/components/common/RichTextInput.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
 	import Mic from '$lib/components/icons/Mic.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import VoiceRecording from '$lib/components/chat/MessageInput/VoiceRecording.svelte';
-	export let show = false;
+	interface Props {
+		onsubmit?: (detail?: any) => void;
+		show?: boolean;
+	}
 
-	let name = 'Untitled';
-	let content = '';
+	let { show = $bindable(false), onsubmit = () => {} }: Props = $props();
 
-	let voiceInput = false;
+	let name = $state('Untitled');
+	let content = $state('');
+
+	let voiceInput = $state(false);
 </script>
 
 <Modal size="full" containerClassName="" className="h-full bg-white dark:bg-gray-900" bind:show>
@@ -25,7 +28,7 @@
 		<button
 			class="self-center dark:text-white"
 			type="button"
-			on:click={() => {
+			onclick={() => {
 				show = false;
 			}}
 		>
@@ -35,7 +38,8 @@
 	<div class="flex flex-col md:flex-row w-full h-full md:space-x-4 dark:text-gray-200">
 		<form
 			class="flex flex-col w-full h-full"
-			on:submit|preventDefault={() => {
+			onsubmit={(e) => {
+				e.preventDefault();
 				if (name.trim() === '' || content.trim() === '') {
 					toast.error($i18n.t('Please fill in all fields.'));
 					name = name.trim();
@@ -43,7 +47,7 @@
 					return;
 				}
 
-				dispatch('submit', {
+				onsubmit({
 					name,
 					content
 				});
@@ -100,7 +104,7 @@
 							<button
 								class=" p-2 bg-gray-50 text-gray-700 dark:bg-gray-700 dark:text-white transition rounded-full"
 								type="button"
-								on:click={async () => {
+								onclick={async () => {
 									try {
 										let stream = await navigator.mediaDevices
 											.getUserMedia({ audio: true })
