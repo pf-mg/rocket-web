@@ -252,17 +252,51 @@ Regras:
 | Test_Suite e todas as varreduras passando | | aberto |
 | Provenance_Check passando | | aberto |
 
+## Etapa A, tarefa 3.2: correções do compilador e svelte-check
 
-## Etapa A, tarefa 3.2: correções do compilador e svelte-check`n
 Correções exigidas pelo Svelte 5 e pelo Vite 8 (Rolldown):
 
-- src/lib/apis/index.ts: parâmetro 	ype?: string = 'web_search' (opcional com valor padrão) virou 	ype: string = 'web_search'.
-- src/lib/components/chat/Chat.svelte: parâmetros chatId de chatCompletedHandler e chatActionHandler sombreavam o store chatId usado como $chatId (store_invalid_scoped_subscription); renomeados para _chatId.
-- src/lib/components/layout/Sidebar/RecursiveFolder.svelte: <button> dentro de <button> (
-ode_invalid_placement). O botão externo virou <div role=\"button\" tabindex=\"0\"> com tratamento de Enter e Espaço; o contêiner do menu virou <div role=\"presentation\">.
-- src/app.d.ts: declarações de APP_VERSION, APP_BASE_VERSION, APP_BUILD_HASH, google, gapi e dos módulos ile-saver e sortablejs; @types/node 24 em devDependencies.
+- `src/lib/apis/index.ts`: o parâmetro `type?: string = 'web_search'` (opcional e com valor padrão) virou `type: string = 'web_search'`.
+- `src/lib/components/chat/Chat.svelte`: os parâmetros `chatId` de `chatCompletedHandler` e `chatActionHandler` sombreavam o store `chatId` usado como `$chatId` (`store_invalid_scoped_subscription`). Foram renomeados para `_chatId`.
+- `src/lib/components/layout/Sidebar/RecursiveFolder.svelte`: havia `<button>` dentro de `<button>` (`node_invalid_placement`). O botão externo virou `<div role="button" tabindex="0">`, com tratamento de Enter e Espaço, e o contêiner do menu virou `<div role="presentation">`.
+- `src/app.d.ts`: declarações de `APP_VERSION`, `APP_BASE_VERSION`, `APP_BUILD_HASH`, `google`, `gapi` e dos módulos `file-saver` e `sortablejs`. `@types/node` 24 entrou em `devDependencies`.
 
-Resultado: 
-pm run build sem erros. svelte-check: 3880 erros (antes) para 3862 erros e 212 avisos (3888 antes das declarações).
+Resultado: `npm run build` sem erros. O `svelte-check` passou de 3880 erros (antes) para 3862 erros e 212 avisos (eram 3888 antes das declarações).
 
-Erros restantes, por categoria (aprox.): 1274 Cannot use 'i18n' as a store (getContext('i18n') sem tipo), 679 propriedade inexistente em tipo, 604 e 219 variáveis com tipo ny implícito, 467 parâmetros ny implícitos, 197 possivelmente nulo, e o restante incompatibilidades de tipos. Todos são ruído de tipagem de código JavaScript sem anotações sob strict, já presente na Base_Version; nenhum vem da sintaxe legada. A meta de zero erros será tratada junto com a Etapa C (tipos dos contextos e props), tarefa 7.6.
+Erros restantes, por categoria (aproximado): 1274 "Cannot use 'i18n' as a store" (`getContext('i18n')` sem tipo), 679 propriedades inexistentes no tipo, 604 e 219 variáveis com tipo `any` implícito, 467 parâmetros `any` implícitos, 197 valores possivelmente nulos e o restante incompatibilidades de tipos. Todos são ruído de tipagem de código JavaScript sem anotações sob `strict`, já presente na Base_Version. Nenhum vem da sintaxe legada nem da compilação do Svelte 5.
+
+## Checkpoint da Etapa A (tarefa 4, 2026-12-09)
+
+Decisão sobre o `svelte-check`: o resíduo de cerca de 3862 erros de tipagem descrito acima fica aceito até as Etapas C e D. Neste checkpoint, "`svelte-check` passando" significa nenhuma categoria de erro nova em relação à linha de base e nenhum erro vindo da compilação do Svelte 5. A tarefa 7.6 continua com a meta de zero erros, e o item do checklist final segue aberto.
+
+Portões, no commit `9517d8a`:
+
+| Portão | Resultado |
+| --- | --- |
+| `npm run build` | sem erros |
+| `npm run test:frontend` | 37 passaram, 0 falharam |
+| `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q` | 959 passaram, 0 falharam (12 min 55 s) |
+
+Conferência no navegador (Chromium do Playwright) com `scripts/dev.ps1` (Vite em 17100, uvicorn em 17101), Postgres e Keycloak do compose, contêiner `app` parado durante o teste. Login pelo SSO com o usuário `administrador`. Todos os passos passaram:
+
+- introdução com a frase de abertura e a seta Continuar;
+- seletor de idioma com pt-BR selecionado por padrão;
+- botão SSO, login no Keycloak e volta ao chat com sessão de `administrador@example.com` (papel admin);
+- editor rico do chat: digitação e atalho Markdown de negrito funcionando (sem modelo configurado, o envio não gera resposta);
+- painel Controles de Chat (paneforge) abre e fecha;
+- modal Configurações;
+- Administração > Configurações > Geral com o campo Allowed_Domains.
+
+Capturas e log: `.audit-reports/svelte5/stageA/` (fora do Git). A mesma verificação contra a imagem Svelte 4 (`rocket-web:0.1.0-owui0.6.5`) está em `.audit-reports/svelte5/stageA-container/`.
+
+Mensagens do console do navegador, comparadas com a imagem Svelte 4:
+
+| Mensagem | Svelte 4 (imagem) | Svelte 5 (dev) | Tratamento |
+| --- | --- | --- | --- |
+| `console.error` "Assertion failed!" em `paneforge` (`dist/internal/utils/assert.js`), uma vez ao abrir o chat | não aparece | aparece | Nova. O `paneforge` 0.0.6 é uma biblioteca de Svelte 4. O painel abre, fecha e redimensiona normalmente. Fica para a tarefa 5.2 (versão do `paneforge` para Svelte 5) |
+| `[tiptap warn]: Duplicate extension names found: ['codeBlock']` | aparece | aparece | Já existia. Fica para a tarefa 5.4 (Tiptap 3) |
+| CSP bloqueia imagens de `img.shields.io` em Administração > Geral | aparece | não aparece (o Vite de desenvolvimento não envia CSP) | Já existia (seção 8). Fica para a tarefa 15.1 |
+
+As requisições canceladas durante o redirecionamento do login (módulos do Vite carregados por antecipação) são efeito da navegação e não indicam erro.
+
+Observação de ambiente: um processo filho órfão do `uvicorn --reload` de uma execução anterior do `dev.ps1` continuava ocupando a porta 17101 e respondia ao `/health`, o que fazia o callback do SSO falhar com "Não foi possível entrar". Encerrado esse processo, o login funcionou. No Windows, se o SSO falhar no modo de desenvolvimento, confira com `netstat -ano | findstr :17101` se não sobrou processo antigo na porta.
