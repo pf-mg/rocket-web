@@ -60,7 +60,62 @@ Observações:
 
 Os números do design (335 componentes `.svelte`, 267 com `export let`, 90 com `createEventDispatcher`, 142 linhas com `$:`, 48 usos de `<slot>`) foram medidos antes das remoções da spec `rocket-web-hardening` e já não valem. Contagem aproximada após a hardening (2026-12-08): 290 arquivos `.svelte`, 232 com `export let`, 81 com `createEventDispatcher`, 35 com `<slot`. O inventário oficial é gerado pelo `scripts/svelte-inventory.mjs` (tarefa 2) e a tabela entra aqui antes de qualquer componente ser alterado.
 
-Pendente (tarefa 2.1).
+<!-- inventory:start -->
+Inventário gerado por `scripts/svelte-inventory.mjs` em 2026-12-09. A tabela por arquivo está em `docs/svelte5-inventory.md`.
+
+Arquivos varridos em `src/`: 326 (290 `.svelte`). Estado: 268 pendentes, 0 migrados, 58 sem sintaxe legada.
+
+| Sintaxe legada | Ocorrências | Arquivos |
+| --- | ---: | ---: |
+| `export let` | 724 | 232 |
+| `export let (module)` | 0 | 0 |
+| `$:` | 114 | 77 |
+| `on:` | 748 | 153 |
+| `<slot` | 42 | 35 |
+| `slot=` | 22 | 20 |
+| `createEventDispatcher` | 160 | 81 |
+| `beforeUpdate` | 0 | 0 |
+| `afterUpdate` | 0 | 0 |
+| `new Component()` | 0 | 0 |
+| `$$props` | 0 | 0 |
+| `$$restProps` | 0 | 0 |
+| `$$slots` | 0 | 0 |
+
+| Diretório | Arquivos | Pendentes | Migrados | Sem sintaxe legada | Ocorrências de sintaxe legada |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `src` | 1 | 0 | 0 | 1 | 0 |
+| `src/lib` | 2 | 0 | 0 | 2 | 0 |
+| `src/lib/apis` | 20 | 0 | 0 | 20 | 0 |
+| `src/lib/components` | 5 | 5 | 0 | 0 | 31 |
+| `src/lib/components/admin` | 34 | 34 | 0 | 0 | 248 |
+| `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
+| `src/lib/components/chat` | 62 | 62 | 0 | 0 | 711 |
+| `src/lib/components/common` | 34 | 34 | 0 | 0 | 256 |
+| `src/lib/components/icons` | 84 | 84 | 0 | 0 | 155 |
+| `src/lib/components/layout` | 15 | 15 | 0 | 0 | 196 |
+| `src/lib/components/playground` | 5 | 5 | 0 | 0 | 23 |
+| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 162 |
+| `src/lib/i18n` | 1 | 0 | 0 | 1 | 0 |
+| `src/lib/stores` | 1 | 0 | 0 | 1 | 0 |
+| `src/lib/types` | 1 | 0 | 0 | 1 | 0 |
+| `src/lib/utils` | 10 | 0 | 0 | 10 | 0 |
+| `src/routes` | 2 | 1 | 0 | 1 | 2 |
+| `src/routes/(app)` | 25 | 5 | 0 | 20 | 12 |
+| `src/routes/auth` | 1 | 1 | 0 | 0 | 8 |
+| `src/routes/error` | 1 | 1 | 0 | 0 | 1 |
+| `src/routes/s` | 1 | 1 | 0 | 0 | 3 |
+| `src/routes/watch` | 1 | 0 | 0 | 1 | 0 |
+
+Bibliotecas Svelte de terceiros (arquivos que importam):
+
+| Biblioteca | Arquivos |
+| --- | ---: |
+| `svelte-sonner` | 88 |
+| `bits-ui` | 19 |
+| `@xyflow/svelte` | 4 |
+| `paneforge` | 3 |
+| `svelte-confetti` | 1 |
+<!-- inventory:end -->
 
 ## 5. Incompatibilidades e escolhas
 

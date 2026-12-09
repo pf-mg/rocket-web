@@ -20,6 +20,8 @@
 		"format:backend": "black . --exclude \".venv/|/venv/\"",
 		"i18n:parse": "i18next-cli extract && prettier --write \"src/lib/i18n/**/*.{js,json}\"",
 		"cy:open": "cypress open",
+		"inventory:svelte": "node scripts/svelte-inventory.mjs",
+		"inventory:svelte:check": "node scripts/svelte-inventory.mjs --check",
 		"test:frontend": "node --test tests/frontend/*.test.mjs"
 	},
 	"devDependencies": {
