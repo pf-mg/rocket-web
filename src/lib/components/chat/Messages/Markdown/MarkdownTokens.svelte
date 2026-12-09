@@ -29,14 +29,14 @@
 
 	interface Props {
 		id: string;
-		tokens: Token[];
+		tokens: any[];
 		top?: boolean;
 		attributes?: any;
 		save?: boolean;
-		onTaskClick?: Function;
-		onSourceClick?: Function;
+		onTaskClick?: (...args: any[]) => any;
+		onSourceClick?: (...args: any[]) => any;
 		oncode?: (value: any) => void;
-		onupdate?: (detail: { raw: string; oldContent: string; newContent: string }) => void;
+		onupdate?: (detail: any) => void;
 	}
 
 	let {

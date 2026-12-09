@@ -55,7 +55,7 @@
 	let DB = $state<any>(null);
 	let localDBChats = $state<Chat[]>([]);
 
-	let version = $state();
+	let version = $state<any>();
 
 	onMount(async () => {
 		if ($user === undefined || $user === null) {

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { marked } from 'marked';
 	import { replaceTokens, processResponseContent } from '$lib/utils';
 	import { user } from '$lib/stores';
@@ -34,9 +34,9 @@
 		onTaskClick = () => {},
 		oncode = () => {},
 		onupdate = () => {}
-	} = $props();
+	}: any = $props();
 
-	let tokens = $state([]);
+	let tokens = $state<any[]>([]);
 
 	const options = {
 		throwOnError: false

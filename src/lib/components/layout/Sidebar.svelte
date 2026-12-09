@@ -60,7 +60,7 @@
 
 	const BREAKPOINT = 768;
 
-	let navElement = $state();
+	let navElement = $state<any>();
 	let search = $state('');
 
 	let shiftKey = $state(false);
@@ -197,7 +197,7 @@
 		chatListLoading = false;
 	};
 
-	let searchDebounceTimeout;
+	let searchDebounceTimeout: any;
 
 	const searchDebounceHandler = async () => {
 		console.log('search', search);
@@ -216,7 +216,7 @@
 				currentChatPage.set(1);
 				await chats.set(await getChatListBySearchText(localStorage.token, search));
 
-				if ($chats.length === 0) {
+				if ($chats!.length === 0) {
 					tags.set(await getAllTags(localStorage.token));
 				}
 			}, 1000);
@@ -241,7 +241,7 @@
 		for (const file of files) {
 			const reader = new FileReader();
 			reader.onload = async (e) => {
-				const content = e.target.result;
+				const content = e.target!.result;
 
 				try {
 					const chatItems = JSON.parse(content);
@@ -298,8 +298,8 @@
 		draggedOver = false; // Reset draggedOver status after drop
 	};
 
-	let touchstart;
-	let touchend;
+	let touchstart: any;
+	let touchend: any;
 
 	function checkDirection() {
 		const screenWidth = window.innerWidth;

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { getContext, tick, onMount, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -13,7 +13,7 @@
 
 	const i18n = getI18n();
 
-	let users = $state([]);
+	let users = $state<any[]>([]);
 
 	let selectedTab = $state('overview');
 	let loaded = false;

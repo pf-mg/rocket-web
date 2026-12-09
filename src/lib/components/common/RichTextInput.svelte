@@ -72,8 +72,8 @@
 		largeTextAsFile = false
 	}: Props = $props();
 
-	let element = $state();
-	let editor = $state();
+	let element = $state<any>();
+	let editor = $state<any>();
 
 	const options = {
 		throwOnError: false

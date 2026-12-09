@@ -42,10 +42,10 @@
 		// Scroll to bottom only if the scroll is at the bottom give 50px buffer
 		const responseContainer = document.getElementById('response-container');
 		if (
-			responseContainer.scrollHeight - responseContainer.clientHeight <=
-			responseContainer.scrollTop + 50
+			responseContainer!.scrollHeight - responseContainer!.clientHeight <=
+			responseContainer!.scrollTop + 50
 		) {
-			responseContainer.scrollTop = responseContainer.scrollHeight;
+			responseContainer!.scrollTop = responseContainer!.scrollHeight;
 		}
 	};
 
@@ -74,7 +74,7 @@
 		});
 
 		if (res && res.ok) {
-			const reader = res.body.getReader();
+			const reader = res.body!.getReader();
 			const decoder = new TextDecoder();
 
 			const processStream = async () => {
@@ -151,7 +151,7 @@
 		});
 
 		if (res && res.ok) {
-			const reader = res.body.getReader();
+			const reader = res.body!.getReader();
 			const decoder = new TextDecoder();
 
 			const processStream = async () => {
@@ -243,7 +243,7 @@
 				<button
 					class="px-1 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-sm flex items-center gap-1 min-w-fit"
 					onclick={async () => {
-						selectedText = window.getSelection().toString();
+						selectedText = window.getSelection()!.toString();
 						floatingInput = true;
 
 						await tick();
@@ -262,7 +262,7 @@
 				<button
 					class="px-1 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-sm flex items-center gap-1 min-w-fit"
 					onclick={() => {
-						selectedText = window.getSelection().toString();
+						selectedText = window.getSelection()!.toString();
 						explainHandler();
 					}}
 				>

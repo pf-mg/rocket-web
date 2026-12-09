@@ -83,7 +83,7 @@
 		const messageHandler = (event: any) => {
 			if (event.origin !== url) return;
 			if (event.data === 'loaded') {
-				tab.postMessage(JSON.stringify(feedbacksToShare), '*');
+				tab!.postMessage(JSON.stringify(feedbacksToShare), '*');
 
 				// Remove the event listener after handling the message
 				window.removeEventListener('message', messageHandler);

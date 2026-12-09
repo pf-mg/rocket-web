@@ -36,8 +36,8 @@
 	let loading = $state(false);
 	let success = false;
 
-	let filesInputElement = $state();
-	let inputFiles = $state();
+	let filesInputElement = $state<any>();
+	let inputFiles = $state<any>();
 
 	let showAdvanced = $state(false);
 	let showPreview = $state(false);
@@ -64,7 +64,7 @@
 		}
 	});
 
-	let info = $state({
+	let info = $state<any>({
 		id: '',
 		base_model_id: null,
 		name: '',
@@ -79,10 +79,10 @@
 		}
 	});
 
-	let params = $state({
+	let params = $state<any>({
 		system: ''
 	});
-	let capabilities = $state({
+	let capabilities = $state<any>({
 		vision: true,
 		usage: undefined,
 		citations: true
@@ -277,7 +277,7 @@
 			onchange={() => {
 				let reader = new FileReader();
 				reader.onload = (event) => {
-					let originalImageUrl = `${event.target.result}`;
+					let originalImageUrl = `${event.target!.result}`;
 
 					const img = new Image();
 					img.src = originalImageUrl;
@@ -308,7 +308,7 @@
 						const offsetY = (250 - newHeight) / 2;
 
 						// Draw the image on the canvas
-						ctx.drawImage(img, offsetX, offsetY, newWidth, newHeight);
+						ctx!.drawImage(img, offsetX, offsetY, newWidth, newHeight);
 
 						// Get the base64 representation of the compressed image
 						const compressedSrc = canvas.toDataURL();
@@ -495,7 +495,7 @@
 								tags={info?.meta?.tags ?? []}
 								ondelete={(e: any) => {
 									const tagName = e;
-									info.meta.tags = info.meta.tags.filter((tag) => tag.name !== tagName);
+									info.meta.tags = info.meta.tags.filter((tag: any) => tag.name !== tagName);
 								}}
 								onadd={(e: any) => {
 									const tagName = e;

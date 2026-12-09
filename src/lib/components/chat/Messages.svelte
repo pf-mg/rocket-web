@@ -79,7 +79,7 @@
 	const loadMoreMessages = async () => {
 		// scroll slightly down to disable continuous loading
 		const element = document.getElementById('messages-container');
-		element.scrollTop = element.scrollTop + 100;
+		element!.scrollTop = element!.scrollTop + 100;
 
 		messagesLoading = true;
 		messagesCount += 20;
@@ -93,7 +93,7 @@
 
 	const scrollToBottom = () => {
 		const element = document.getElementById('messages-container');
-		element.scrollTop = element.scrollHeight;
+		element!.scrollTop = element!.scrollHeight;
 	};
 
 	const updateChat = async () => {
@@ -116,7 +116,7 @@
 		if (message.parentId !== null) {
 			siblings = history.messages[message.parentId].childrenIds;
 		} else {
-			siblings = Object.values(history.messages)
+			siblings = (Object.values(history.messages) as any[])
 				.filter((msg) => msg.parentId === null)
 				.map((msg) => msg.id);
 		}
@@ -143,7 +143,7 @@
 		// Optional auto-scroll
 		if ($settings?.scrollOnBranchChange ?? true) {
 			const element = document.getElementById('messages-container');
-			autoScroll = element.scrollHeight - element.scrollTop <= element.clientHeight + 50;
+			autoScroll = element!.scrollHeight - element!.scrollTop <= element!.clientHeight + 50;
 
 			setTimeout(() => {
 				scrollToBottom();
@@ -169,7 +169,7 @@
 				history.currentId = messageId;
 			}
 		} else {
-			let childrenIds = Object.values(history.messages)
+			let childrenIds = (Object.values(history.messages) as any[])
 				.filter((message) => message.parentId === null)
 				.map((message) => message.id);
 			let messageId = childrenIds[Math.max(childrenIds.indexOf(message.id) - 1, 0)];
@@ -190,7 +190,7 @@
 
 		if ($settings?.scrollOnBranchChange ?? true) {
 			const element = document.getElementById('messages-container');
-			autoScroll = element.scrollHeight - element.scrollTop <= element.clientHeight + 50;
+			autoScroll = element!.scrollHeight - element!.scrollTop <= element!.clientHeight + 50;
 
 			setTimeout(() => {
 				scrollToBottom();
@@ -219,7 +219,7 @@
 				history.currentId = messageId;
 			}
 		} else {
-			let childrenIds = Object.values(history.messages)
+			let childrenIds = (Object.values(history.messages) as any[])
 				.filter((message) => message.parentId === null)
 				.map((message) => message.id);
 			let messageId =
@@ -241,7 +241,7 @@
 
 		if ($settings?.scrollOnBranchChange ?? true) {
 			const element = document.getElementById('messages-container');
-			autoScroll = element.scrollHeight - element.scrollTop <= element.clientHeight + 50;
+			autoScroll = element!.scrollHeight - element!.scrollTop <= element!.clientHeight + 50;
 
 			setTimeout(() => {
 				scrollToBottom();
@@ -383,7 +383,7 @@
 	const triggerScroll = () => {
 		if (autoScroll) {
 			const element = document.getElementById('messages-container');
-			autoScroll = element.scrollHeight - element.scrollTop <= element.clientHeight + 50;
+			autoScroll = element!.scrollHeight - element!.scrollTop <= element!.clientHeight + 50;
 			setTimeout(() => {
 				scrollToBottom();
 			}, 100);

@@ -17,7 +17,7 @@
 		className = 'w-full rounded-lg px-3 py-2 text-sm bg-gray-50 dark:text-gray-300 dark:bg-gray-850 outline-hidden  h-full'
 	}: Props = $props();
 
-	let textareaElement = $state();
+	let textareaElement = $state<any>();
 
 	// Adjust height on mount and after setting the element.
 	onMount(async () => {

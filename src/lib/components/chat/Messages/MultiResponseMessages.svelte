@@ -67,7 +67,7 @@
 	}: Props = $props();
 
 	let currentMessageId;
-	let parentMessage = $state();
+	let parentMessage = $state<any>();
 	let groupedMessageIds = $state<any>({});
 	let groupedMessageIdsIdx = $state<any>({});
 

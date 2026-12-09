@@ -26,8 +26,8 @@
 	};
 
 	// External
-	let OPENAI_API_KEYS = $state(['']);
-	let OPENAI_API_BASE_URLS = $state(['']);
+	let OPENAI_API_KEYS = $state<any[]>(['']);
+	let OPENAI_API_BASE_URLS = $state<any[]>(['']);
 	let OPENAI_API_CONFIGS = $state<any>({});
 
 	let ENABLE_OPENAI_API: null | boolean = $state(null);
@@ -131,7 +131,10 @@
 	onSubmit={addOpenAIConnectionHandler}
 />
 
-<form class="flex flex-col h-full justify-between text-sm" onsubmit={preventDefault(submitHandler)}>
+<form class="flex flex-col h-full justify-between text-sm" onsubmit={(e) => {
+		e.preventDefault();
+		submitHandler();
+	}}>
 	<div class=" overflow-y-scroll scrollbar-hidden h-full">
 		{#if ENABLE_OPENAI_API !== null}
 			<div class="my-2">

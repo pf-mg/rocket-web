@@ -7,7 +7,7 @@
 
 	let { message = $bindable(), idx, onDelete } = $props();
 
-	let textAreaElement: HTMLTextAreaElement = $state();
+	let textAreaElement: HTMLTextAreaElement = $state<any>();
 
 	onMount(() => {
 		textAreaElement.style.height = '';

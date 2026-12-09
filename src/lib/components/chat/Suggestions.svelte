@@ -16,7 +16,7 @@
 
 	let { suggestionPrompts = [], className = '', inputValue = '', onselect = () => {} }: Props = $props();
 
-	let sortedPrompts = $state.raw([]);
+	let sortedPrompts = $state.raw<any[]>([]);
 
 	const fuseOptions = {
 		keys: ['content', 'title'],
@@ -24,7 +24,7 @@
 	};
 
 	let fuse = $derived(new Fuse(sortedPrompts, fuseOptions));
-	let filteredPrompts = $state.raw([]);
+	let filteredPrompts = $state.raw<any[]>([]);
 
 
 

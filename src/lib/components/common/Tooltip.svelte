@@ -32,7 +32,7 @@
 		children
 	}: Props = $props();
 
-	let tooltipElement = $state();
+	let tooltipElement = $state<any>();
 	let tooltipInstance: any;
 
 	$effect(() => {

@@ -2,15 +2,15 @@
 	import { onDestroy, onMount } from 'svelte';
 	interface Props {
 		children?: import('svelte').Snippet;
-		onvisible?: () => void;
+		onvisible?: (e?: any) => void;
 	}
 
 	let { children, onvisible = () => {} }: Props = $props();
 
-	let loaderElement: HTMLElement = $state();
+	let loaderElement: HTMLElement = $state<any>();
 
-	let observer;
-	let intervalId;
+	let observer: any;
+	let intervalId: any;
 
 	onMount(() => {
 		observer = new IntersectionObserver(

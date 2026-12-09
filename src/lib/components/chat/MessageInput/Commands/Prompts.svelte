@@ -27,7 +27,7 @@
 	let selectedPromptIdx = $state(0);
 
 	const filteredPrompts = $derived(
-		$prompts
+		$prompts!
 			.filter((p) => p.command.toLowerCase().includes(command.toLowerCase()))
 			.sort((a, b) => a.title.localeCompare(b.title))
 	);
@@ -131,7 +131,7 @@
 		const lines = prompt.split('\n');
 		const lastLine = lines.pop();
 
-		const lastLineWords = lastLine.split(' ');
+		const lastLineWords = lastLine!.split(' ');
 		const lastWord = lastLineWords.pop();
 
 		if ($settings?.richTextInput ?? true) {

@@ -101,7 +101,7 @@
 		if (res) {
 			console.log('embeddingModelUpdateHandler:', res);
 			if (res.status === true) {
-				toast.success($i18n.t('Embedding model set to "{{embedding_model}}"', res), {
+				toast.success($i18n.t('Embedding model set to "{{embedding_model}}"', res as any), {
 					duration: 1000 * 10
 				});
 			}
@@ -125,11 +125,11 @@
 			console.log('rerankingModelUpdateHandler:', res);
 			if (res.status === true) {
 				if (rerankingModel === '') {
-					toast.success($i18n.t('Reranking model disabled', res), {
+					toast.success($i18n.t('Reranking model disabled', res as any), {
 						duration: 1000 * 10
 					});
 				} else {
-					toast.success($i18n.t('Reranking model set to "{{reranking_model}}"', res), {
+					toast.success($i18n.t('Reranking model set to "{{reranking_model}}"', res as any), {
 						duration: 1000 * 10
 					});
 				}

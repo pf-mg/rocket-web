@@ -27,7 +27,7 @@
 	import { capitalizeFirstLetter } from '$lib/utils';
 
 	const i18n = getI18n();
-	let promptsImportInputElement: HTMLInputElement = $state();
+	let promptsImportInputElement: HTMLInputElement = $state<any>();
 	let loaded = $state(false);
 
 	let importFiles = $state<any>(null);
@@ -38,7 +38,7 @@
 	let showDeleteConfirm = $state(false);
 	let deletePrompt = $state<any>(null);
 
-	let filteredItems = $derived(prompts.filter((p) => query === '' || p.command.includes(query)));
+	let filteredItems = $derived(prompts.filter((p) => query === '' || p.command!.includes(query)));
 
 	const shareHandler = async (prompt: any) => {
 		toast.success($i18n.t('Redirecting you to Open WebUI Community'));
@@ -51,7 +51,7 @@
 			(event) => {
 				if (event.origin !== url) return;
 				if (event.data === 'loaded') {
-					tab.postMessage(JSON.stringify(prompt), '*');
+					tab!.postMessage(JSON.stringify(prompt), '*');
 				}
 			},
 			false
@@ -236,7 +236,7 @@
 
 						const reader = new FileReader();
 						reader.onload = async (event) => {
-							const savedPrompts = JSON.parse(event.target.result);
+							const savedPrompts = JSON.parse(event.target!.result);
 							console.log(savedPrompts);
 
 							for (const prompt of savedPrompts) {

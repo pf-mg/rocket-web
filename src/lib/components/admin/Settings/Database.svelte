@@ -51,7 +51,7 @@
 					const reader = new FileReader();
 
 					reader.onload = async (e) => {
-						const res = await importConfig(localStorage.token, JSON.parse(e.target.result)).catch(
+						const res = await importConfig(localStorage.token, JSON.parse(e.target!.result as string)).catch(
 							(error) => {
 								toast.error(`${error}`);
 							}
@@ -60,7 +60,7 @@
 						if (res) {
 							toast.success('Config imported successfully');
 						}
-						e.target.value = null;
+						(e.target as any).value = null;
 					};
 
 					reader.readAsText(file);
@@ -71,7 +71,7 @@
 				type="button"
 				class=" flex rounded-md py-2 px-3 w-full hover:bg-gray-200 dark:hover:bg-gray-800 transition"
 				onclick={async () => {
-					document.getElementById('config-json-input').click();
+					document.getElementById('config-json-input')!.click();
 				}}
 			>
 				<div class=" self-center mr-3">

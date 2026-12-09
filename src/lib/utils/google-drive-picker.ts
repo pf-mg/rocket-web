@@ -41,7 +41,7 @@ export const loadGoogleDriveApi = () => {
 			const script = document.createElement('script');
 			script.src = 'https://apis.google.com/js/api.js';
 			script.onload = () => {
-				gapi.load('picker', () => {
+				gapi!.load('picker', () => {
 					pickerApiLoaded = true;
 					resolve(true);
 				});

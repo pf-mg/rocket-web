@@ -22,7 +22,7 @@
 	let { saveHandler }: Props = $props();
 
 	let updateAvailable = $state<any>(null);
-	let version = $state({
+	let version = $state<any>({
 		current: '',
 		latest: ''
 	});
@@ -64,7 +64,7 @@
 		if (res) {
 			saveHandler();
 		} else {
-			toast.error(i18n.t('Failed to update settings'));
+			toast.error($i18n.t('Failed to update settings'));
 		}
 	};
 

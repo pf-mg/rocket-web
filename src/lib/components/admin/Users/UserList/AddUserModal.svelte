@@ -18,9 +18,9 @@
 
 	let loading = $state(false);
 	let tab = $state('');
-	let inputFiles = $state();
+	let inputFiles = $state<any>();
 
-	let _user = $state({
+	let _user = $state<any>({
 		name: '',
 		email: '',
 		password: '',
@@ -69,8 +69,8 @@
 				const reader = new FileReader();
 
 				reader.onload = async (e) => {
-					const csv = e.target.result;
-					const rows = csv.split('\n');
+					const csv = e.target!.result;
+					const rows = (csv as string).split('\n');
 
 					let userCount = 0;
 

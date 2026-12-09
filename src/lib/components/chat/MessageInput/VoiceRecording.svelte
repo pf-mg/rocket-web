@@ -45,10 +45,10 @@
 		return `${minutes}:${formattedSeconds}`;
 	};
 
-	let stream;
-	let speechRecognition;
+	let stream: any;
+	let speechRecognition: any;
 
-	let mediaRecorder;
+	let mediaRecorder: any;
 	let audioChunks: any[] = [];
 
 	const MIN_DECIBELS = -45;
@@ -177,10 +177,10 @@
 			audioChunks = [];
 			analyseAudio(stream);
 		};
-		mediaRecorder.ondataavailable = (event) => audioChunks.push(event.data);
+		mediaRecorder.ondataavailable = (event: any) => audioChunks.push(event.data);
 		mediaRecorder.onstop = async () => {
 			console.log('Recording stopped');
-			if ($config.audio.stt.engine === 'web' || ($settings?.audio?.stt?.engine ?? '') === 'web') {
+			if ($config!.audio.stt.engine === 'web' || ($settings?.audio?.stt?.engine ?? '') === 'web') {
 				audioChunks = [];
 			} else {
 				if (confirmed) {
@@ -196,7 +196,7 @@
 			}
 		};
 		mediaRecorder.start();
-		if ($config.audio.stt.engine === 'web' || ($settings?.audio?.stt?.engine ?? '') === 'web') {
+		if ($config!.audio.stt.engine === 'web' || ($settings?.audio?.stt?.engine ?? '') === 'web') {
 			if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
 				// Create a SpeechRecognition object
 				speechRecognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
@@ -207,7 +207,7 @@
 				// Set the timeout for turning off the recognition after inactivity (in milliseconds)
 				const inactivityTimeout = 2000; // 3 seconds
 
-				let timeoutId;
+				let timeoutId: any;
 				// Start recognition
 				speechRecognition.start();
 
@@ -292,8 +292,8 @@
 		stream = null;
 	};
 
-	let resizeObserver;
-	let containerWidth = $state();
+	let resizeObserver: any;
+	let containerWidth = $state<any>();
 
 	let maxVisibleItems = $state(300);
 

@@ -19,7 +19,7 @@
 
 	let backgroundImageUrl = $state<any>(null);
 	let inputFiles = $state<any>(null);
-	let filesInputElement = $state();
+	let filesInputElement = $state<any>();
 
 	// Addons
 	let titleAutoGenerate = $state(true);
@@ -53,7 +53,7 @@
 	let expandDetails = $state(false);
 
 	let imageCompression = $state(false);
-	let imageCompressionSize = $state({
+	let imageCompressionSize = $state<any>({
 		width: '',
 		height: ''
 	});
@@ -333,7 +333,7 @@ e.preventDefault();
 		onchange={() => {
 			let reader = new FileReader();
 			reader.onload = (event) => {
-				let originalImageUrl = `${event.target.result}`;
+				let originalImageUrl = `${event.target!.result}`;
 
 				backgroundImageUrl = originalImageUrl;
 				saveSettings({ backgroundImageUrl });

@@ -44,12 +44,12 @@
 	let description = $state('');
 
 	let selectedModelId = $state('');
-	let modelIds = $state([]);
+	let modelIds = $state<any[]>([]);
 	let filterMode = $state('include');
 
-	let accessControl = $state({});
+	let accessControl = $state<any>({});
 
-	let imageInputElement = $state();
+	let imageInputElement = $state<any>();
 	let loading = $state(false);
 	let showDeleteConfirmDialog = $state(false);
 
@@ -186,7 +186,7 @@
 									const files = (e.target as any).files ?? [];
 									let reader = new FileReader();
 									reader.onload = (event) => {
-										let originalImageUrl = `${event.target.result}`;
+										let originalImageUrl = `${event.target!.result}`;
 
 										const img = new Image();
 										img.src = originalImageUrl;
@@ -217,7 +217,7 @@
 											const offsetY = (250 - newHeight) / 2;
 
 											// Draw the image on the canvas
-											ctx.drawImage(img, offsetX, offsetY, newWidth, newHeight);
+											ctx!.drawImage(img, offsetX, offsetY, newWidth, newHeight);
 
 											// Get the base64 representation of the compressed image
 											const compressedSrc = canvas.toDataURL('image/jpeg');
@@ -377,7 +377,7 @@
 								bind:value={selectedModelId}
 							>
 								<option value="">{$i18n.t('Select a model')}</option>
-								{#each $models.filter((m) => m?.owned_by !== 'arena') as model}
+								{#each $models.filter((m) => (m?.owned_by as string) !== 'arena') as model}
 									<option value={model.id} class="bg-gray-50 dark:bg-gray-700">{model.name}</option>
 								{/each}
 							</select>

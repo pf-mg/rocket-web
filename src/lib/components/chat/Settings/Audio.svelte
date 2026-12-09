@@ -35,7 +35,7 @@
 	const speedOptions = [2, 1.75, 1.5, 1.25, 1, 0.75, 0.5];
 
 	const getVoices = async () => {
-		if ($config.audio.tts.engine === '') {
+		if ($config!.audio.tts.engine === '') {
 			const getVoicesLoop = setInterval(async () => {
 				voices = await speechSynthesis.getVoices();
 
@@ -78,10 +78,10 @@
 		TTSEngine = '';
 		TTSEngineConfig = {};
 
-		if ($settings?.audio?.tts?.defaultVoice === $config.audio.tts.voice) {
-			voice = $settings?.audio?.tts?.voice ?? $config.audio.tts.voice ?? '';
+		if ($settings?.audio?.tts?.defaultVoice === $config!.audio.tts.voice) {
+			voice = $settings?.audio?.tts?.voice ?? $config!.audio.tts.voice ?? '';
 		} else {
-			voice = $config.audio.tts.voice ?? '';
+			voice = $config!.audio.tts.voice ?? '';
 		}
 
 		nonLocalVoices = $settings.audio?.tts?.nonLocalVoices ?? false;
@@ -105,7 +105,7 @@ e.preventDefault();
 					playbackRate: playbackRate,
 					voice: voice !== '' ? voice : undefined,
 					defaultVoice: $config?.audio?.tts?.voice ?? '',
-					nonLocalVoices: $config.audio.tts.engine === '' ? nonLocalVoices : undefined
+					nonLocalVoices: $config!.audio.tts.engine === '' ? nonLocalVoices : undefined
 				}
 			}
 		});
@@ -116,7 +116,7 @@ e.preventDefault();
 		<div>
 			<div class=" mb-1 text-sm font-medium">{$i18n.t('STT Settings')}</div>
 
-			{#if $config.audio.stt.engine !== 'web'}
+			{#if $config!.audio.stt.engine !== 'web'}
 				<div class=" py-0.5 flex w-full justify-between">
 					<div class=" self-center text-xs font-medium">{$i18n.t('Speech-to-Text Engine')}</div>
 					<div class="flex items-center relative">
@@ -192,7 +192,7 @@ e.preventDefault();
 
 		<hr class=" border-gray-100 dark:border-gray-850" />
 
-		{#if $config.audio.tts.engine === ''}
+		{#if $config!.audio.tts.engine === ''}
 			<div>
 				<div class=" mb-2.5 text-sm font-medium">{$i18n.t('Set Voice')}</div>
 				<div class="flex w-full">
@@ -222,7 +222,7 @@ e.preventDefault();
 					</div>
 				</div>
 			</div>
-		{:else if $config.audio.tts.engine !== ''}
+		{:else if $config!.audio.tts.engine !== ''}
 			<div>
 				<div class=" mb-2.5 text-sm font-medium">{$i18n.t('Set Voice')}</div>
 				<div class="flex w-full">

@@ -6,7 +6,7 @@
 	interface AlertTheme {
 		border: string;
 		text: string;
-		icon: ComponentType;
+		icon: any;
 	}
 
 	export interface AlertData {

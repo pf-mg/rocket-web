@@ -155,7 +155,7 @@
 										</tr>
 									</thead>
 									<tbody>
-										{#each chats.filter((c) => searchValue === '' || c.title
+										{#each chats.filter((c) => searchValue === '' || c.title!
 													.toLowerCase()
 													.includes(searchValue.toLowerCase())) as chat, idx}
 											<tr
@@ -172,7 +172,7 @@
 
 												<td class=" px-3 py-1 hidden md:flex h-[2.5rem]">
 													<div class="my-auto">
-														{dayjs(chat.created_at * 1000).format('LLL')}
+														{dayjs(chat.created_at! * 1000).format('LLL')}
 													</div>
 												</td>
 

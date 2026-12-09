@@ -22,8 +22,8 @@
 
 	let selectedMessageId: any = null;
 
-	let nodes = $state.raw([]);
-	let edges = $state.raw([]);
+	let nodes = $state.raw<any[]>([]);
+	let edges = $state.raw<any[]>([]);
 
 	const nodeTypes = {
 		custom: CustomNode
@@ -140,7 +140,7 @@
 		edges = [];
 	});
 
-	const handleNodeClick = ({ node }) => {
+	const handleNodeClick = ({ node }: any) => {
 		onnodeclick({ detail: { node } });
 		selectedMessageId = node.data.message.id;
 		fitView({ nodes: [{ id: selectedMessageId }] });

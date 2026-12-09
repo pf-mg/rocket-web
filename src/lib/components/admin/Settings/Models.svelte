@@ -36,8 +36,8 @@
 
 	let shiftKey = $state(false);
 
-	let importFiles = $state();
-	let modelsImportInputElement: HTMLInputElement = $state();
+	let importFiles = $state<any>();
+	let modelsImportInputElement: HTMLInputElement = $state<any>();
 
 	let models = $state<any>(null);
 
@@ -163,7 +163,7 @@
 		saveAs(blob, `${model.id}-${Date.now()}.json`);
 	};
 
-	onMount(async () => {
+	onMount((async () => {
 		await init();
 
 		const onKeyDown = (event: any) => {
@@ -191,7 +191,7 @@
 			window.removeEventListener('keyup', onKeyUp);
 			window.removeEventListener('blur-sm', onBlur);
 		};
-	});
+	}) as any);
 	let filteredModels = $derived(
 		models
 			? models
@@ -409,7 +409,7 @@
 
 							let reader = new FileReader();
 							reader.onload = async (event) => {
-								let savedModels = JSON.parse(event.target.result);
+								let savedModels = JSON.parse(event.target!.result as string);
 								console.log(savedModels);
 
 								for (const model of savedModels) {

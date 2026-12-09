@@ -47,7 +47,7 @@
 		const modelStats = calculateModelStats(feedbacks);
 
 		rankedModels = $models
-			.filter((m) => m?.owned_by !== 'arena' && (m?.info?.meta?.hidden ?? false) !== true)
+			.filter((m) => (m?.owned_by as string) !== 'arena' && (m?.info?.meta?.hidden ?? false) !== true)
 			.map((model) => {
 				const stats = modelStats.get(model.id);
 				return {
@@ -63,7 +63,7 @@
 			.sort((a, b) => {
 				if (a.rating === '-' && b.rating !== '-') return 1;
 				if (b.rating === '-' && a.rating !== '-') return -1;
-				if (a.rating !== '-' && b.rating !== '-') return b.rating - a.rating;
+				if (a.rating !== '-' && b.rating !== '-') return (b.rating as number) - (a.rating as number);
 				return a.name.localeCompare(b.name);
 			});
 

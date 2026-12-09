@@ -152,7 +152,7 @@
 		node.focus();
 	};
 
-	let itemElement = $state();
+	let itemElement = $state<any>();
 
 	let dragged = $state(false);
 	let x = $state(0);

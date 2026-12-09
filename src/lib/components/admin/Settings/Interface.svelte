@@ -21,7 +21,7 @@
 
 	let { onsave = () => {} } = $props();
 
-	let taskConfig = $state({
+	let taskConfig = $state<any>({
 		TASK_MODEL: '',
 		TASK_MODEL_EXTERNAL: '',
 		ENABLE_TITLE_GENERATION: true,
@@ -43,7 +43,7 @@
 	const updateInterfaceHandler = async () => {
 		taskConfig = await updateTaskConfig(localStorage.token, taskConfig);
 
-		promptSuggestions = await setDefaultPromptSuggestions(localStorage.token, promptSuggestions);
+		promptSuggestions = await setDefaultPromptSuggestions(localStorage.token, promptSuggestions as any);
 		await updateBanners();
 
 		await config.set(await getBackendConfig());
@@ -295,7 +295,7 @@
 							class="p-1 px-3 text-xs flex rounded-sm transition"
 							type="button"
 							onclick={() => {
-								if (banners.length === 0 || banners.at(-1).content !== '') {
+								if (banners.length === 0 || banners.at(-1)!.content !== '') {
 									banners = [
 										...banners,
 										{

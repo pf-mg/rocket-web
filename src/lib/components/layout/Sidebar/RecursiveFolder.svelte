@@ -63,7 +63,7 @@
 		onopen
 	} = $props();
 
-	let folderElement = $state();
+	let folderElement = $state<any>();
 
 	let edit = $state(false);
 
@@ -104,7 +104,7 @@
 							const reader = new FileReader();
 							reader.onload = async function (event) {
 								try {
-									const fileContent = JSON.parse(event.target.result);
+									const fileContent = JSON.parse(event.target!.result);
 									open = true;
 									onimport?.({
 										folderId: folderId,
@@ -189,8 +189,8 @@
 	dragImage.src =
 		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-	let x = $state();
-	let y = $state();
+	let x = $state<any>();
+	let y = $state<any>();
 
 	const onDragStart = (event: any) => {
 		event.stopPropagation();
@@ -311,7 +311,7 @@
 		);
 	};
 
-	let isExpandedUpdateTimeout;
+	let isExpandedUpdateTimeout: any;
 
 	const isExpandedUpdateDebounceHandler = (open: any) => {
 		clearTimeout(isExpandedUpdateTimeout);

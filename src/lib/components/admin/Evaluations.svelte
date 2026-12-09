@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { getContext, tick, onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -12,7 +12,7 @@
 	let selectedTab = $state('leaderboard');
 
 	let loaded = $state(false);
-	let feedbacks = $state([]);
+	let feedbacks = $state<any[]>([]);
 
 	onMount(async () => {
 		feedbacks = await getAllFeedbacks(localStorage.token);

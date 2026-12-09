@@ -19,7 +19,7 @@
 
 	interface Props {
 		id: string;
-		tokens: Token[];
+		tokens: any[];
 		onSourceClick?: Function;
 	}
 

@@ -40,9 +40,9 @@
 		onupdate = () => {}
 	} = $props();
 
-	let contentContainerElement = $state();
+	let contentContainerElement = $state<any>();
 
-	let floatingButtonsElement = $state();
+	let floatingButtonsElement = $state<any>();
 
 	const updateButtonPosition = (event: any) => {
 		const buttonsContainerElement = document.getElementById(`floating-buttons-${id}`);
@@ -61,8 +61,8 @@
 
 			let selection = window.getSelection();
 
-			if (selection.toString().trim().length > 0) {
-				const range = selection.getRangeAt(0);
+			if (selection!.toString().trim().length > 0) {
+				const range = selection!.getRangeAt(0);
 				const rect = range.getBoundingClientRect();
 
 				const parentRect = contentContainerElement.getBoundingClientRect();
@@ -173,7 +173,7 @@
 		{onSourceClick}
 		{onTaskClick}
 		{onupdate}
-		oncode={({ lang, code }) => {
+		oncode={({ lang, code }: any) => {
 
 			if (
 				($settings?.detectArtifacts ?? true) &&
@@ -194,7 +194,7 @@
 		{id}
 		model={model?.id}
 		messages={createMessagesList(history, id)}
-		onAdd={({ modelId, parentId, messages }) => {
+		onAdd={({ modelId, parentId, messages }: any) => {
 			console.log(modelId, parentId, messages);
 			onAddMessages({ modelId, parentId, messages });
 			closeFloatingButtons();

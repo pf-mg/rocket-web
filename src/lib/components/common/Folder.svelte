@@ -44,7 +44,7 @@
 		ondrop = () => {}
 	}: Props = $props();
 
-	let folderElement = $state();
+	let folderElement = $state<any>();
 
 	let draggedOver = $state(false);
 
@@ -74,7 +74,7 @@
 							const reader = new FileReader();
 							reader.onload = async function (event) {
 								try {
-									const fileContent = JSON.parse(event.target.result);
+									const fileContent = JSON.parse(event.target!.result);
 									console.log('Parsed JSON Content: ', fileContent);
 									open = true;
 									onimport(fileContent);

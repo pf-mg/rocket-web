@@ -288,7 +288,7 @@
 
 	let search = $state('');
 	let visibleTabs = $state(searchData.map((tab) => tab.id));
-	let searchDebounceTimeout;
+	let searchDebounceTimeout: any;
 
 	const searchSettings = (query: string): string[] => {
 		const lowerCaseQuery = query.toLowerCase().trim();

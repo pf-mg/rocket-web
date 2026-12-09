@@ -25,8 +25,8 @@
 
 	let selectedIdx = $state(0);
 
-	let items = $state.raw([]);
-	let fuse = $state.raw(null);
+	let items = $state.raw<any[]>([]);
+	let fuse = $state.raw<any>(null);
 
 	let filteredItemsPrev: any[] = [];
 	const filteredItems = $derived.by(() => {
@@ -88,7 +88,7 @@
 	};
 
 	onMount(() => {
-		let legacy_documents = $knowledge
+		let legacy_documents = ($knowledge as any[])
 			.filter((item) => (item as any)?.meta?.document)
 			.map((item) => ({
 				...item,
@@ -108,9 +108,9 @@
 						},
 
 						...legacy_documents
-							.reduce((a, item) => {
+							.reduce((a: any[], item: any) => {
 								return [...new Set([...a, ...(item?.meta?.tags ?? []).map((tag: any) => tag.name)])];
-							}, [])
+							}, [] as any[])
 							.map((tag: any) => ({
 								name: tag,
 								legacy: true,
@@ -123,17 +123,17 @@
 					]
 				: [];
 
-		let collections = $knowledge
+		let collections = $knowledge!
 			.filter((item) => !(item as any)?.meta?.document)
 			.map((item) => ({
 				...item,
 				type: 'collection'
 			}));
 		let collection_files =
-			$knowledge.length > 0
+			$knowledge!.length > 0
 				? [
-						...$knowledge
-							.reduce((a, item) => {
+						...($knowledge as any[])
+							.reduce((a: any[], item: any) => {
 								return [
 									...new Set([
 										...a,
@@ -143,7 +143,7 @@
 										}))
 									])
 								];
-							}, [])
+							}, [] as any[])
 							.map((file: any) => ({
 								...file,
 								name: file?.meta?.name,
@@ -293,7 +293,7 @@
 							type="button"
 							onclick={() => {
 								const url = prompt.split(' ')?.at(0)?.substring(1);
-								if (isValidHttpUrl(url)) {
+								if (isValidHttpUrl(url as string)) {
 									confirmSelectYoutube(url);
 								} else {
 									toast.error(
@@ -316,7 +316,7 @@
 							type="button"
 							onclick={() => {
 								const url = prompt.split(' ')?.at(0)?.substring(1);
-								if (isValidHttpUrl(url)) {
+								if (isValidHttpUrl(url as string)) {
 									confirmSelectWeb(url);
 								} else {
 									toast.error(

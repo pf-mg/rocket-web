@@ -40,8 +40,8 @@
 
 	let shiftKey = $state(false);
 
-	let importFiles = $state();
-	let modelsImportInputElement: HTMLInputElement = $state();
+	let importFiles = $state<any>();
+	let modelsImportInputElement: HTMLInputElement = $state<any>();
 	let loaded = $state(false);
 
 	let models = $state<Model[]>([]);
@@ -55,7 +55,7 @@
 	let searchValue = $state('');
 	let filteredModels = $derived(
 		models.filter(
-			(m) => searchValue === '' || m.name.toLowerCase().includes(searchValue.toLowerCase())
+			(m) => searchValue === '' || m.name!.toLowerCase().includes(searchValue.toLowerCase())
 		)
 	);
 
@@ -92,7 +92,7 @@
 		const messageHandler = (event: any) => {
 			if (event.origin !== url) return;
 			if (event.data === 'loaded') {
-				tab.postMessage(JSON.stringify(model), '*');
+				tab!.postMessage(JSON.stringify(model), '*');
 				window.removeEventListener('message', messageHandler);
 			}
 		};
@@ -150,7 +150,7 @@
 		saveAs(blob, `${model.id}-${Date.now()}.json`);
 	};
 
-	onMount(async () => {
+	onMount((async () => {
 		models = await getWorkspaceModels(localStorage.token);
 		let groups = await getGroups(localStorage.token);
 		group_ids = groups.map((group: any) => group.id);
@@ -182,7 +182,7 @@
 			window.removeEventListener('keyup', onKeyUp);
 			window.removeEventListener('blur-sm', onBlur);
 		};
-	});
+	}) as any);
 </script>
 
 <svelte:head>
@@ -396,7 +396,7 @@
 
 						let reader = new FileReader();
 						reader.onload = async (event) => {
-							let savedModels = JSON.parse(event.target.result);
+							let savedModels = JSON.parse(event.target!.result);
 							console.log(savedModels);
 
 							for (const model of savedModels) {

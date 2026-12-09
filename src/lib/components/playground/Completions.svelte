@@ -23,7 +23,7 @@
 	let loading = $state(false);
 	let stopResponseFlag = false;
 
-	let textCompletionAreaElement: HTMLTextAreaElement = $state();
+	let textCompletionAreaElement: HTMLTextAreaElement = $state<any>();
 
 	const scrollToBottom = () => {
 		const element = textCompletionAreaElement;
@@ -44,7 +44,7 @@
 		const [res, controller] = await chatCompletion(
 			localStorage.token,
 			{
-				model: model.id,
+				model: model!.id,
 				stream: true,
 				messages: [
 					{
@@ -57,7 +57,7 @@
 		);
 
 		if (res && res.ok) {
-			const reader = res.body
+			const reader = res.body!
 				.pipeThrough(new TextDecoderStream())
 				.pipeThrough(splitStream('\n'))
 				.getReader();

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { goto } from '$app/navigation';
 	import { getContext } from 'svelte';
@@ -13,7 +13,7 @@
 
 	let name = $state('');
 	let description = $state('');
-	let accessControl = $state({});
+	let accessControl = $state<any>({});
 
 	const submitHandler = async () => {
 		loading = true;

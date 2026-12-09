@@ -52,7 +52,7 @@
 	let chatStreaming = false;
 	let rmsLevel = $state(0);
 	let hasStartedSpeaking = false;
-	let mediaRecorder;
+	let mediaRecorder: any;
 	let audioStream = $state<any>(null);
 	let audioChunks: any[] = [];
 
@@ -98,7 +98,7 @@
 		if (video) {
 			if (selectedVideoInputDeviceId === 'screen') {
 				cameraStream = await navigator.mediaDevices.getDisplayMedia({
-					video: {
+					video: <any>{
 						cursor: 'always'
 					},
 					audio: false
@@ -246,13 +246,13 @@
 				audioChunks = [];
 			};
 
-			mediaRecorder.ondataavailable = (event) => {
+			mediaRecorder.ondataavailable = (event: any) => {
 				if (hasStartedSpeaking) {
 					audioChunks.push(event.data);
 				}
 			};
 
-			mediaRecorder.onstop = (e) => {
+			mediaRecorder.onstop = (e: any) => {
 				console.log('Recording stopped', audioStream, e);
 				stopRecordingCallback();
 			};
@@ -475,10 +475,10 @@
 					}
 				}
 
-					if ($config.audio.tts.engine !== '') {
+					if ($config!.audio.tts.engine !== '') {
 					const res = await synthesizeOpenAISpeech(
 						localStorage.token,
-						$settings?.audio?.tts?.defaultVoice === $config.audio.tts.voice
+						$settings?.audio?.tts?.defaultVoice === $config!.audio.tts.voice
 							? ($settings?.audio?.tts?.voice ?? $config?.audio?.tts?.voice)
 							: $config?.audio?.tts?.voice,
 						content
@@ -521,7 +521,7 @@
 						emoji = null;
 					}
 
-					if ($config.audio.tts.engine !== '') {
+					if ($config!.audio.tts.engine !== '') {
 						try {
 							console.log(
 								'%c%s',
@@ -611,7 +611,7 @@
 		chatStreaming = false;
 	};
 
-	onMount(async () => {
+	onMount((async () => {
 		const setWakeLock = async () => {
 			try {
 				wakeLock = await navigator.wakeLock.request('screen');
@@ -665,7 +665,7 @@
 			await stopRecordingCallback(false);
 			await stopCamera();
 		};
-	});
+	}) as any);
 
 	onDestroy(async () => {
 		await stopAllAudio();

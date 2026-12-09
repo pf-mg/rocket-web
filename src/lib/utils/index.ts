@@ -183,8 +183,8 @@ export const canvasPixelTest = () => {
 		}
 	}
 
-	ctx.putImageData(imageData, 0, 0);
-	const p = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+	ctx!.putImageData(imageData, 0, 0);
+	const p = ctx!.getImageData(0, 0, canvas.width, canvas.height).data;
 
 	// Read RGB data and fail if unmatched
 	for (let i = 0; i < p.length; i += 1) {
@@ -256,7 +256,7 @@ export const compressImage = async (imageUrl: any, maxWidth: any, maxHeight: any
 			canvas.height = height;
 
 			const context = canvas.getContext('2d');
-			context.drawImage(img, 0, 0, width, height);
+			context!.drawImage(img, 0, 0, width, height);
 
 			// Get compressed image URL
 			const compressedUrl = canvas.toDataURL();
@@ -279,13 +279,13 @@ export const generateInitialsImage = (name: any) => {
 		return '/user.png';
 	}
 
-	ctx.fillStyle = '#F39C12';
-	ctx.fillRect(0, 0, canvas.width, canvas.height);
+	ctx!.fillStyle = '#F39C12';
+	ctx!.fillRect(0, 0, canvas.width, canvas.height);
 
-	ctx.fillStyle = '#FFFFFF';
-	ctx.font = '40px Helvetica';
-	ctx.textAlign = 'center';
-	ctx.textBaseline = 'middle';
+	ctx!.fillStyle = '#FFFFFF';
+	ctx!.font = '40px Helvetica';
+	ctx!.textAlign = 'center';
+	ctx!.textBaseline = 'middle';
 
 	const sanitizedName = name.trim();
 	const initials =
@@ -296,7 +296,7 @@ export const generateInitialsImage = (name: any) => {
 					: '')
 			: '';
 
-	ctx.fillText(initials.toUpperCase(), canvas.width / 2, canvas.height / 2);
+	ctx!.fillText(initials.toUpperCase(), canvas.width / 2, canvas.height / 2);
 
 	return canvas.toDataURL();
 };
@@ -915,7 +915,7 @@ export const getPromptVariables = (user_name: any, user_location: any) => {
 export const promptTemplate = (
 	template: string,
 	user_name?: string,
-	user_location?: string
+	user_location?: any
 ): string => {
 	// Get the current date
 	const currentDate = new Date();

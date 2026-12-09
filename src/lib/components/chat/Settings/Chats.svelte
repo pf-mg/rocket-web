@@ -28,13 +28,13 @@
 	let { saveSettings }: Props = $props();
 
 	// Chats
-	let importFiles = $state();
+	let importFiles = $state<any>();
 
 	let showArchiveConfirm = $state(false);
 	let showDeleteConfirm = $state(false);
 	let showArchivedChatsModal = $state(false);
 
-	let chatImportInputElement: HTMLInputElement = $state();
+	let chatImportInputElement: HTMLInputElement = $state<any>();
 
 
 	const importChats = async (_chats: any) => {
@@ -93,7 +93,7 @@
 
 			let reader = new FileReader();
 			reader.onload = (event) => {
-				let chats = JSON.parse(event.target.result);
+				let chats = JSON.parse(event.target!.result);
 				console.log(chats);
 				if (getImportOrigin(chats) == 'openai') {
 					try {

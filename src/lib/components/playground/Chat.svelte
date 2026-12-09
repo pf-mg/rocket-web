@@ -30,8 +30,8 @@
 	let loading = $state(false);
 	let stopResponseFlag = false;
 
-	let systemTextareaElement: HTMLTextAreaElement = $state();
-	let messagesContainerElement: HTMLDivElement = $state();
+	let systemTextareaElement: HTMLTextAreaElement = $state<any>();
+	let messagesContainerElement: HTMLDivElement = $state<any>();
 
 	let showSystem = $state(false);
 	let showSettings = $state(false);
@@ -116,7 +116,7 @@
 		const textareaElement = document.getElementById(`assistant-${messages.length - 1}-textarea`);
 
 		if (res && res.ok) {
-			const reader = res.body
+			const reader = res.body!
 				.pipeThrough(new TextDecoderStream())
 				.pipeThrough(splitStream('\n'))
 				.getReader();
@@ -143,15 +143,15 @@
 								let data = JSON.parse(line.replace(/^data: /, ''));
 								console.log(data);
 
-								if (responseMessage.content == '' && data.choices[0].delta.content == '\n') {
+								if (responseMessage!.content == '' && data.choices[0].delta.content == '\n') {
 									continue;
 								} else {
-									textareaElement.style.height = textareaElement.scrollHeight + 'px';
+									textareaElement!.style.height = textareaElement!.scrollHeight + 'px';
 
-									responseMessage.content += data.choices[0].delta.content ?? '';
+									responseMessage!.content += data.choices[0].delta.content ?? '';
 									messages = messages;
 
-									textareaElement.style.height = textareaElement.scrollHeight + 'px';
+									textareaElement!.style.height = textareaElement!.scrollHeight + 'px';
 
 									await tick();
 								}

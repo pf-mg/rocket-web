@@ -36,7 +36,7 @@
 			<button aria-label={$i18n.t('Close')}
 				class="self-center"
 				onclick={() => {
-					localStorage.version = $config.version;
+					localStorage.version = $config!.version;
 					show = false;
 				}}
 			>
@@ -109,8 +109,8 @@
 		<div class="flex justify-end pt-3 text-sm font-medium">
 			<button
 				onclick={async () => {
-					localStorage.version = $config.version;
-					await settings.set({ ...$settings, ...{ version: $config.version } });
+					localStorage.version = $config!.version;
+					await settings.set({ ...$settings, ...{ version: $config!.version } });
 					await updateUserSettings(localStorage.token, { ui: $settings });
 					show = false;
 				}}

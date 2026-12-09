@@ -64,12 +64,12 @@
 	let isComposing = $state(false);
 
 	let chatInputContainerElement;
-	let chatInputElement = $state();
+	let chatInputElement = $state<any>();
 
-	let filesInputElement = $state();
-	let commandsElement = $state();
+	let filesInputElement = $state<any>();
+	let commandsElement = $state<any>();
 
-	let inputFiles = $state();
+	let inputFiles = $state<any>();
 	let dragged = $state(false);
 
 	let user: any = null;
@@ -82,7 +82,7 @@
 		stopResponse: Function;
 		autoScroll?: boolean;
 		atSelectedModel?: Model | undefined;
-		selectedModels: [''];
+		selectedModels: string[];
 		history: any;
 		taskIds?: any;
 		prompt?: string;
@@ -113,8 +113,8 @@
 
 	const scrollToBottom = () => {
 		const element = document.getElementById('messages-container');
-		element.scrollTo({
-			top: element.scrollHeight,
+		element!.scrollTo({
+			top: element!.scrollHeight,
 			behavior: 'smooth'
 		});
 	};
@@ -123,7 +123,7 @@
 		try {
 			// Request screen media
 			const mediaStream = await navigator.mediaDevices.getDisplayMedia({
-				video: { cursor: 'never' },
+				video: { cursor: 'never' } as any,
 				audio: false
 			});
 			// Once the user selects a screen, temporarily create a video element
@@ -137,7 +137,7 @@
 			canvas.height = video.videoHeight;
 			// Grab a single frame from the video stream using the canvas
 			const context = canvas.getContext('2d');
-			context.drawImage(video, 0, 0, canvas.width, canvas.height);
+			context!.drawImage(video, 0, 0, canvas.width, canvas.height);
 			// Stop all video tracks (stop screen sharing) after capturing the image
 			mediaStream.getTracks().forEach((track) => track.stop());
 
@@ -252,7 +252,7 @@
 				}
 				let reader = new FileReader();
 				reader.onload = async (event) => {
-					let imageUrl = event.target.result;
+					let imageUrl: any = event.target!.result;
 
 					if ($settings?.imageCompression ?? false) {
 						const width = $settings?.imageCompressionSize?.width ?? null;
@@ -353,7 +353,7 @@
 		untrack(() => onChange(input));
 	});
 	const visionCapableModels = $derived([...(atSelectedModel ? [atSelectedModel] : selectedModels)].filter(
-			(model) => $models.find((m) => m.id === model)?.info?.meta?.capabilities?.vision ?? true
+			(model) => ($models.find((m) => m.id === model)?.info?.meta?.capabilities as any)?.vision ?? true
 		));
 </script>
 
@@ -408,7 +408,7 @@
 											crossorigin="anonymous"
 											alt="model profile"
 											class="size-3.5 max-w-[28px] object-cover rounded-full"
-											src={$models.find((model) => model.id === atSelectedModel.id)?.info?.meta
+											src={$models.find((model) => model.id === atSelectedModel!.id)?.info?.meta
 												?.profile_image_url ??
 												($i18n.language === 'dg-DG'
 													? `/doge.png`
@@ -512,7 +512,7 @@ e.preventDefault();
 						>
 							<div
 								class="flex-1 flex flex-col relative w-full shadow-lg rounded-3xl border border-gray-50 dark:border-gray-850 hover:border-gray-100 focus-within:border-gray-100 hover:dark:border-gray-800 focus-within:dark:border-gray-800 transition px-1 bg-white/90 dark:bg-gray-400/5 dark:text-gray-100"
-								dir={$settings?.chatDirection ?? 'auto'}
+								dir={($settings?.chatDirection ?? 'auto') as any}
 							>
 								{#if files.length > 0}
 									<div class="mx-2 mt-2.5 -mb-1 flex items-center flex-wrap gap-2">
@@ -619,7 +619,7 @@ e.preventDefault();
 														!(
 															'ontouchstart' in window ||
 															navigator.maxTouchPoints > 0 ||
-															navigator.msMaxTouchPoints > 0
+															(navigator as any).msMaxTouchPoints > 0
 														))}
 												placeholder={placeholder ? placeholder : $i18n.t('Send a Message')}
 												largeTextAsFile={$settings?.largeTextAsFile ?? false}
@@ -632,7 +632,7 @@ e.preventDefault();
 
 													const res = await generateAutoCompletion(
 														localStorage.token,
-														selectedModelIds.at(0),
+														selectedModelIds.at(0) as string,
 														text,
 														history?.currentId
 															? createMessagesList(history, history.currentId)
@@ -648,7 +648,7 @@ e.preventDefault();
 												}}
 												oncompositionstart={() => (isComposing = true)}
 												oncompositionend={() => (isComposing = false)}
-												onkeydown={async (e) => {
+												onkeydown={async (e: any) => {
 													e = e.event;
 
 													const isCtrlPressed = e.ctrlKey || e.metaKey; // metaKey is for Cmd key on Mac
@@ -702,7 +702,7 @@ e.preventDefault();
 															const commandOptionButton = [
 																...document.getElementsByClassName('selected-command-option-button')
 															]?.at(-1);
-															commandOptionButton.scrollIntoView({ block: 'center' });
+															commandOptionButton!.scrollIntoView({ block: 'center' });
 														}
 
 														if (commandsContainerElement && e.key === 'ArrowDown') {
@@ -712,7 +712,7 @@ e.preventDefault();
 															const commandOptionButton = [
 																...document.getElementsByClassName('selected-command-option-button')
 															]?.at(-1);
-															commandOptionButton.scrollIntoView({ block: 'center' });
+															commandOptionButton!.scrollIntoView({ block: 'center' });
 														}
 
 														if (commandsContainerElement && e.key === 'Tab') {
@@ -744,7 +744,7 @@ e.preventDefault();
 															!(
 																'ontouchstart' in window ||
 																navigator.maxTouchPoints > 0 ||
-																navigator.msMaxTouchPoints > 0
+																(navigator as any).msMaxTouchPoints > 0
 															)
 														) {
 															if (isComposing) {
@@ -776,7 +776,7 @@ e.preventDefault();
 														imageGenerationEnabled = false;
 													}
 												}}
-												onpaste={async (e) => {
+												onpaste={async (e: any) => {
 													e = e.event;
 													console.log(e);
 
@@ -793,7 +793,7 @@ e.preventDefault();
 																		...files,
 																		{
 																			type: 'image',
-																			url: `${e.target.result}`
+																			url: `${e.target!.result}`
 																		}
 																	];
 																};
@@ -870,7 +870,7 @@ e.preventDefault();
 
 													console.log(userMessageElement);
 
-													userMessageElement.scrollIntoView({ block: 'center' });
+													userMessageElement!.scrollIntoView({ block: 'center' });
 													(editButton as any)?.click();
 												}
 
@@ -882,7 +882,7 @@ e.preventDefault();
 														const commandOptionButton = [
 															...document.getElementsByClassName('selected-command-option-button')
 														]?.at(-1);
-														commandOptionButton.scrollIntoView({ block: 'center' });
+														commandOptionButton!.scrollIntoView({ block: 'center' });
 													}
 
 													if (commandsContainerElement && e.key === 'ArrowDown') {
@@ -892,7 +892,7 @@ e.preventDefault();
 														const commandOptionButton = [
 															...document.getElementsByClassName('selected-command-option-button')
 														]?.at(-1);
-														commandOptionButton.scrollIntoView({ block: 'center' });
+														commandOptionButton!.scrollIntoView({ block: 'center' });
 													}
 
 													if (commandsContainerElement && e.key === 'Enter') {
@@ -926,7 +926,7 @@ e.preventDefault();
 														!(
 															'ontouchstart' in window ||
 															navigator.maxTouchPoints > 0 ||
-															navigator.msMaxTouchPoints > 0
+															(navigator as any).msMaxTouchPoints > 0
 														)
 													) {
 														if (isComposing) {
@@ -1005,7 +1005,7 @@ e.preventDefault();
 																	...files,
 																	{
 																		type: 'image',
-																		url: `${e.target.result}`
+																		url: `${e.target!.result}`
 																	}
 																];
 															};
@@ -1043,7 +1043,7 @@ e.preventDefault();
 											}}
 											uploadGoogleDriveHandler={async () => {
 												try {
-													const fileData = await createPicker();
+													const fileData: any = await createPicker();
 													if (fileData) {
 														const file = new File([fileData.blob], fileData.name, {
 															type: fileData.blob.type
@@ -1056,7 +1056,7 @@ e.preventDefault();
 													console.error('Google Drive Error:', error);
 													toast.error(
 														$i18n.t('Error accessing Google Drive: {{error}}', {
-															error: error.message
+															error: (error as any).message
 														})
 													);
 												}
@@ -1236,7 +1236,7 @@ e.preventDefault();
 																return;
 															}
 
-															if ($config.audio.stt.engine === 'web') {
+															if ($config!.audio.stt.engine === 'web') {
 																toast.error(
 																	$i18n.t('Call feature is not supported when using Web STT engine')
 																);
@@ -1255,7 +1255,7 @@ e.preventDefault();
 																	tracks.forEach((track) => track.stop());
 																}
 
-																stream = null;
+																stream = null as any;
 
 																showCallOverlay.set(true);
 																showControls.set(true);

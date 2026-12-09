@@ -39,7 +39,7 @@
 			if (search === '') {
 				return true;
 			} else {
-				let name = user.name.toLowerCase();
+				let name = user.name!.toLowerCase();
 				const query = search.toLowerCase();
 				return name.includes(query);
 			}
@@ -47,7 +47,7 @@
 	);
 
 	let search = $state('');
-	let defaultPermissions = $state({
+	let defaultPermissions = $state<any>({
 		workspace: {
 			models: false,
 			knowledge: false,

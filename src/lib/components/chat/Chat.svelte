@@ -14,7 +14,8 @@
 
 	import { get, type Unsubscriber, type Writable } from 'svelte/store';
 	import type { i18n as i18nType } from 'i18next';
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { WEBUI_BASE_URL, WEBUI_API_BASE_URL } from '$lib/constants';
+	import { uploadFile } from '$lib/apis/files';
 
 	import {
 		chatId,
@@ -96,14 +97,14 @@
 	let loading = $state(false);
 
 	const eventTarget = new EventTarget();
-	let controlPane = $state();
-	let controlPaneComponent = $state();
+	let controlPane = $state<any>();
+	let controlPaneComponent = $state<any>();
 
 	let autoScroll = $state(true);
 	let processing = '';
-	let messagesContainerElement: HTMLDivElement = $state();
+	let messagesContainerElement: HTMLDivElement = $state<any>();
 
-	let navbarElement = $state();
+	let navbarElement = $state<any>();
 
 	let showEventConfirmation = $state(false);
 	let eventConfirmationTitle = $state('');
@@ -115,8 +116,8 @@
 
 	let chatIdUnsubscriber: Unsubscriber | undefined;
 
-	let selectedModels = $state(['']);
-	let atSelectedModel: Model | undefined = $state();
+	let selectedModels = $state<any[]>(['']);
+	let atSelectedModel: Model | undefined = $state<any>();
 
 	let imageGenerationEnabled = $state(false);
 	let webSearchEnabled = $state(false);
@@ -124,7 +125,7 @@
 	let chat: any = null;
 	let tags: Tag[] = [];
 
-	let history = $state({
+	let history = $state<any>({
 		messages: {},
 		currentId: null
 	});
@@ -320,7 +321,7 @@
 
 		if (localStorage.getItem(`chat-input-${chatIdProp}`)) {
 			try {
-				const input = JSON.parse(localStorage.getItem(`chat-input-${chatIdProp}`));
+				const input = JSON.parse(localStorage.getItem(`chat-input-${chatIdProp}`) as string);
 				prompt = input.prompt;
 				files = input.files;
 				webSearchEnabled = input.webSearchEnabled;
@@ -373,7 +374,7 @@
 			name: fileData.name,
 			url: fileData.url,
 			headers: {
-				Authorization: `Bearer ${token}`
+				Authorization: `Bearer ${localStorage.token}`
 			}
 		});
 
@@ -397,7 +398,7 @@
 		};
 
 		try {
-			files = [...files, fileItem];
+			files = [...files, fileItem as any];
 			console.log('Processing web file with URL:', fileData.url);
 
 			// Configure fetch options with proper headers
@@ -475,7 +476,7 @@
 			files = files.filter((f) => f.itemId !== tempItemId);
 			toast.error(
 				$i18n.t('Error uploading file: {{error}}', {
-					error: e.message || 'Unknown error'
+					error: (e as any).message || 'Unknown error'
 				})
 			);
 		}
@@ -500,9 +501,9 @@
 			if (res) {
 				fileItem.status = 'uploaded';
 				fileItem.collection_name = res.collection_name;
-				fileItem.file = {
+				(fileItem as any).file = {
 					...res.file,
-					...fileItem.file
+					...(fileItem as any).file
 				};
 
 				files = files;
@@ -534,9 +535,9 @@
 			if (res) {
 				fileItem.status = 'uploaded';
 				fileItem.collection_name = res.collection_name;
-				fileItem.file = {
+				(fileItem as any).file = {
 					...res.file,
-					...fileItem.file
+					...(fileItem as any).file
 				};
 				files = files;
 			}
@@ -553,12 +554,12 @@
 
 	const initNewChat = async () => {
 		if ($page.url.searchParams.get('models')) {
-			selectedModels = $page.url.searchParams.get('models')?.split(',');
+			selectedModels = $page.url.searchParams.get('models')?.split(',') as any[];
 		} else if ($page.url.searchParams.get('model')) {
 			const urlModels = $page.url.searchParams.get('model')?.split(',');
 
-			if (urlModels.length === 1) {
-				const m = $models.find((m) => m.id === urlModels[0]);
+			if (urlModels!.length === 1) {
+				const m = $models.find((m) => m.id === urlModels![0]);
 				if (!m) {
 					const modelSelectorButton = document.getElementById('model-selector-0-button');
 					if (modelSelectorButton) {
@@ -568,15 +569,15 @@
 						const modelSelectorInput = document.getElementById('model-search-input');
 						if (modelSelectorInput) {
 							modelSelectorInput.focus();
-							(modelSelectorInput as any).value = urlModels[0];
+							(modelSelectorInput as any).value = urlModels![0];
 							modelSelectorInput.dispatchEvent(new Event('input'));
 						}
 					}
 				} else {
-					selectedModels = urlModels;
+					selectedModels = urlModels as any[];
 				}
 			} else {
-				selectedModels = urlModels;
+				selectedModels = urlModels as any[];
 			}
 		} else {
 			if (sessionStorage.selectedModels) {
@@ -705,7 +706,7 @@
 				await tick();
 
 				if (history.currentId) {
-					for (const message of Object.values(history.messages)) {
+					for (const message of Object.values(history.messages) as any[]) {
 						if (message.role === 'assistant') {
 							message.done = true;
 						}
@@ -749,7 +750,7 @@
 			})),
 			model_item: $models.find((m) => m.id === modelId),
 			chat_id: _chatId,
-			session_id: $socket?.id,
+			session_id: $socket?.id as string,
 			id: responseMessageId
 		}).catch((error) => {
 			toast.error(`${error}`);
@@ -889,7 +890,7 @@
 				done: true,
 
 				model: modelId,
-				modelName: model.name ?? model.id,
+				modelName: model!.name ?? model!.id,
 				modelIdx: 0,
 				timestamp: Math.floor(Date.now() / 1000)
 			};
@@ -917,7 +918,7 @@
 		}
 	};
 
-	const addMessages = async ({ modelId, parentId, messages }) => {
+	const addMessages = async ({ modelId, parentId, messages }: any) => {
 		const model = $models.filter((m) => m.id === modelId).at(0);
 
 		let parentMessage = history.messages[parentId];
@@ -948,8 +949,8 @@
 					parentId: currentParentId,
 					childrenIds: [],
 					done: true,
-					model: model.id,
-					modelName: model.name ?? model.id,
+					model: model!.id,
+					modelName: model!.name ?? model!.id,
 					modelIdx: 0,
 					timestamp: Math.floor(Date.now() / 1000),
 					...message
@@ -1313,7 +1314,7 @@
 						message.files?.some((file: any) => file.type === 'image')
 					);
 
-					if (hasImages && !(model.info?.meta?.capabilities?.vision ?? true)) {
+					if (hasImages && !((model.info?.meta?.capabilities as any)?.vision ?? true)) {
 						toast.error(
 							$i18n.t('Model {{modelName}} is not vision capable', {
 								modelName: model.name ?? model.id
@@ -1427,7 +1428,7 @@
 		messages = messages
 			.map((message, idx, arr) => ({
 				role: message.role,
-				...((message.files?.filter((file: any) => file.type === 'image').length > 0 ?? false) &&
+				...((message.files?.filter((file: any) => file.type === 'image').length > 0) &&
 				message.role === 'user'
 					? {
 							content: [
@@ -1708,7 +1709,7 @@
 		history.messages[messageId] = message;
 
 		try {
-			const [res, controller] = await generateMoACompletion(
+			const [res, controller]: any = await generateMoACompletion(
 				localStorage.token,
 				message.model,
 				history.messages[message.parentId].content,
@@ -1812,7 +1813,7 @@
 
 					if (localStorage.getItem(`chat-input-${chatIdProp}`)) {
 						try {
-							const input = JSON.parse(localStorage.getItem(`chat-input-${chatIdProp}`));
+							const input = JSON.parse(localStorage.getItem(`chat-input-${chatIdProp}`) as string);
 
 							prompt = input.prompt;
 							files = input.files;

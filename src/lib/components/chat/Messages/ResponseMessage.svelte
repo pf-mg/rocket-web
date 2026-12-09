@@ -45,26 +45,15 @@
 	import FileItem from '$lib/components/common/FileItem.svelte';
 
 	interface MessageType {
+		[key: string]: any;
 		id: string;
 		model: string;
 		content: string;
-		files?: { type: string; url: string }[];
+		files?: any[];
 		timestamp: number;
 		role: string;
-		statusHistory?: {
-			done: boolean;
-			action: string;
-			description: string;
-			urls?: string[];
-			query?: string;
-		}[];
-		status?: {
-			done: boolean;
-			action: string;
-			description: string;
-			urls?: string[];
-			query?: string;
-		};
+		statusHistory?: any[];
+		status?: any;
 		done: boolean;
 		error?: boolean | { content: string };
 		sources?: string[];
@@ -150,13 +139,13 @@
 	const message: MessageType = $derived(JSON.parse(JSON.stringify(history.messages[messageId])));
 	const model = $derived($models.find((m) => m.id === message.model) ?? null);
 
-	let buttonsContainerElement: HTMLDivElement = $state();
+	let buttonsContainerElement: HTMLDivElement = $state<any>();
 	let showDeleteConfirm = $state(false);
 
 
 	let edit = $state(false);
 	let editedContent = $state('');
-	let editTextAreaElement: HTMLTextAreaElement = $state();
+	let editTextAreaElement: HTMLTextAreaElement = $state<any>();
 
 	let messageIndexEdit = $state(false);
 
@@ -223,7 +212,7 @@
 
 		speaking = true;
 
-		if ($config.audio.tts.engine === '') {
+		if ($config!.audio.tts.engine === '') {
 			let voices: any[] = [];
 			const getVoicesLoop = setInterval(() => {
 				voices = speechSynthesis.getVoices();
@@ -290,7 +279,7 @@
 				for (const [idx, sentence] of messageContentParts.entries()) {
 					const res = await synthesizeOpenAISpeech(
 						localStorage.token,
-						$settings?.audio?.tts?.defaultVoice === $config.audio.tts.voice
+						$settings?.audio?.tts?.defaultVoice === $config!.audio.tts.voice
 							? ($settings?.audio?.tts?.voice ?? $config?.audio?.tts?.voice)
 							: $config?.audio?.tts?.voice,
 						sentence
@@ -409,7 +398,7 @@
 		feedbackLoading = true;
 		console.log('Feedback', rating, details);
 
-		const updatedMessage = {
+		const updatedMessage: any = {
 			...message,
 			annotation: {
 				...(message?.annotation ?? {}),
@@ -427,7 +416,7 @@
 
 		const messages = createMessagesList(history, message.id);
 
-		let feedbackItem = {
+		let feedbackItem: any = {
 			type: 'rating',
 			data: {
 				...(updatedMessage?.annotation ? updatedMessage.annotation : {}),
@@ -560,7 +549,7 @@
 	<div
 		class=" flex w-full message-{message.id}"
 		id="message-{message.id}"
-		dir={$settings.chatDirection}
+		dir={$settings.chatDirection as any}
 	>
 		<div class={`shrink-0 ltr:mr-3 rtl:ml-3`}>
 			<ProfileImage
@@ -780,7 +769,7 @@
 											} else if (sourcesCollapsible) {
 												// Open sources collapsible so we can click the source button
 												sourcesCollapsible
-													.querySelector('div:first-child')
+													.querySelector('div:first-child')!
 													.dispatchEvent(new PointerEvent('pointerup', {}));
 
 												// Wait for next frame to ensure DOM updates
@@ -795,10 +784,10 @@
 												sourceButton && sourceButton.click();
 											}
 										}}
-										onAddMessages={({ modelId, parentId, messages }) => {
+										onAddMessages={({ modelId, parentId, messages }: any) => {
 											addMessages({ modelId, parentId, messages });
 										}}
-										onupdate={({ raw, oldContent, newContent }) => {
+										onupdate={({ raw, oldContent, newContent }: any) => {
 
 											history.messages[message.id].content = history.messages[
 												message.id
@@ -1333,7 +1322,7 @@
 									{/if}
 
 									{#if isLastMessage}
-										{#each model?.actions ?? [] as action}
+										{#each (model as any)?.actions ?? [] as action}
 											<Tooltip content={action.name} placement="bottom">
 												<button
 													type="button"

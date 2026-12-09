@@ -24,7 +24,7 @@
 	let filteredItems = $derived(fuse ? (query ? fuse.search(query).map((e: any) => e.item) : items) : []);
 
 	onMount(() => {
-		let legacy_documents = $knowledge.filter((item) => (item as any)?.meta?.document);
+		let legacy_documents = $knowledge!.filter((item) => (item as any)?.meta?.document);
 		let legacy_collections =
 			legacy_documents.length > 0
 				? [

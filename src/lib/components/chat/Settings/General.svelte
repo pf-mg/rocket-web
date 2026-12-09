@@ -48,7 +48,7 @@
 	let requestFormat = $state<any>(null);
 	let keepAlive: string | null = $state(null);
 
-	let params = $state({
+	let params = $state<any>({
 		// Advanced
 		stream_response: null,
 		function_calling: null,

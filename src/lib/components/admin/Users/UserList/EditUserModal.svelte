@@ -22,7 +22,7 @@
 
 	let { show = $bindable(false), selectedUser, sessionUser, onsave = () => {} }: Props = $props();
 
-	let _user = $state({
+	let _user = $state<any>({
 		profile_image_url: '',
 		name: '',
 		email: '',

@@ -16,7 +16,7 @@
 
 	const positionChangeHandler = () => {
 		const modelList = Array.from(modelListElement.children).map((child) =>
-			child.id.replace('model-item-', '')
+			(child as HTMLElement).id.replace('model-item-', '')
 		);
 
 		modelIds = modelList;
@@ -54,7 +54,7 @@
 
 						<div class=" text-sm flex-1 py-1 rounded-lg">
 							{#if $models.find((model) => model.id === modelId)}
-								{$models.find((model) => model.id === modelId).name}
+								{$models.find((model) => model.id === modelId)!.name}
 							{:else}
 								{modelId}
 							{/if}

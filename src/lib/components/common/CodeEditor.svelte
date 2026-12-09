@@ -87,7 +87,7 @@
 		lang = ''
 	}: Props = $props();
 
-	let codeEditor;
+	let codeEditor: any;
 
 	export const focus = () => {
 		codeEditor.focus();

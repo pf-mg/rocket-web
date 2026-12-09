@@ -248,7 +248,7 @@
 				ondelete={(e: any) => {
 					tags = tags.filter(
 						(tag) =>
-							tag.name.replaceAll(' ', '_').toLowerCase() !==
+							tag.name!.replaceAll(' ', '_').toLowerCase() !==
 							e.replaceAll(' ', '_').toLowerCase()
 					);
 				}}

@@ -49,7 +49,7 @@
 		pane = $bindable()
 	}: Props = $props();
 
-	let mediaQuery;
+	let mediaQuery: any;
 	let largeScreen = $state(false);
 	let dragged = $state(false);
 
@@ -103,7 +103,7 @@
 		const container = document.getElementById('chat-container');
 
 		// initialize the minSize based on the container width
-		minSize = Math.floor((350 / container.clientWidth) * 100);
+		minSize = Math.floor((350 / container!.clientWidth) * 100);
 
 		// Create a new ResizeObserver instance
 		const resizeObserver = new ResizeObserver((entries) => {
@@ -123,7 +123,7 @@
 		});
 
 		// Start observing the container's size changes
-		resizeObserver.observe(container);
+		resizeObserver.observe(container as Element);
 
 		document.addEventListener('mousedown', onMouseDown);
 		document.addEventListener('mouseup', onMouseUp);

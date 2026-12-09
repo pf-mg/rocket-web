@@ -57,7 +57,7 @@
 		_code = code;
 	};
 
-	let _token = $state.raw(null);
+	let _token = $state.raw<any>(null);
 
 	let mermaidHtml = $state<any>(null);
 
@@ -163,7 +163,7 @@
 				<SvgPanZoom
 					className=" border border-gray-100 dark:border-gray-850 rounded-lg max-h-fit overflow-hidden"
 					svg={mermaidHtml}
-					content={_token.text}
+					content={_token!.text}
 				/>
 			{:else}
 				<pre class="mermaid">{code}</pre>

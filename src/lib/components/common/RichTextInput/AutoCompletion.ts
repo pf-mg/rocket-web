@@ -59,7 +59,7 @@ export const AIAutocompletion = Extension.create({
 	},
 
 	addProseMirrorPlugins() {
-		let debounceTimer = null;
+		let debounceTimer: any = null;
 		let loading = false;
 
 		let touchStartX = 0;
@@ -67,7 +67,7 @@ export const AIAutocompletion = Extension.create({
 
 		let isComposing = false;
 
-		const handleAICompletion = (view) => {
+		const handleAICompletion = (view: any) => {
 			const { state, dispatch } = view;
 			const { selection } = state;
 			const { $head } = selection;
@@ -102,7 +102,7 @@ export const AIAutocompletion = Extension.create({
 								loading = true;
 								this.options
 									.generateCompletion(prompt)
-									.then((suggestion) => {
+									.then((suggestion: any) => {
 										if (suggestion && suggestion.trim() !== '') {
 											if (view.state.selection.$head.pos === view.state.selection.$head.end()) {
 												if (view.state === newState) {

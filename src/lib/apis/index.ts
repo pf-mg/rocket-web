@@ -70,6 +70,7 @@ export const chatCompleted = async (token: string, body: ChatCompletedForm) => {
 };
 
 type ChatActionForm = {
+	[key: string]: any;
 	model: string;
 	messages: string[];
 	chat_id: string;

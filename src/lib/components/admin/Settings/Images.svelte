@@ -65,7 +65,7 @@
 		'Beta'
 	];
 
-	let requiredWorkflowNodes = $state([
+	let requiredWorkflowNodes = $state<any[]>([
 		{
 			type: 'prompt',
 			key: 'text',
@@ -154,7 +154,7 @@
 					type: node.type,
 					key: node.key,
 					node_ids:
-						node.node_ids.trim() === '' ? [] : node.node_ids.split(',').map((id) => id.trim())
+						node.node_ids.trim() === '' ? [] : node.node_ids.split(',').map((id: string) => id.trim())
 				};
 			});
 		}
@@ -526,8 +526,8 @@
 										const reader = new FileReader();
 
 										reader.onload = (e) => {
-											config.comfyui.COMFYUI_WORKFLOW = e.target.result;
-											e.target.value = null;
+											config.comfyui.COMFYUI_WORKFLOW = e.target!.result;
+											(e.target as any).value = null;
 										};
 
 										reader.readAsText(file);

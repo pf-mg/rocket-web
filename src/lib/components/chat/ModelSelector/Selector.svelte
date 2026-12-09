@@ -59,7 +59,7 @@
 		children
 	}: Props = $props();
 
-	let tagsContainerElement = $state();
+	let tagsContainerElement = $state<any>();
 
 	let show = $state(false);
 	let tags = $state<Tag[]>([]);

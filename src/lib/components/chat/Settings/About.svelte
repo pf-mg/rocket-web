@@ -12,7 +12,7 @@
 	const i18n = getI18n();
 
 	let updateAvailable = $state<any>(null);
-	let version = $state({
+	let version = $state<any>({
 		current: '',
 		latest: ''
 	});

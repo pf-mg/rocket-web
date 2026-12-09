@@ -43,7 +43,7 @@
 	);
 
 	let filteredTags = $derived(
-		lastWord.startsWith('tag:')
+		lastWord!.startsWith('tag:')
 			? [
 					...$tags,
 					{
@@ -51,7 +51,7 @@
 						name: $i18n.t('Untagged')
 					}
 				].filter((tag) => {
-					const tagName = lastWord.slice(4);
+					const tagName = lastWord!.slice(4);
 					if (tagName) {
 						const tagId = tagName.replace(' ', '_').toLowerCase();
 
@@ -82,7 +82,7 @@
 		const searchContainer = document.getElementById('search-container');
 		const chatSearch = document.getElementById('chat-search');
 
-		if (!searchContainer.contains(e.target) && !chatSearch.contains(e.target)) {
+		if (!searchContainer!.contains(e.target) && !chatSearch!.contains(e.target)) {
 			if (e.target.id.startsWith('search-tag-') || e.target.id.startsWith('search-option-')) {
 				return;
 			}
@@ -131,13 +131,13 @@
 				if (e.key === 'Enter') {
 					if (filteredTags.length > 0) {
 						const tagElement = document.getElementById(`search-tag-${selectedIdx}`);
-						tagElement.click();
+						tagElement!.click();
 						return;
 					}
 
 					if (filteredOptions.length > 0) {
 						const optionElement = document.getElementById(`search-option-${selectedIdx}`);
-						optionElement.click();
+						optionElement!.click();
 						return;
 					}
 				}

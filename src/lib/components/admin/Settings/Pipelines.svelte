@@ -33,7 +33,7 @@
 	let downloading = $state(false);
 	let uploading = $state(false);
 
-	let pipelineFiles = $state();
+	let pipelineFiles = $state<any>();
 
 	let PIPELINES_LIST = $state<any>(null);
 	let selectedPipelinesUrlIdx = $state('');

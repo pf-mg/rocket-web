@@ -18,13 +18,13 @@
 	}
 
 	let { overlay = false, history }: Props = $props();
-	let messages = $state.raw([]);
+	let messages = $state.raw<any[]>([]);
 
 	let contents: Array<{ type: string; content: string }> = $state([]);
 	let selectedContentIdx = $state(0);
 
 	let copied = $state(false);
-	let iframeElement: HTMLIFrameElement = $state();
+	let iframeElement: HTMLIFrameElement = $state<any>();
 
 
 	const getContents = () => {
@@ -152,7 +152,7 @@
 					e.preventDefault();
 					const url = new URL(target.href, iframeElement.baseURI);
 					if (url.origin === window.location.origin) {
-						iframeElement.contentWindow.history.pushState(
+						iframeElement.contentWindow!.history.pushState(
 							null,
 							'',
 							url.pathname + url.search + url.hash
@@ -168,7 +168,7 @@
 		// Cancel drag when hovering over iframe
 		iframeElement.contentWindow.addEventListener('mouseenter', function (e) {
 			e.preventDefault();
-			iframeElement.contentWindow.addEventListener('dragstart', (event) => {
+			iframeElement.contentWindow!.addEventListener('dragstart', (event) => {
 				event.preventDefault();
 			});
 		});
@@ -177,10 +177,10 @@
 	const showFullScreen = () => {
 		if (iframeElement.requestFullscreen) {
 			iframeElement.requestFullscreen();
-		} else if (iframeElement.webkitRequestFullscreen) {
-			iframeElement.webkitRequestFullscreen();
-		} else if (iframeElement.msRequestFullscreen) {
-			iframeElement.msRequestFullscreen();
+		} else if ((iframeElement as any).webkitRequestFullscreen) {
+			(iframeElement as any).webkitRequestFullscreen();
+		} else if ((iframeElement as any).msRequestFullscreen) {
+			(iframeElement as any).msRequestFullscreen();
 		}
 	};
 

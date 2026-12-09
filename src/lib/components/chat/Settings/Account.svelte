@@ -33,7 +33,7 @@
 
 	let APIKey = $state('');
 	let APIKeyCopied = $state(false);
-	let profileImageInputElement: HTMLInputElement = $state();
+	let profileImageInputElement: HTMLInputElement = $state<any>();
 
 	const submitHandler = async () => {
 		if (name !== $user?.name) {
@@ -103,7 +103,7 @@
 				const files = profileImageInputElement.files ?? [];
 				let reader = new FileReader();
 				reader.onload = (event) => {
-					let originalImageUrl = `${event.target.result}`;
+					let originalImageUrl = `${event.target!.result}`;
 
 					const img = new Image();
 					img.src = originalImageUrl;
@@ -134,7 +134,7 @@
 						const offsetY = (250 - newHeight) / 2;
 
 						// Draw the image on the canvas
-						ctx.drawImage(img, offsetX, offsetY, newWidth, newHeight);
+						ctx!.drawImage(img, offsetX, offsetY, newWidth, newHeight);
 
 						// Get the base64 representation of the compressed image
 						const compressedSrc = canvas.toDataURL('image/jpeg');

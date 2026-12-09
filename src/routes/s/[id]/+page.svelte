@@ -30,7 +30,7 @@
 
 	// let chatId = $page.params.id;
 	let showModelSelector = false;
-	let selectedModels = $state(['']);
+	let selectedModels = $state<any[]>(['']);
 
 	let chat = $state<any>(null);
 	let user = $state<any>(null);
@@ -39,7 +39,7 @@
 	let files: FileItem[] = [];
 
 	let messages = $state<Message[]>([]);
-	let history = $state({
+	let history = $state<any>({
 		messages: {},
 		currentId: null
 	});

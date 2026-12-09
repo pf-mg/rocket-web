@@ -40,7 +40,7 @@
 			(event) => {
 				if (event.origin !== url) return;
 				if (event.data === 'loaded') {
-					tab.postMessage(
+					tab!.postMessage(
 						JSON.stringify({
 							chat: _chat,
 							models: $models.filter((m) => _chat.models.includes(m.id))

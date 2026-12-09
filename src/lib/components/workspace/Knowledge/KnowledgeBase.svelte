@@ -80,7 +80,7 @@
 		fuse ? (query ? fuse.search(query).map((e) => e.item) : (knowledge?.files ?? [])) : []
 	);
 	let debounceTimeout: any = null;
-	let mediaQuery;
+	let mediaQuery: any;
 	let dragged = $state(false);
 
 	const createFileFromText = (name: any, content: any) => {
@@ -128,7 +128,7 @@
 			return;
 		}
 
-		knowledge.files = [...(knowledge.files ?? []), fileItem];
+		knowledge!.files = [...(knowledge!.files ?? []), fileItem];
 
 		try {
 			const uploadedFile = await uploadFile(localStorage.token, file).catch((e) => {
@@ -138,7 +138,7 @@
 
 			if (uploadedFile) {
 				console.log(uploadedFile);
-				knowledge.files = knowledge.files.map((item) => {
+				knowledge!.files = knowledge!.files.map((item) => {
 					if (item.itemId === tempItemId) {
 						item.id = uploadedFile.id;
 					}
@@ -350,7 +350,7 @@
 			toast.success($i18n.t('File added successfully.'));
 		} else {
 			toast.error($i18n.t('Failed to add file.'));
-			knowledge.files = knowledge.files.filter((file) => file.id !== fileId);
+			knowledge!.files = knowledge!.files.filter((file) => file.id !== fileId);
 		}
 	};
 
@@ -402,16 +402,16 @@
 		}
 
 		debounceTimeout = setTimeout(async () => {
-			if (knowledge.name.trim() === '' || knowledge.description.trim() === '') {
+			if (knowledge!.name.trim() === '' || knowledge!.description.trim() === '') {
 				toast.error($i18n.t('Please fill in all fields.'));
 				return;
 			}
 
 			const res = await updateKnowledgeById(localStorage.token, id, {
 				...knowledge,
-				name: knowledge.name,
-				description: knowledge.description,
-				access_control: knowledge.access_control
+				name: knowledge!.name,
+				description: knowledge!.description,
+				access_control: knowledge!.access_control
 			}).catch((e) => {
 				toast.error(`${e}`);
 			});
@@ -476,7 +476,7 @@
 		const container = document.getElementById('collection-container');
 
 		// initialize the minSize based on the container width
-		minSize = !largeScreen ? 100 : Math.floor((300 / container.clientWidth) * 100);
+		minSize = !largeScreen ? 100 : Math.floor((300 / container!.clientWidth) * 100);
 
 		// Create a new ResizeObserver instance
 		const resizeObserver = new ResizeObserver((entries) => {
@@ -686,7 +686,7 @@
 										<button
 											class="w-full text-left text-sm p-1.5 rounded-lg dark:text-gray-300 dark:hover:text-white hover:bg-black/5 dark:hover:bg-gray-850"
 											onclick={() => {
-												pane.expand();
+												pane!.expand();
 											}}
 										>
 											<ChevronLeft strokeWidth="2.5" />

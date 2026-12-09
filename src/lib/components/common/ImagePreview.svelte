@@ -21,7 +21,7 @@
 	let instance: PanZoom = $state.raw();
 
 	let sceneParentElement: HTMLElement;
-	let sceneElement: HTMLElement = $state();
+	let sceneElement: HTMLElement = $state<any>();
 
 	$effect(() => {
 		if (sceneElement) {

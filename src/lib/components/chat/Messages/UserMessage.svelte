@@ -60,7 +60,7 @@
 
 	let edit = $state(false);
 	let editedContent = $state('');
-	let messageEditTextAreaElement: HTMLTextAreaElement = $state();
+	let messageEditTextAreaElement: HTMLTextAreaElement = $state<any>();
 
 	const message = $derived(JSON.parse(JSON.stringify(history.messages[messageId])));
 
@@ -131,7 +131,7 @@
 					{#if message.user}
 						{$i18n.t('You')}
 						<span class=" text-gray-500 text-sm font-medium">{message?.user ?? ''}</span>
-					{:else if $settings.showUsername || $_user.name !== user.name}
+					{:else if $settings.showUsername || $_user!.name !== user.name}
 						{user.name}
 					{:else}
 						{$i18n.t('You')}
