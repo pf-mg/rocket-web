@@ -728,3 +728,34 @@ Nenhuma regressão encontrada, nenhuma correção de código necessária. O úni
 | `postcss-selector-parser` <6.1.5 (GHSA-rj75-hqrm-r3gf), e `@tailwindcss/typography` | complexidade quadrática no parser de seletores | só com `--force` (`@tailwindcss/typography@0.5.4`, incompatível); só no build |
 
 Procedimento: `rocket-web-app-1` parado, `dev.ps1` (e depois a cópia com o stub) em execução, processos nas portas 17100, 17101 e 17999 encerrados e o contêiner reiniciado (healthy). `.env` não foi tocado.
+
+
+## Etapa E, tarefa 11.2: CSP montada no backend (2026-12-10)
+
+Guias consultados: MDN (Content-Security-Policy, `script-src`, hashes) e a documentação do SvelteKit sobre CSP.
+
+**Implementação.** `backend/open_webui/utils/security_headers.py` lê `build/csp-hashes.json` (em `FRONTEND_BUILD_DIR`) uma única vez, na primeira resposta, e acrescenta os hashes ao `script-src` do valor de `CONTENT_SECURITY_POLICY`. Arquivo ausente (desenvolvimento) ou malformado gera um log e nenhuma alteração. Só entradas no formato `'sha256-<base64>'` são aceitas. Sem `script-src` na política, nada é acrescentado.
+
+**CSP padrão (docker-compose.yaml), antes:**
+
+```
+default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+```
+
+**Depois (valor do compose; o cabeçalho enviado ganha os 3 hashes no `script-src`):**
+
+```
+default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+```
+
+Diferenças: saem `'unsafe-inline'` e `'unsafe-eval'` do `script-src`; entram `manifest-src 'self'` e `frame-src 'self' blob:` (o `blob:` é das prévias isoladas em iframe). `connect-src` já existia. Os hashes mudam a cada build e vêm do `build/` da própria imagem.
+
+**`style-src 'unsafe-inline'` permanece.** As transições do Svelte, o Tiptap/ProseMirror, o KaTeX e o Mermaid escrevem estilos inline. Plano de remoção: depende das bibliotecas aceitarem nonce de estilo; reavaliar quando houver suporte.
+
+**Exceções de CSP: nenhuma.** `'unsafe-eval'` e `'wasm-unsafe-eval'` não foram necessários.
+
+**Verificação rápida em navegador (imagem construída, compose, Keycloak de desenvolvimento).** Login pelo SSO, depois `/`, um chat salvo com Mermaid, KaTeX (inline e bloco), código e tabela, `/workspace/models`, `/workspace/knowledge`, `/workspace/prompts`, `/admin/settings`, `/admin/users`, `/admin/evaluations` e o diálogo de configurações: zero eventos `securitypolicyviolation` e zero erros de console. O Mermaid desenhou o diagrama e o KaTeX renderizou. A verificação formal é o teste da tarefa 11.3.
+
+**Achado corrigido.** Em `admin/Settings/General.svelte`, três selos carregados de `img.shields.io` (Discord, X, GitHub) eram bloqueados por `img-src` e iam contra o requisito 7.14 (nada de CDN externo). Viraram links de texto.
+
+Testes: `tests/unit/test_csp_hashes.py` (hashes acrescentados, arquivo ausente, JSON malformado, entradas inválidas descartadas, cabeçalho a partir do ambiente, CSP padrão do compose).

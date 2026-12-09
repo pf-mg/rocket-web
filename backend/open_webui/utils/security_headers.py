@@ -1,5 +1,8 @@
+import json
+import logging
 import re
 import os
+from pathlib import Path
 
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -128,6 +131,53 @@ def set_xpermitted_cross_domain_policies(value: str):
     return {"X-Permitted-Cross-Domain-Policies": value}
 
 
+log = logging.getLogger(__name__)
+
+_HASH_RE = re.compile(r"^'sha256-[A-Za-z0-9+/]+={0,2}'$")
+_script_hashes: list[str] | None = None
+
+
+def load_script_hashes(build_dir: Path | str | None = None, force: bool = False) -> list[str]:
+    """Read build/csp-hashes.json once. Missing or malformed files yield no hashes."""
+    global _script_hashes
+    if _script_hashes is not None and not force:
+        return _script_hashes
+
+    if build_dir is None:
+        from open_webui.env import FRONTEND_BUILD_DIR
+
+        build_dir = FRONTEND_BUILD_DIR
+
+    path = Path(build_dir) / "csp-hashes.json"
+    hashes: list[str] = []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        items = data.get("script-src", []) if isinstance(data, dict) else []
+        if isinstance(items, list):
+            hashes = [h for h in items if isinstance(h, str) and _HASH_RE.match(h)]
+    except FileNotFoundError:
+        log.info("CSP hashes file not found at %s; no inline script hashes added", path)
+    except (OSError, ValueError) as e:
+        log.warning("CSP hashes file %s is unreadable: %s", path, e)
+
+    _script_hashes = hashes
+    return hashes
+
+
+def add_script_hashes(policy: str, hashes: list[str]) -> str:
+    """Append hashes to the script-src directive of a CSP value (no-op without script-src)."""
+    if not hashes:
+        return policy
+    directives = [d.strip() for d in policy.split(";") if d.strip()]
+    for idx, directive in enumerate(directives):
+        parts = directive.split()
+        if parts[0].lower() == "script-src":
+            extra = [h for h in hashes if h not in parts]
+            directives[idx] = " ".join(parts + extra)
+            break
+    return "; ".join(directives)
+
+
 # Set Content-Security-Policy response header
 def set_content_security_policy(value: str):
-    return {"Content-Security-Policy": value}
+    return {"Content-Security-Policy": add_script_hashes(value, load_script_hashes())}

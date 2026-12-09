@@ -71,7 +71,7 @@ services:
       REFERRER_POLICY: "${REFERRER_POLICY:-strict-origin-when-cross-origin}"
       PERMISSIONS_POLICY: "${PERMISSIONS_POLICY:-camera=(),geolocation=(),payment=(),usb=(),midi=(),microphone=(self)}"
       XPERMITTED_CROSS_DOMAIN_POLICIES: none
-      CONTENT_SECURITY_POLICY: "${CONTENT_SECURITY_POLICY:-default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'}"
+      CONTENT_SECURITY_POLICY: "${CONTENT_SECURITY_POLICY:-default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'}"
       # Identidade visual opcional da organizacao (pasta local, fora do Git)
       ROCKET_ORG_BRANDING_DIR: /app/org-branding
       # Telemetria desligada
