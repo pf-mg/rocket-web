@@ -1,5 +1,5 @@
 <script>
-	import { getContext, tick, onMount } from 'svelte';
+	import { getContext, tick, onMount, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
 	import { goto } from '$app/navigation';
@@ -12,14 +12,10 @@
 
 	const i18n = getContext('i18n');
 
-	let users = [];
+	let users = $state([]);
 
-	let selectedTab = 'overview';
+	let selectedTab = $state('overview');
 	let loaded = false;
-
-	$: if (selectedTab) {
-		getUsersHandler();
-	}
 
 	const getUsersHandler = async () => {
 		users = await getUsers(localStorage.token);
@@ -44,6 +40,11 @@
 			});
 		}
 	});
+	$effect.pre(() => {
+		if (selectedTab) {
+			untrack(() => getUsersHandler());
+		}
+	});
 </script>
 
 <div class="flex flex-col lg:flex-row w-full h-full pb-2 lg:space-x-4">
@@ -56,7 +57,7 @@
 			'overview'
 				? ''
 				: ' text-gray-300 dark:text-gray-600 hover:text-gray-700 dark:hover:text-white'}"
-			on:click={() => {
+			onclick={() => {
 				selectedTab = 'overview';
 			}}
 		>
@@ -80,7 +81,7 @@
 			'groups'
 				? ''
 				: ' text-gray-300 dark:text-gray-600 hover:text-gray-700 dark:hover:text-white'}"
-			on:click={() => {
+			onclick={() => {
 				selectedTab = 'groups';
 			}}
 		>

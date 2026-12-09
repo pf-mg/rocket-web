@@ -4,15 +4,14 @@
 	import { models } from '$lib/stores';
 
 	import Spinner from '$lib/components/common/Spinner.svelte';
-	
+
 	const i18n = getContext('i18n');
 
-	export let feedbacks = [];
+	let { feedbacks = [] } = $props();
 
-	let rankedModels = [];
+	let rankedModels = $state([]);
 
-
-	let loadingLeaderboard = true;
+	let loadingLeaderboard = $state(true);
 
 	type Feedback = {
 		id: string;
@@ -70,9 +69,7 @@
 		loadingLeaderboard = false;
 	};
 
-	function calculateModelStats(
-		feedbacks: Feedback[]
-	): Map<string, ModelStats> {
+	function calculateModelStats(feedbacks: Feedback[]): Map<string, ModelStats> {
 		const stats = new Map<string, ModelStats>();
 		const K = 32;
 
@@ -88,11 +85,7 @@
 			stats.set(modelId, currentStats);
 		}
 
-		function calculateEloChange(
-			ratingA: number,
-			ratingB: number,
-			outcome: number
-		): number {
+		function calculateEloChange(ratingA: number, ratingB: number, outcome: number): number {
 			const expectedScore = 1 / (1 + Math.pow(10, (ratingB - ratingA) / 400));
 			return K * (outcome - expectedScore);
 		}
@@ -139,13 +132,12 @@
 			{$i18n.t('Leaderboard')}
 		</div>
 
-		<div class="flex self-center w-[1px] h-6 mx-2.5 bg-gray-50 dark:bg-gray-850" />
+		<div class="flex self-center w-[1px] h-6 mx-2.5 bg-gray-50 dark:bg-gray-850"></div>
 
 		<span class="text-lg font-medium text-gray-500 dark:text-gray-300 mr-1.5"
 			>{rankedModels.length}</span
 		>
 	</div>
-
 </div>
 
 <div

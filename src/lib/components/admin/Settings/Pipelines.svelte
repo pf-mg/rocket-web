@@ -23,23 +23,27 @@
 
 	const i18n: Writable<i18nType> = getContext('i18n');
 
-	export let saveHandler: Function;
+	interface Props {
+		saveHandler: Function;
+	}
 
-	let downloading = false;
-	let uploading = false;
+	let { saveHandler }: Props = $props();
 
-	let pipelineFiles;
+	let downloading = $state(false);
+	let uploading = $state(false);
 
-	let PIPELINES_LIST = null;
-	let selectedPipelinesUrlIdx = '';
+	let pipelineFiles = $state();
 
-	let pipelines = null;
+	let PIPELINES_LIST = $state(null);
+	let selectedPipelinesUrlIdx = $state('');
 
-	let valves = null;
-	let valves_spec = null;
-	let selectedPipelineIdx = null;
+	let pipelines = $state(null);
 
-	let pipelineDownloadUrl = '';
+	let valves = $state(null);
+	let valves_spec = $state(null);
+	let selectedPipelineIdx = $state(null);
+
+	let pipelineDownloadUrl = $state('');
 
 	const updateHandler = async () => {
 		const pipeline = pipelines[selectedPipelineIdx];
@@ -197,7 +201,8 @@
 
 <form
 	class="flex flex-col h-full justify-between space-y-3 text-sm"
-	on:submit|preventDefault={async () => {
+	onsubmit={async (e) => {
+		e.preventDefault();
 		updateHandler();
 	}}
 >
@@ -217,7 +222,7 @@
 								class="w-full rounded-lg py-2 px-4 text-sm bg-gray-50 dark:text-gray-300 dark:bg-gray-850 outline-hidden"
 								bind:value={selectedPipelinesUrlIdx}
 								placeholder={$i18n.t('Select a pipeline url')}
-								on:change={async () => {
+								onchange={async () => {
 									await tick();
 									await setPipelines();
 								}}
@@ -253,7 +258,7 @@
 							<button
 								class="w-full text-sm font-medium py-2 bg-transparent hover:bg-gray-100 border border-dashed dark:border-gray-850 dark:hover:bg-gray-850 text-center rounded-xl"
 								type="button"
-								on:click={() => {
+								onclick={() => {
 									document.getElementById('pipelines-upload-input')?.click();
 								}}
 							>
@@ -266,7 +271,7 @@
 						</div>
 						<button
 							class="px-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-850 dark:hover:bg-gray-800 dark:text-gray-100 rounded-lg transition"
-							on:click={() => {
+							onclick={() => {
 								uploadPipelineHandler();
 							}}
 							disabled={uploading}
@@ -335,7 +340,7 @@
 						</div>
 						<button
 							class="px-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-850 dark:hover:bg-gray-800 dark:text-gray-100 rounded-lg transition"
-							on:click={() => {
+							onclick={() => {
 								addPipelineHandler();
 							}}
 							disabled={downloading}
@@ -415,7 +420,7 @@
 											class="w-full rounded-lg py-2 px-4 text-sm bg-gray-50 dark:text-gray-300 dark:bg-gray-850 outline-hidden"
 											bind:value={selectedPipelineIdx}
 											placeholder={$i18n.t('Select a pipeline')}
-											on:change={async () => {
+											onchange={async () => {
 												await tick();
 												await getValves(selectedPipelineIdx);
 											}}
@@ -430,7 +435,7 @@
 
 									<button
 										class="px-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 dark:bg-gray-850 dark:hover:bg-gray-800 dark:text-gray-100 rounded-lg transition"
-										on:click={() => {
+										onclick={() => {
 											deletePipelineHandler();
 										}}
 										type="button"
@@ -464,7 +469,7 @@
 													<button
 														class="p-1 px-3 text-xs flex rounded-sm transition"
 														type="button"
-														on:click={() => {
+														onclick={() => {
 															valves[property] = (valves[property] ?? null) === null ? '' : null;
 														}}
 													>

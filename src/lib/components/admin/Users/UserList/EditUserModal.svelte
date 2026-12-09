@@ -2,7 +2,6 @@
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
-	import { createEventDispatcher } from 'svelte';
 	import { onMount, getContext } from 'svelte';
 
 	import { updateUserById } from '$lib/apis/users';
@@ -11,19 +10,23 @@
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
 
 	const i18n = getContext('i18n');
-	const dispatch = createEventDispatcher();
 	dayjs.extend(localizedFormat);
 
-	export let show = false;
-	export let selectedUser;
-	export let sessionUser;
+	interface Props {
+		onsave?: (detail?: any) => void;
+		show?: boolean;
+		selectedUser: any;
+		sessionUser: any;
+	}
 
-	let _user = {
+	let { show = $bindable(false), selectedUser, sessionUser, onsave = () => {} }: Props = $props();
+
+	let _user = $state({
 		profile_image_url: '',
 		name: '',
 		email: '',
 		password: ''
-	};
+	});
 
 	const submitHandler = async () => {
 		const res = await updateUserById(localStorage.token, selectedUser.id, _user).catch((error) => {
@@ -31,7 +34,7 @@
 		});
 
 		if (res) {
-			dispatch('save');
+			onsave();
 			show = false;
 		}
 	};
@@ -50,7 +53,7 @@
 			<div class=" text-lg font-medium self-center">{$i18n.t('Edit User')}</div>
 			<button
 				class="self-center"
-				on:click={() => {
+				onclick={() => {
 					show = false;
 				}}
 			>
@@ -72,7 +75,8 @@
 			<div class=" flex flex-col w-full sm:flex-row sm:justify-center sm:space-x-6">
 				<form
 					class="flex flex-col w-full"
-					on:submit|preventDefault={() => {
+					onsubmit={(e) => {
+						e.preventDefault();
 						submitHandler();
 					}}
 				>

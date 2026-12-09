@@ -1,25 +1,24 @@
 <script lang="ts">
 	import { safeImageSrc } from '$lib/utils/rocketRender';
-	import { getContext, createEventDispatcher } from 'svelte';
-	const dispatch = createEventDispatcher();
+	import { getContext } from 'svelte';
 	const i18n = getContext('i18n');
 
 	import Cog6 from '$lib/components/icons/Cog6.svelte';
 	import ArenaModelModal from './ArenaModelModal.svelte';
-	export let model;
+	let { model, onedit = () => {}, ondelete = () => {} } = $props();
 
-	let showModel = false;
+	let showModel = $state(false);
 </script>
 
 <ArenaModelModal
 	bind:show={showModel}
 	edit={true}
 	{model}
-	on:submit={async (e) => {
-		dispatch('edit', e.detail);
+	onsubmit={async (detail) => {
+		onedit(detail);
 	}}
-	on:delete={async () => {
-		dispatch('delete');
+	ondelete={async () => {
+		ondelete();
 	}}
 />
 
@@ -53,7 +52,7 @@
 			<button
 				class="self-center w-fit text-sm p-1.5 dark:text-gray-300 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-xl"
 				type="button"
-				on:click={() => {
+				onclick={() => {
 					showModel = true;
 				}}
 			>

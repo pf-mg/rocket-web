@@ -479,3 +479,34 @@ Escolhas e armadilhas (bloco 1: Messages/Markdown/*, Citations, CodeBlock, RateC
 - `CodeBlock`: `_token` usa `$state.raw` (o token do marked é grande e só é substituído, nunca alterado por dentro), para não criar proxies profundos durante o streaming. `securityLevel: 'strict'` do mermaid e `trust: false` do KaTeX seguem iguais.
 - `MarkdownTokens` e `MarkdownInlineTokens` chamam a si mesmos por import em vez de `<svelte:self>`. As chamadas recursivas não repassavam `code`/`update` no Svelte 4 e continuam sem repassar.
 - `WebSearchResults`: a variável `state` virou `open` (o migrador não aceita o nome `state`).
+
+## Etapa C, tarefa 7.4: workspace/ e admin/ para runes
+Mesmo método (`migrate()` de `svelte/compiler` por arquivo, revisão manual). Os 19 arquivos de `src/lib/components/workspace/` e os 34 de `src/lib/components/admin/` ficam sem sintaxe legada (inventário: 0 pendentes nos dois diretórios). O campo Allowed_Domains de `admin/Settings/General.svelte` não mudou de comportamento (leitura e gravação por `/api/v1/rocket/allowed-domains`, toast de sucesso, valor vale no próximo login).
+
+Contratos que mudaram (chamadores atualizados no mesmo commit; o valor do callback é o antigo `e.detail`):
+| Componente | Antes | Depois |
+| --- | --- | --- |
+| `workspace/Knowledge/ItemMenu`, `admin/Evaluations/FeedbackMenu` | `on:delete` | `ondelete()` |
+| `workspace/Knowledge/KnowledgeBase/AddContentMenu` | `on:upload`, `on:sync` | `onupload({ type })`, `onsync({ type })` |
+| `workspace/Knowledge/KnowledgeBase/AddTextContentModal` | `on:submit` | `onsubmit({ name, content })` |
+| `workspace/Knowledge/KnowledgeBase/Files` | `on:click`, `on:delete` | `onclick(fileId)`, `ondelete(fileId)` |
+| `workspace/Models/Knowledge/Selector` | `on:select` | `onselect(item)` |
+| `admin/Settings/{Audio,Connections,Documents,Evaluations,Images,Interface}`, `admin/Users/UserList/{AddUserModal,EditUserModal}` | `on:save` | `onsave()` |
+| `admin/Settings/Evaluations/ArenaModelModal` | `on:submit`, `on:delete` | `onsubmit(model)`, `ondelete(model)` |
+| `admin/Settings/Evaluations/Model` | `on:edit`, `on:delete` | `onedit(model)`, `ondelete()` |
+
+Escolhas e armadilhas:
+- `$:` que só calculava valor virou `$derived` (listas filtradas em `Knowledge`, `Models`, `Prompts`, `KnowledgeBase`, `Selector`, `Settings/Models`, `Groups/Users`; `fuse` em `Knowledge` e `KnowledgeBase`). `$:` com chamada virou `$effect.pre` com a chamada em `untrack` (`Users`, `ArenaModelModal`, `ConfigureModelsModal`, `EditGroupModal`).
+- `AccessControl`: o `$: onChange(accessControl)` rodava na montagem no Svelte 4, e isso salvava a base de conhecimento sem ação do usuário (o Modal monta o componente ao abrir). Agora só notifica mudanças posteriores à montagem (`$state.snapshot` para acompanhar mudanças internas). O `onChange` das chamadas de montagem fica em `untrack`.
+- `Permissions`: o `$:` que preenchia propriedades ausentes lia e escrevia `permissions`, o que no Svelte 5 vira laço. Agora só escreve quando falta alguma propriedade.
+- `Connections`: `bind:url` na lista passou a `bind:url={OPENAI_API_BASE_URLS[idx]}` (o Svelte 5 recusa `bind:` no argumento do `{#each}`).
+- `Prompts`: `importFiles` começava como `''`, e `bind:files` com texto lança "Failed to convert value to 'FileList'" na renderização. Agora `null` (inclusive ao limpar).
+- `ModelEditor` (edição): `bind:value={info.params.system}` com valor `undefined` lança `props_invalid_value` no Svelte 5. O editor passa a normalizar `params.system` e `meta.description` ao carregar o modelo.
+- `common/Modal` (achado nesta tarefa, corrigido): (1) o `onDestroy` escrevia `show = false`, e com `bind:show` isso fechava o modal novo quando um `{#key}` recria o componente (editar usuário em Administração > Usuários abria o modal fora do `body`, sem fechar com Escape); agora só limpa. (2) O efeito que move o elemento para o `body` e prende a rolagem passou a `$effect` (depende de `show` e do elemento) e a limpeza ficou em `$effect.pre`.
+- Avisos que ficam só em desenvolvimento: `console_log_state` (alguns `console.log` herdados imprimem proxies de `$state`) e `ownership_invalid_binding` em `FileItem`/`FileItemModal` (o modal altera `item` sem o pai declarar `bind:`).
+
+Verificação: `npm run build` sem erros; `npm run test:frontend` 37 passaram; `svelte-check` 3579 erros e 130 avisos (limite 3585); inventário: `admin` e `workspace` com 0 ocorrências; neutralidade OK. Navegador (Playwright em `scripts/dev.ps1`, scripts em `.audit-reports/svelte5/stageC4/`, fora do Git), com os objetos de teste removidos no fim:
+- Workspace > Modelos: criar (pelo editor), listar, buscar, editar (nome salvo), excluir pelo menu. Conhecimento: criar, enviar arquivo (listado e gravado no servidor), menu de adicionar conteúdo, excluir pelo menu. Prompts: criar (comando derivado do título), editar, excluir pelo menu.
+- Administração > Usuários: lista, modal de chats, modal de edição (abre e fecha com Escape), modal de adicionar usuário, aba Grupos (criar grupo, abrir edição, aba Permissões com os botões renderizados, aba Usuários, excluir). Avaliações: Tabela de classificação. Configurações: as 11 abas renderizam; General: Allowed_Domains alterado, toast de sucesso, valor mantido após recarregar e restaurado ao original (`example.com`).
+- Os modelos de base não existem nesta pilha de desenvolvimento (o upstream de OpenAI é um stub), então o teste acrescentou uma opção `stub-model` ao `<select>` de modelo base para poder salvar. Console: sem erros do frontend; restam o `500` de `/openai/models/0` (o stub não responde) em Configurações > Conexões e os avisos de desenvolvimento acima.
+- E2E `test_e2e_editor_i18n.py` e `test_e2e_preservation.py`: 128 passaram, 1 pulado, `test_security_headers_and_cors_on_running_stack` fora (só vale no contêiner). Contêiner `rocket-web-app-1` reiniciado depois.

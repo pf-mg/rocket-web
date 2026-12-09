@@ -39,12 +39,7 @@
 		}
 	};
 
-	export let permissions = {};
-
-	// Reactive statement to ensure all fields are present in `permissions`
-	$: {
-		permissions = fillMissingProperties(permissions, defaultPermissions);
-	}
+	let { permissions = $bindable({}) } = $props();
 
 	function fillMissingProperties(obj: any, defaults: any) {
 		return {
@@ -59,6 +54,14 @@
 
 	onMount(() => {
 		permissions = fillMissingProperties(permissions, defaultPermissions);
+	});
+	// Reactive statement to ensure all fields are present in `permissions`
+	// (escreve só quando falta alguma propriedade, para não entrar em laço)
+	$effect.pre(() => {
+		const filled = fillMissingProperties(permissions, defaultPermissions);
+		if (JSON.stringify(filled) !== JSON.stringify($state.snapshot(permissions))) {
+			permissions = filled;
+		}
 	});
 </script>
 
@@ -92,7 +95,7 @@
 										<div class="shrink-0">
 											<button
 												type="button"
-												on:click={() => {
+												onclick={() => {
 													model_ids = model_ids.filter((_, idx) => idx !== modelIdx);
 												}}
 											>
@@ -127,7 +130,7 @@
 					<div>
 						<button
 							type="button"
-							on:click={() => {
+							onclick={() => {
 								if (selectedModelId && !permissions.model.model_ids.includes(selectedModelId)) {
 									permissions.model.model_ids = [...permissions.model.model_ids, selectedModelId];
 									selectedModelId = '';

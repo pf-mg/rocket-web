@@ -14,17 +14,21 @@
 
 	const i18n = getContext('i18n');
 
-	export let saveHandler: Function;
+	interface Props {
+		saveHandler: Function;
+	}
 
-	let updateAvailable = null;
-	let version = {
+	let { saveHandler }: Props = $props();
+
+	let updateAvailable = $state(null);
+	let version = $state({
 		current: '',
 		latest: ''
-	};
+	});
 
-	let adminConfig = null;
-	let webhookUrl = '';
-	let allowedDomainsText = '';
+	let adminConfig = $state(null);
+	let webhookUrl = $state('');
+	let allowedDomainsText = $state('');
 
 	const checkForVersionUpdates = async () => {
 		updateAvailable = null;
@@ -85,7 +89,8 @@
 
 <form
 	class="flex flex-col h-full justify-between space-y-3 text-sm"
-	on:submit|preventDefault={async () => {
+	onsubmit={async (e) => {
+		e.preventDefault();
 		updateHandler();
 	}}
 >
@@ -125,7 +130,7 @@
 								<button
 									class=" underline flex items-center space-x-1 text-xs text-gray-500 dark:text-gray-500"
 									type="button"
-									on:click={() => {
+									onclick={() => {
 										showChangelog.set(true);
 									}}
 								>
@@ -136,7 +141,7 @@
 							<button
 								class=" text-xs px-3 py-1.5 bg-gray-50 hover:bg-gray-100 dark:bg-gray-850 dark:hover:bg-gray-800 transition rounded-lg font-medium"
 								type="button"
-								on:click={() => {
+								onclick={() => {
 									checkForVersionUpdates();
 								}}
 							>

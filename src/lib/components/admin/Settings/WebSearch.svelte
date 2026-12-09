@@ -10,7 +10,11 @@
 
 	const i18n = getContext('i18n');
 
-	export let saveHandler: Function;
+	interface Props {
+		saveHandler: Function;
+	}
+
+	let { saveHandler }: Props = $props();
 
 	let webSearchEngines = [
 		'searxng',
@@ -34,7 +38,7 @@
 	];
 	let webLoaderEngines = ['playwright', 'firecrawl', 'tavily'];
 
-	let webConfig = null;
+	let webConfig = $state(null);
 
 	const submitHandler = async () => {
 		// Convert domain filter string to array before sending
@@ -81,7 +85,8 @@
 
 <form
 	class="flex flex-col h-full justify-between space-y-3 text-sm"
-	on:submit|preventDefault={async () => {
+	onsubmit={async (e) => {
+		e.preventDefault();
 		await submitHandler();
 		saveHandler();
 	}}

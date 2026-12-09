@@ -229,8 +229,12 @@
 			};
 
 			console.log(model);
+			// Svelte 5 não aceita bind:value={undefined} em componente com valor padrão
+			info.meta ??= {};
+			info.params ??= {};
+			if (info.params.system === undefined) info.params.system = '';
+			if (info.meta.description === undefined) info.meta.description = '';
 		}
-
 		loaded = true;
 	});
 </script>

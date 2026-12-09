@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 
-	import { createEventDispatcher, onMount, getContext } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	import { config as backendConfig, user } from '$lib/stores';
 
 	import { getBackendConfig } from '$lib/apis';
@@ -16,16 +16,16 @@
 	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
 	import Switch from '$lib/components/common/Switch.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	const dispatch = createEventDispatcher();
-
 	const i18n = getContext('i18n');
 
-	let loading = false;
+	let { onsave = () => {} } = $props();
 
-	let config = null;
-	let imageGenerationConfig = null;
+	let loading = $state(false);
 
-	let models = null;
+	let config = $state(null);
+	let imageGenerationConfig = $state(null);
+
+	let models = $state(null);
 
 	let samplers = [
 		'DPM++ 2M',
@@ -64,7 +64,7 @@
 		'Beta'
 	];
 
-	let requiredWorkflowNodes = [
+	let requiredWorkflowNodes = $state([
 		{
 			type: 'prompt',
 			key: 'text',
@@ -95,7 +95,7 @@
 			key: 'seed',
 			node_ids: ''
 		}
-	];
+	]);
 
 	const getModels = async () => {
 		models = await getImageGenerationModels(localStorage.token).catch((error) => {
@@ -171,7 +171,7 @@
 		});
 
 		getModels();
-		dispatch('save');
+		onsave();
 		loading = false;
 	};
 
@@ -228,7 +228,8 @@
 
 <form
 	class="flex flex-col h-full justify-between space-y-3 text-sm"
-	on:submit|preventDefault={async () => {
+	onsubmit={async (e) => {
+		e.preventDefault();
 		saveHandler();
 	}}
 >
@@ -294,7 +295,7 @@
 							class=" dark:bg-gray-900 w-fit pr-8 cursor-pointer rounded-sm px-2 p-1 text-xs bg-transparent outline-hidden text-right"
 							bind:value={config.engine}
 							placeholder={$i18n.t('Select Engine')}
-							on:change={async () => {
+							onchange={async () => {
 								updateConfigHandler();
 							}}
 						>
@@ -323,7 +324,7 @@
 							<button
 								class="px-2.5 bg-gray-50 hover:bg-gray-100 text-gray-800 dark:bg-gray-850 dark:hover:bg-gray-800 dark:text-gray-100 rounded-lg transition"
 								type="button"
-								on:click={async () => {
+								onclick={async () => {
 									await updateConfigHandler();
 									const res = await verifyConfigUrl(localStorage.token).catch((error) => {
 										toast.error(`${error}`);
@@ -459,7 +460,7 @@
 							<button
 								class="px-2.5 bg-gray-50 hover:bg-gray-100 text-gray-800 dark:bg-gray-850 dark:hover:bg-gray-800 dark:text-gray-100 rounded-lg transition"
 								type="button"
-								on:click={async () => {
+								onclick={async () => {
 									await updateConfigHandler();
 									const res = await verifyConfigUrl(localStorage.token).catch((error) => {
 										toast.error(`${error}`);
@@ -509,7 +510,7 @@
 								rows="10"
 								bind:value={config.comfyui.COMFYUI_WORKFLOW}
 								required
-							/>
+							></textarea>
 						{/if}
 
 						<div class="flex w-full">
@@ -519,7 +520,7 @@
 									hidden
 									type="file"
 									accept=".json"
-									on:change={(e) => {
+									onchange={(e) => {
 										const file = e.target.files[0];
 										const reader = new FileReader();
 
@@ -535,7 +536,7 @@
 								<button
 									class="w-full text-sm font-medium py-2 bg-transparent hover:bg-gray-100 border border-dashed dark:border-gray-850 dark:hover:bg-gray-850 text-center rounded-xl"
 									type="button"
-									on:click={() => {
+									onclick={() => {
 										document.getElementById('upload-comfyui-workflow-input')?.click();
 									}}
 								>

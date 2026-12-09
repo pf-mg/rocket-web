@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { models, settings, user, config } from '$lib/stores';
-	import { createEventDispatcher, onMount, getContext, tick } from 'svelte';
+	import { onMount, getContext, tick } from 'svelte';
 
-	const dispatch = createEventDispatcher();
 	import { getModels } from '$lib/apis';
 	import { getConfig, updateConfig } from '$lib/apis/evaluations';
 
@@ -16,8 +15,10 @@
 
 	const i18n = getContext('i18n');
 
-	let evaluationConfig = null;
-	let showAddModel = false;
+	let { onsave = () => {} } = $props();
+
+	let evaluationConfig = $state(null);
+	let showAddModel = $state(false);
 
 	const submitHandler = async () => {
 		evaluationConfig = await updateConfig(localStorage.token, evaluationConfig).catch((err) => {
@@ -68,16 +69,17 @@
 
 <ArenaModelModal
 	bind:show={showAddModel}
-	on:submit={async (e) => {
-		addModelHandler(e.detail);
+	onsubmit={async (model) => {
+		addModelHandler(model);
 	}}
 />
 
 <form
 	class="flex flex-col h-full justify-between text-sm"
-	on:submit|preventDefault={() => {
+	onsubmit={(e) => {
+		e.preventDefault();
 		submitHandler();
-		dispatch('save');
+		onsave();
 	}}
 >
 	<div class="overflow-y-scroll scrollbar-hidden h-full">
@@ -109,7 +111,7 @@
 									<button
 										class="p-1"
 										type="button"
-										on:click={() => {
+										onclick={() => {
 											showAddModel = true;
 										}}
 									>
@@ -126,10 +128,10 @@
 								{#each evaluationConfig.EVALUATION_ARENA_MODELS as model, index}
 									<Model
 										{model}
-										on:edit={(e) => {
-											editModelHandler(e.detail, index);
+										onedit={(model) => {
+											editModelHandler(model, index);
 										}}
-										on:delete={(e) => {
+										ondelete={() => {
 											deleteModelHandler(index);
 										}}
 									/>

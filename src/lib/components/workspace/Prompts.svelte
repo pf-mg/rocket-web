@@ -28,7 +28,7 @@
 	let promptsImportInputElement: HTMLInputElement = $state();
 	let loaded = $state(false);
 
-	let importFiles = $state('');
+	let importFiles = $state(null);
 	let query = $state('');
 
 	let prompts = $state([]);
@@ -252,7 +252,7 @@
 							prompts = await getPromptList(localStorage.token);
 							await _prompts.set(await getPrompts(localStorage.token));
 
-							importFiles = [];
+							importFiles = null;
 							promptsImportInputElement.value = '';
 						};
 

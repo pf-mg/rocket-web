@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
-	import { getContext, createEventDispatcher } from 'svelte';
+	import { getContext } from 'svelte';
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
 
-	const dispatch = createEventDispatcher();
 	dayjs.extend(localizedFormat);
 
 	import { getChatListByUserId, deleteChatById, getArchivedChatList } from '$lib/apis/chats';
@@ -16,12 +15,16 @@
 
 	const i18n = getContext('i18n');
 
-	export let show = false;
-	export let user;
+	interface Props {
+		show?: boolean;
+		user: any;
+	}
 
-	let chats = null;
-	let showDeleteConfirmDialog = false;
-	let chatToDelete = null;
+	let { show = $bindable(false), user }: Props = $props();
+
+	let chats = $state(null);
+	let showDeleteConfirmDialog = $state(false);
+	let chatToDelete = $state(null);
 
 	const deleteChatHandler = async (chatId) => {
 		const res = await deleteChatById(localStorage.token, chatId).catch((error) => {
@@ -31,18 +34,20 @@
 		chats = await getChatListByUserId(localStorage.token, user.id);
 	};
 
-	$: if (show) {
-		(async () => {
-			if (user.id) {
-				chats = await getChatListByUserId(localStorage.token, user.id);
-			}
-		})();
-	} else {
-		chats = null;
-	}
+	$effect.pre(() => {
+		if (show) {
+			(async () => {
+				if (user.id) {
+					chats = await getChatListByUserId(localStorage.token, user.id);
+				}
+			})();
+		} else {
+			chats = null;
+		}
+	});
 
-	let sortKey = 'updated_at'; // default sort key
-	let sortOrder = 'desc'; // default sort order
+	let sortKey = $state('updated_at'); // default sort key
+	let sortOrder = $state('desc'); // default sort order
 	function setSortKey(key) {
 		if (sortKey === key) {
 			sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
@@ -70,7 +75,7 @@
 		</div>
 		<button
 			class="self-center"
-			on:click={() => {
+			onclick={() => {
 				show = false;
 			}}
 		>
@@ -101,7 +106,7 @@
 										<th
 											scope="col"
 											class="px-3 py-2 cursor-pointer select-none"
-											on:click={() => setSortKey('title')}
+											onclick={() => setSortKey('title')}
 										>
 											{$i18n.t('Title')}
 											{#if sortKey === 'title'}
@@ -113,7 +118,7 @@
 										<th
 											scope="col"
 											class="px-3 py-2 hidden md:flex cursor-pointer select-none justify-end"
-											on:click={() => setSortKey('updated_at')}
+											onclick={() => setSortKey('updated_at')}
 										>
 											{$i18n.t('Updated at')}
 											{#if sortKey === 'updated_at'}
@@ -122,7 +127,7 @@
 												<span class="invisible">▲</span>
 											{/if}
 										</th>
-										<th scope="col" class="px-3 py-2 text-right" />
+										<th scope="col" class="px-3 py-2 text-right"></th>
 									</tr>
 								</thead>
 								<tbody>
@@ -154,7 +159,7 @@
 													<Tooltip content={$i18n.t('Delete Chat')}>
 														<button
 															class="self-center w-fit text-sm px-2 py-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl"
-															on:click={async () => {
+															onclick={async () => {
 																chatToDelete = chat.id;
 																showDeleteConfirmDialog = true;
 															}}

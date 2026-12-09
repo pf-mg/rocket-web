@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 
-	import { onMount, getContext, createEventDispatcher } from 'svelte';
-
-	const dispatch = createEventDispatcher();
+	import { onMount, getContext } from 'svelte';
 
 	import {
 		getQuerySettings,
@@ -31,20 +29,22 @@
 
 	const i18n = getContext('i18n');
 
-	let updateEmbeddingModelLoading = false;
-	let updateRerankingModelLoading = false;
+	let { onsave = () => {} } = $props();
 
-	let showResetConfirm = false;
-	let showResetUploadDirConfirm = false;
-	let showReindexConfirm = false;
+	let updateEmbeddingModelLoading = $state(false);
+	let updateRerankingModelLoading = $state(false);
 
-	let embeddingEngine = '';
-	let embeddingModel = '';
-	let embeddingBatchSize = 1;
-	let rerankingModel = '';
+	let showResetConfirm = $state(false);
+	let showResetUploadDirConfirm = $state(false);
+	let showReindexConfirm = $state(false);
 
-	let OpenAIUrl = '';
-	let OpenAIKey = '';
+	let embeddingEngine = $state('');
+	let embeddingModel = $state('');
+	let embeddingBatchSize = $state(1);
+	let rerankingModel = $state('');
+
+	let OpenAIUrl = $state('');
+	let OpenAIKey = $state('');
 
 	let querySettings = {
 		template: '',
@@ -54,7 +54,7 @@
 		hybrid: false
 	};
 
-	let RAGConfig = null;
+	let RAGConfig = $state(null);
 
 	const embeddingModelUpdateHandler = async () => {
 		if (embeddingEngine === '' && embeddingModel.split('/').length - 1 > 1) {
@@ -171,7 +171,7 @@
 		}
 
 		const res = await updateRAGConfig(localStorage.token, RAGConfig);
-		dispatch('save');
+		onsave();
 	};
 
 	const setEmbeddingConfig = async () => {
@@ -247,7 +247,8 @@
 
 <form
 	class="flex flex-col h-full justify-between space-y-3 text-sm"
-	on:submit|preventDefault={() => {
+	onsubmit={(e) => {
+		e.preventDefault();
 		submitHandler();
 	}}
 >
@@ -419,7 +420,7 @@
 										class="dark:bg-gray-900 w-fit pr-8 rounded-sm px-2 p-1 text-xs bg-transparent outline-hidden text-right"
 										bind:value={embeddingEngine}
 										placeholder="Select an embedding model engine"
-										on:change={(e) => {
+										onchange={(e) => {
 											if (e.target.value === 'openai') {
 												embeddingModel = 'text-embedding-3-small';
 											} else if (e.target.value === '') {
@@ -465,7 +466,7 @@
 									{#if embeddingEngine === ''}
 										<button
 											class="px-2.5 bg-transparent text-gray-800 dark:bg-transparent dark:text-gray-100 rounded-lg transition"
-											on:click={() => {
+											onclick={() => {
 												embeddingModelUpdateHandler();
 											}}
 											disabled={updateEmbeddingModelLoading}
@@ -599,7 +600,7 @@
 											</div>
 											<button
 												class="px-2.5 bg-transparent text-gray-800 dark:bg-transparent dark:text-gray-100 rounded-lg transition"
-												on:click={() => {
+												onclick={() => {
 													rerankingModelUpdateHandler();
 												}}
 												disabled={updateRerankingModelLoading}
@@ -815,7 +816,7 @@
 						<div class="flex items-center relative">
 							<button
 								class="text-xs"
-								on:click={() => {
+								onclick={() => {
 									showResetUploadDirConfirm = true;
 								}}
 							>
@@ -831,7 +832,7 @@
 						<div class="flex items-center relative">
 							<button
 								class="text-xs"
-								on:click={() => {
+								onclick={() => {
 									showResetConfirm = true;
 								}}
 							>
@@ -846,7 +847,7 @@
 						<div class="flex items-center relative">
 							<button
 								class="text-xs"
-								on:click={() => {
+								onclick={() => {
 									showReindexConfirm = true;
 								}}
 							>

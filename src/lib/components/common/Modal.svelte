@@ -54,23 +54,35 @@
 		mounted = true;
 	});
 
-	// pre-effect: must run before {#if show} removes the element from the DOM
-	$effect.pre(() => {
+	// Mover o elemento e prender a rolagem. Roda depois da renderização e acompanha
+	// `modalElement`, para funcionar também quando o Modal já nasce com show=true
+	// (por exemplo dentro de um {#key}).
+	$effect(() => {
 		if (show && modalElement) {
 			document.body.appendChild(modalElement);
 			window.addEventListener('keydown', handleKeyDown);
 			document.body.style.overflow = 'hidden';
-		} else if (modalElement) {
+		}
+	});
+
+	// pre-effect: must run before {#if show} removes the element from the DOM
+	$effect.pre(() => {
+		if (!show && modalElement) {
 			window.removeEventListener('keydown', handleKeyDown);
-			document.body.removeChild(modalElement);
+			if (modalElement.parentNode === document.body) {
+				document.body.removeChild(modalElement);
+			}
 			document.body.style.overflow = 'unset';
 		}
 	});
 
 	onDestroy(() => {
-		show = false;
-		if (modalElement) {
+		// Não escreve show = false aqui: com bind:show isso fecharia o Modal novo quando um
+		// {#key} recria o componente (a instância antiga é destruída depois de o pai abrir a nova).
+		window.removeEventListener('keydown', handleKeyDown);
+		if (modalElement && modalElement.parentNode === document.body) {
 			document.body.removeChild(modalElement);
+			document.body.style.overflow = 'unset';
 		}
 	});
 </script>
