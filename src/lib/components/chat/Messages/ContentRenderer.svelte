@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { onDestroy, onMount, tick, getContext } from 'svelte';
 	const i18n = getI18n();
 	import Markdown from './Markdown.svelte';
-	import { chatId, mobile, settings, showArtifacts, showControls, showOverview } from '$lib/stores';
+	import { chatId, mobile, settings, showArtifacts, showControls, showOverview } from '#lib/stores/index.ts';
 	import FloatingButtons from '../ContentRenderer/FloatingButtons.svelte';
-	import { createMessagesList } from '$lib/utils';
+	import { createMessagesList } from '#lib/utils/index.ts';
 
 
 

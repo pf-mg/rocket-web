@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc, safeCssImageUrl } from '$lib/utils/rocketRender';
-	import { config, models, settings, showCallOverlay } from '$lib/stores';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc, safeCssImageUrl } from '#lib/utils/rocketRender.ts';
+	import { config, models, settings, showCallOverlay } from '#lib/stores/index.ts';
 	import { onMount, tick, getContext, onDestroy } from 'svelte';
 
 
-	import { blobToFile } from '$lib/utils';
-	import { generateEmoji } from '$lib/apis';
-	import { synthesizeOpenAISpeech, transcribeAudio } from '$lib/apis/audio';
+	import { blobToFile } from '#lib/utils/index.ts';
+	import { generateEmoji } from '#lib/apis/index.ts';
+	import { synthesizeOpenAISpeech, transcribeAudio } from '#lib/apis/audio/index.ts';
 
 	import { toast } from 'svelte-sonner';
 
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	import VideoInputMenu from './CallOverlay/VideoInputMenu.svelte';
 
 	const i18n = getI18n();

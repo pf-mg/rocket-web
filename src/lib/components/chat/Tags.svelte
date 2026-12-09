@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Tag } from '$lib/types';
+	import type { Tag } from '#lib/types/index.ts';
 	import {
 		addTagById,
 		deleteTagById,
@@ -8,14 +8,14 @@
 		getChatListByTagName,
 		getTagsById,
 		updateChatById
-	} from '$lib/apis/chats';
+	} from '#lib/apis/chats/index.ts';
 	import {
 		tags as _tags,
 		chats,
 		pinnedChats,
 		currentChatPage,
 		scrollPaginationEnabled
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 	import { onMount } from 'svelte';
 
 	import Tags from '../common/Tags.svelte';

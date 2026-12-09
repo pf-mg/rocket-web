@@ -1,16 +1,16 @@
 <script lang="ts">
-	import type { Knowledge as KnowledgeItem } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import type { Knowledge as KnowledgeItem } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { onMount, getContext, tick } from 'svelte';
-	import { models, knowledge as knowledgeCollections, user } from '$lib/stores';
+	import { models, knowledge as knowledgeCollections, user } from '#lib/stores/index.ts';
 
-	import AdvancedParams from '$lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
-	import Tags from '$lib/components/common/Tags.svelte';
-	import Knowledge from '$lib/components/workspace/Models/Knowledge.svelte';
-	import Capabilities from '$lib/components/workspace/Models/Capabilities.svelte';
-	import Textarea from '$lib/components/common/Textarea.svelte';
-	import { getKnowledgeBases } from '$lib/apis/knowledge';
+	import AdvancedParams from '#lib/components/chat/Settings/Advanced/AdvancedParams.svelte';
+	import Tags from '#lib/components/common/Tags.svelte';
+	import Knowledge from '#lib/components/workspace/Models/Knowledge.svelte';
+	import Capabilities from '#lib/components/workspace/Models/Capabilities.svelte';
+	import Textarea from '#lib/components/common/Textarea.svelte';
+	import { getKnowledgeBases } from '#lib/apis/knowledge/index.ts';
 	import AccessControl from '../common/AccessControl.svelte';
 	import { stringify } from 'postcss';
 	import { toast } from 'svelte-sonner';

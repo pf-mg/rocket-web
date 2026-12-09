@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import MarkdownTokens from './MarkdownTokens.svelte';
-	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
-	import { renderHtmlToken, embedSandbox } from '$lib/utils/rocketRender';
+	import { sanitizeHtml } from '#lib/utils/rocketSanitize.ts';
+	import { renderHtmlToken, embedSandbox } from '#lib/utils/rocketRender.ts';
 	import { onMount, getContext } from 'svelte';
 	const i18n = getI18n();
 
@@ -10,20 +10,20 @@
 	const { saveAs } = fileSaver;
 
 	import { marked, type Token } from 'marked';
-	import { unescapeHtml } from '$lib/utils';
+	import { unescapeHtml } from '#lib/utils/index.ts';
 
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 
-	import CodeBlock from '$lib/components/chat/Messages/CodeBlock.svelte';
-	import MarkdownInlineTokens from '$lib/components/chat/Messages/Markdown/MarkdownInlineTokens.svelte';
+	import CodeBlock from '#lib/components/chat/Messages/CodeBlock.svelte';
+	import MarkdownInlineTokens from '#lib/components/chat/Messages/Markdown/MarkdownInlineTokens.svelte';
 	import KatexRenderer from './KatexRenderer.svelte';
 	import AlertRenderer, { alertComponent } from './AlertRenderer.svelte';
-	import Collapsible from '$lib/components/common/Collapsible.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import ArrowDownTray from '$lib/components/icons/ArrowDownTray.svelte';
+	import Collapsible from '#lib/components/common/Collapsible.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import ArrowDownTray from '#lib/components/icons/ArrowDownTray.svelte';
 
 	import Source from './Source.svelte';
-	import { settings } from '$lib/stores';
+	import { settings } from '#lib/stores/index.ts';
 
 
 

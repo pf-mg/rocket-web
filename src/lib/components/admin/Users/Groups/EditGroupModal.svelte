@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { getContext, onMount, untrack } from 'svelte';
 	const i18n = getI18n();
 
-	import Modal from '$lib/components/common/Modal.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
 	import Display from './Display.svelte';
 	import Permissions from './Permissions.svelte';
 	import Users from './Users.svelte';
-	import UserPlusSolid from '$lib/components/icons/UserPlusSolid.svelte';
-	import WrenchSolid from '$lib/components/icons/WrenchSolid.svelte';
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import UserPlusSolid from '#lib/components/icons/UserPlusSolid.svelte';
+	import WrenchSolid from '#lib/components/icons/WrenchSolid.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 
 	let selectedTab = $state('general');
 	let loading = $state(false);

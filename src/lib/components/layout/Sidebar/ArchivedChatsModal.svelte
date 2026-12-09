@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Chat } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Chat } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 	import { toast } from 'svelte-sonner';
@@ -16,11 +16,11 @@
 		deleteChatById,
 		getAllArchivedChats,
 		getArchivedChatList
-	} from '$lib/apis/chats';
+	} from '#lib/apis/chats/index.ts';
 
-	import Modal from '$lib/components/common/Modal.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import UnarchiveAllConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import UnarchiveAllConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 	const i18n = getI18n();
 
 	interface Props {

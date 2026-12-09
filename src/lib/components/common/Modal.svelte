@@ -2,7 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 
 	interface Props {
 		show?: boolean;

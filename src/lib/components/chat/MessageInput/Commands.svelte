@@ -2,16 +2,16 @@
 	import { onMount, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
-	import { knowledge, prompts } from '$lib/stores';
+	import { knowledge, prompts } from '#lib/stores/index.ts';
 
-	import { removeLastWordFromString } from '$lib/utils';
-	import { getPrompts } from '$lib/apis/prompts';
-	import { getKnowledgeBases } from '$lib/apis/knowledge';
+	import { removeLastWordFromString } from '#lib/utils/index.ts';
+	import { getPrompts } from '#lib/apis/prompts/index.ts';
+	import { getKnowledgeBases } from '#lib/apis/knowledge/index.ts';
 
 	import Prompts from './Commands/Prompts.svelte';
 	import Knowledge from './Commands/Knowledge.svelte';
 	import Models from './Commands/Models.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	/**
 	 * @typedef {Object} Props

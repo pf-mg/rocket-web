@@ -1,9 +1,9 @@
 <script>
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext } from 'svelte';
 
-	import Modal from '$lib/components/common/Modal.svelte';
-	import { addNewMemory, updateMemoryById } from '$lib/apis/memories';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import { addNewMemory, updateMemoryById } from '#lib/apis/memories/index.ts';
 	import { toast } from 'svelte-sonner';
 
 	let { show = $bindable(), onsave = () => {} } = $props();

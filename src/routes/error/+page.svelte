@@ -1,7 +1,7 @@
 <script>
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { goto } from '$app/navigation';
-	import { WEBUI_NAME, config } from '$lib/stores';
+	import { WEBUI_NAME, config } from '#lib/stores/index.ts';
 	import { onMount, getContext } from 'svelte';
 
 	const i18n = getI18n();

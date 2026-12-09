@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { WEBUI_BASE_URL } from '$lib/constants';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 
 	interface Props {
 		className?: string;

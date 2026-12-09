@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import { getContext, onMount, untrack } from 'svelte';
 	const i18n = getI18n();
-	import { models } from '$lib/stores';
-	import { deleteAllModels } from '$lib/apis/models';
+	import { models } from '#lib/stores/index.ts';
+	import { deleteAllModels } from '#lib/apis/models/index.ts';
 
-	import Modal from '$lib/components/common/Modal.svelte';
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	import ModelList from './ModelList.svelte';
-	import { getModelsConfig, setModelsConfig } from '$lib/apis/configs';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import Minus from '$lib/components/icons/Minus.svelte';
-	import Plus from '$lib/components/icons/Plus.svelte';
-	import ChevronUp from '$lib/components/icons/ChevronUp.svelte';
-	import ChevronDown from '$lib/components/icons/ChevronDown.svelte';
+	import { getModelsConfig, setModelsConfig } from '#lib/apis/configs/index.ts';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import Minus from '#lib/components/icons/Minus.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import ChevronUp from '#lib/components/icons/ChevronUp.svelte';
+	import ChevronDown from '#lib/components/icons/ChevronDown.svelte';
 
 	/**
 	 * @typedef {Object} Props

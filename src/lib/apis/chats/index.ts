@@ -1,5 +1,5 @@
-import { WEBUI_API_BASE_URL } from '$lib/constants';
-import { getTimeRange } from '$lib/utils';
+import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
+import { getTimeRange } from '#lib/utils/index.ts';
 
 export const createNewChat = async (token: string, chat: object) => {
 	let error = null;

@@ -1,4 +1,4 @@
-import { WEBUI_API_BASE_URL } from '$lib/constants';
+import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
 
 export const createNewFolder = async (token: string, name: string) => {
 	let error = null;

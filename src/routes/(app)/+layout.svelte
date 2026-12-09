@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Chat } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Chat } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { onMount, tick, getContext } from 'svelte';
 	import { openDB, deleteDB } from 'idb';
@@ -9,18 +9,18 @@
 	import mermaid from 'mermaid';
 
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { fade } from 'svelte/transition';
 
-	import { getKnowledgeBases } from '$lib/apis/knowledge';
-	import { getModels, getVersionUpdates } from '$lib/apis';
-	import { getAllTags } from '$lib/apis/chats';
-	import { getPrompts } from '$lib/apis/prompts';
-	import { getBanners } from '$lib/apis/configs';
-	import { getUserSettings } from '$lib/apis/users';
+	import { getKnowledgeBases } from '#lib/apis/knowledge/index.ts';
+	import { getModels, getVersionUpdates } from '#lib/apis/index.ts';
+	import { getAllTags } from '#lib/apis/chats/index.ts';
+	import { getPrompts } from '#lib/apis/prompts/index.ts';
+	import { getBanners } from '#lib/apis/configs/index.ts';
+	import { getUserSettings } from '#lib/apis/users/index.ts';
 
-	import { WEBUI_VERSION } from '$lib/constants';
-	import { compareVersion } from '$lib/utils';
+	import { WEBUI_VERSION } from '#lib/constants.ts';
+	import { compareVersion } from '#lib/utils/index.ts';
 
 	import {
 		config,
@@ -34,15 +34,15 @@
 		showSettings,
 		showChangelog,
 		temporaryChatEnabled
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 
-	import Sidebar from '$lib/components/layout/Sidebar.svelte';
-	import SettingsModal from '$lib/components/chat/SettingsModal.svelte';
-	import ChangelogModal from '$lib/components/ChangelogModal.svelte';
-	import AccountPending from '$lib/components/layout/Overlay/AccountPending.svelte';
-	import UpdateInfoToast from '$lib/components/layout/UpdateInfoToast.svelte';
+	import Sidebar from '#lib/components/layout/Sidebar.svelte';
+	import SettingsModal from '#lib/components/chat/SettingsModal.svelte';
+	import ChangelogModal from '#lib/components/ChangelogModal.svelte';
+	import AccountPending from '#lib/components/layout/Overlay/AccountPending.svelte';
+	import UpdateInfoToast from '#lib/components/layout/UpdateInfoToast.svelte';
 	import { get } from 'svelte/store';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	interface Props {
 		children?: import('svelte').Snippet;
 	}
@@ -191,7 +191,7 @@
 			// changelog is not opened automatically after a version change.
 
 			if ($user?.permissions?.chat?.temporary ?? true) {
-				if ($page.url.searchParams.get('temporary-chat') === 'true') {
+				if (page.url.searchParams.get('temporary-chat') === 'true') {
 					temporaryChatEnabled.set(true);
 				}
 

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { tick, getContext, onMount, onDestroy, untrack } from 'svelte';
-	import { config, settings } from '$lib/stores';
-	import { blobToFile, calculateSHA256, extractCurlyBraceWords } from '$lib/utils';
+	import { config, settings } from '#lib/stores/index.ts';
+	import { blobToFile, calculateSHA256, extractCurlyBraceWords } from '#lib/utils/index.ts';
 
-	import { transcribeAudio } from '$lib/apis/audio';
+	import { transcribeAudio } from '#lib/apis/audio/index.ts';
 
 	const i18n = getI18n();
 

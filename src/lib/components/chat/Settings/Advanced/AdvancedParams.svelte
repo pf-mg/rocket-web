@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	import { getContext, untrack } from 'svelte';
 
 	const i18n = getI18n();

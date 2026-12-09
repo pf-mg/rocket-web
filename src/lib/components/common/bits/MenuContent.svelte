@@ -2,7 +2,7 @@
 	import { DropdownMenu } from 'bits-ui';
 	import { getContext } from 'svelte';
 
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 
 	let {
 		children,

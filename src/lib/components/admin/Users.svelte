@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, tick, onMount, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
 	import { goto } from '$app/navigation';
-	import { user } from '$lib/stores';
+	import { user } from '#lib/stores/index.ts';
 
-	import { getUsers } from '$lib/apis/users';
+	import { getUsers } from '#lib/apis/users/index.ts';
 
 	import UserList from './Users/UserList.svelte';
 	import Groups from './Users/Groups.svelte';

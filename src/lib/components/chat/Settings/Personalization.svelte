@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { getBackendConfig } from '$lib/apis';
-	import { setDefaultPromptSuggestions } from '$lib/apis/configs';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import { config, models, settings, user } from '$lib/stores';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { getBackendConfig } from '#lib/apis/index.ts';
+	import { setDefaultPromptSuggestions } from '#lib/apis/configs/index.ts';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import { config, models, settings, user } from '#lib/stores/index.ts';
 	import { onMount, getContext, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import ManageModal from './Personalization/ManageModal.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	const i18n = getI18n();
 
 	interface Props {

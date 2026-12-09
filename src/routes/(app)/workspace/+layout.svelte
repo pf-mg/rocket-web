@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { onMount, getContext } from 'svelte';
-	import { WEBUI_NAME, showSidebar, user, mobile, models, prompts, knowledge } from '$lib/stores';
-	import { page } from '$app/stores';
+	import { WEBUI_NAME, showSidebar, user, mobile, models, prompts, knowledge } from '#lib/stores/index.ts';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 
-	import MenuLines from '$lib/components/icons/MenuLines.svelte';
+	import MenuLines from '#lib/components/icons/MenuLines.svelte';
 	interface Props {
 		children?: import('svelte').Snippet;
 	}
@@ -18,15 +18,15 @@
 
 	onMount(async () => {
 		if ($user?.role !== 'admin') {
-			if ($page.url.pathname.includes('/models') && !$user?.permissions?.workspace?.models) {
+			if (page.url.pathname.includes('/models') && !$user?.permissions?.workspace?.models) {
 				goto('/');
 			} else if (
-				$page.url.pathname.includes('/knowledge') &&
+				page.url.pathname.includes('/knowledge') &&
 				!$user?.permissions?.workspace?.knowledge
 			) {
 				goto('/');
 			} else if (
-				$page.url.pathname.includes('/prompts') &&
+				page.url.pathname.includes('/prompts') &&
 				!$user?.permissions?.workspace?.prompts
 			) {
 				goto('/');
@@ -72,7 +72,7 @@
 					>
 						{#if $user?.role === 'admin' || $user?.permissions?.workspace?.models}
 							<a
-								class="min-w-fit rounded-full p-1.5 {$page.url.pathname.includes(
+								class="min-w-fit rounded-full p-1.5 {page.url.pathname.includes(
 									'/workspace/models'
 								)
 									? ''
@@ -83,7 +83,7 @@
 
 						{#if $user?.role === 'admin' || $user?.permissions?.workspace?.knowledge}
 							<a
-								class="min-w-fit rounded-full p-1.5 {$page.url.pathname.includes(
+								class="min-w-fit rounded-full p-1.5 {page.url.pathname.includes(
 									'/workspace/knowledge'
 								)
 									? ''
@@ -96,7 +96,7 @@
 
 						{#if $user?.role === 'admin' || $user?.permissions?.workspace?.prompts}
 							<a
-								class="min-w-fit rounded-full p-1.5 {$page.url.pathname.includes(
+								class="min-w-fit rounded-full p-1.5 {page.url.pathname.includes(
 									'/workspace/prompts'
 								)
 									? ''

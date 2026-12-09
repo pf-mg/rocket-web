@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, onMount } from 'svelte';
 	const i18n = getI18n();
 
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 
 	// Default values for permissions
 	const defaultPermissions = {

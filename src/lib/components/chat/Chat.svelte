@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { FileItem, Tag } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { FileItem, Tag } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
 	import mermaid from 'mermaid';
@@ -10,12 +10,12 @@
 	const i18n = getI18n();
 
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	import { get, type Unsubscriber, type Writable } from 'svelte/store';
 	import type { i18n as i18nType } from 'i18next';
-	import { WEBUI_BASE_URL, WEBUI_API_BASE_URL } from '$lib/constants';
-	import { uploadFile } from '$lib/apis/files';
+	import { WEBUI_BASE_URL, WEBUI_API_BASE_URL } from '#lib/constants.ts';
+	import { uploadFile } from '#lib/apis/files/index.ts';
 
 	import {
 		chatId,
@@ -38,7 +38,7 @@
 		showOverview,
 		chatTitle,
 		showArtifacts
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 	import {
 		convertMessagesToHistory,
 		copyToClipboard,
@@ -51,7 +51,7 @@
 		removeDetails,
 		getPromptVariables,
 		processDetails
-	} from '$lib/utils';
+	} from '#lib/utils/index.ts';
 
 	import {
 		addTagById,
@@ -63,12 +63,12 @@
 		getChatList,
 		getTagsById,
 		updateChatById
-	} from '$lib/apis/chats';
-	import { generateOpenAIChatCompletion } from '$lib/apis/openai';
-	import { processWeb, processWebSearch, processYoutubeVideo } from '$lib/apis/retrieval';
-	import { createOpenAITextStream } from '$lib/apis/streaming';
-	import { queryMemory } from '$lib/apis/memories';
-	import { getAndUpdateUserLocation, getUserSettings } from '$lib/apis/users';
+	} from '#lib/apis/chats/index.ts';
+	import { generateOpenAIChatCompletion } from '#lib/apis/openai/index.ts';
+	import { processWeb, processWebSearch, processYoutubeVideo } from '#lib/apis/retrieval/index.ts';
+	import { createOpenAITextStream } from '#lib/apis/streaming/index.ts';
+	import { queryMemory } from '#lib/apis/memories/index.ts';
+	import { getAndUpdateUserLocation, getUserSettings } from '#lib/apis/users/index.ts';
 	import {
 		chatCompleted,
 		generateQueries,
@@ -76,12 +76,12 @@
 		generateMoACompletion,
 		stopTask,
 		getTaskIdsByChatId
-	} from '$lib/apis';
+	} from '#lib/apis/index.ts';
 
 	import Banner from '../common/Banner.svelte';
-	import MessageInput from '$lib/components/chat/MessageInput.svelte';
-	import Messages from '$lib/components/chat/Messages.svelte';
-	import Navbar from '$lib/components/chat/Navbar.svelte';
+	import MessageInput from '#lib/components/chat/MessageInput.svelte';
+	import Messages from '#lib/components/chat/Messages.svelte';
+	import Navbar from '#lib/components/chat/Navbar.svelte';
 	import ChatControls from './ChatControls.svelte';
 	import EventConfirmDialog from '../common/ConfirmDialog.svelte';
 	import Placeholder from './Placeholder.svelte';
@@ -553,10 +553,10 @@
 	//////////////////////////
 
 	const initNewChat = async () => {
-		if ($page.url.searchParams.get('models')) {
-			selectedModels = $page.url.searchParams.get('models')?.split(',') as any[];
-		} else if ($page.url.searchParams.get('model')) {
-			const urlModels = $page.url.searchParams.get('model')?.split(',');
+		if (page.url.searchParams.get('models')) {
+			selectedModels = page.url.searchParams.get('models')?.split(',') as any[];
+		} else if (page.url.searchParams.get('model')) {
+			const urlModels = page.url.searchParams.get('model')?.split(',');
 
 			if (urlModels!.length === 1) {
 				const m = $models.find((m) => m.id === urlModels![0]);
@@ -607,7 +607,7 @@
 		await showOverview.set(false);
 		await showArtifacts.set(false);
 
-		if ($page.url.pathname.includes('/c/')) {
+		if (page.url.pathname.includes('/c/')) {
 			window.history.replaceState(history.state, '', `/`);
 		}
 
@@ -624,27 +624,27 @@
 		chatFiles = [];
 		params = {};
 
-		if ($page.url.searchParams.get('youtube')) {
+		if (page.url.searchParams.get('youtube')) {
 			uploadYoutubeTranscription(
-				`https://www.youtube.com/watch?v=${$page.url.searchParams.get('youtube')}`
+				`https://www.youtube.com/watch?v=${page.url.searchParams.get('youtube')}`
 			);
 		}
-		if ($page.url.searchParams.get('web-search') === 'true') {
+		if (page.url.searchParams.get('web-search') === 'true') {
 			webSearchEnabled = true;
 		}
 
-		if ($page.url.searchParams.get('image-generation') === 'true') {
+		if (page.url.searchParams.get('image-generation') === 'true') {
 			imageGenerationEnabled = true;
 		}
 
-		if ($page.url.searchParams.get('call') === 'true') {
+		if (page.url.searchParams.get('call') === 'true') {
 			showCallOverlay.set(true);
 			showControls.set(true);
 		}
 
-		if ($page.url.searchParams.get('q')) {
+		if (page.url.searchParams.get('q')) {
 			// GHSA-vmv4: a link only fills the input; the user decides to send.
-			prompt = $page.url.searchParams.get('q') ?? '';
+			prompt = page.url.searchParams.get('q') ?? '';
 		}
 
 		selectedModels = selectedModels.map((modelId) =>

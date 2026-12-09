@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import Cog6 from '$lib/components/icons/Cog6.svelte';
+	import Cog6 from '#lib/components/icons/Cog6.svelte';
 	import ArenaModelModal from './ArenaModelModal.svelte';
 	let { model, onedit = () => {}, ondelete = () => {} } = $props();
 

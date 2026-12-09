@@ -1,20 +1,20 @@
 <script lang="ts">
-	import type { Tag } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Tag } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { getContext, onMount, untrack } from 'svelte';
 	const i18n = getI18n();
 
-	import { models } from '$lib/stores';
-	import { verifyOpenAIConnection } from '$lib/apis/openai';
+	import { models } from '#lib/stores/index.ts';
+	import { verifyOpenAIConnection } from '#lib/apis/openai/index.ts';
 
-	import Modal from '$lib/components/common/Modal.svelte';
-	import Plus from '$lib/components/icons/Plus.svelte';
-	import Minus from '$lib/components/icons/Minus.svelte';
-	import PencilSolid from '$lib/components/icons/PencilSolid.svelte';
-	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import Minus from '#lib/components/icons/Minus.svelte';
+	import PencilSolid from '#lib/components/icons/PencilSolid.svelte';
+	import SensitiveInput from '#lib/components/common/SensitiveInput.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
 	import Tags from './common/Tags.svelte';
 
 

@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
-	import { prompts } from '$lib/stores';
+	import { prompts } from '#lib/stores/index.ts';
 	import { onMount, tick, getContext } from 'svelte';
 
 	const i18n = getI18n();
 
-	import { createNewPrompt, getPrompts } from '$lib/apis/prompts';
-	import PromptEditor from '$lib/components/workspace/Prompts/PromptEditor.svelte';
+	import { createNewPrompt, getPrompts } from '#lib/apis/prompts/index.ts';
+	import PromptEditor from '#lib/components/workspace/Prompts/PromptEditor.svelte';
 
 	let prompt = $state<any>(null);
 	const onSubmit = async (_prompt: any) => {

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import { tick, getContext, onMount } from 'svelte';
 	const i18n = getI18n();
 
-	import { settings } from '$lib/stores';
-	import { copyToClipboard } from '$lib/utils';
+	import { settings } from '#lib/stores/index.ts';
+	import { copyToClipboard } from '#lib/utils/index.ts';
 
 	import MultiResponseMessages from './MultiResponseMessages.svelte';
 	import ResponseMessage from './ResponseMessage.svelte';

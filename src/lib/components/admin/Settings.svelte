@@ -1,10 +1,10 @@
 <script>
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, tick, onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
-	import { config } from '$lib/stores';
-	import { getBackendConfig } from '$lib/apis';
+	import { config } from '#lib/stores/index.ts';
+	import { getBackendConfig } from '#lib/apis/index.ts';
 	import Database from './Settings/Database.svelte';
 
 	import General from './Settings/General.svelte';

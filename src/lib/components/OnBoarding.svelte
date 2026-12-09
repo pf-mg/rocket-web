@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 import { getContext } from 'svelte';
 import ArrowRightCircle from './icons/ArrowRightCircle.svelte';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { getAdminDetails } from '$lib/apis/auths';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { getAdminDetails } from '#lib/apis/auths/index.ts';
 	import { onMount, tick, getContext } from 'svelte';
 
 	const i18n = getI18n();

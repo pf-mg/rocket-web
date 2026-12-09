@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { DropdownMenu } from '$lib/components/common/bits';
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 	import { getContext } from 'svelte';
 
 	const i18n = getI18n();
 
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
-	import GarbageBin from '$lib/components/icons/GarbageBin.svelte';
-	import Pencil from '$lib/components/icons/Pencil.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Download from '$lib/components/icons/Download.svelte';
+	import Dropdown from '#lib/components/common/Dropdown.svelte';
+	import GarbageBin from '#lib/components/icons/GarbageBin.svelte';
+	import Pencil from '#lib/components/icons/Pencil.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Download from '#lib/components/icons/Download.svelte';
 	interface Props {
 		onclose?: () => void;
 		onrename?: () => void;

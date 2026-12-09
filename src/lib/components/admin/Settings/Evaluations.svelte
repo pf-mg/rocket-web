@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
-	import { models, settings, user, config } from '$lib/stores';
+	import { models, settings, user, config } from '#lib/stores/index.ts';
 	import { onMount, getContext, tick } from 'svelte';
 
-	import { getModels } from '$lib/apis';
-	import { getConfig, updateConfig } from '$lib/apis/evaluations';
+	import { getModels } from '#lib/apis/index.ts';
+	import { getConfig, updateConfig } from '#lib/apis/evaluations/index.ts';
 
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Plus from '$lib/components/icons/Plus.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
 	import Model from './Evaluations/Model.svelte';
 	import ArenaModelModal from './Evaluations/ArenaModelModal.svelte';
 

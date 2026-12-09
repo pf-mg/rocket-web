@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Knowledge } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Knowledge } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import Fuse from 'fuse.js';
 
 	import dayjs from 'dayjs';
@@ -11,12 +11,12 @@
 	import { onMount, getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import { WEBUI_NAME, knowledge } from '$lib/stores';
+	import { WEBUI_NAME, knowledge } from '#lib/stores/index.ts';
 	import {
 		getKnowledgeBases,
 		deleteKnowledgeById,
 		getKnowledgeBaseList
-	} from '$lib/apis/knowledge';
+	} from '#lib/apis/knowledge/index.ts';
 
 	import { goto } from '$app/navigation';
 
@@ -26,7 +26,7 @@
 	import Search from '../icons/Search.svelte';
 	import Plus from '../icons/Plus.svelte';
 	import Spinner from '../common/Spinner.svelte';
-	import { capitalizeFirstLetter } from '$lib/utils';
+	import { capitalizeFirstLetter } from '#lib/utils/index.ts';
 	import Tooltip from '../common/Tooltip.svelte';
 
 	let loaded = $state(false);

@@ -1,30 +1,30 @@
 <script lang="ts">
-	import type { Prompt } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Prompt } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
 	import { goto } from '$app/navigation';
 	import { onMount, getContext } from 'svelte';
-	import { WEBUI_NAME, config, prompts as _prompts, user } from '$lib/stores';
+	import { WEBUI_NAME, config, prompts as _prompts, user } from '#lib/stores/index.ts';
 
 	import {
 		createNewPrompt,
 		deletePromptByCommand,
 		getPrompts,
 		getPromptList
-	} from '$lib/apis/prompts';
+	} from '#lib/apis/prompts/index.ts';
 
 	import PromptMenu from './Prompts/PromptMenu.svelte';
 	import EllipsisHorizontal from '../icons/EllipsisHorizontal.svelte';
-	import DeleteConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import DeleteConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 	import Search from '../icons/Search.svelte';
 	import Plus from '../icons/Plus.svelte';
 	import ChevronRight from '../icons/ChevronRight.svelte';
 	import Spinner from '../common/Spinner.svelte';
 	import Tooltip from '../common/Tooltip.svelte';
-	import { capitalizeFirstLetter } from '$lib/utils';
+	import { capitalizeFirstLetter } from '#lib/utils/index.ts';
 
 	const i18n = getI18n();
 	let promptsImportInputElement: HTMLInputElement = $state<any>();

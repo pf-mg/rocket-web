@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import Fuse from 'fuse.js';
-	import Bolt from '$lib/components/icons/Bolt.svelte';
+	import Bolt from '#lib/components/icons/Bolt.svelte';
 	import { onMount, getContext, untrack } from 'svelte';
-	import { WEBUI_NAME } from '$lib/stores';
-	import { WEBUI_VERSION } from '$lib/constants';
+	import { WEBUI_NAME } from '#lib/stores/index.ts';
+	import { WEBUI_VERSION } from '#lib/constants.ts';
 
 	const i18n = getI18n();
 	interface Props {

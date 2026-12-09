@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { getContext } from 'svelte';
 
 	const i18n = getI18n();
 
-	import { deleteGroupById, updateGroupById } from '$lib/apis/groups';
+	import { deleteGroupById, updateGroupById } from '#lib/apis/groups/index.ts';
 
-	import Pencil from '$lib/components/icons/Pencil.svelte';
-	import User from '$lib/components/icons/User.svelte';
-	import UserCircleSolid from '$lib/components/icons/UserCircleSolid.svelte';
+	import Pencil from '#lib/components/icons/Pencil.svelte';
+	import User from '#lib/components/icons/User.svelte';
+	import UserCircleSolid from '#lib/components/icons/UserCircleSolid.svelte';
 	import GroupModal from './EditGroupModal.svelte';
 
 	let {

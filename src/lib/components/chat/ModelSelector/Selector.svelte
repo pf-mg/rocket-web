@@ -1,26 +1,26 @@
 <script lang="ts">
-	import type { Tag } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
-	import { DropdownMenu } from '$lib/components/common/bits';
+	import type { Tag } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
 	import { marked } from 'marked';
 	import Fuse from 'fuse.js';
 
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 	import { onMount, getContext, tick, untrack } from 'svelte';
 
-	import ChevronDown from '$lib/components/icons/ChevronDown.svelte';
-	import Check from '$lib/components/icons/Check.svelte';
-	import Search from '$lib/components/icons/Search.svelte';
+	import ChevronDown from '#lib/components/icons/ChevronDown.svelte';
+	import Check from '#lib/components/icons/Check.svelte';
+	import Search from '#lib/components/icons/Search.svelte';
 
-	import { user, models, mobile, temporaryChatEnabled, settings, config } from '$lib/stores';
+	import { user, models, mobile, temporaryChatEnabled, settings, config } from '#lib/stores/index.ts';
 	import { toast } from 'svelte-sonner';
-	import { capitalizeFirstLetter, sanitizeResponseContent, splitStream } from '$lib/utils';
-	import { getModels } from '$lib/apis';
+	import { capitalizeFirstLetter, sanitizeResponseContent, splitStream } from '#lib/utils/index.ts';
+	import { getModels } from '#lib/apis/index.ts';
 
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import ChatBubbleOval from '$lib/components/icons/ChatBubbleOval.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import ChatBubbleOval from '#lib/components/icons/ChatBubbleOval.svelte';
 	import { goto } from '$app/navigation';
 
 	const i18n = getI18n();

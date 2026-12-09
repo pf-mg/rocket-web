@@ -12,12 +12,12 @@ dayjs.extend(isToday);
 dayjs.extend(isYesterday);
 dayjs.extend(localizedFormat);
 
-import { WEBUI_BASE_URL } from '$lib/constants';
-import { TTS_RESPONSE_SPLIT } from '$lib/types';
+import { WEBUI_BASE_URL } from '#lib/constants.ts';
+import { TTS_RESPONSE_SPLIT } from '#lib/types/index.ts';
 
 import { marked } from 'marked';
-import markedExtension from '$lib/utils/marked/extension';
-import markedKatexExtension from '$lib/utils/marked/katex-extension';
+import markedExtension from '#lib/utils/marked/extension.ts';
+import markedKatexExtension from '#lib/utils/marked/katex-extension.ts';
 import hljs from 'highlight.js';
 
 //////////////////////////

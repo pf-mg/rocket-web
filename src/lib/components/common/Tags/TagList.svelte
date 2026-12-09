@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Tooltip from '../Tooltip.svelte';
-	import XMark from '$lib/components/icons/XMark.svelte';
+	import XMark from '#lib/components/icons/XMark.svelte';
 	import Badge from '../Badge.svelte';
 
 	let { tags = [], ondelete = (name: string) => {} } = $props();

@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import Fuse from 'fuse.js';
 
 	import { onMount } from 'svelte';
 	import { tick, getContext } from 'svelte';
 
-	import { models } from '$lib/stores';
+	import { models } from '#lib/stores/index.ts';
 
 	const i18n = getI18n();
 

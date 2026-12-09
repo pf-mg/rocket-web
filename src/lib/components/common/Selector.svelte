@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Select } from '$lib/components/common/bits';
+	import { Select } from '#lib/components/common/bits/index.ts';
 
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 
 	import ChevronDown from '../icons/ChevronDown.svelte';
 	import Check from '../icons/Check.svelte';

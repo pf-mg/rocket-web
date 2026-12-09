@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext } from 'svelte';
 
-	import { user, config, settings } from '$lib/stores';
-	import { updateUserProfile, createAPIKey, getAPIKey, getSessionUser } from '$lib/apis/auths';
+	import { user, config, settings } from '#lib/stores/index.ts';
+	import { updateUserProfile, createAPIKey, getAPIKey, getSessionUser } from '#lib/apis/auths/index.ts';
 
 	import UpdatePassword from './Account/UpdatePassword.svelte';
-	import { getGravatarUrl } from '$lib/apis/utils';
-	import { generateInitialsImage, canvasPixelTest } from '$lib/utils';
-	import { copyToClipboard } from '$lib/utils';
-	import Plus from '$lib/components/icons/Plus.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
+	import { getGravatarUrl } from '#lib/apis/utils/index.ts';
+	import { generateInitialsImage, canvasPixelTest } from '#lib/utils/index.ts';
+	import { copyToClipboard } from '#lib/utils/index.ts';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import SensitiveInput from '#lib/components/common/SensitiveInput.svelte';
 
 	const i18n = getI18n();
 

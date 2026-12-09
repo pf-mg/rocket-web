@@ -1,9 +1,9 @@
 <script>
 	import { onMount } from 'svelte';
-	import { knowledge } from '$lib/stores';
+	import { knowledge } from '#lib/stores/index.ts';
 
-	import { getKnowledgeBases } from '$lib/apis/knowledge';
-	import Knowledge from '$lib/components/workspace/Knowledge.svelte';
+	import { getKnowledgeBases } from '#lib/apis/knowledge/index.ts';
+	import Knowledge from '#lib/components/workspace/Knowledge.svelte';
 
 	onMount(async () => {
 		await Promise.all([

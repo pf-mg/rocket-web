@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, onMount, untrack } from 'svelte';
 	const i18n = getI18n();
-	import Modal from '$lib/components/common/Modal.svelte';
-	import { models } from '$lib/stores';
-	import Plus from '$lib/components/icons/Plus.svelte';
-	import Minus from '$lib/components/icons/Minus.svelte';
-	import PencilSolid from '$lib/components/icons/PencilSolid.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import { models } from '#lib/stores/index.ts';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import Minus from '#lib/components/icons/Minus.svelte';
+	import PencilSolid from '#lib/components/icons/PencilSolid.svelte';
 	import { toast } from 'svelte-sonner';
-	import AccessControl from '$lib/components/workspace/common/AccessControl.svelte';
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import AccessControl from '#lib/components/workspace/common/AccessControl.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 
 	/**
 	 * @typedef {Object} Props

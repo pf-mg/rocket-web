@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 	import { fade, fly, slide } from 'svelte/transition';
-	import { isApp } from '$lib/stores';
+	import { isApp } from '#lib/stores/index.ts';
 
 
 	interface Props {

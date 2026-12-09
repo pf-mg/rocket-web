@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext } from 'svelte';
-	import { getBackendConfig } from '$lib/apis';
+	import { getBackendConfig } from '#lib/apis/index.ts';
 	import {
 		getAudioConfig,
 		updateAudioConfig,
 		getModels as _getModels,
 		getVoices as _getVoices
-	} from '$lib/apis/audio';
-	import { config, settings } from '$lib/stores';
+	} from '#lib/apis/audio/index.ts';
+	import { config, settings } from '#lib/stores/index.ts';
 
-	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
+	import SensitiveInput from '#lib/components/common/SensitiveInput.svelte';
 
-	import { TTS_RESPONSE_SPLIT } from '$lib/types';
+	import { TTS_RESPONSE_SPLIT } from '#lib/types/index.ts';
 
 	import type { Writable } from 'svelte/store';
 	import type { i18n as i18nType } from 'i18next';

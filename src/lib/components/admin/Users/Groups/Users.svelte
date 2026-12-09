@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc, safeCssImageUrl } from '$lib/utils/rocketRender';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc, safeCssImageUrl } from '#lib/utils/rocketRender.ts';
 	import { getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Plus from '$lib/components/icons/Plus.svelte';
-	import { WEBUI_BASE_URL } from '$lib/constants';
-	import Checkbox from '$lib/components/common/Checkbox.svelte';
-	import Badge from '$lib/components/common/Badge.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
+	import Checkbox from '#lib/components/common/Checkbox.svelte';
+	import Badge from '#lib/components/common/Badge.svelte';
 
 	let { users = [], userIds = $bindable([]) } = $props();
 

@@ -1,4 +1,4 @@
-import { browser, dev } from '$app/environment';
+import { browser, dev } from '$app/env';
 // import { version } from '../../package.json';
 
 export const APP_NAME = 'Open WebUI';

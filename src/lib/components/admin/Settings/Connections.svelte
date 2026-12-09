@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext, tick } from 'svelte';
 
-	import { getOpenAIConfig, updateOpenAIConfig, getOpenAIModels } from '$lib/apis/openai';
-	import { getModels as _getModels } from '$lib/apis';
+	import { getOpenAIConfig, updateOpenAIConfig, getOpenAIModels } from '#lib/apis/openai/index.ts';
+	import { getModels as _getModels } from '#lib/apis/index.ts';
 
-	import { models, user } from '$lib/stores';
+	import { models, user } from '#lib/stores/index.ts';
 
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Plus from '$lib/components/icons/Plus.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
 
 	import OpenAIConnection from './Connections/OpenAIConnection.svelte';
-	import AddConnectionModal from '$lib/components/AddConnectionModal.svelte';
+	import AddConnectionModal from '#lib/components/AddConnectionModal.svelte';
 
 	const i18n = getI18n();
 

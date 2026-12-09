@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 
 	import { getContext, onMount } from 'svelte';
-	import { formatFileSize, getLineCount } from '$lib/utils';
-	import { WEBUI_API_BASE_URL } from '$lib/constants';
+	import { formatFileSize, getLineCount } from '#lib/utils/index.ts';
+	import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
 
 	const i18n = getI18n();
 

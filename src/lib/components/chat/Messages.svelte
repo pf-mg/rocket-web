@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { Message as MessageItem } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Message as MessageItem } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { v4 as uuidv4 } from 'uuid';
 	import {
 		chats,
@@ -10,11 +10,11 @@
 		mobile,
 		currentChatPage,
 		temporaryChatEnabled
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 	import { tick, getContext, onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { getChatList, updateChatById } from '$lib/apis/chats';
-	import { copyToClipboard, extractCurlyBraceWords } from '$lib/utils';
+	import { getChatList, updateChatById } from '#lib/apis/chats/index.ts';
+	import { copyToClipboard, extractCurlyBraceWords } from '#lib/utils/index.ts';
 
 	import Message from './Messages/Message.svelte';
 	import Loader from '../common/Loader.svelte';

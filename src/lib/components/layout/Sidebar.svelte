@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Chat } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import type { Chat } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { toast } from 'svelte-sonner';
 	import { v4 as uuidv4 } from 'uuid';
 
@@ -23,7 +23,7 @@
 		socket,
 		config,
 		isApp
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 	import { onMount, getContext, tick, onDestroy } from 'svelte';
 
 	const i18n = getI18n();
@@ -40,9 +40,9 @@
 		getChatById,
 		updateChatFolderIdById,
 		importChat
-	} from '$lib/apis/chats';
-	import { createNewFolder, getFolders, updateFolderParentIdById } from '$lib/apis/folders';
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	} from '#lib/apis/chats/index.ts';
+	import { createNewFolder, getFolders, updateFolderParentIdById } from '#lib/apis/folders/index.ts';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 
 	import ArchivedChatsModal from './Sidebar/ArchivedChatsModal.svelte';
 	import UserMenu from './Sidebar/UserMenu.svelte';

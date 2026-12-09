@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 
 	import { getContext, onMount, tick } from 'svelte';
-	import Modal from '$lib/components/common/Modal.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import { WEBUI_API_BASE_URL } from '$lib/constants';
-	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
-	import { embedSandbox } from '$lib/utils/rocketRender';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
+	import { sanitizeHtml } from '#lib/utils/rocketSanitize.ts';
+	import { embedSandbox } from '#lib/utils/rocketRender.ts';
 
 	const i18n = getI18n();
 

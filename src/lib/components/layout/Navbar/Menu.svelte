@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
-	import { DropdownMenu } from '$lib/components/common/bits';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
 	import { getContext } from 'svelte';
 
 	import fileSaver from 'file-saver';
@@ -10,8 +10,8 @@
 	import jsPDF from 'jspdf';
 	import html2canvas from 'html2canvas-pro';
 
-	import { downloadChatAsPDF } from '$lib/apis/utils';
-	import { copyToClipboard, createMessagesList } from '$lib/utils';
+	import { downloadChatAsPDF } from '#lib/apis/utils/index.ts';
+	import { copyToClipboard, createMessagesList } from '#lib/utils/index.ts';
 
 	import {
 		showOverview,
@@ -20,16 +20,16 @@
 		mobile,
 		temporaryChatEnabled,
 		theme
-	} from '$lib/stores';
-	import { flyAndScale } from '$lib/utils/transitions';
+	} from '#lib/stores/index.ts';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
-	import Tags from '$lib/components/chat/Tags.svelte';
-	import Map from '$lib/components/icons/Map.svelte';
-	import Clipboard from '$lib/components/icons/Clipboard.svelte';
-	import AdjustmentsHorizontal from '$lib/components/icons/AdjustmentsHorizontal.svelte';
-	import Cube from '$lib/components/icons/Cube.svelte';
-	import { getChatById } from '$lib/apis/chats';
+	import Dropdown from '#lib/components/common/Dropdown.svelte';
+	import Tags from '#lib/components/chat/Tags.svelte';
+	import Map from '#lib/components/icons/Map.svelte';
+	import Clipboard from '#lib/components/icons/Clipboard.svelte';
+	import AdjustmentsHorizontal from '#lib/components/icons/AdjustmentsHorizontal.svelte';
+	import Cube from '#lib/components/icons/Cube.svelte';
+	import { getChatById } from '#lib/apis/chats/index.ts';
 
 	const i18n = getI18n();
 

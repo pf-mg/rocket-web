@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { DropdownMenu } from '$lib/components/common/bits';
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 	import { getContext, untrack } from 'svelte';
 
 	import fileSaver from 'file-saver';
@@ -10,25 +10,25 @@
 	import jsPDF from 'jspdf';
 	import html2canvas from 'html2canvas-pro';
 
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
-	import GarbageBin from '$lib/components/icons/GarbageBin.svelte';
-	import Pencil from '$lib/components/icons/Pencil.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Tags from '$lib/components/chat/Tags.svelte';
-	import Share from '$lib/components/icons/Share.svelte';
-	import ArchiveBox from '$lib/components/icons/ArchiveBox.svelte';
-	import DocumentDuplicate from '$lib/components/icons/DocumentDuplicate.svelte';
-	import Bookmark from '$lib/components/icons/Bookmark.svelte';
-	import BookmarkSlash from '$lib/components/icons/BookmarkSlash.svelte';
+	import Dropdown from '#lib/components/common/Dropdown.svelte';
+	import GarbageBin from '#lib/components/icons/GarbageBin.svelte';
+	import Pencil from '#lib/components/icons/Pencil.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Tags from '#lib/components/chat/Tags.svelte';
+	import Share from '#lib/components/icons/Share.svelte';
+	import ArchiveBox from '#lib/components/icons/ArchiveBox.svelte';
+	import DocumentDuplicate from '#lib/components/icons/DocumentDuplicate.svelte';
+	import Bookmark from '#lib/components/icons/Bookmark.svelte';
+	import BookmarkSlash from '#lib/components/icons/BookmarkSlash.svelte';
 	import {
 		getChatById,
 		getChatPinnedStatusById,
 		toggleChatPinnedStatusById
-	} from '$lib/apis/chats';
-	import { chats, theme } from '$lib/stores';
-	import { createMessagesList } from '$lib/utils';
-	import { downloadChatAsPDF } from '$lib/apis/utils';
-	import Download from '$lib/components/icons/Download.svelte';
+	} from '#lib/apis/chats/index.ts';
+	import { chats, theme } from '#lib/stores/index.ts';
+	import { createMessagesList } from '#lib/utils/index.ts';
+	import { downloadChatAsPDF } from '#lib/apis/utils/index.ts';
+	import Download from '#lib/components/icons/Download.svelte';
 
 	const i18n = getI18n();
 

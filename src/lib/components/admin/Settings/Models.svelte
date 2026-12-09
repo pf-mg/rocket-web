@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { marked } from 'marked';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
@@ -8,31 +8,31 @@
 	import { onMount, getContext, tick } from 'svelte';
 	const i18n = getI18n();
 
-	import { WEBUI_NAME, config, mobile, models as _models, settings, user } from '$lib/stores';
+	import { WEBUI_NAME, config, mobile, models as _models, settings, user } from '#lib/stores/index.ts';
 	import {
 		createNewModel,
 		deleteAllModels,
 		getBaseModels,
 		toggleModelById,
 		updateModelById
-	} from '$lib/apis/models';
+	} from '#lib/apis/models/index.ts';
 
-	import { getModels } from '$lib/apis';
-	import Search from '$lib/components/icons/Search.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { getModels } from '#lib/apis/index.ts';
+	import Search from '#lib/components/icons/Search.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
-	import ModelEditor from '$lib/components/workspace/Models/ModelEditor.svelte';
+	import ModelEditor from '#lib/components/workspace/Models/ModelEditor.svelte';
 	import { toast } from 'svelte-sonner';
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import Cog6 from '$lib/components/icons/Cog6.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import Cog6 from '#lib/components/icons/Cog6.svelte';
 	import ConfigureModelsModal from './Models/ConfigureModelsModal.svelte';
-	import Wrench from '$lib/components/icons/Wrench.svelte';
-	import ModelMenu from '$lib/components/admin/Settings/Models/ModelMenu.svelte';
-	import EllipsisHorizontal from '$lib/components/icons/EllipsisHorizontal.svelte';
-	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
-	import Eye from '$lib/components/icons/Eye.svelte';
+	import Wrench from '#lib/components/icons/Wrench.svelte';
+	import ModelMenu from '#lib/components/admin/Settings/Models/ModelMenu.svelte';
+	import EllipsisHorizontal from '#lib/components/icons/EllipsisHorizontal.svelte';
+	import EyeSlash from '#lib/components/icons/EyeSlash.svelte';
+	import Eye from '#lib/components/icons/Eye.svelte';
 
 	let shiftKey = $state(false);
 

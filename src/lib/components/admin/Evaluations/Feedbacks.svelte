@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { toast } from 'svelte-sonner';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
@@ -12,15 +12,15 @@
 	import { onMount, getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import { deleteFeedbackById, exportAllFeedbacks, getAllFeedbacks } from '$lib/apis/evaluations';
+	import { deleteFeedbackById, exportAllFeedbacks, getAllFeedbacks } from '#lib/apis/evaluations/index.ts';
 
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import ArrowDownTray from '$lib/components/icons/ArrowDownTray.svelte';
-	import Badge from '$lib/components/common/Badge.svelte';
-	import CloudArrowUp from '$lib/components/icons/CloudArrowUp.svelte';
-	import Pagination from '$lib/components/common/Pagination.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import ArrowDownTray from '#lib/components/icons/ArrowDownTray.svelte';
+	import Badge from '#lib/components/common/Badge.svelte';
+	import CloudArrowUp from '#lib/components/icons/CloudArrowUp.svelte';
+	import Pagination from '#lib/components/common/Pagination.svelte';
 	import FeedbackMenu from './FeedbackMenu.svelte';
-	import EllipsisHorizontal from '$lib/components/icons/EllipsisHorizontal.svelte';
+	import EllipsisHorizontal from '#lib/components/icons/EllipsisHorizontal.svelte';
 
 	let { feedbacks = $bindable([]) } = $props();
 

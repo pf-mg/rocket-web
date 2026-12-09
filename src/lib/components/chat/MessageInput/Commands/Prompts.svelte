@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { prompts, settings, user } from '$lib/stores';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { prompts, settings, user } from '#lib/stores/index.ts';
 	import {
 		extractCurlyBraceWords,
 		getUserPosition,
@@ -9,7 +9,7 @@
 		getCurrentDateTime,
 		getUserTimezone,
 		getWeekday
-	} from '$lib/utils';
+	} from '#lib/utils/index.ts';
 	import { tick, getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 

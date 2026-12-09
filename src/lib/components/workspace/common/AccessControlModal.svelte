@@ -1,9 +1,9 @@
 <script>
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import Modal from '$lib/components/common/Modal.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
 	import AccessControl from './AccessControl.svelte';
 
 	/**

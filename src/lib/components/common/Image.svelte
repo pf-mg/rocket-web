@@ -1,6 +1,6 @@
 <script lang="ts">
 
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 	import ImagePreview from './ImagePreview.svelte';
 
 

@@ -8,13 +8,13 @@
 
 	const i18n = getContext<Writable<i18nType>>('i18n');
 
-	import { createNewFeedback, getFeedbackById, updateFeedbackById } from '$lib/apis/evaluations';
-	import { getChatById } from '$lib/apis/chats';
-	import { generateTags } from '$lib/apis';
+	import { createNewFeedback, getFeedbackById, updateFeedbackById } from '#lib/apis/evaluations/index.ts';
+	import { getChatById } from '#lib/apis/chats/index.ts';
+	import { generateTags } from '#lib/apis/index.ts';
 
-	import { config, models, settings, temporaryChatEnabled, user } from '$lib/stores';
-	import { synthesizeOpenAISpeech } from '$lib/apis/audio';
-	import { imageGenerations } from '$lib/apis/images';
+	import { config, models, settings, temporaryChatEnabled, user } from '#lib/stores/index.ts';
+	import { synthesizeOpenAISpeech } from '#lib/apis/audio/index.ts';
+	import { imageGenerations } from '#lib/apis/images/index.ts';
 	import {
 		copyToClipboard as _copyToClipboard,
 		approximateToHumanReadable,
@@ -24,25 +24,25 @@
 		formatDate,
 		removeDetails,
 		removeAllDetails
-	} from '$lib/utils';
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	} from '#lib/utils/index.ts';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 
 	import Name from './Name.svelte';
 	import ProfileImage from './ProfileImage.svelte';
 	import Skeleton from './Skeleton.svelte';
-	import Image from '$lib/components/common/Image.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Image from '#lib/components/common/Image.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	import RateComment from './RateComment.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import WebSearchResults from './ResponseMessage/WebSearchResults.svelte';
-	import Sparkles from '$lib/components/icons/Sparkles.svelte';
+	import Sparkles from '#lib/components/icons/Sparkles.svelte';
 
-	import DeleteConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import DeleteConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 
 	import Error from './Error.svelte';
 	import Citations from './Citations.svelte';
 	import ContentRenderer from './ContentRenderer.svelte';
-	import FileItem from '$lib/components/common/FileItem.svelte';
+	import FileItem from '#lib/components/common/FileItem.svelte';
 
 	interface MessageType {
 		[key: string]: any;

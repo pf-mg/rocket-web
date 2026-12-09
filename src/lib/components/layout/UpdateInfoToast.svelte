@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext } from 'svelte';
 
 	const i18n = getI18n();
 
-	import { WEBUI_VERSION } from '$lib/constants';
+	import { WEBUI_VERSION } from '#lib/constants.ts';
 	import XMark from '../icons/XMark.svelte';
 
 	let {

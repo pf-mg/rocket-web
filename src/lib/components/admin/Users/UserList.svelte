@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc, safeCssImageUrl } from '$lib/utils/rocketRender';
-	import { WEBUI_BASE_URL } from '$lib/constants';
-	import { WEBUI_NAME, config, user, showSidebar } from '$lib/stores';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc, safeCssImageUrl } from '#lib/utils/rocketRender.ts';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
+	import { WEBUI_NAME, config, user, showSidebar } from '#lib/stores/index.ts';
 	import { goto } from '$app/navigation';
 	import { onMount, getContext } from 'svelte';
 
@@ -14,24 +14,24 @@
 
 	import { toast } from 'svelte-sonner';
 
-	import { updateUserRole, getUsers, deleteUserById } from '$lib/apis/users';
+	import { updateUserRole, getUsers, deleteUserById } from '#lib/apis/users/index.ts';
 
-	import Pagination from '$lib/components/common/Pagination.svelte';
-	import ChatBubbles from '$lib/components/icons/ChatBubbles.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Pagination from '#lib/components/common/Pagination.svelte';
+	import ChatBubbles from '#lib/components/icons/ChatBubbles.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 
-	import EditUserModal from '$lib/components/admin/Users/UserList/EditUserModal.svelte';
-	import UserChatsModal from '$lib/components/admin/Users/UserList/UserChatsModal.svelte';
-	import AddUserModal from '$lib/components/admin/Users/UserList/AddUserModal.svelte';
+	import EditUserModal from '#lib/components/admin/Users/UserList/EditUserModal.svelte';
+	import UserChatsModal from '#lib/components/admin/Users/UserList/UserChatsModal.svelte';
+	import AddUserModal from '#lib/components/admin/Users/UserList/AddUserModal.svelte';
 
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import Badge from '$lib/components/common/Badge.svelte';
-	import Plus from '$lib/components/icons/Plus.svelte';
-	import ChevronUp from '$lib/components/icons/ChevronUp.svelte';
-	import ChevronDown from '$lib/components/icons/ChevronDown.svelte';
-	import About from '$lib/components/chat/Settings/About.svelte';
-	import Banner from '$lib/components/common/Banner.svelte';
-	import Markdown from '$lib/components/chat/Messages/Markdown.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import Badge from '#lib/components/common/Badge.svelte';
+	import Plus from '#lib/components/icons/Plus.svelte';
+	import ChevronUp from '#lib/components/icons/ChevronUp.svelte';
+	import ChevronDown from '#lib/components/icons/ChevronDown.svelte';
+	import About from '#lib/components/chat/Settings/About.svelte';
+	import Banner from '#lib/components/common/Banner.svelte';
+	import Markdown from '#lib/components/chat/Messages/Markdown.svelte';
 
 	const i18n = getI18n();
 

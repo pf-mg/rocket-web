@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { safeImageSrc } from '$lib/utils/rocketRender';
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 	import { Handle, Position, type NodeProps } from '@xyflow/svelte';
 
 	import ProfileImage from '../Messages/ProfileImage.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Heart from '$lib/components/icons/Heart.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Heart from '#lib/components/icons/Heart.svelte';
 
 	let { data }: any = $props();
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
@@ -7,12 +7,12 @@
 	import { toast } from 'svelte-sonner';
 
 	import panzoom, { type PanZoom } from 'panzoom';
-	import { svgToImgSrc } from '$lib/utils/rocketRender';
+	import { svgToImgSrc } from '#lib/utils/rocketRender.ts';
 
 	import { onMount, getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import { copyToClipboard } from '$lib/utils';
+	import { copyToClipboard } from '#lib/utils/index.ts';
 
 	import DocumentDuplicate from '../icons/DocumentDuplicate.svelte';
 	import Tooltip from './Tooltip.svelte';

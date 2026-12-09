@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { basicSetup, EditorView } from 'codemirror';
 	import { keymap, placeholder } from '@codemirror/view';
 	import { Compartment, EditorState } from '@codemirror/state';
@@ -14,7 +14,7 @@
 
 	import { onMount, getContext, tick } from 'svelte';
 
-	import { formatPythonCode } from '$lib/apis/utils';
+	import { formatPythonCode } from '#lib/apis/utils/index.ts';
 	import { toast } from 'svelte-sonner';
 
 	const i18n = getI18n();

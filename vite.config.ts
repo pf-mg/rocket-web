@@ -1,4 +1,6 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import adapter from '@sveltejs/adapter-static';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { readFileSync } from 'node:fs';
 
@@ -21,9 +23,27 @@ const rocketBaseVersion = JSON.parse(readFileSync('./package.json', 'utf-8')).ro
 // };
 
 export default defineConfig({
-	plugins: [
-		sveltekit()
-	],
+plugins: [
+sveltekit({
+preprocess: vitePreprocess(),
+adapter: adapter({
+pages: 'build',
+assets: 'build',
+fallback: 'index.html'
+}),
+// Rocket: the SPA is served by the backend; no periodic version.json polling.
+version: { pollInterval: 0 },
+// Runes mode is forced for project files only; libraries in node_modules keep their own mode.
+dynamicCompileOptions({ filename }) {
+if (!filename.includes('node_modules')) return { runes: true };
+},
+onwarn: (warning, handler) => {
+const { code } = warning;
+if (code === 'css-unused-selector') return;
+handler(warning);
+}
+})
+],
 	define: {
 		APP_VERSION: JSON.stringify(process.env.npm_package_version),
 		APP_BASE_VERSION: JSON.stringify(rocketBaseVersion),

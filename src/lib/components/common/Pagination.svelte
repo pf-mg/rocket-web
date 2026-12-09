@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Pagination } from '$lib/components/common/bits';
+	import { Pagination } from '#lib/components/common/bits/index.ts';
 
 	import ChevronLeft from '../icons/ChevronLeft.svelte';
 	import ChevronRight from '../icons/ChevronRight.svelte';

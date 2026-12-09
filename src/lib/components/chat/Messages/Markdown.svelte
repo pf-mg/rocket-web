@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { marked } from 'marked';
-	import { replaceTokens, processResponseContent } from '$lib/utils';
-	import { user } from '$lib/stores';
+	import { replaceTokens, processResponseContent } from '#lib/utils/index.ts';
+	import { user } from '#lib/stores/index.ts';
 
-	import markedExtension from '$lib/utils/marked/extension';
-	import markedKatexExtension from '$lib/utils/marked/katex-extension';
+	import markedExtension from '#lib/utils/marked/extension.ts';
+	import markedKatexExtension from '#lib/utils/marked/katex-extension.ts';
 
 	import MarkdownTokens from './Markdown/MarkdownTokens.svelte';
 

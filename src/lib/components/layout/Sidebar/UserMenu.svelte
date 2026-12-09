@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { DropdownMenu } from '$lib/components/common/bits';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
 	import { getContext, onMount } from 'svelte';
 
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 	import { goto } from '$app/navigation';
-	import ArchiveBox from '$lib/components/icons/ArchiveBox.svelte';
-	import { showSettings, activeUserIds, USAGE_POOL, mobile, showSidebar, user } from '$lib/stores';
+	import ArchiveBox from '#lib/components/icons/ArchiveBox.svelte';
+	import { showSettings, activeUserIds, USAGE_POOL, mobile, showSidebar, user } from '#lib/stores/index.ts';
 	import { fade, slide } from 'svelte/transition';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import { userSignOut } from '$lib/apis/auths';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import { userSignOut } from '#lib/apis/auths/index.ts';
 
 	const i18n = getI18n();
 

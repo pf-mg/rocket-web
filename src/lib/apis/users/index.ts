@@ -1,5 +1,5 @@
-import { WEBUI_API_BASE_URL } from '$lib/constants';
-import { getUserPosition } from '$lib/utils';
+import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
+import { getUserPosition } from '#lib/utils/index.ts';
 
 export const getUserGroups = async (token: string) => {
 	let error = null;

@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { getRAGConfig, updateRAGConfig } from '$lib/apis/retrieval';
-	import Switch from '$lib/components/common/Switch.svelte';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { getRAGConfig, updateRAGConfig } from '#lib/apis/retrieval/index.ts';
+	import Switch from '#lib/components/common/Switch.svelte';
 
-	import { models } from '$lib/stores';
+	import { models } from '#lib/stores/index.ts';
 	import { onMount, getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import SensitiveInput from '#lib/components/common/SensitiveInput.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 
 	const i18n = getI18n();
 

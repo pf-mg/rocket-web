@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 	import { marked } from 'marked';
-	import { renderMarkdownHtml, safeImageSrc } from '$lib/utils/rocketRender';
+	import { renderMarkdownHtml, safeImageSrc } from '#lib/utils/rocketRender.ts';
 
-	import { config, user, models as _models, temporaryChatEnabled } from '$lib/stores';
+	import { config, user, models as _models, temporaryChatEnabled } from '#lib/stores/index.ts';
 	import { onMount, getContext } from 'svelte';
 
 	import { blur, fade } from 'svelte/transition';
 
 	import Suggestions from './Suggestions.svelte';
-	import { sanitizeResponseContent } from '$lib/utils';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
+	import { sanitizeResponseContent } from '#lib/utils/index.ts';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import EyeSlash from '#lib/components/icons/EyeSlash.svelte';
 
 	const i18n = getI18n();
 

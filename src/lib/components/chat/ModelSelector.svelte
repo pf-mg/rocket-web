@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { models, showSettings, settings, user, mobile, config } from '$lib/stores';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { models, showSettings, settings, user, mobile, config } from '#lib/stores/index.ts';
 	import { onMount, tick, getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import Selector from './ModelSelector/Selector.svelte';
 	import Tooltip from '../common/Tooltip.svelte';
 
-	import { updateUserSettings } from '$lib/apis/users';
+	import { updateUserSettings } from '#lib/apis/users/index.ts';
 	const i18n = getI18n();
 
 

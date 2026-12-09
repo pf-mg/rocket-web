@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { theme } from '$lib/stores';
+	import { theme } from '#lib/stores/index.ts';
 	import { Background, Controls, SvelteFlow, BackgroundVariant } from '@xyflow/svelte';
 
 	let { nodes = $bindable([]), nodeTypes, edges = $bindable([]), onnodeclick = () => {} } = $props();

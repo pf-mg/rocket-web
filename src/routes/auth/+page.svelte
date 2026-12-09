@@ -1,25 +1,25 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import { onMount, getContext, tick } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
-	import { getBackendConfig } from '$lib/apis';
-	import { getSessionUser, userSignIn, userSignUp } from '$lib/apis/auths';
+	import { getBackendConfig } from '#lib/apis/index.ts';
+	import { getSessionUser, userSignIn, userSignUp } from '#lib/apis/auths/index.ts';
 
-	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
-	import { WEBUI_NAME, config, user, socket } from '$lib/stores';
+	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '#lib/constants.ts';
+	import { WEBUI_NAME, config, user, socket } from '#lib/stores/index.ts';
 
-	import { generateInitialsImage, canvasPixelTest } from '$lib/utils';
+	import { generateInitialsImage, canvasPixelTest } from '#lib/utils/index.ts';
 
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import OnBoarding from '$lib/components/OnBoarding.svelte';
-	import WebCredit from '$lib/components/common/WebCredit.svelte';
-	import SlideShow from '$lib/components/common/SlideShow.svelte';
-	import { getOrgSlides } from '$lib/apis/rocket';
-	import { getLanguages, changeLanguage } from '$lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import OnBoarding from '#lib/components/OnBoarding.svelte';
+	import WebCredit from '#lib/components/common/WebCredit.svelte';
+	import SlideShow from '#lib/components/common/SlideShow.svelte';
+	import { getOrgSlides } from '#lib/apis/rocket/index.ts';
+	import { getLanguages, changeLanguage } from '#lib/i18n/index.ts';
 
 	const i18n = getI18n();
 
@@ -94,10 +94,10 @@
 	};
 
 	const checkOauthCallback = async () => {
-		if (!$page.url.hash) {
+		if (!page.url.hash) {
 			return;
 		}
-		const hash = $page.url.hash.substring(1);
+		const hash = page.url.hash.substring(1);
 		if (!hash) {
 			return;
 		}

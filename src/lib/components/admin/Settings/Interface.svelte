@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
 
-	import { getBackendConfig, getTaskConfig, updateTaskConfig } from '$lib/apis';
-	import { setDefaultPromptSuggestions } from '$lib/apis/configs';
-	import { config, models, settings, user } from '$lib/stores';
+	import { getBackendConfig, getTaskConfig, updateTaskConfig } from '#lib/apis/index.ts';
+	import { setDefaultPromptSuggestions } from '#lib/apis/configs/index.ts';
+	import { config, models, settings, user } from '#lib/stores/index.ts';
 	import { onMount, getContext } from 'svelte';
 
-	import { banners as _banners } from '$lib/stores';
-	import type { Banner } from '$lib/types';
+	import { banners as _banners } from '#lib/stores/index.ts';
+	import type { Banner } from '#lib/types/index.ts';
 
-	import { getBanners, setBanners } from '$lib/apis/configs';
+	import { getBanners, setBanners } from '#lib/apis/configs/index.ts';
 
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Textarea from '$lib/components/common/Textarea.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Textarea from '#lib/components/common/Textarea.svelte';
 
 	const i18n = getI18n();
 

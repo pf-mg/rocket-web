@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import MarkdownInlineTokens from './MarkdownInlineTokens.svelte';
-	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
-	import { renderHtmlToken, safeLinkHref, embedSandbox } from '$lib/utils/rocketRender';
+	import { sanitizeHtml } from '#lib/utils/rocketSanitize.ts';
+	import { renderHtmlToken, safeLinkHref, embedSandbox } from '#lib/utils/rocketRender.ts';
 	import { toast } from 'svelte-sonner';
 
 	import type { Token } from 'marked';
@@ -10,10 +10,10 @@
 
 	const i18n = getI18n();
 
-	import { WEBUI_BASE_URL } from '$lib/constants';
-	import { copyToClipboard, unescapeHtml } from '$lib/utils';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
+	import { copyToClipboard, unescapeHtml } from '#lib/utils/index.ts';
 
-	import Image from '$lib/components/common/Image.svelte';
+	import Image from '#lib/components/common/Image.svelte';
 	import KatexRenderer from './KatexRenderer.svelte';
 	import Source from './Source.svelte';
 

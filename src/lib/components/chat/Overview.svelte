@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, onDestroy, tick, untrack } from 'svelte';
 	import { useSvelteFlow, useNodesInitialized, useSvelteFlowStore } from '@xyflow/svelte';
 
 	const i18n = getI18n();
 
-	import { models, showOverview, user } from '$lib/stores';
+	import { models, showOverview, user } from '#lib/stores/index.ts';
 
 	import '@xyflow/svelte/dist/style.css';
 

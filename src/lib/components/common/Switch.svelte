@@ -1,7 +1,7 @@
 <script lang="ts">
 
 	import { untrack } from 'svelte';
-	import { Switch } from '$lib/components/common/bits';
+	import { Switch } from '#lib/components/common/bits/index.ts';
 	interface Props {
 		state?: boolean;
 		onchange?: (state: boolean) => void;

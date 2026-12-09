@@ -19,7 +19,7 @@ export const AIAutocompletion = Extension.create({
 
 	addOptions() {
 		return {
-			generateCompletion: () => Promise.resolve(''),
+			generateCompletion: (_text: string) => Promise.resolve(''),
 			debounceTime: 1000
 		};
 	},

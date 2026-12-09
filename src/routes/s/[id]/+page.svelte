@@ -1,22 +1,22 @@
 <script lang="ts">
-	import type { FileItem, Message } from '$lib/types';
+	import type { FileItem, Message } from '#lib/types/index.ts';
 	import { onMount, tick, getContext, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 
 	import dayjs from 'dayjs';
 
-	import { settings, chatId, WEBUI_NAME, models, config } from '$lib/stores';
-	import { convertMessagesToHistory, createMessagesList } from '$lib/utils';
-	import { getI18n } from '$lib/i18n/context';
+	import { settings, chatId, WEBUI_NAME, models, config } from '#lib/stores/index.ts';
+	import { convertMessagesToHistory, createMessagesList } from '#lib/utils/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 
-	import { getChatByShareId, cloneSharedChatById } from '$lib/apis/chats';
+	import { getChatByShareId, cloneSharedChatById } from '#lib/apis/chats/index.ts';
 
-	import Messages from '$lib/components/chat/Messages.svelte';
-	import Navbar from '$lib/components/layout/Navbar.svelte';
+	import Messages from '#lib/components/chat/Messages.svelte';
+	import Navbar from '#lib/components/layout/Navbar.svelte';
 
-	import { getUserById, getUserSettings } from '$lib/apis/users';
-	import { getModels } from '$lib/apis';
+	import { getUserById, getUserSettings } from '#lib/apis/users/index.ts';
+	import { getModels } from '#lib/apis/index.ts';
 	import { toast } from 'svelte-sonner';
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
 
@@ -29,7 +29,7 @@
 	let processing = '';
 	let messagesContainerElement: HTMLDivElement;
 
-	// let chatId = $page.params.id;
+	// let chatId = page.params.id;
 	let showModelSelector = false;
 	let selectedModels = $state<any[]>(['']);
 
@@ -72,7 +72,7 @@
 		}
 
 		await models.set(await getModels(localStorage.token));
-		await chatId.set($page.params.id!);
+		await chatId.set(page.params.id!);
 		chat = await getChatByShareId(localStorage.token, $chatId).catch(async (error) => {
 			await goto('/');
 			return null;
@@ -130,7 +130,7 @@
 		messages = createMessagesList(history, history.currentId);
 	});
 	$effect(() => {
-		if ($page.params.id) {
+		if (page.params.id) {
 			untrack(() => (async () => {
 				if (await loadSharedChat()) {
 					await tick();

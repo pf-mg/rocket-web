@@ -1,20 +1,20 @@
 <script lang="ts">
-	import type { Message } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Message } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import { goto } from '$app/navigation';
 	import { onMount, tick, getContext, untrack } from 'svelte';
 
-	import { OPENAI_API_BASE_URL, WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '$lib/constants';
-	import { WEBUI_NAME, config, user, models, settings } from '$lib/stores';
+	import { OPENAI_API_BASE_URL, WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '#lib/constants.ts';
+	import { WEBUI_NAME, config, user, models, settings } from '#lib/stores/index.ts';
 
-	import { chatCompletion, generateOpenAIChatCompletion } from '$lib/apis/openai';
+	import { chatCompletion, generateOpenAIChatCompletion } from '#lib/apis/openai/index.ts';
 
-	import { splitStream } from '$lib/utils';
+	import { splitStream } from '#lib/utils/index.ts';
 	import Collapsible from '../common/Collapsible.svelte';
 
-	import Messages from '$lib/components/playground/Chat/Messages.svelte';
+	import Messages from '#lib/components/playground/Chat/Messages.svelte';
 	import ChevronUp from '../icons/ChevronUp.svelte';
 	import ChevronDown from '../icons/ChevronDown.svelte';
 	import Pencil from '../icons/Pencil.svelte';

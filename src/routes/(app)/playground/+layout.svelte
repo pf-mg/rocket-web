@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { onMount, getContext } from 'svelte';
-	import { WEBUI_NAME, showSidebar } from '$lib/stores';
-	import MenuLines from '$lib/components/icons/MenuLines.svelte';
-	import { page } from '$app/stores';
+	import { WEBUI_NAME, showSidebar } from '#lib/stores/index.ts';
+	import MenuLines from '#lib/components/icons/MenuLines.svelte';
+	import { page } from '$app/state';
 	interface Props {
 		children?: import('svelte').Snippet;
 	}
@@ -49,7 +49,7 @@
 				>
 					<a
 						class="min-w-fit rounded-full p-1.5 {['/playground', '/playground/'].includes(
-							$page.url.pathname
+							page.url.pathname
 						)
 							? ''
 							: 'text-gray-300 dark:text-gray-600 hover:text-gray-700 dark:hover:text-white'} transition"
@@ -57,14 +57,14 @@
 					>
 
 					<!-- <a
-						class="min-w-fit rounded-full p-1.5 {$page.url.pathname.includes('/playground/notes')
+						class="min-w-fit rounded-full p-1.5 {page.url.pathname.includes('/playground/notes')
 							? ''
 							: 'text-gray-300 dark:text-gray-600 hover:text-gray-700 dark:hover:text-white'} transition"
 						href="/playground/notes">{$i18n.t('Notes')}</a
 					> -->
 
 					<a
-						class="min-w-fit rounded-full p-1.5 {$page.url.pathname.includes(
+						class="min-w-fit rounded-full p-1.5 {page.url.pathname.includes(
 							'/playground/completions'
 						)
 							? ''

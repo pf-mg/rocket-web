@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Model } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
-	import { safeImageSrc } from '$lib/utils/rocketRender';
+	import type { Model } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { marked } from 'marked';
 
 	import { toast } from 'svelte-sonner';
@@ -14,17 +14,17 @@
 	import { goto } from '$app/navigation';
 	const i18n = getI18n();
 
-	import { WEBUI_NAME, config, mobile, models as _models, settings, user } from '$lib/stores';
+	import { WEBUI_NAME, config, mobile, models as _models, settings, user } from '#lib/stores/index.ts';
 	import {
 		createNewModel,
 		deleteModelById,
 		getModels as getWorkspaceModels,
 		toggleModelById,
 		updateModelById
-	} from '$lib/apis/models';
+	} from '#lib/apis/models/index.ts';
 
-	import { getModels } from '$lib/apis';
-	import { getGroups } from '$lib/apis/groups';
+	import { getModels } from '#lib/apis/index.ts';
+	import { getGroups } from '#lib/apis/groups/index.ts';
 
 	import EllipsisHorizontal from '../icons/EllipsisHorizontal.svelte';
 	import ModelMenu from './Models/ModelMenu.svelte';
@@ -36,7 +36,7 @@
 	import ChevronRight from '../icons/ChevronRight.svelte';
 	import Switch from '../common/Switch.svelte';
 	import Spinner from '../common/Spinner.svelte';
-	import { capitalizeFirstLetter } from '$lib/utils';
+	import { capitalizeFirstLetter } from '#lib/utils/index.ts';
 
 	let shiftKey = $state(false);
 

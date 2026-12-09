@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import DOMPurify from 'dompurify';
@@ -8,10 +8,10 @@
 	import { getContext, tick } from 'svelte';
 	const i18n = getI18n();
 
-	import { chatCompletion } from '$lib/apis/openai';
+	import { chatCompletion } from '#lib/apis/openai/index.ts';
 
-	import ChatBubble from '$lib/components/icons/ChatBubble.svelte';
-	import LightBlub from '$lib/components/icons/LightBlub.svelte';
+	import ChatBubble from '#lib/components/icons/ChatBubble.svelte';
+	import LightBlub from '#lib/components/icons/LightBlub.svelte';
 	import Markdown from '../Messages/Markdown.svelte';
 	import Skeleton from '../Messages/Skeleton.svelte';
 

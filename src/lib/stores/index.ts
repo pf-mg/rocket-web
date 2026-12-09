@@ -1,10 +1,10 @@
-import { APP_NAME } from '$lib/constants';
+import { APP_NAME } from '#lib/constants.ts';
 import { type Writable, writable } from 'svelte/store';
-import type { ModelConfig } from '$lib/apis';
-import type { Banner } from '$lib/types';
+import type { ModelConfig } from '#lib/apis/index.ts';
+import type { Banner } from '#lib/types/index.ts';
 import type { Socket } from 'socket.io-client';
 
-import emojiShortCodes from '$lib/emoji-shortcodes.json';
+import emojiShortCodes from '#lib/emoji-shortcodes.json';
 
 // Backend
 export const WEBUI_NAME = writable(APP_NAME);

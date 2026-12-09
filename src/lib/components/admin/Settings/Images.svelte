@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import { onMount, getContext } from 'svelte';
-	import { config as backendConfig, user } from '$lib/stores';
+	import { config as backendConfig, user } from '#lib/stores/index.ts';
 
-	import { getBackendConfig } from '$lib/apis';
+	import { getBackendConfig } from '#lib/apis/index.ts';
 	import {
 		getImageGenerationModels,
 		getImageGenerationConfig,
@@ -13,10 +13,10 @@
 		getConfig,
 		updateConfig,
 		verifyConfigUrl
-	} from '$lib/apis/images';
-	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	} from '#lib/apis/images/index.ts';
+	import SensitiveInput from '#lib/components/common/SensitiveInput.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	const i18n = getI18n();
 
 	let { onsave = () => {} } = $props();

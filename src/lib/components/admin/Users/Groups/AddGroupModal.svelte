@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { getContext, onMount } from 'svelte';
 	const i18n = getI18n();
 
-	import Modal from '$lib/components/common/Modal.svelte';
-	import Textarea from '$lib/components/common/Textarea.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import Textarea from '#lib/components/common/Textarea.svelte';
 	interface Props {
 		onSubmit?: Function;
 		show?: boolean;

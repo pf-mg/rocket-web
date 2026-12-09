@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext } from 'svelte';
-	import { getLanguages, changeLanguage } from '$lib/i18n';
-	import { models, settings, theme, user } from '$lib/stores';
+	import { getLanguages, changeLanguage } from '#lib/i18n/index.ts';
+	import { models, settings, theme, user } from '#lib/stores/index.ts';
 
 	const i18n = getI18n();
 
 	import AdvancedParams from './Advanced/AdvancedParams.svelte';
-	import Textarea from '$lib/components/common/Textarea.svelte';
+	import Textarea from '#lib/components/common/Textarea.svelte';
 
 	interface Props {
 		onsave?: () => void;

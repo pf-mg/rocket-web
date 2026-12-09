@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import Fuse from 'fuse.js';
 
@@ -8,8 +8,8 @@
 	dayjs.extend(relativeTime);
 
 	import { tick, getContext, onMount } from 'svelte';
-	import { removeLastWordFromString, isValidHttpUrl } from '$lib/utils';
-	import { knowledge } from '$lib/stores';
+	import { removeLastWordFromString, isValidHttpUrl } from '#lib/utils/index.ts';
+	import { knowledge } from '#lib/stores/index.ts';
 
 	const i18n = getI18n();
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { marked } from 'marked';
-	import { sanitizeEditorContent } from '$lib/utils/rocketRender';
+	import { sanitizeEditorContent } from '#lib/utils/rocketRender.ts';
 	import TurndownService from 'turndown';
 	const turndownService = new TurndownService({
 		codeBlockStyle: 'fenced',
@@ -24,7 +24,7 @@
 	import StarterKit from '@tiptap/starter-kit';
 	import { all, createLowlight } from 'lowlight';
 
-	import { PASTED_TEXT_CHARACTER_LIMIT } from '$lib/constants';
+	import { PASTED_TEXT_CHARACTER_LIMIT } from '#lib/constants.ts';
 
 	// create a lowlight instance with all languages loaded
 	const lowlight = createLowlight(all);

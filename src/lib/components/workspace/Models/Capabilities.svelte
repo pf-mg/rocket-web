@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext } from 'svelte';
-	import Checkbox from '$lib/components/common/Checkbox.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Checkbox from '#lib/components/common/Checkbox.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	import { marked } from 'marked';
 
 	const i18n = getI18n();

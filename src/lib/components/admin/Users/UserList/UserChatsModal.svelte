@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 	import { getContext } from 'svelte';
@@ -7,12 +7,12 @@
 
 	dayjs.extend(localizedFormat);
 
-	import { getChatListByUserId, deleteChatById, getArchivedChatList } from '$lib/apis/chats';
+	import { getChatListByUserId, deleteChatById, getArchivedChatList } from '#lib/apis/chats/index.ts';
 
-	import Modal from '$lib/components/common/Modal.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 
 	const i18n = getI18n();
 

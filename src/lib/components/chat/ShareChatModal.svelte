@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, onMount } from 'svelte';
-	import { models, config } from '$lib/stores';
+	import { models, config } from '#lib/stores/index.ts';
 
 	import { toast } from 'svelte-sonner';
-	import { deleteSharedChatById, getChatById, shareChatById } from '$lib/apis/chats';
-	import { copyToClipboard } from '$lib/utils';
+	import { deleteSharedChatById, getChatById, shareChatById } from '#lib/apis/chats/index.ts';
+	import { copyToClipboard } from '#lib/utils/index.ts';
 
 	import Modal from '../common/Modal.svelte';
 	import Link from '../icons/Link.svelte';

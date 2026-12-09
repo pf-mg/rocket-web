@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import mermaid from 'mermaid';
 
 	import { v4 as uuidv4 } from 'uuid';
 
 	import { getContext, onMount, tick, onDestroy, untrack } from 'svelte';
-	import { copyToClipboard } from '$lib/utils';
+	import { copyToClipboard } from '#lib/utils/index.ts';
 
 	import 'highlight.js/styles/github-dark.min.css';
 
-	import CodeEditor from '$lib/components/common/CodeEditor.svelte';
-	import SvgPanZoom from '$lib/components/common/SVGPanZoom.svelte';
+	import CodeEditor from '#lib/components/common/CodeEditor.svelte';
+	import SvgPanZoom from '#lib/components/common/SVGPanZoom.svelte';
 	import { toast } from 'svelte-sonner';
-	import ChevronUp from '$lib/components/icons/ChevronUp.svelte';
-	import ChevronUpDown from '$lib/components/icons/ChevronUpDown.svelte';
+	import ChevronUp from '#lib/components/icons/ChevronUp.svelte';
+	import ChevronUpDown from '#lib/components/icons/ChevronUpDown.svelte';
 
 	const i18n = getI18n();
 

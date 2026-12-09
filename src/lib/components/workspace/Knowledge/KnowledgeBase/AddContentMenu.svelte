@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { DropdownMenu } from '$lib/components/common/bits';
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 	import { getContext } from 'svelte';
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import ArrowUpCircle from '$lib/components/icons/ArrowUpCircle.svelte';
-	import BarsArrowUp from '$lib/components/icons/BarsArrowUp.svelte';
-	import FolderOpen from '$lib/components/icons/FolderOpen.svelte';
-	import ArrowPath from '$lib/components/icons/ArrowPath.svelte';
+	import Dropdown from '#lib/components/common/Dropdown.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import ArrowUpCircle from '#lib/components/icons/ArrowUpCircle.svelte';
+	import BarsArrowUp from '#lib/components/icons/BarsArrowUp.svelte';
+	import FolderOpen from '#lib/components/icons/FolderOpen.svelte';
+	import ArrowPath from '#lib/components/icons/ArrowPath.svelte';
 
 	const i18n = getI18n();
 

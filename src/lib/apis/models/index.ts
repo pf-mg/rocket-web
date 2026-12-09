@@ -1,4 +1,4 @@
-import { WEBUI_API_BASE_URL } from '$lib/constants';
+import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
 
 export const getModels = async (token: string = '') => {
 	let error = null;

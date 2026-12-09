@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext } from 'svelte';
-	import { tags } from '$lib/stores';
+	import { tags } from '#lib/stores/index.ts';
 	import { toast } from 'svelte-sonner';
 
 	const i18n = getI18n();

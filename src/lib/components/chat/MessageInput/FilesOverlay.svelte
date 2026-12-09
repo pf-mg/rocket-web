@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { showSidebar } from '$lib/stores';
-	import AddFilesPlaceholder from '$lib/components/AddFilesPlaceholder.svelte';
+	import { showSidebar } from '#lib/stores/index.ts';
+	import AddFilesPlaceholder from '#lib/components/AddFilesPlaceholder.svelte';
 
 	interface Props {
 		show?: boolean;

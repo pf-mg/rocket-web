@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext } from 'svelte';
 	import Selector from './Knowledge/Selector.svelte';
-	import FileItem from '$lib/components/common/FileItem.svelte';
+	import FileItem from '#lib/components/common/FileItem.svelte';
 
 	let { selectedKnowledge = $bindable([]), collections = [] } = $props();
 

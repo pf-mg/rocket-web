@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { goto, invalidate, invalidateAll } from '$app/navigation';
 	import { onMount, getContext, tick, onDestroy, untrack } from 'svelte';
@@ -16,7 +16,7 @@
 		getChatListByTagName,
 		getPinnedChatList,
 		updateChatById
-	} from '$lib/apis/chats';
+	} from '#lib/apis/chats/index.ts';
 	import {
 		chatId,
 		chatTitle as _chatTitle,
@@ -26,18 +26,18 @@
 		showSidebar,
 		currentChatPage,
 		tags
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 
 	import ChatMenu from './ChatMenu.svelte';
-	import DeleteConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import ShareChatModal from '$lib/components/chat/ShareChatModal.svelte';
-	import GarbageBin from '$lib/components/icons/GarbageBin.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import ArchiveBox from '$lib/components/icons/ArchiveBox.svelte';
-	import DragGhost from '$lib/components/common/DragGhost.svelte';
-	import Check from '$lib/components/icons/Check.svelte';
-	import XMark from '$lib/components/icons/XMark.svelte';
-	import Document from '$lib/components/icons/Document.svelte';
+	import DeleteConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import ShareChatModal from '#lib/components/chat/ShareChatModal.svelte';
+	import GarbageBin from '#lib/components/icons/GarbageBin.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import ArchiveBox from '#lib/components/icons/ArchiveBox.svelte';
+	import DragGhost from '#lib/components/common/DragGhost.svelte';
+	import Check from '#lib/components/icons/Check.svelte';
+	import XMark from '#lib/components/icons/XMark.svelte';
+	import Document from '#lib/components/icons/Document.svelte';
 
 
 

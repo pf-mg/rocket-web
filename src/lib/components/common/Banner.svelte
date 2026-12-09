@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { Banner } from '$lib/types';
+	import type { Banner } from '#lib/types/index.ts';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import { renderMarkdownHtml } from '$lib/utils/rocketRender';
+	import { renderMarkdownHtml } from '#lib/utils/rocketRender.ts';
 	import { marked } from 'marked';
 
 

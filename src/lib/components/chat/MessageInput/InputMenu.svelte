@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { DropdownMenu } from '$lib/components/common/bits';
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 	import { getContext, onMount, tick } from 'svelte';
 
-	import { config, user, mobile } from '$lib/stores';
-	import { createPicker } from '$lib/utils/google-drive-picker';
+	import { config, user, mobile } from '#lib/stores/index.ts';
+	import { createPicker } from '#lib/utils/google-drive-picker.ts';
 
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import DocumentArrowUpSolid from '$lib/components/icons/DocumentArrowUpSolid.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import GlobeAltSolid from '$lib/components/icons/GlobeAltSolid.svelte';
-	import CameraSolid from '$lib/components/icons/CameraSolid.svelte';
-	import PhotoSolid from '$lib/components/icons/PhotoSolid.svelte';
-	import CommandLineSolid from '$lib/components/icons/CommandLineSolid.svelte';
+	import Dropdown from '#lib/components/common/Dropdown.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import DocumentArrowUpSolid from '#lib/components/icons/DocumentArrowUpSolid.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import GlobeAltSolid from '#lib/components/icons/GlobeAltSolid.svelte';
+	import CameraSolid from '#lib/components/icons/CameraSolid.svelte';
+	import PhotoSolid from '#lib/components/icons/PhotoSolid.svelte';
+	import CommandLineSolid from '#lib/components/icons/CommandLineSolid.svelte';
 
 	const i18n = getI18n();
 

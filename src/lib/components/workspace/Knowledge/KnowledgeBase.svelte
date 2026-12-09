@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import Fuse from 'fuse.js';
 	import { toast } from 'svelte-sonner';
 	import { v4 as uuidv4 } from 'uuid';
@@ -9,10 +9,10 @@
 	const i18n = getI18n();
 
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
-	import { mobile, showSidebar, knowledge as _knowledge, config, user } from '$lib/stores';
+	import { page } from '$app/state';
+	import { mobile, showSidebar, knowledge as _knowledge, config, user } from '#lib/stores/index.ts';
 
-	import { updateFileDataContentById, uploadFile, deleteFileById } from '$lib/apis/files';
+	import { updateFileDataContentById, uploadFile, deleteFileById } from '#lib/apis/files/index.ts';
 	import {
 		addFileToKnowledgeById,
 		getKnowledgeById,
@@ -21,25 +21,25 @@
 		resetKnowledgeById,
 		updateFileFromKnowledgeById,
 		updateKnowledgeById
-	} from '$lib/apis/knowledge';
+	} from '#lib/apis/knowledge/index.ts';
 
-	import { transcribeAudio } from '$lib/apis/audio';
-	import { blobToFile } from '$lib/utils';
-	import { processFile } from '$lib/apis/retrieval';
+	import { transcribeAudio } from '#lib/apis/audio/index.ts';
+	import { blobToFile } from '#lib/utils/index.ts';
+	import { processFile } from '#lib/apis/retrieval/index.ts';
 
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import Files from './KnowledgeBase/Files.svelte';
-	import AddFilesPlaceholder from '$lib/components/AddFilesPlaceholder.svelte';
+	import AddFilesPlaceholder from '#lib/components/AddFilesPlaceholder.svelte';
 
 	import AddContentMenu from './KnowledgeBase/AddContentMenu.svelte';
 	import AddTextContentModal from './KnowledgeBase/AddTextContentModal.svelte';
 
 	import SyncConfirmDialog from '../../common/ConfirmDialog.svelte';
-	import RichTextInput from '$lib/components/common/RichTextInput.svelte';
-	import EllipsisVertical from '$lib/components/icons/EllipsisVertical.svelte';
-	import Drawer from '$lib/components/common/Drawer.svelte';
-	import ChevronLeft from '$lib/components/icons/ChevronLeft.svelte';
-	import LockClosed from '$lib/components/icons/LockClosed.svelte';
+	import RichTextInput from '#lib/components/common/RichTextInput.svelte';
+	import EllipsisVertical from '#lib/components/icons/EllipsisVertical.svelte';
+	import Drawer from '#lib/components/common/Drawer.svelte';
+	import ChevronLeft from '#lib/components/icons/ChevronLeft.svelte';
+	import LockClosed from '#lib/components/icons/LockClosed.svelte';
 	import AccessControlModal from '../common/AccessControlModal.svelte';
 
 	let largeScreen = $state(true);
@@ -503,7 +503,7 @@
 			pane.expand();
 		}
 
-		id = $page.params.id;
+		id = page.params.id;
 
 		const res = await getKnowledgeById(localStorage.token, id).catch((e) => {
 			toast.error(`${e}`);

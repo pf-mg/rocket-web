@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, tick, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { models, settings, user } from '$lib/stores';
-	import { updateUserSettings } from '$lib/apis/users';
-	import { getModels as _getModels } from '$lib/apis';
+	import { models, settings, user } from '#lib/stores/index.ts';
+	import { updateUserSettings } from '#lib/apis/users/index.ts';
+	import { getModels as _getModels } from '#lib/apis/index.ts';
 	import { goto } from '$app/navigation';
 
 	import Modal from '../common/Modal.svelte';

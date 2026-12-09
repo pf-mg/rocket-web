@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import Sortable from 'sortablejs';
 
 	import { getContext, onMount } from 'svelte';
 	const i18n = getI18n();
 
-	import { models } from '$lib/stores';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import EllipsisVertical from '$lib/components/icons/EllipsisVertical.svelte';
+	import { models } from '#lib/stores/index.ts';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import EllipsisVertical from '#lib/components/icons/EllipsisVertical.svelte';
 
 	let { modelIds = $bindable([]) } = $props();
 

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
-	import { config, models, settings } from '$lib/stores';
+	import { config, models, settings } from '#lib/stores/index.ts';
 
 	import { onMount, tick, getContext } from 'svelte';
-	import { createNewModel, getModelById } from '$lib/apis/models';
-	import { getModels } from '$lib/apis';
+	import { createNewModel, getModelById } from '#lib/apis/models/index.ts';
+	import { getModels } from '#lib/apis/index.ts';
 
-	import ModelEditor from '$lib/components/workspace/Models/ModelEditor.svelte';
+	import ModelEditor from '#lib/components/workspace/Models/ModelEditor.svelte';
 
 	const i18n = getI18n();
 

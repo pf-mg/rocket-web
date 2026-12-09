@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { DropdownMenu } from '$lib/components/common/bits';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
 
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 
 	interface Props {
 		show?: boolean;

@@ -585,3 +585,31 @@ Regressões encontradas e corrigidas:
 Herdado, não corrigido: `window.history.replaceState` em `Chat.svelte` (linha 1770, `/c/<id>` depois do primeiro envio) gera o aviso do SvelteKit no modo de desenvolvimento. O código vem da Base_Version e funciona; a troca por `replaceState` de `$app/navigation` fica fora do escopo desta etapa.
 
 Procedimento: contêiner `rocket-web-app-1` parado, `dev.ps1` (cópia com o stub) e o stub em execução, depois processos nas portas 17100, 17101 e 17999 encerrados e o contêiner reiniciado. Logs em `.audit-reports/svelte5/stageC8/` (fora do Git).
+
+## Etapa D, tarefas 9.1 e 9.2: toolchain e SvelteKit 3 (2026-12-10)
+Abordagem: 9.1 e 9.2 num único commit, porque o SvelteKit 3 recusa o `svelte.config.js` (`config_file_unsupported`) e o build não passaria só com a troca de versões.
+
+| Pacote | Antes | Depois |
+| --- | --- | --- |
+| `@sveltejs/kit` | 2.70.4 | 3.5.2 (corrige CVE-2026-128120) |
+| `@sveltejs/adapter-static` | 3.0.11 | 4.0.1 |
+| `@sveltejs/vite-plugin-svelte` | 7.3.3 | 7.3.3 (já atendia) |
+| `vite` | 8.4.2 | 8.4.2 (Latest_Stable 8.x) |
+| `typescript` | 5.9.3 | 6.0.3 (Kit 3 exige `^6 || ^7.1`; a 7.0.2 não atende) |
+| `svelte` / `svelte-check` | 5.60.2 / 4.7.9 | sem mudança (Latest_Stable) |
+| `tailwindcss`, `@tailwindcss/postcss` | 4.3.5 | sem mudança (Latest_Stable) |
+| `vite-plugin-static-copy` | removido | continua fora do projeto |
+
+Peer dependencies (Kit 3.5.2): `vite ^8.0.12`, `svelte ^5.57.1`, `typescript ^6 || ^7.1`, `vite-plugin-svelte ^7`. Node: Kit exige `>=22.17`; `engines.node` passou de `>=22.12.0 <=24.x.x` para `>=22.17.0 <25`; o Dockerfile usa `node:24-alpine`.
+
+Incompatibilidade: `runed@0.35.1` (dependência do `bits-ui@2.24.0`, última versão) declara peer `@sveltejs/kit ^2`, o que fazia o `npm install` falhar com ERESOLVE. Resolvida com `overrides.runed["@sveltejs/kit"] = "$@sveltejs/kit"`. O `runed/kit` não é importado pelo projeto.
+
+Mudanças do guia de migração do SvelteKit 3 aplicadas (feitas à mão, pois `npx sv migrate sveltekit-3` pede entrada interativa):
+- `svelte.config.js` apagado. `adapter-static` (`pages`, `assets`, `fallback: 'index.html'`), `preprocess`, `dynamicCompileOptions` (runes só fora de `node_modules`), `onwarn` e `version.pollInterval: 0` foram para `sveltekit({...})` em `vite.config.ts`. O `server` do Vite não mudou.
+- `$lib` virou `#lib` em 211 arquivos, com `imports` no `package.json` e extensão em cada import.
+- `$app/environment` virou `$app/env`. `$app/stores` (16 arquivos) virou `$app/state`, e `$page` virou `page`.
+- `tsconfig.json` estende `$app/tsconfig`, com `include` (`src`, `vite.config.ts`) e `exclude`. Os testes `.mjs` ficam fora do `svelte-check`, como antes.
+- TypeScript 6: `generateCompletion` em `AutoCompletion.ts` passou a declarar o parâmetro de texto.
+- `tests/frontend/svelte-runes.test.mjs` passou a ler `vite.config.ts`. `advisories.test.mjs` usa `page.url`.
+
+Resultados: `npm run build` ok, `npm run check` 0 erros e 0 avisos, `npm run test:frontend` 39 passaram, `npm ls` limpo, `check-neutrality` ok. `npm audit`: 11 (4 baixas, 7 moderadas), sem altas nem críticas (o Vite e o SvelteKit saíram da lista).

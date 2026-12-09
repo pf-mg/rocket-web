@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { Tag } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Tag } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 
 	import { toast } from 'svelte-sonner';
 
 	import { onMount, getContext, untrack } from 'svelte';
-	import { config, models } from '$lib/stores';
-	import Tags from '$lib/components/common/Tags.svelte';
+	import { config, models } from '#lib/stores/index.ts';
+	import Tags from '#lib/components/common/Tags.svelte';
 
 	const i18n = getI18n();
 

@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { onMount, tick, getContext } from 'svelte';
 
-	import Textarea from '$lib/components/common/Textarea.svelte';
+	import Textarea from '#lib/components/common/Textarea.svelte';
 	import { toast } from 'svelte-sonner';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	import AccessControl from '../common/AccessControl.svelte';
-	import LockClosed from '$lib/components/icons/LockClosed.svelte';
+	import LockClosed from '#lib/components/icons/LockClosed.svelte';
 	import AccessControlModal from '../common/AccessControlModal.svelte';
-	import { user } from '$lib/stores';
+	import { user } from '#lib/stores/index.ts';
 
 	interface Props {
 		onSubmit: Function;

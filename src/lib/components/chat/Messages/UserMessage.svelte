@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import dayjs from 'dayjs';
 	import { toast } from 'svelte-sonner';
 	import { tick, getContext, onMount } from 'svelte';
 
-	import { models, settings } from '$lib/stores';
-	import { user as _user } from '$lib/stores';
-	import { copyToClipboard as _copyToClipboard, formatDate } from '$lib/utils';
+	import { models, settings } from '#lib/stores/index.ts';
+	import { user as _user } from '#lib/stores/index.ts';
+	import { copyToClipboard as _copyToClipboard, formatDate } from '#lib/utils/index.ts';
 
 	import Name from './Name.svelte';
 	import ProfileImage from './ProfileImage.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import FileItem from '$lib/components/common/FileItem.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import FileItem from '#lib/components/common/FileItem.svelte';
 	import Markdown from './Markdown.svelte';
-	import Image from '$lib/components/common/Image.svelte';
-	import DeleteConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import Image from '#lib/components/common/Image.svelte';
+	import DeleteConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
 

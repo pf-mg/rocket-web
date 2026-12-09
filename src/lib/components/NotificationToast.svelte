@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { settings, playingNotificationSound, isLastActiveTab } from '$lib/stores';
-	import { renderMarkdownHtml } from '$lib/utils/rocketRender';
+	import { settings, playingNotificationSound, isLastActiveTab } from '#lib/stores/index.ts';
+	import { renderMarkdownHtml } from '#lib/utils/rocketRender.ts';
 
 	import { marked } from 'marked';
 	import { onMount } from 'svelte';

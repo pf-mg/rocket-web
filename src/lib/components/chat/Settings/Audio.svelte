@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext } from 'svelte';
 
-	import { user, settings, config } from '$lib/stores';
-	import { getVoices as _getVoices } from '$lib/apis/audio';
+	import { user, settings, config } from '#lib/stores/index.ts';
+	import { getVoices as _getVoices } from '#lib/apis/audio/index.ts';
 
-	import Switch from '$lib/components/common/Switch.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
 	const i18n = getI18n();
 
 	interface Props {

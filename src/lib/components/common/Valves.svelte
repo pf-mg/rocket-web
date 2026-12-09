@@ -1,5 +1,5 @@
 <script>
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { onMount, getContext } from 'svelte';
 	const i18n = getI18n();
 

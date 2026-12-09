@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
-	import { downloadDatabase, downloadLiteLLMConfig } from '$lib/apis/utils';
+	import { downloadDatabase, downloadLiteLLMConfig } from '#lib/apis/utils/index.ts';
 	import { onMount, getContext } from 'svelte';
-	import { config, user } from '$lib/stores';
+	import { config, user } from '#lib/stores/index.ts';
 	import { toast } from 'svelte-sonner';
-	import { getAllUserChats } from '$lib/apis/chats';
-	import { exportConfig, importConfig } from '$lib/apis/configs';
+	import { getAllUserChats } from '#lib/apis/chats/index.ts';
+	import { exportConfig, importConfig } from '#lib/apis/configs/index.ts';
 
 	const i18n = getI18n();
 

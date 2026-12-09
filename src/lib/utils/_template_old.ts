@@ -1,4 +1,4 @@
-import { titleGenerationTemplate } from '$lib/utils/index';
+import { titleGenerationTemplate } from '#lib/utils/index.ts';
 // @ts-expect-error vitest is not installed; this legacy template is not executed by any suite
 import { expect, test } from 'vitest';
 

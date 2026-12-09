@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext, untrack } from 'svelte';
 	const i18n = getI18n();
-	import { chatId, settings, showArtifacts, showControls } from '$lib/stores';
+	import { chatId, settings, showArtifacts, showControls } from '#lib/stores/index.ts';
 	import XMark from '../icons/XMark.svelte';
-	import { copyToClipboard, createMessagesList } from '$lib/utils';
-	import { embedSandbox } from '$lib/utils/rocketRender';
+	import { copyToClipboard, createMessagesList } from '#lib/utils/index.ts';
+	import { embedSandbox } from '#lib/utils/rocketRender.ts';
 	import ArrowsPointingOut from '../icons/ArrowsPointingOut.svelte';
 	import Tooltip from '../common/Tooltip.svelte';
 	import SvgPanZoom from '../common/SVGPanZoom.svelte';

@@ -22,7 +22,7 @@ const slice = (src, startMarker, len = 400) => {
 
 // GHSA-vmv4-587g-282m: a forged link (?q=...) creates a prompt and sends it on page load.
 test('GHSA-vmv4: ?q= only fills the input, never submits', () => {
-	const block = slice(read(CHAT), "if ($page.url.searchParams.get('q'))", 300);
+	const block = slice(read(CHAT), "if (page.url.searchParams.get('q'))", 300);
 	assert.ok(!/submitPrompt\(/.test(block), `?q= handler submits the prompt:\n${block}`);
 });
 

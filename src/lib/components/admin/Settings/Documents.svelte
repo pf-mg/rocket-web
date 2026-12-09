@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import { onMount, getContext } from 'svelte';
@@ -14,19 +14,19 @@
 		updateRerankingConfig,
 		getRAGConfig,
 		updateRAGConfig
-	} from '$lib/apis/retrieval';
+	} from '#lib/apis/retrieval/index.ts';
 
-	import { reindexKnowledgeFiles } from '$lib/apis/knowledge';
-	import { deleteAllFiles } from '$lib/apis/files';
+	import { reindexKnowledgeFiles } from '#lib/apis/knowledge/index.ts';
+	import { deleteAllFiles } from '#lib/apis/files/index.ts';
 
-	import ResetUploadDirConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import ResetVectorDBConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import ReindexKnowledgeFilesConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
-	import SensitiveInput from '$lib/components/common/SensitiveInput.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Textarea from '$lib/components/common/Textarea.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import ResetUploadDirConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import ResetVectorDBConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import ReindexKnowledgeFilesConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
+	import SensitiveInput from '#lib/components/common/SensitiveInput.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Textarea from '#lib/components/common/Textarea.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	const i18n = getI18n();
 

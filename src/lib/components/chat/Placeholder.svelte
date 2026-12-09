@@ -1,19 +1,19 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { marked } from 'marked';
-	import { renderMarkdownHtml, safeImageSrc } from '$lib/utils/rocketRender';
+	import { renderMarkdownHtml, safeImageSrc } from '#lib/utils/rocketRender.ts';
 
 	import { onMount, getContext, tick } from 'svelte';
 	import { blur, fade } from 'svelte/transition';
 
-	import { config, user, models as _models, temporaryChatEnabled } from '$lib/stores';
-	import { sanitizeResponseContent, extractCurlyBraceWords } from '$lib/utils';
-	import { WEBUI_BASE_URL } from '$lib/constants';
+	import { config, user, models as _models, temporaryChatEnabled } from '#lib/stores/index.ts';
+	import { sanitizeResponseContent, extractCurlyBraceWords } from '#lib/utils/index.ts';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 
 	import Suggestions from './Suggestions.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import EyeSlash from '#lib/components/icons/EyeSlash.svelte';
 	import MessageInput from './MessageInput.svelte';
 
 	const i18n = getI18n();

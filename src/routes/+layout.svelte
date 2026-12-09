@@ -26,13 +26,13 @@
 		isApp,
 		appInfo,
 		appData
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { Toaster, toast } from 'svelte-sonner';
 
-	import { getBackendConfig } from '$lib/apis';
-	import { getSessionUser } from '$lib/apis/auths';
+	import { getBackendConfig } from '#lib/apis/index.ts';
+	import { getSessionUser } from '#lib/apis/auths/index.ts';
 
 	import '../tailwind.css';
 	import '../app.css';
@@ -40,12 +40,12 @@
 
 	import 'tippy.js/dist/tippy.css';
 
-	import { WEBUI_BASE_URL, WEBUI_HOSTNAME } from '$lib/constants';
-	import i18n, { initI18n, getLanguages, changeLanguage } from '$lib/i18n';
-	import { bestMatchingLanguage } from '$lib/utils';
-	import { getAllTags, getChatList } from '$lib/apis/chats';
-	import NotificationToast from '$lib/components/NotificationToast.svelte';
-	import AppSidebar from '$lib/components/app/AppSidebar.svelte';
+	import { WEBUI_BASE_URL, WEBUI_HOSTNAME } from '#lib/constants.ts';
+	import i18n, { initI18n, getLanguages, changeLanguage } from '#lib/i18n/index.ts';
+	import { bestMatchingLanguage } from '#lib/utils/index.ts';
+	import { getAllTags, getChatList } from '#lib/apis/chats/index.ts';
+	import NotificationToast from '#lib/components/NotificationToast.svelte';
+	import AppSidebar from '#lib/components/app/AppSidebar.svelte';
 	/**
 	 * @typedef {Object} Props
 	 * @property {import('svelte').Snippet} [children]
@@ -110,7 +110,7 @@
 	};
 
 	const chatEventHandler = async (event: any, cb: any) => {
-		const chat = $page.url.pathname.includes(`/c/${event.chat_id}`);
+		const chat = page.url.pathname.includes(`/c/${event.chat_id}`);
 
 		let isFocused = document.visibilityState !== 'visible';
 		if ((window as any).electronAPI) {
@@ -283,7 +283,7 @@
 				} else {
 					// Don't redirect if we're already on the auth page
 					// Needed because we pass in tokens from OAuth logins via URL fragments
-					if ($page.url.pathname !== '/auth') {
+					if (page.url.pathname !== '/auth') {
 						await goto(`/auth?redirect=${encodedUrl}`);
 					}
 				}

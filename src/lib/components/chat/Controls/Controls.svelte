@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import XMark from '$lib/components/icons/XMark.svelte';
+	import XMark from '#lib/components/icons/XMark.svelte';
 	import AdvancedParams from '../Settings/Advanced/AdvancedParams.svelte';
-	import FileItem from '$lib/components/common/FileItem.svelte';
-	import Collapsible from '$lib/components/common/Collapsible.svelte';
+	import FileItem from '#lib/components/common/FileItem.svelte';
+	import Collapsible from '#lib/components/common/Collapsible.svelte';
 
-	import { user } from '$lib/stores';
+	import { user } from '#lib/stores/index.ts';
 	let {
 		models = [],
 		chatFiles = $bindable([]),

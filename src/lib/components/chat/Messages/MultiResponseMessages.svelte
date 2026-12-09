@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import dayjs from 'dayjs';
 	import { onMount, tick, getContext } from 'svelte';
 	
-	import { mobile, settings } from '$lib/stores';
+	import { mobile, settings } from '#lib/stores/index.ts';
 
-	import { generateMoACompletion } from '$lib/apis';
-	import { updateChatById } from '$lib/apis/chats';
-	import { createOpenAITextStream } from '$lib/apis/streaming';
+	import { generateMoACompletion } from '#lib/apis/index.ts';
+	import { updateChatById } from '#lib/apis/chats/index.ts';
+	import { createOpenAITextStream } from '#lib/apis/streaming/index.ts';
 
 	import ResponseMessage from './ResponseMessage.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import Merge from '$lib/components/icons/Merge.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import Merge from '#lib/components/icons/Merge.svelte';
 
 	import Markdown from './Markdown.svelte';
 	import Name from './Name.svelte';

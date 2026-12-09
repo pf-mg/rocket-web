@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { v4 as uuidv4 } from 'uuid';
 
 	import { toast } from 'svelte-sonner';
-	import { config, models, settings } from '$lib/stores';
+	import { config, models, settings } from '#lib/stores/index.ts';
 	import { getContext, onMount, tick } from 'svelte';
 	import type { Writable } from 'svelte/store';
 	import type { i18n as i18nType } from 'i18next';
@@ -17,10 +17,10 @@
 		downloadPipeline,
 		deletePipeline,
 		uploadPipeline
-	} from '$lib/apis';
+	} from '#lib/apis/index.ts';
 
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import Switch from '$lib/components/common/Switch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import Switch from '#lib/components/common/Switch.svelte';
 
 	const i18n = getI18n();
 

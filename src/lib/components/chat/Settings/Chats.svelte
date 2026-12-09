@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
-	import { chats, user, settings, scrollPaginationEnabled, currentChatPage } from '$lib/stores';
+	import { chats, user, settings, scrollPaginationEnabled, currentChatPage } from '#lib/stores/index.ts';
 
 	import {
 		archiveAllChats,
@@ -12,12 +12,12 @@
 		getAllChats,
 		getAllUserChats,
 		getChatList
-	} from '$lib/apis/chats';
-	import { getImportOrigin, convertOpenAIChats } from '$lib/utils';
+	} from '#lib/apis/chats/index.ts';
+	import { getImportOrigin, convertOpenAIChats } from '#lib/utils/index.ts';
 	import { onMount, getContext } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import ArchivedChatsModal from '$lib/components/layout/Sidebar/ArchivedChatsModal.svelte';
+	import ArchivedChatsModal from '#lib/components/layout/Sidebar/ArchivedChatsModal.svelte';
 
 	const i18n = getI18n();
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import FileItem from '$lib/components/common/FileItem.svelte';
+	import FileItem from '#lib/components/common/FileItem.svelte';
 
 	interface Props {
 		ondelete?: (detail?: any) => void;

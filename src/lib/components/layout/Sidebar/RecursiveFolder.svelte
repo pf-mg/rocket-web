@@ -1,38 +1,38 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import RecursiveFolder from './RecursiveFolder.svelte';
 
 	import { getContext, onMount, onDestroy, tick } from 'svelte';
 
 	const i18n = getI18n();
 
-	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
+	import { sanitizeHtml } from '#lib/utils/rocketSanitize.ts';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
 	import ChevronDown from '../../icons/ChevronDown.svelte';
 	import ChevronRight from '../../icons/ChevronRight.svelte';
 	import Collapsible from '../../common/Collapsible.svelte';
-	import DragGhost from '$lib/components/common/DragGhost.svelte';
+	import DragGhost from '#lib/components/common/DragGhost.svelte';
 
-	import FolderOpen from '$lib/components/icons/FolderOpen.svelte';
-	import EllipsisHorizontal from '$lib/components/icons/EllipsisHorizontal.svelte';
+	import FolderOpen from '#lib/components/icons/FolderOpen.svelte';
+	import EllipsisHorizontal from '#lib/components/icons/EllipsisHorizontal.svelte';
 	import {
 		deleteFolderById,
 		updateFolderIsExpandedById,
 		updateFolderNameById,
 		updateFolderParentIdById
-	} from '$lib/apis/folders';
+	} from '#lib/apis/folders/index.ts';
 	import { toast } from 'svelte-sonner';
 	import {
 		getChatById,
 		getChatsByFolderId,
 		importChat,
 		updateChatFolderIdById
-	} from '$lib/apis/chats';
+	} from '#lib/apis/chats/index.ts';
 	import ChatItem from './ChatItem.svelte';
 	import FolderMenu from './Folders/FolderMenu.svelte';
-	import DeleteConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import DeleteConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 
 
 

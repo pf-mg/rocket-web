@@ -1,4 +1,4 @@
-import { WEBUI_API_BASE_URL } from '$lib/constants';
+import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
 
 // Rocket-specific admin API (not part of the upstream Base_Version).
 

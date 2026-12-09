@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
 	import { goto } from '$app/navigation';
 	import { onMount, tick, getContext } from 'svelte';
 
-	import { WEBUI_BASE_URL } from '$lib/constants';
-	import { WEBUI_NAME, config, user, models, settings, showSidebar } from '$lib/stores';
-	import { chatCompletion } from '$lib/apis/openai';
+	import { WEBUI_BASE_URL } from '#lib/constants.ts';
+	import { WEBUI_NAME, config, user, models, settings, showSidebar } from '#lib/stores/index.ts';
+	import { chatCompletion } from '#lib/apis/openai/index.ts';
 
-	import { splitStream } from '$lib/utils';
-	import Selector from '$lib/components/chat/ModelSelector/Selector.svelte';
+	import { splitStream } from '#lib/utils/index.ts';
+	import Selector from '#lib/components/chat/ModelSelector/Selector.svelte';
 	import MenuLines from '../icons/MenuLines.svelte';
 
 	const i18n = getI18n();

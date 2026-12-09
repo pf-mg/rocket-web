@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { onMount, getContext } from 'svelte';
 
-	import { WEBUI_NAME, config, settings } from '$lib/stores';
+	import { WEBUI_NAME, config, settings } from '#lib/stores/index.ts';
 
-	import { WEBUI_VERSION } from '$lib/constants';
-	import { getChangelog } from '$lib/apis';
+	import { WEBUI_VERSION } from '#lib/constants.ts';
+	import { getChangelog } from '#lib/apis/index.ts';
 
 	import Modal from './common/Modal.svelte';
-	import { updateUserSettings } from '$lib/apis/users';
+	import { updateUserSettings } from '#lib/apis/users/index.ts';
 
 	const i18n = getI18n();
 

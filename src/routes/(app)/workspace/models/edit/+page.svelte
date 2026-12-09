@@ -1,23 +1,23 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
 
 	import { onMount, getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import { page } from '$app/stores';
-	import { config, models, settings } from '$lib/stores';
+	import { page } from '$app/state';
+	import { config, models, settings } from '#lib/stores/index.ts';
 
-	import { getModelById, updateModelById } from '$lib/apis/models';
+	import { getModelById, updateModelById } from '#lib/apis/models/index.ts';
 
-	import { getModels } from '$lib/apis';
-	import ModelEditor from '$lib/components/workspace/Models/ModelEditor.svelte';
+	import { getModels } from '#lib/apis/index.ts';
+	import ModelEditor from '#lib/components/workspace/Models/ModelEditor.svelte';
 
 	let model = $state<any>(null);
 
 	onMount(async () => {
-		const _id = $page.url.searchParams.get('id');
+		const _id = page.url.searchParams.get('id');
 		if (_id) {
 			model = await getModelById(localStorage.token, _id).catch((e) => {
 				return null;

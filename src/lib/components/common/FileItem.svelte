@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 
 	import { getContext } from 'svelte';
-	import { formatFileSize } from '$lib/utils';
+	import { formatFileSize } from '#lib/utils/index.ts';
 
 	import FileItemModal from './FileItemModal.svelte';
 	import GarbageBin from '../icons/GarbageBin.svelte';
@@ -15,7 +15,7 @@
 
 
 
-	import { deleteFileById } from '$lib/apis/files';
+	import { deleteFileById } from '#lib/apis/files/index.ts';
 	interface Props {
 		className?: string;
 		colorClassName?: string;

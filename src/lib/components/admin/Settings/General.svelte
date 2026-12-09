@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { sanitizeHtml } from '#lib/utils/rocketSanitize.ts';
 
-	import { getBackendConfig, getVersionUpdates, getWebhookUrl, updateWebhookUrl } from '$lib/apis';
-	import { getAdminConfig, updateAdminConfig } from '$lib/apis/auths';
-	import { getAllowedDomains, setAllowedDomains } from '$lib/apis/rocket';
-	import Switch from '$lib/components/common/Switch.svelte';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	import { WEBUI_BUILD_HASH, WEBUI_VERSION } from '$lib/constants';
-	import { config, showChangelog } from '$lib/stores';
-	import { compareVersion } from '$lib/utils';
+	import { getBackendConfig, getVersionUpdates, getWebhookUrl, updateWebhookUrl } from '#lib/apis/index.ts';
+	import { getAdminConfig, updateAdminConfig } from '#lib/apis/auths/index.ts';
+	import { getAllowedDomains, setAllowedDomains } from '#lib/apis/rocket/index.ts';
+	import Switch from '#lib/components/common/Switch.svelte';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
+	import { WEBUI_BUILD_HASH, WEBUI_VERSION } from '#lib/constants.ts';
+	import { config, showChangelog } from '#lib/stores/index.ts';
+	import { compareVersion } from '#lib/utils/index.ts';
 	import { onMount, getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 

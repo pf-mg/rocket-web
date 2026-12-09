@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { goto } from '$app/navigation';
 	import { getContext } from 'svelte';
 	const i18n = getI18n();
 
-	import { createNewKnowledge, getKnowledgeBases } from '$lib/apis/knowledge';
+	import { createNewKnowledge, getKnowledgeBases } from '#lib/apis/knowledge/index.ts';
 	import { toast } from 'svelte-sonner';
-	import { knowledge, user } from '$lib/stores';
+	import { knowledge, user } from '#lib/stores/index.ts';
 	import AccessControl from '../common/AccessControl.svelte';
 
 	let loading = $state(false);

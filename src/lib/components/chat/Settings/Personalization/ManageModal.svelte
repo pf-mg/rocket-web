@@ -1,18 +1,18 @@
 <script lang="ts">
-	import type { Memory } from '$lib/types';
-	import { getI18n } from '$lib/i18n/context';
+	import type { Memory } from '#lib/types/index.ts';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 	import { getContext } from 'svelte';
 
-	import Modal from '$lib/components/common/Modal.svelte';
+	import Modal from '#lib/components/common/Modal.svelte';
 	import AddMemoryModal from './AddMemoryModal.svelte';
-	import { deleteMemoriesByUserId, deleteMemoryById, getMemories } from '$lib/apis/memories';
-	import Tooltip from '$lib/components/common/Tooltip.svelte';
+	import { deleteMemoriesByUserId, deleteMemoryById, getMemories } from '#lib/apis/memories/index.ts';
+	import Tooltip from '#lib/components/common/Tooltip.svelte';
 	import { error } from '@sveltejs/kit';
 	import EditMemoryModal from './EditMemoryModal.svelte';
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
-	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
+	import ConfirmDialog from '#lib/components/common/ConfirmDialog.svelte';
 
 	const i18n = getI18n();
 	dayjs.extend(localizedFormat);

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
-	import { DropdownMenu } from '$lib/components/common/bits';
+	import { getI18n } from '#lib/i18n/context.ts';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
 	import { getContext } from 'svelte';
 
-	import { showSettings } from '$lib/stores';
-	import { flyAndScale } from '$lib/utils/transitions';
+	import { showSettings } from '#lib/stores/index.ts';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
 
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
-	import QuestionMarkCircle from '$lib/components/icons/QuestionMarkCircle.svelte';
-	import Lifebuoy from '$lib/components/icons/Lifebuoy.svelte';
-	import Keyboard from '$lib/components/icons/Keyboard.svelte';
+	import Dropdown from '#lib/components/common/Dropdown.svelte';
+	import QuestionMarkCircle from '#lib/components/icons/QuestionMarkCircle.svelte';
+	import Lifebuoy from '#lib/components/icons/Lifebuoy.svelte';
+	import Keyboard from '#lib/components/icons/Keyboard.svelte';
 	const i18n = getI18n();
 
 

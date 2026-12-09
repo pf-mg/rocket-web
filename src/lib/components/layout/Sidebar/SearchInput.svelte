@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 
-	import { getAllTags } from '$lib/apis/chats';
-	import { tags } from '$lib/stores';
+	import { getAllTags } from '#lib/apis/chats/index.ts';
+	import { tags } from '#lib/stores/index.ts';
 	import { getContext, onMount, onDestroy, tick } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import XMark from '$lib/components/icons/XMark.svelte';
+	import XMark from '#lib/components/icons/XMark.svelte';
 
 	const i18n = getI18n();
 

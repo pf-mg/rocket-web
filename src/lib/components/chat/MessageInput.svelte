@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { v4 as uuidv4 } from 'uuid';
-	import { createPicker, getAuthToken } from '$lib/utils/google-drive-picker';
-	import { pickAndDownloadFile } from '$lib/utils/onedrive-file-picker';
+	import { createPicker, getAuthToken } from '#lib/utils/google-drive-picker.ts';
+	import { pickAndDownloadFile } from '#lib/utils/onedrive-file-picker.ts';
 
 	import { onMount, tick, getContext, onDestroy, untrack } from 'svelte';
 	import {
@@ -16,20 +16,20 @@
 		showCallOverlay,
 		user as _user,
 		showControls
-	} from '$lib/stores';
+	} from '#lib/stores/index.ts';
 
 	import {
 		blobToFile,
 		compressImage,
 		createMessagesList,
 		extractCurlyBraceWords
-	} from '$lib/utils';
-	import { transcribeAudio } from '$lib/apis/audio';
-	import { uploadFile } from '$lib/apis/files';
-	import { generateAutoCompletion } from '$lib/apis';
-	import { deleteFileById } from '$lib/apis/files';
+	} from '#lib/utils/index.ts';
+	import { transcribeAudio } from '#lib/apis/audio/index.ts';
+	import { uploadFile } from '#lib/apis/files/index.ts';
+	import { generateAutoCompletion } from '#lib/apis/index.ts';
+	import { deleteFileById } from '#lib/apis/files/index.ts';
 
-	import { WEBUI_BASE_URL, WEBUI_API_BASE_URL, PASTED_TEXT_CHARACTER_LIMIT } from '$lib/constants';
+	import { WEBUI_BASE_URL, WEBUI_API_BASE_URL, PASTED_TEXT_CHARACTER_LIMIT } from '#lib/constants.ts';
 
 	import InputMenu from './MessageInput/InputMenu.svelte';
 	import VoiceRecording from './MessageInput/VoiceRecording.svelte';

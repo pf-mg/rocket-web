@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getI18n } from '$lib/i18n/context';
+	import { getI18n } from '#lib/i18n/context.ts';
 	import Fuse from 'fuse.js';
 
-	import { DropdownMenu } from '$lib/components/common/bits';
+	import { DropdownMenu } from '#lib/components/common/bits/index.ts';
 	import { onMount, getContext } from 'svelte';
-	import { flyAndScale } from '$lib/utils/transitions';
-	import { knowledge } from '$lib/stores';
-	import Dropdown from '$lib/components/common/Dropdown.svelte';
+	import { flyAndScale } from '#lib/utils/transitions/index.ts';
+	import { knowledge } from '#lib/stores/index.ts';
+	import Dropdown from '#lib/components/common/Dropdown.svelte';
 
 	const i18n = getI18n();
 	interface Props {
