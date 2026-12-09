@@ -68,30 +68,54 @@ Pendente. Cada incompatibilidade de peer dependency, substituição de bibliotec
 
 ## 6. Avisos de build restantes
 
-Pendente.
+Linha de base (2026-12-09, `npm run build` no commit `278a07c`, Vite 5.4.21), log em `.audit-reports/svelte5/before/build.log`:
+
+- `vite-plugin-svelte`: `@sveltejs/svelte-virtual-list@3.0.1` tem o campo `svelte` no `package.json` sem a condição `svelte` em `exports` (4 vezes, uma por fase do build). Deve sumir com a troca pelo `VirtualList.svelte` próprio (tarefa 5.3).
+- Rollup: chunks maiores que 500 kB depois da minificação (ver seção 10).
+
+Os avisos do build depois da migração entram aqui com a causa (tarefa 9.4).
 
 ## 7. Resultado do `npm audit` (antes e depois)
 
-| Severidade | Antes | Depois |
-| --- | --- | --- |
-| Crítica | pendente (tarefa 1.2) | pendente |
-| Alta | pendente (tarefa 1.2) | pendente |
-| Média | pendente (tarefa 1.2) | pendente |
-| Baixa | pendente (tarefa 1.2) | pendente |
+Medido em 2026-12-09 no commit `278a07c` (npm 11.13.0). Relatórios: `.audit-reports/svelte5/before/npm-audit-prod.json` e `npm-audit-full.json`.
 
-Achados de motivação: `vite` 5.4.21 (CVE-2026-112942) e `@sveltejs/kit` 2.70.4 (CVE-2026-128120), ambos presos ao Svelte 4.
+| Severidade | Antes: produção (`--omit=dev`) | Antes: completo | Depois: produção | Depois: completo |
+| --- | --- | --- | --- | --- |
+| Crítica | 0 | 0 | pendente | pendente |
+| Alta | 2 | 2 | pendente | pendente |
+| Média | 12 | 23 | pendente | pendente |
+| Baixa | 3 | 7 | pendente | pendente |
+| Total | 17 | 32 | pendente | pendente |
+
+Os números são iguais aos da tarefa 16.2 da spec `rocket-web-hardening` (`docs/security-scan.md`). Os dois achados altos motivam a migração: `vite` 5.4.21 (CVE-2026-112942, corrigido em 6.4.4, 7.3.7, 8.1.6, 8.2.4 e 8.3.3) e `@sveltejs/kit` 2.70.4 (CVE-2026-128120, corrigido em 3.1.1), ambos presos ao Svelte 4.
 
 ## 8. Portões de qualidade (antes e depois)
 
+Linha de base de 2026-12-09, no commit `278a07c`. A pilha local roda a imagem construída na tarefa 16.2 da hardening (`rocket-web:0.1.0-owui0.6.5`, ID `sha256:81e1433a7045…`). Entre o commit dessa imagem (`6517910`) e o `278a07c` só mudaram `CHANGELOG.rocket.md`, `docs/` e `tests/e2e/helpers_sso.py`. Por isso os resultados de imagem, Semgrep, pip-audit, E2E e ZAP das tarefas 16.2 e 16.3 valem como linha de base e foram reaproveitados.
+
 | Portão | Antes | Depois |
 | --- | --- | --- |
-| `python -m pytest tests/unit tests/property -q` | pendente (tarefa 1.2) | pendente |
-| `node --test tests/frontend` | pendente (tarefa 1.2) | pendente |
-| `node scripts/check-neutrality.mjs` | pendente | pendente |
-| Provenance_Check | pendente | pendente |
-| Semgrep | pendente | pendente |
-| Trivy (fs e imagem) | pendente | pendente |
-| ZAP baseline | pendente | pendente |
+| `pytest tests/unit tests/property -q` (Python da `.venv`) | 959 passaram, 0 falharam (13 min 17 s) | pendente |
+| Suíte de frontend (`npm run test:frontend`) | 37 passaram, 0 falharam | pendente |
+| E2E (`tests/e2e`, pilha local, tarefa 16.3) | 35 passaram, 1 pulado (sem usuário fora do domínio no realm) | pendente |
+| `node scripts/check-neutrality.mjs` | OK (4632 arquivos, 62 binários pulados) | pendente |
+| Provenance_Check (`scripts/provenance-check.py`) | OK (Base_Version 0.6.5) | pendente |
+| `svelte-check` (`npm run check`) | 3880 erros e 58 avisos em 181 arquivos (sai com código 1) | pendente (meta: 0 erros) |
+| ESLint (`npx eslint .`, sem `--fix`) | 3684 problemas (3684 erros, 0 avisos), 19 corrigíveis com `--fix` (sai com código 1) | pendente (meta: 0 erros) |
+| Semgrep 1.187.0 (`p/python`, `p/javascript`, `p/secrets`, tarefa 16.2) | 0 achados | pendente |
+| Trivy fs 0.77.0, `package-lock.json` | 0 críticos, 2 altos (`vite` e `@sveltejs/kit`, os mesmos do `npm audit`), 16 médios, 5 baixos | pendente |
+| Trivy fs 0.77.0, `backend/requirements.txt` | 0 achados | pendente |
+| Trivy imagem 0.77.0 (`--ignore-unfixed`, CRITICAL/HIGH/MEDIUM, tarefa 16.2) | 0 | pendente |
+| pip-audit (tarefa 16.2) | 0 | pendente |
+| ZAP baseline (passivo, sem login, tarefa 16.3) | 0 FAIL, 63 PASS, 5 WARN | pendente |
+
+Observações sobre a linha de base:
+
+- Os comandos literais do plano (`python -m pytest ...` e `node --test tests/frontend`) falham neste ambiente por causa da invocação, e não dos testes. O `python` do sistema não tem as dependências do backend (3 erros de coleta), e o Node 24 trata `tests/frontend` como um único arquivo de teste. Os comandos equivalentes que passam são `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q` e `npm run test:frontend` (`node --test tests/frontend/*.test.mjs`). Esses são os portões usados nesta migração.
+- O `svelte-check` e o ESLint já falhavam na Base_Version herdada. Os números acima são o ponto de partida para as metas de zero erros (tarefas 3.2, 7.6 e 9.3).
+- Trivy fs: a varredura com o repositório inteiro montado não terminou em 15 minutos no Windows (montagem de volume lenta) e foi interrompida. A linha de base varreu só os manifestos rastreados (`package.json`, `package-lock.json`, `pyproject.toml`, `uv.lock`, `backend/requirements*.txt`), copiados para um diretório temporário. Relatório: `.audit-reports/svelte5/before/trivy-fs.json`.
+- O Trivy fs também acusa 25 críticos, 261 altos, 248 médios e 68 baixos em 64 pacotes do `uv.lock`. Esse arquivo vem da Base_Version e não é usado: o Dockerfile instala só o `backend/requirements.txt` (0 achados), e a imagem tem 0 achados com correção. O `uv.lock` fica fora da contagem do portão. A decisão de apagá-lo ou regenerá-lo fica para a tarefa 13.3.
+- A tela Administração > Configurações > Geral mostra as imagens quebradas "Discord", "X (formerly Twitter) Follow" e "Github Repo", o texto "Discover how to use Open WebUI..." e o botão "Verificar atualizações" (ver `admin.png`). Isso fica registrado para a conferência dos Rocket_Behaviors na tarefa 15.1 (sem consulta ao GitHub).
 
 ## 9. CSP
 
@@ -101,8 +125,24 @@ CSP antes da migração e CSP final, com as diferenças: pendente (tarefa 11.2).
 
 | Medida | Antes | Depois |
 | --- | --- | --- |
-| Tamanho do Static_Build | pendente (tarefa 1.2) | pendente |
-| Tempo de carga da tela de login | pendente (tarefa 1.2) | pendente |
+| Tamanho do Static_Build (`build/`, total) | 60.553.271 bytes em 4678 arquivos | pendente |
+| Sem os mapas de código (`*.map`) | 28.097.408 bytes em 4321 arquivos | pendente |
+| Mapas de código (`*.map`) | 32.455.863 bytes em 357 arquivos | pendente |
+| JavaScript (`*.js`) | 14.717.006 bytes em 358 arquivos | pendente |
+| CSS (`*.css`) | 229.469 bytes em 13 arquivos | pendente |
+| Tempo do `npm run build` | 82 s | pendente |
+| Login: `domContentLoaded` (mediana de 5 cargas frias) | 142,4 ms | pendente |
+| Login: `load` (mediana de 5) | 319,1 ms | pendente |
+| Login: seta Continuar da introdução visível (mediana de 5) | 520,3 ms | pendente |
+| Login: botão SSO visível depois de passar a introdução (mediana de 5) | 614,7 ms | pendente |
+
+Detalhes da linha de base (2026-12-09, commit `278a07c`):
+
+- Por diretório de `build/`: `_app` 48.468.085 bytes, `assets` 10.967.809, `static` 530.080, `audio` 72.326, `themes` 7.228.
+- Maiores chunks JavaScript: `_app/immutable/chunks/CSHUrAUH.js` 1.368.356 bytes, `6TExGW1X.js` 1.311.436, `Daye6_iw.js` 791.777, `DGjRDkkd.js` 690.923, `DZsur3ia.js` 602.684, `Bsm2IqJq.js` 451.173, `nodes/10.Dy5aX7Wh.js` 431.351 e `nodes/2.DDl4bmmW.js` 332.876. Os nomes mudam a cada build.
+- Tempo de carga: `scripts/measure-frontend.py`, Chromium do Playwright (sem limitação de rede ou CPU), contra a imagem da pilha local em `http://localhost:17100/auth`. Cada carga usa um contexto novo, sem cache. Uma carga de aquecimento é descartada. Os tempos contam a partir do início da navegação. Resultado por carga: `.audit-reports/svelte5/before/login-load.json`.
+- Capturas de tela (1440x900): `.audit-reports/svelte5/before/login.png` (depois da introdução), `chat.png` (tela inicial do chat como administrador) e `admin.png` (Administração > Configurações > Geral). O login das capturas é feito pelo SSO do Keycloak local com o usuário `administrador`.
+- Para repetir a medição depois da migração (tarefa 15.3): `python scripts/measure-frontend.py --out .audit-reports/svelte5/after`.
 
 ## 11. Rocket_Behaviors verificados no navegador
 
