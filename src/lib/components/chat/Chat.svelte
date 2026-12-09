@@ -4,7 +4,7 @@
 	import mermaid from 'mermaid';
 	import { PaneGroup, Pane, PaneResizer } from 'paneforge';
 
-	import { getContext, onDestroy, onMount, tick } from 'svelte';
+	import { getContext, onDestroy, onMount, tick, untrack } from 'svelte';
 	const i18n: Writable<i18nType> = getContext('i18n');
 
 	import { goto } from '$app/navigation';
@@ -85,91 +85,57 @@
 	import NotificationToast from '../NotificationToast.svelte';
 	import Spinner from '../common/Spinner.svelte';
 
-	export let chatIdProp = '';
+	interface Props {
+		chatIdProp?: string;
+	}
 
-	let loading = false;
+	let { chatIdProp = '' }: Props = $props();
+
+	let loading = $state(false);
 
 	const eventTarget = new EventTarget();
-	let controlPane;
-	let controlPaneComponent;
+	let controlPane = $state();
+	let controlPaneComponent = $state();
 
-	let autoScroll = true;
+	let autoScroll = $state(true);
 	let processing = '';
-	let messagesContainerElement: HTMLDivElement;
+	let messagesContainerElement: HTMLDivElement = $state();
 
-	let navbarElement;
+	let navbarElement = $state();
 
-	let showEventConfirmation = false;
-	let eventConfirmationTitle = '';
-	let eventConfirmationMessage = '';
-	let eventConfirmationInput = false;
-	let eventConfirmationInputPlaceholder = '';
-	let eventConfirmationInputValue = '';
-	let eventCallback = null;
+	let showEventConfirmation = $state(false);
+	let eventConfirmationTitle = $state('');
+	let eventConfirmationMessage = $state('');
+	let eventConfirmationInput = $state(false);
+	let eventConfirmationInputPlaceholder = $state('');
+	let eventConfirmationInputValue = $state('');
+	let eventCallback = $state(null);
 
 	let chatIdUnsubscriber: Unsubscriber | undefined;
 
-	let selectedModels = [''];
-	let atSelectedModel: Model | undefined;
-	let selectedModelIds = [];
-	$: selectedModelIds = atSelectedModel !== undefined ? [atSelectedModel.id] : selectedModels;
+	let selectedModels = $state(['']);
+	let atSelectedModel: Model | undefined = $state();
 
-	let imageGenerationEnabled = false;
-	let webSearchEnabled = false;
+	let imageGenerationEnabled = $state(false);
+	let webSearchEnabled = $state(false);
 
 	let chat = null;
 	let tags = [];
 
-	let history = {
+	let history = $state({
 		messages: {},
 		currentId: null
-	};
+	});
 
-	let taskIds = null;
+	let taskIds = $state(null);
 
 	// Chat Input
-	let prompt = '';
-	let chatFiles = [];
-	let files = [];
-	let params = {};
+	let prompt = $state('');
+	let chatFiles = $state([]);
+	let files = $state([]);
+	let params = $state({});
 
-	$: if (chatIdProp) {
-		(async () => {
-			loading = true;
-			console.log(chatIdProp);
 
-			prompt = '';
-			files = [];
-			webSearchEnabled = false;
-			imageGenerationEnabled = false;
-
-			if (chatIdProp && (await loadChat())) {
-				await tick();
-				loading = false;
-
-				if (localStorage.getItem(`chat-input-${chatIdProp}`)) {
-					try {
-						const input = JSON.parse(localStorage.getItem(`chat-input-${chatIdProp}`));
-
-						prompt = input.prompt;
-						files = input.files;
-						webSearchEnabled = input.webSearchEnabled;
-						imageGenerationEnabled = input.imageGenerationEnabled;
-					} catch (e) {}
-				}
-
-				window.setTimeout(() => scrollToBottom(), 0);
-				const chatInput = document.getElementById('chat-input');
-				chatInput?.focus();
-			} else {
-				await goto('/');
-			}
-		})();
-	}
-
-	$: if (selectedModels && chatIdProp !== '') {
-		saveSessionSelectedModels();
-	}
 
 	const saveSessionSelectedModels = () => {
 		if (selectedModels.length === 0 || (selectedModels.length === 1 && selectedModels[0] === '')) {
@@ -1823,6 +1789,51 @@
 			}
 		}
 	};
+	const selectedModelIds = $derived(
+		atSelectedModel !== undefined ? [atSelectedModel.id] : selectedModels
+	);
+	$effect.pre(() => {
+		if (chatIdProp) {
+			untrack(() =>
+			(async () => {
+				loading = true;
+				console.log(chatIdProp);
+
+				prompt = '';
+				files = [];
+				webSearchEnabled = false;
+				imageGenerationEnabled = false;
+
+				if (chatIdProp && (await loadChat())) {
+					await tick();
+					loading = false;
+
+					if (localStorage.getItem(`chat-input-${chatIdProp}`)) {
+						try {
+							const input = JSON.parse(localStorage.getItem(`chat-input-${chatIdProp}`));
+
+							prompt = input.prompt;
+							files = input.files;
+							webSearchEnabled = input.webSearchEnabled;
+							imageGenerationEnabled = input.imageGenerationEnabled;
+						} catch (e) {}
+					}
+
+					window.setTimeout(() => scrollToBottom(), 0);
+					const chatInput = document.getElementById('chat-input');
+					chatInput?.focus();
+				} else {
+					await goto('/');
+				}
+			})()
+			);
+		}
+	});
+	$effect.pre(() => {
+		if (selectedModels && chatIdProp !== '') {
+			saveSessionSelectedModels();
+		}
+	});
 </script>
 
 <svelte:head>
@@ -1833,7 +1844,7 @@
 	</title>
 </svelte:head>
 
-<audio id="audioElement" src="" style="display: none;" />
+<audio id="audioElement" src="" style="display: none;"></audio>
 
 <EventConfirmDialog
 	bind:show={showEventConfirmation}
@@ -1867,11 +1878,11 @@
 					? 'md:max-w-[calc(100%-260px)] md:translate-x-[260px]'
 					: ''} top-0 left-0 w-full h-full bg-cover bg-center bg-no-repeat"
 				style="background-image: url({$settings.backgroundImageUrl})  "
-			/>
+			></div>
 
 			<div
 				class="absolute top-0 left-0 w-full h-full bg-linear-to-t from-white to-white/85 dark:from-gray-900 dark:to-gray-900/90 z-0"
-			/>
+			></div>
 		{/if}
 
 		<PaneGroup direction="horizontal" class="w-full h-full">
@@ -1902,7 +1913,7 @@
 							class=" pb-2.5 flex flex-col justify-between w-full flex-auto overflow-auto h-0 max-w-full z-10 scrollbar-hidden"
 							id="messages-container"
 							bind:this={messagesContainerElement}
-							on:scroll={(e) => {
+							onscroll={(e) => {
 								autoScroll =
 									messagesContainerElement.scrollHeight - messagesContainerElement.scrollTop <=
 									messagesContainerElement.clientHeight + 5;
@@ -1992,8 +2003,7 @@
 								transparentBackground={$settings?.backgroundImageUrl ?? false}
 								{stopResponse}
 								{createMessagePair}
-								on:upload={async (e) => {
-									const { type, data } = e.detail;
+								onupload={async ({ type, data }) => {
 
 									if (type === 'web') {
 										await uploadWeb(data);
@@ -2001,13 +2011,13 @@
 										await uploadYoutubeTranscription(data);
 									}
 								}}
-								on:submit={async (e) => {
-									if (e.detail || files.length > 0) {
+								onsubmit={async (detail) => {
+									if (detail || files.length > 0) {
 										await tick();
 										submitPrompt(
 											($settings?.richTextInput ?? true)
-												? e.detail.replaceAll('\n\n', '\n')
-												: e.detail
+												? detail.replaceAll('\n\n', '\n')
+												: detail
 										);
 									}
 								}}

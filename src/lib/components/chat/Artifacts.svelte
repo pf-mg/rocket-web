@@ -17,7 +17,7 @@
 	}
 
 	let { overlay = false, history }: Props = $props();
-	let messages = $state([]);
+	let messages = $state.raw([]);
 
 	let contents: Array<{ type: string; content: string }> = $state([]);
 	let selectedContentIdx = $state(0);
@@ -186,14 +186,12 @@
 	onMount(() => {});
 	$effect.pre(() => {
 		const h = history;
+		const msgs = h ? createMessagesList(h, h.currentId) : [];
+		// track the content of every message on the branch (streaming updates change it in place)
+		for (const m of msgs) void m?.content;
 		untrack(() => {
-			if (h) {
-				messages = createMessagesList(h, h.currentId);
-				getContents();
-			} else {
-				messages = [];
-				getContents();
-			}
+			messages = msgs;
+			getContents();
 		});
 	});
 </script>

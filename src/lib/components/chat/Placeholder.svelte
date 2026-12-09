@@ -93,13 +93,13 @@
 
 	let selectedModelIdx = $state(0);
 
+	const models = $derived(selectedModels.map((id) => $_models.find((m) => m.id === id)));
 	$effect.pre(() => {
 		if (selectedModels.length > 0) {
 			selectedModelIdx = models.length - 1;
 		}
 	});
 
-	const models = $derived(selectedModels.map((id) => $_models.find((m) => m.id === id)));
 
 	onMount(() => {});
 </script>
@@ -211,11 +211,11 @@
 					{stopResponse}
 					{createMessagePair}
 					placeholder={$i18n.t('How can I help you today?')}
-					on:upload={(e) => {
-						onupload(e.detail);
+					onupload={(detail) => {
+						onupload(detail);
 					}}
-					on:submit={(e) => {
-						onsubmit(e.detail);
+					onsubmit={(detail) => {
+						onsubmit(detail);
 					}}
 				/>
 			</div>

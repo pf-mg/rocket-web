@@ -25,13 +25,13 @@
 	let mounted = $state(false);
 	let selectedModelIdx = $state(0);
 
+	const models = $derived(modelIds.map((id) => $_models.find((m) => m.id === id)));
 	$effect.pre(() => {
 		if (modelIds.length > 0) {
 			selectedModelIdx = models.length - 1;
 		}
 	});
 
-	const models = $derived(modelIds.map((id) => $_models.find((m) => m.id === id)));
 
 	onMount(() => {
 		mounted = true;

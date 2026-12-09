@@ -2,14 +2,11 @@
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 
-	import { createEventDispatcher } from 'svelte';
-	import { onMount, tick, getContext } from 'svelte';
+		import { onMount, tick, getContext } from 'svelte';
 	import type { Writable } from 'svelte/store';
 	import type { i18n as i18nType, t } from 'i18next';
 
 	const i18n = getContext<Writable<i18nType>>('i18n');
-
-	const dispatch = createEventDispatcher();
 
 	import { createNewFeedback, getFeedbackById, updateFeedbackById } from '$lib/apis/evaluations';
 	import { getChatById } from '$lib/apis/chats';
@@ -98,59 +95,79 @@
 		annotation?: { type: string; rating: number };
 	}
 
-	export let chatId = '';
-	export let history;
-	export let messageId;
 
-	let message: MessageType = JSON.parse(JSON.stringify(history.messages[messageId]));
-	$: if (history.messages) {
-		if (JSON.stringify(message) !== JSON.stringify(history.messages[messageId])) {
-			message = JSON.parse(JSON.stringify(history.messages[messageId]));
-		}
+
+
+
+
+
+
+	interface Props {
+		chatId?: string;
+		history: any;
+		messageId: any;
+		siblings: any;
+		gotoMessage?: Function;
+		showPreviousMessage: Function;
+		showNextMessage: Function;
+		updateChat: Function;
+		editMessage: Function;
+		saveMessage: Function;
+		rateMessage: Function;
+		actionMessage: Function;
+		deleteMessage: Function;
+		submitMessage: Function;
+		continueResponse: Function;
+		regenerateResponse: Function;
+		addMessages: Function;
+		isLastMessage?: boolean;
+		readOnly?: boolean;
 	}
 
-	export let siblings;
+	let {
+		chatId = '',
+		history = $bindable(),
+		messageId,
+		siblings,
+		gotoMessage = () => {},
+		showPreviousMessage,
+		showNextMessage,
+		updateChat,
+		editMessage,
+		saveMessage,
+		rateMessage,
+		actionMessage,
+		deleteMessage,
+		submitMessage,
+		continueResponse,
+		regenerateResponse,
+		addMessages,
+		isLastMessage = true,
+		readOnly = false
+	}: Props = $props();
 
-	export let gotoMessage: Function = () => {};
-	export let showPreviousMessage: Function;
-	export let showNextMessage: Function;
+	// Local copy of the message (deep read keeps it in sync with every change of the history).
+	const message: MessageType = $derived(JSON.parse(JSON.stringify(history.messages[messageId])));
+	const model = $derived($models.find((m) => m.id === message.model) ?? null);
 
-	export let updateChat: Function;
-	export let editMessage: Function;
-	export let saveMessage: Function;
-	export let rateMessage: Function;
-	export let actionMessage: Function;
-	export let deleteMessage: Function;
+	let buttonsContainerElement: HTMLDivElement = $state();
+	let showDeleteConfirm = $state(false);
 
-	export let submitMessage: Function;
-	export let continueResponse: Function;
-	export let regenerateResponse: Function;
 
-	export let addMessages: Function;
+	let edit = $state(false);
+	let editedContent = $state('');
+	let editTextAreaElement: HTMLTextAreaElement = $state();
 
-	export let isLastMessage = true;
-	export let readOnly = false;
-
-	let buttonsContainerElement: HTMLDivElement;
-	let showDeleteConfirm = false;
-
-	let model = null;
-	$: model = $models.find((m) => m.id === message.model);
-
-	let edit = false;
-	let editedContent = '';
-	let editTextAreaElement: HTMLTextAreaElement;
-
-	let messageIndexEdit = false;
+	let messageIndexEdit = $state(false);
 
 	let audioParts: Record<number, HTMLAudioElement | null> = {};
-	let speaking = false;
+	let speaking = $state(false);
 	let speakingIdx: number | undefined;
 
-	let loadingSpeech = false;
-	let generatingImage = false;
+	let loadingSpeech = $state(false);
+	let generatingImage = $state(false);
 
-	let showRateComment = false;
+	let showRateComment = $state(false);
 
 	const copyToClipboard = async (text) => {
 		text = removeAllDetails(text);
@@ -386,7 +403,7 @@
 		generatingImage = false;
 	};
 
-	let feedbackLoading = false;
+	let feedbackLoading = $state(false);
 
 	const feedbackHandler = async (rating: number | null = null, details: object | null = null) => {
 		feedbackLoading = true;
@@ -510,11 +527,6 @@
 		deleteMessage(message.id);
 	};
 
-	$: if (!edit) {
-		(async () => {
-			await tick();
-		})();
-	}
 
 	onMount(async () => {
 		// console.log('ResponseMessage mounted');
@@ -533,6 +545,7 @@
 			});
 		}
 	});
+
 </script>
 
 <DeleteConfirmDialog
@@ -683,11 +696,11 @@
 									bind:this={editTextAreaElement}
 									class=" bg-transparent outline-hidden w-full resize-none"
 									bind:value={editedContent}
-									on:input={(e) => {
+									oninput={(e) => {
 										e.target.style.height = '';
 										e.target.style.height = `${e.target.scrollHeight}px`;
 									}}
-									on:keydown={(e) => {
+									onkeydown={(e) => {
 										if (e.key === 'Escape') {
 											document.getElementById('close-edit-message-button')?.click();
 										}
@@ -699,14 +712,14 @@
 											document.getElementById('confirm-edit-message-button')?.click();
 										}
 									}}
-								/>
+								></textarea>
 
 								<div class=" mt-2 mb-1 flex justify-between text-sm font-medium">
 									<div>
 										<button
 											id="save-new-message-button"
 											class=" px-4 py-2 bg-gray-50 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 border border-gray-100 dark:border-gray-700 text-gray-700 dark:text-gray-200 transition rounded-3xl"
-											on:click={() => {
+											onclick={() => {
 												saveAsCopyHandler();
 											}}
 										>
@@ -718,7 +731,7 @@
 										<button
 											id="close-edit-message-button"
 											class="px-4 py-2 bg-white dark:bg-gray-900 hover:bg-gray-100 text-gray-800 dark:text-gray-100 transition rounded-3xl"
-											on:click={() => {
+											onclick={() => {
 												cancelEditMessage();
 											}}
 										>
@@ -728,7 +741,7 @@
 										<button
 											id="confirm-edit-message-button"
 											class=" px-4 py-2 bg-gray-900 dark:bg-white hover:bg-gray-850 text-gray-100 dark:text-gray-800 transition rounded-3xl"
-											on:click={() => {
+											onclick={() => {
 												editMessageConfirmHandler();
 											}}
 										>
@@ -793,19 +806,6 @@
 
 											updateChat();
 										}}
-										on:select={(e) => {
-											const { type, content } = e.detail;
-
-											if (type === 'explain') {
-												submitMessage(
-													message.id,
-													`Explain this section to me in more detail\n\n\`\`\`\n${content}\n\`\`\``
-												);
-											} else if (type === 'ask') {
-												const input = e.detail?.input ?? '';
-												submitMessage(message.id, `\`\`\`\n${content}\n\`\`\`\n${input}`);
-											}
-										}}
 									/>
 								{/if}
 
@@ -831,7 +831,7 @@
 								<div class="flex self-center min-w-fit" dir="ltr">
 									<button
 										class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
-										on:click={() => {
+										onclick={() => {
 											showPreviousMessage(message);
 										}}
 									>
@@ -861,14 +861,14 @@
 												value={siblings.indexOf(message.id) + 1}
 												min="1"
 												max={siblings.length}
-												on:focus={(e) => {
+												onfocus={(e) => {
 													e.target.select();
 												}}
-												on:blur={(e) => {
+												onblur={(e) => {
 													gotoMessage(message, e.target.value - 1);
 													messageIndexEdit = false;
 												}}
-												on:keydown={(e) => {
+												onkeydown={(e) => {
 													if (e.key === 'Enter') {
 														gotoMessage(message, e.target.value - 1);
 														messageIndexEdit = false;
@@ -878,10 +878,10 @@
 											/>/{siblings.length}
 										</div>
 									{:else}
-										<!-- svelte-ignore a11y-no-static-element-interactions -->
+										<!-- svelte-ignore a11y_no_static_element_interactions -->
 										<div
 											class="text-sm tracking-widest font-semibold self-center dark:text-gray-100 min-w-fit"
-											on:dblclick={async () => {
+											ondblclick={async () => {
 												messageIndexEdit = true;
 
 												await tick();
@@ -898,7 +898,7 @@
 
 									<button
 										class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
-										on:click={() => {
+										onclick={() => {
 											showNextMessage(message);
 										}}
 									>
@@ -928,7 +928,7 @@
 												class="{isLastMessage
 													? 'visible'
 													: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition"
-												on:click={() => {
+												onclick={() => {
 													editMessageHandler();
 												}}
 											>
@@ -956,7 +956,7 @@
 										class="{isLastMessage
 											? 'visible'
 											: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition copy-response-button"
-										on:click={() => {
+										onclick={() => {
 											copyToClipboard(message.content);
 										}}
 									>
@@ -984,7 +984,7 @@
 											class="{isLastMessage
 												? 'visible'
 												: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition"
-											on:click={() => {
+											onclick={() => {
 												if (!loadingSpeech) {
 													toggleSpeakMessage();
 												}
@@ -1063,7 +1063,7 @@
 											class="{isLastMessage
 												? 'visible'
 												: 'invisible group-hover:visible'}  p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition"
-											on:click={() => {
+											onclick={() => {
 												if (!generatingImage) {
 													generateImage(message);
 												}
@@ -1140,7 +1140,7 @@
 											class=" {isLastMessage
 												? 'visible'
 												: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition whitespace-pre-wrap"
-											on:click={() => {
+											onclick={() => {
 												console.log(message);
 											}}
 											id="info-{message.id}"
@@ -1175,7 +1175,7 @@
 													? 'bg-gray-100 dark:bg-gray-800'
 													: ''} dark:hover:text-white hover:text-black transition disabled:cursor-progress disabled:hover:bg-transparent"
 												disabled={feedbackLoading}
-												on:click={async () => {
+												onclick={async () => {
 													await feedbackHandler(1);
 													window.setTimeout(() => {
 														document
@@ -1211,7 +1211,7 @@
 													? 'bg-gray-100 dark:bg-gray-800'
 													: ''} dark:hover:text-white hover:text-black transition disabled:cursor-progress disabled:hover:bg-transparent"
 												disabled={feedbackLoading}
-												on:click={async () => {
+												onclick={async () => {
 													await feedbackHandler(-1);
 													window.setTimeout(() => {
 														document
@@ -1246,7 +1246,7 @@
 												class="{isLastMessage
 													? 'visible'
 													: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition regenerate-response-button"
-												on:click={() => {
+												onclick={() => {
 													continueResponse();
 												}}
 											>
@@ -1279,21 +1279,10 @@
 											class="{isLastMessage
 												? 'visible'
 												: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition regenerate-response-button"
-											on:click={() => {
+											onclick={() => {
 												showRateComment = false;
 												regenerateResponse(message);
 
-												(model?.actions ?? []).forEach((action) => {
-													dispatch('action', {
-														id: action.id,
-														event: {
-															id: 'regenerate-response',
-															data: {
-																messageId: message.id
-															}
-														}
-													});
-												});
 											}}
 										>
 											<svg
@@ -1321,7 +1310,7 @@
 												class="{isLastMessage
 													? 'visible'
 													: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition regenerate-response-button"
-												on:click={() => {
+												onclick={() => {
 													showDeleteConfirm = true;
 												}}
 											>
@@ -1351,7 +1340,7 @@
 													class="{isLastMessage
 														? 'visible'
 														: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition"
-													on:click={() => {
+													onclick={() => {
 														actionMessage(action.id, message);
 													}}
 												>
@@ -1380,7 +1369,7 @@
 
 					{#if message.done && showRateComment}
 						<RateComment
-							bind:message
+							{message}
 							bind:show={showRateComment}
 							onsave={async (detail) => {
 								await feedbackHandler(null, {
