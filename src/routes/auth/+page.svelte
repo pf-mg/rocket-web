@@ -22,13 +22,13 @@
 
 	const i18n = getContext('i18n');
 
-	let loaded = false;
+	let loaded = $state(false);
 
-	let mode = 'signin';
+	let mode = $state('signin');
 
-	let name = '';
-	let email = '';
-	let password = '';
+	let name = $state('');
+	let email = $state('');
+	let password = $state('');
 
 
 	// Rocket: login failures are always shown in pt-BR. Backend details are already pt-BR;
@@ -117,9 +117,9 @@
 	};
 
 	let onboarding = false;
-	let orgSlides = [];
-	let intro = false;
-	let languages = [];
+	let orgSlides = $state([]);
+	let intro = $state(false);
+	let languages = $state([]);
 
 	async function setLogoImage() {
 		await tick();
@@ -171,7 +171,7 @@ intro = true;
 	</title>
 </svelte:head>
 
-<OnBoarding show={intro} hasSlides={orgSlides.length > 0} on:continue={() => (intro = false)} />
+<OnBoarding show={intro} hasSlides={orgSlides.length > 0} oncontinue={() => (intro = false)} />
 
 <div class="w-full h-screen max-h-[100dvh] text-white relative">
 	<div class="w-full h-full absolute top-0 left-0 bg-white dark:bg-black"></div>
@@ -185,7 +185,7 @@ style="opacity: {intro ? 0.25 : 0.86};"
 ></div>
 {/if}
 
-	<div class="w-full absolute top-0 left-0 right-0 h-8 drag-region" />
+	<div class="w-full absolute top-0 left-0 right-0 h-8 drag-region"></div>
 
 	{#if loaded}
 		<div class="fixed m-10 z-50">
@@ -214,7 +214,7 @@ class="text-xs rounded-lg px-2 py-1.5 outline-hidden {orgSlides.length
 ? 'bg-white/10 text-gray-100'
 : 'bg-gray-700/5 dark:bg-gray-100/10 text-gray-800 dark:text-gray-200'}"
 				value={$i18n.language}
-				on:change={(e) => changeLanguage(e.currentTarget.value, true)}
+				onchange={(e) => changeLanguage(e.currentTarget.value, true)}
 >
 {#each languages as language}
 <option class="text-black" value={language['code']}>{language['title']}</option>
@@ -247,7 +247,7 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 					<div class="  my-auto pb-10 w-full dark:text-gray-100">
 						<form
 							class=" flex flex-col justify-center"
-							on:submit={(e) => {
+							onsubmit={(e) => {
 								e.preventDefault();
 								submitHandler();
 							}}
@@ -348,7 +348,7 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 												<button
 													class=" font-medium underline"
 													type="button"
-													on:click={() => {
+													onclick={() => {
 														if (mode === 'signin') {
 															mode = 'signup';
 														} else {
@@ -380,7 +380,7 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 								{#if $config?.oauth?.providers?.google}
 									<button
 										class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
-										on:click={() => {
+										onclick={() => {
 											window.location.href = `${WEBUI_BASE_URL}/oauth/google/login`;
 										}}
 									>
@@ -405,7 +405,7 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 								{#if $config?.oauth?.providers?.microsoft}
 									<button
 										class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
-										on:click={() => {
+										onclick={() => {
 											window.location.href = `${WEBUI_BASE_URL}/oauth/microsoft/login`;
 										}}
 									>
@@ -430,7 +430,7 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 								{#if $config?.oauth?.providers?.github}
 									<button
 										class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
-										on:click={() => {
+										onclick={() => {
 											window.location.href = `${WEBUI_BASE_URL}/oauth/github/login`;
 										}}
 									>
@@ -446,7 +446,7 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 								{#if $config?.oauth?.providers?.oidc}
 									<button
 										class="flex justify-center items-center bg-gray-700/5 hover:bg-gray-700/10 dark:bg-gray-100/5 dark:hover:bg-gray-100/10 dark:text-gray-300 dark:hover:text-white transition w-full rounded-full font-medium text-sm py-2.5"
-										on:click={() => {
+										onclick={() => {
 											window.location.href = `${WEBUI_BASE_URL}/oauth/oidc/login`;
 										}}
 									>

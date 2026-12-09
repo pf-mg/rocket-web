@@ -4,13 +4,13 @@
 
 	const i18n = getContext('i18n');
 
-	export let messages = [];
+	let { messages = $bindable([]) } = $props();
 </script>
 
 <div class="py-3 space-y-3">
 	{#each messages as message, idx}
 		<Message
-			{message}
+			bind:message={messages[idx]}
 			{idx}
 			onDelete={() => {
 				messages = messages.filter((message, messageIdx) => messageIdx !== idx);

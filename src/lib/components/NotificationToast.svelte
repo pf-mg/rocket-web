@@ -3,13 +3,16 @@
 	import { renderMarkdownHtml } from '$lib/utils/rocketRender';
 
 	import { marked } from 'marked';
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { onMount } from 'svelte';
 
-	const dispatch = createEventDispatcher();
+	interface Props {
+		onClick?: Function;
+		onCloseToast?: Function;
+		title?: string;
+		content: string;
+	}
 
-	export let onClick: Function = () => {};
-	export let title: string = 'HI';
-	export let content: string;
+	let { onClick = () => {}, onCloseToast = () => {}, title = 'HI', content }: Props = $props();
 
 	onMount(() => {
 		if (!navigator.userActivation.hasBeenActive) {
@@ -32,9 +35,9 @@
 
 <button
 	class="flex gap-2.5 text-left min-w-[var(--width)] w-full dark:bg-gray-850 dark:text-white bg-white text-black border border-gray-100 dark:border-gray-850 rounded-xl px-3.5 py-3.5"
-	on:click={() => {
+	onclick={() => {
 		onClick();
-		dispatch('closeToast');
+		onCloseToast();
 	}}
 >
 	<div class="shrink-0 self-top -translate-y-0.5">

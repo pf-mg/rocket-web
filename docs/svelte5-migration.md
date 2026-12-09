@@ -510,3 +510,20 @@ Verificação: `npm run build` sem erros; `npm run test:frontend` 37 passaram; `
 - Administração > Usuários: lista, modal de chats, modal de edição (abre e fecha com Escape), modal de adicionar usuário, aba Grupos (criar grupo, abrir edição, aba Permissões com os botões renderizados, aba Usuários, excluir). Avaliações: Tabela de classificação. Configurações: as 11 abas renderizam; General: Allowed_Domains alterado, toast de sucesso, valor mantido após recarregar e restaurado ao original (`example.com`).
 - Os modelos de base não existem nesta pilha de desenvolvimento (o upstream de OpenAI é um stub), então o teste acrescentou uma opção `stub-model` ao `<select>` de modelo base para poder salvar. Console: sem erros do frontend; restam o `500` de `/openai/models/0` (o stub não responde) em Configurações > Conexões e os avisos de desenvolvimento acima.
 - E2E `test_e2e_editor_i18n.py` e `test_e2e_preservation.py`: 128 passaram, 1 pulado, `test_security_headers_and_cors_on_running_stack` fora (só vale no contêiner). Contêiner `rocket-web-app-1` reiniciado depois.
+
+
+## Etapa C, tarefa 7.5: componentes restantes de src/lib/ e src/routes/ para runes
+Mesmo método (`migrate()` de `svelte/compiler` por arquivo, revisão manual). Os 20 arquivos restantes ficam sem sintaxe legada: `AddConnectionModal`, `AddFilesPlaceholder`, `app/AppSidebar`, `ChangelogModal`, `NotificationToast`, `OnBoarding`, `playground/*` (Chat, Chat/Message, Chat/Messages, Completions, Notes), os layouts de `src/routes/` (raiz, `(app)`, `admin`, `home`, `playground`, `workspace`) e as páginas `auth`, `error` e `s/[id]`. O inventário (`npm run inventory:svelte:check`) passa com zero ocorrências em todo o `src/`. `SlideShow.svelte` já estava em runes (7.1, `common/`).
+
+Contratos que mudaram:
+| Componente | Antes | Depois |
+| --- | --- | --- |
+| `OnBoarding` | `on:continue` | `oncontinue()` |
+| `NotificationToast` | `dispatch('closeToast')` | prop opcional `onCloseToast()` |
+| `AddFilesPlaceholder`, layouts de rota | `<slot>` | snippet `children` (o conteúdo padrão do placeholder fica em `{#if children}...{:else}`) |
+
+Escolhas e armadilhas:
+- `$:` com valor virou `$effect.pre` (`s/[id]`: `messages` continua `$state` porque `Messages` o recebe com `bind:`). `$:` com chamada virou `$effect` com a chamada em `untrack` (`AddConnectionModal.init`, `s/[id]` `loadSharedChat`, `playground/Chat` `resizeSystemTextarea`).
+- `playground/Chat/Messages` passa a usar `bind:message={messages[idx]}`, porque `Message` edita o conteúdo.
+- Os layouts raiz e `(app)` mantêm os tratadores de socket e as regras de segurança da spec de hardening sem mudança.
+Verificação: `npm run build` sem erros; `npm run test:frontend` 37 passaram; `svelte-check` 3565 erros e 124 avisos (antes 3579); inventário `--check` com zero ocorrências; neutralidade OK. Navegador (Playwright em `scripts/dev.ps1`, `.audit-reports/svelte5/stageC5/`, fora do Git): falha de login em pt-BR (`/auth#token=invalido` mostra "Não foi possível entrar. Tente novamente."), tela de abertura com a frase em uma única linha, seta Continuar, tela de login escura com logo, seletor de idioma, Web_Credit e sem formulário local, SSO até o chat, página de chat compartilhado `/s/<id>` (título, mensagens e Clonar), Sobre (Web_Credit e versões 0.1.0 e base 0.6.5), Configurações > Conta > Chaves API (mostrar e regenerar, chave nova diferente) e Sair. Rotas `/playground`, `/playground/completions`, `/playground/notes`, `/home`, `/workspace/models` e `/admin/users` carregam sem erro de console. E2E `test_e2e_editor_i18n.py` e `test_e2e_preservation.py`: 128 passaram, 1 pulado, `test_security_headers_and_cors_on_running_stack` fora (só vale no contêiner). Os slides da organização não foram exercitados (a pilha de desenvolvimento não tem Org_Branding); a tela usa o gradiente. O erro de console no Sair (CORS no logout do Keycloak, que a pilha de desenvolvimento serve por um endereço de rede local) vem da configuração da pilha de desenvolvimento, não da migração.

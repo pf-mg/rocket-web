@@ -1,15 +1,19 @@
-<script>
-import { createEventDispatcher, getContext } from 'svelte';
+<script lang="ts">
+import { getContext } from 'svelte';
 import ArrowRightCircle from './icons/ArrowRightCircle.svelte';
 
 const i18n = getContext('i18n');
-const dispatch = createEventDispatcher();
 
 // Rocket: intro shown before the sign-in panel. The phrase builds up once,
 // in three parts on one line, and stays; then the continue arrow appears.
-export let show = true;
+interface Props {
+show?: boolean;
 // true when organization slides are behind; otherwise the brand gradient.
-export let hasSlides = false;
+hasSlides?: boolean;
+oncontinue?: () => void;
+}
+
+let { show = true, hasSlides = false, oncontinue = () => {} }: Props = $props();
 </script>
 
 {#if show}
@@ -34,7 +38,7 @@ class="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent
 <button
 class="flex p-1 rounded-full bg-white/10 hover:bg-white/20 transition"
 aria-label={$i18n.t('Continue')}
-on:click={() => dispatch('continue')}
+onclick={() => oncontinue()}
 >
 <ArrowRightCircle className="size-8" />
 </button>

@@ -11,11 +11,11 @@
 	import Tooltip from '../common/Tooltip.svelte';
 	import { toast } from 'svelte-sonner';
 
-	let name = '';
-	let content = '';
+	let name = $state('');
+	let content = $state('');
 
-	let voiceInput = false;
-	let loading = false;
+	let voiceInput = $state(false);
+	let loading = $state(false);
 </script>
 
 <div class="relative flex-1 w-full h-full flex justify-center overflow-auto px-5">
@@ -82,7 +82,7 @@
 					<button
 						class="cursor-pointer p-2.5 flex rounded-full hover:bg-gray-100 dark:hover:bg-gray-850 transition shadow-xl"
 						type="button"
-						on:click={async () => {
+						onclick={async () => {
 							try {
 								let stream = await navigator.mediaDevices
 									.getUserMedia({ audio: true })

@@ -45,12 +45,19 @@
 	import { getAllTags, getChatList } from '$lib/apis/chats';
 	import NotificationToast from '$lib/components/NotificationToast.svelte';
 	import AppSidebar from '$lib/components/app/AppSidebar.svelte';
+	/**
+	 * @typedef {Object} Props
+	 * @property {import('svelte').Snippet} [children]
+	 */
+
+	/** @type {Props} */
+	let { children } = $props();
 
 	setContext('i18n', i18n);
 
 	const bc = new BroadcastChannel('active-tab-channel');
 
-	let loaded = false;
+	let loaded = $state(false);
 
 	const BREAKPOINT = 768;
 
@@ -339,11 +346,11 @@
 			<AppSidebar />
 
 			<div class="w-full flex-1 max-w-[calc(100%-4.5rem)]">
-				<slot />
+				{@render children?.()}
 			</div>
 		</div>
 	{:else}
-		<slot />
+		{@render children?.()}
 	{/if}
 {/if}
 
