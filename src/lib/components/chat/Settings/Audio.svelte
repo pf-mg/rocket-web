@@ -25,9 +25,9 @@
 	let STTEngine = $state('');
 
 	let TTSEngine = $state('');
-	let TTSEngineConfig = $state({});
+	let TTSEngineConfig = $state<any>({});
 
-	let voices = $state([]);
+	let voices = $state<any[]>([]);
 	let voice = $state('');
 
 	// Audio speed control

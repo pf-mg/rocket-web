@@ -37,7 +37,7 @@
 		TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE: ''
 	});
 
-	let promptSuggestions = $state([]);
+	let promptSuggestions = $state<any[]>([]);
 	let banners: Banner[] = $state([]);
 
 	const updateInterfaceHandler = async () => {

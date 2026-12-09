@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Chat } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { toast } from 'svelte-sonner';
@@ -64,7 +65,7 @@
 
 	let shiftKey = $state(false);
 
-	let selectedChatId = $state(null);
+	let selectedChatId = $state<any>(null);
 	let showDropdown = $state(false);
 	let showPinnedChat = $state(true);
 
@@ -72,8 +73,8 @@
 	let chatListLoading = $state(false);
 	let allChatsLoaded = $state(false);
 
-	let folders = $state({});
-	let newFolderId = null;
+	let folders = $state<any>({});
+	let newFolderId: any = null;
 
 	const initFolders = async () => {
 		const folderList = await getFolders(localStorage.token).catch((error) => {
@@ -181,7 +182,7 @@
 
 		currentChatPage.set($currentChatPage + 1);
 
-		let newChatList = [];
+		let newChatList: Chat[] = [];
 
 		if (search) {
 			newChatList = await getChatListBySearchText(localStorage.token, search, $currentChatPage);

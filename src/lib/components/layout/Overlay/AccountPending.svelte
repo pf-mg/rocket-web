@@ -5,7 +5,7 @@
 
 	const i18n = getI18n();
 
-	let adminDetails = $state(null);
+	let adminDetails = $state<any>(null);
 
 	onMount(async () => {
 		adminDetails = await getAdminDetails(localStorage.token).catch((err) => {

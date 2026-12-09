@@ -20,7 +20,7 @@
 	const { fitView } = useSvelteFlow();
 	const nodesInitialized = useNodesInitialized();
 
-	let selectedMessageId = null;
+	let selectedMessageId: any = null;
 
 	let nodes = $state.raw([]);
 	let edges = $state.raw([]);
@@ -52,8 +52,8 @@
 	};
 
 	const drawFlow = () => {
-		const nodeList = [];
-		const edgeList = [];
+		const nodeList: any[] = [];
+		const edgeList: any[] = [];
 		const levelOffset = 150; // Vertical spacing between layers
 		const siblingOffset = 250; // Horizontal spacing between nodes at the same layer
 
@@ -61,7 +61,7 @@
 		let positionMap = new Map();
 
 		// Create nodes and map children to ensure alignment in width
-		let layerWidths = {}; // Track widths of each layer
+		let layerWidths: any = {}; // Track widths of each layer
 
 		Object.keys(history.messages).forEach((id) => {
 			const message = history.messages[id];

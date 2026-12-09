@@ -23,10 +23,10 @@
 
 	let loading = $state(false);
 
-	let config = $state(null);
-	let imageGenerationConfig = $state(null);
+	let config = $state<any>(null);
+	let imageGenerationConfig = $state<any>(null);
 
-	let models = $state(null);
+	let models = $state<any>(null);
 
 	let samplers = [
 		'DPM++ 2M',

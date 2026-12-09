@@ -36,28 +36,28 @@
 		onclose = () => {}
 	}: Props = $props();
 
-	let wakeLock = null;
+	let wakeLock: any = null;
 
-	let model = $state(null);
+	let model = $state<any>(null);
 
 	let loading = $state(false);
 	let confirmed = false;
 	let interrupted = false;
 	let assistantSpeaking = $state(false);
 
-	let emoji = $state(null);
+	let emoji = $state<any>(null);
 	let camera = $state(false);
-	let cameraStream = $state(null);
+	let cameraStream = $state<any>(null);
 
 	let chatStreaming = false;
 	let rmsLevel = $state(0);
 	let hasStartedSpeaking = false;
 	let mediaRecorder;
-	let audioStream = $state(null);
-	let audioChunks = [];
+	let audioStream = $state<any>(null);
+	let audioChunks: any[] = [];
 
-	let videoInputDevices = $state([]);
-	let selectedVideoInputDeviceId = $state(null);
+	let videoInputDevices = $state<any[]>([]);
+	let selectedVideoInputDeviceId = $state<any>(null);
 
 	const getVideoInputDevices = async () => {
 		const devices = await navigator.mediaDevices.enumerateDevices();
@@ -367,14 +367,14 @@
 		detectSound();
 	};
 
-	let finishedMessages = {};
-	let currentMessageId = null;
-	let currentUtterance = null;
+	let finishedMessages: any = {};
+	let currentMessageId: any = null;
+	let currentUtterance: any = null;
 
 	const speakSpeechSynthesisHandler = (content) => {
 		if ($showCallOverlay) {
 			return new Promise((resolve) => {
-				let voices = [];
+				let voices: any[] = [];
 				const getVoicesLoop = setInterval(async () => {
 					voices = await speechSynthesis.getVoices();
 					if (voices.length > 0) {
@@ -503,7 +503,7 @@
 		return audioCache.get(content);
 	};
 
-	let messages = {};
+	let messages: any = {};
 
 	const monitorAndPlayAudio = async (id, signal) => {
 		while (!signal.aborted) {

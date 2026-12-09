@@ -68,8 +68,8 @@
 
 	let currentMessageId;
 	let parentMessage = $state();
-	let groupedMessageIds = $state({});
-	let groupedMessageIdsIdx = $state({});
+	let groupedMessageIds = $state<any>({});
+	let groupedMessageIdsIdx = $state<any>({});
 
 	const message = $derived(JSON.parse(JSON.stringify(history.messages[messageId])));
 

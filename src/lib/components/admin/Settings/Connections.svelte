@@ -28,11 +28,11 @@
 	// External
 	let OPENAI_API_KEYS = $state(['']);
 	let OPENAI_API_BASE_URLS = $state(['']);
-	let OPENAI_API_CONFIGS = $state({});
+	let OPENAI_API_CONFIGS = $state<any>({});
 
 	let ENABLE_OPENAI_API: null | boolean = $state(null);
 
-	let pipelineUrls = $state({});
+	let pipelineUrls = $state<any>({});
 	let showAddOpenAIConnectionModal = $state(false);
 
 	const updateOpenAIHandler = async () => {
@@ -82,7 +82,7 @@
 
 	onMount(async () => {
 		if ($user?.role === 'admin') {
-			let openaiConfig = {};
+			let openaiConfig: any = {};
 
 			await Promise.all([
 				(async () => {
@@ -187,7 +187,7 @@
 											);
 											OPENAI_API_KEYS = OPENAI_API_KEYS.filter((key, keyIdx) => idx !== keyIdx);
 
-											let newConfig = {};
+											let newConfig: any = {};
 											OPENAI_API_BASE_URLS.forEach((url, newIdx) => {
 												newConfig[newIdx] = OPENAI_API_CONFIGS[newIdx < idx ? newIdx : newIdx + 1];
 											});

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Message as MessageItem } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { v4 as uuidv4 } from 'uuid';
 	import {
@@ -391,7 +392,7 @@
 	// Copies of the messages on the current branch (up to messagesCount); re-computed on any change of the history.
 	const messages = $derived.by(() => {
 		if (history.currentId) {
-			let _messages = [];
+			let _messages: MessageItem[] = [];
 			let message = history.messages[history.currentId];
 			while (message && _messages.length <= messagesCount) {
 				_messages.unshift({ ...message });

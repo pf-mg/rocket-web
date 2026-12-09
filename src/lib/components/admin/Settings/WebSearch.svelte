@@ -39,7 +39,7 @@
 	];
 	let webLoaderEngines = ['playwright', 'firecrawl', 'tavily'];
 
-	let webConfig = $state(null);
+	let webConfig = $state<any>(null);
 
 	const submitHandler = async () => {
 		// Convert domain filter string to array before sending

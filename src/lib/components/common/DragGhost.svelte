@@ -3,7 +3,7 @@
 
 	let { x, y, children } = $props();
 
-	let popupElement = $state(null);
+	let popupElement = $state<any>(null);
 
 	onMount(() => {
 		document.body.appendChild(popupElement);

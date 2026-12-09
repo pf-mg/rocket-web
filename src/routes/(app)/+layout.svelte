@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Chat } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { onMount, tick, getContext } from 'svelte';
@@ -51,8 +52,8 @@
 	const i18n = getI18n();
 
 	let loaded = $state(false);
-	let DB = $state(null);
-	let localDBChats = $state([]);
+	let DB = $state<any>(null);
+	let localDBChats = $state<Chat[]>([]);
 
 	let version = $state();
 

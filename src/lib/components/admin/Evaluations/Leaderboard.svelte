@@ -10,7 +10,7 @@
 
 	let { feedbacks = [] } = $props();
 
-	let rankedModels = $state([]);
+	let rankedModels = $state<any[]>([]);
 
 	let loadingLeaderboard = $state(true);
 

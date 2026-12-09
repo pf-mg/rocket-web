@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Tag } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { getContext, onMount, untrack } from 'svelte';
@@ -39,10 +40,10 @@
 
 	let prefixId = $state('');
 	let enable = $state(true);
-	let tags = $state([]);
+	let tags = $state<Tag[]>([]);
 
 	let modelId = $state('');
-	let modelIds = $state([]);
+	let modelIds = $state<any[]>([]);
 
 	let loading = $state(false);
 

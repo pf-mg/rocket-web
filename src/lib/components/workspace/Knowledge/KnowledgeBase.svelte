@@ -58,7 +58,7 @@
 		files: any[];
 	};
 
-	let id = $state(null);
+	let id = $state<any>(null);
 	let knowledge: Knowledge | null = $state(null);
 	let query = $state('');
 
@@ -66,10 +66,10 @@
 	let showSyncConfirmModal = $state(false);
 	let showAccessControlModal = $state(false);
 
-	let inputFiles = $state(null);
+	let inputFiles = $state<any>(null);
 
-	let selectedFile = $state(null);
-	let selectedFileId = $state(null);
+	let selectedFile = $state<any>(null);
+	let selectedFileId = $state<any>(null);
 
 	let fuse = $derived(
 		knowledge && knowledge.files
@@ -79,7 +79,7 @@
 	let filteredItems = $derived(
 		fuse ? (query ? fuse.search(query).map((e) => e.item) : (knowledge?.files ?? [])) : []
 	);
-	let debounceTimeout = null;
+	let debounceTimeout: any = null;
 	let mediaQuery;
 	let dragged = $state(false);
 

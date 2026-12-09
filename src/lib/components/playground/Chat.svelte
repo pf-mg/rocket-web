@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Message } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 
@@ -40,7 +41,7 @@
 	let role = $state('user');
 	let message = $state('');
 
-	let messages = $state([]);
+	let messages = $state<Message[]>([]);
 
 	const scrollToBottom = () => {
 		const element = messagesContainerElement;

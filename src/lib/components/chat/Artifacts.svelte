@@ -32,7 +32,7 @@
 		messages.forEach((message) => {
 			if (message?.role !== 'user' && message?.content) {
 				const codeBlockContents = message.content.match(/```[\s\S]*?```/g);
-				let codeBlocks = [];
+				let codeBlocks: any[] = [];
 
 				if (codeBlockContents) {
 					codeBlockContents.forEach((block) => {

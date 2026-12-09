@@ -16,7 +16,7 @@
 
 	let mounted = false;
 
-	let previewElement = $state(null);
+	let previewElement = $state<any>(null);
 
 	let instance: PanZoom = $state.raw();
 

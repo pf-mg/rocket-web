@@ -35,7 +35,7 @@
 	let floatingInputValue = $state('');
 
 	let prompt = $state('');
-	let responseContent = $state(null);
+	let responseContent = $state<any>(null);
 	let responseDone = $state(false);
 
 	const autoScroll = async () => {

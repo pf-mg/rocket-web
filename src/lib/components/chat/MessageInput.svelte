@@ -72,7 +72,7 @@
 	let inputFiles = $state();
 	let dragged = $state(false);
 
-	let user = null;
+	let user: any = null;
 	interface Props {
 		onsubmit?: (prompt: string) => void;
 		onupload?: (detail: any) => void;

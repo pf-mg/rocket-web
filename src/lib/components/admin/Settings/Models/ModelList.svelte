@@ -11,8 +11,8 @@
 
 	let { modelIds = $bindable([]) } = $props();
 
-	let sortable = null;
-	let modelListElement = $state(null);
+	let sortable: any = null;
+	let modelListElement = $state<any>(null);
 
 	const positionChangeHandler = () => {
 		const modelList = Array.from(modelListElement.children).map((child) =>

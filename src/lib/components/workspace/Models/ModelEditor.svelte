@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Knowledge as KnowledgeItem } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { onMount, getContext, tick } from 'svelte';
@@ -87,9 +88,9 @@
 		citations: true
 	});
 
-	let knowledge = $state([]);
+	let knowledge = $state<KnowledgeItem[]>([]);
 
-	let accessControl = $state({});
+	let accessControl = $state<any>({});
 
 	const addUsage = (base_model_id) => {
 		const baseModel = $models.find((m) => m.id === base_model_id);

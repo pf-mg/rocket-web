@@ -59,9 +59,9 @@
 
 	let _token = $state.raw(null);
 
-	let mermaidHtml = $state(null);
+	let mermaidHtml = $state<any>(null);
 
-	let highlightedCode = null;
+	let highlightedCode: any = null;
 	let copied = $state(false);
 	let saved = $state(false);
 

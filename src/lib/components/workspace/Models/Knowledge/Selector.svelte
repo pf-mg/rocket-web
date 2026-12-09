@@ -19,7 +19,7 @@
 
 	let query = $state('');
 
-	let items = $state([]);
+	let items = $state<any[]>([]);
 	let fuse = $state.raw(null);
 	let filteredItems = $derived(fuse ? (query ? fuse.search(query).map((e) => e.item) : items) : []);
 

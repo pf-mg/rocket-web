@@ -17,8 +17,8 @@
 
 	let { saveSettings, onsave = () => {} }: Props = $props();
 
-	let backgroundImageUrl = $state(null);
-	let inputFiles = $state(null);
+	let backgroundImageUrl = $state<any>(null);
+	let inputFiles = $state<any>(null);
 	let filesInputElement = $state();
 
 	// Addons
@@ -66,7 +66,7 @@
 	let voiceInterruption = $state(false);
 	let hapticFeedback = $state(false);
 
-	let webSearch = $state(null);
+	let webSearch = $state<any>(null);
 
 	let iframeSandboxAllowSameOrigin = $state(false);
 	let iframeSandboxAllowForms = $state(false);

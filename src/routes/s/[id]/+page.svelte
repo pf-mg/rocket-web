@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { FileItem, Message } from '$lib/types';
 	import { onMount, tick, getContext, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -31,13 +32,13 @@
 	let showModelSelector = false;
 	let selectedModels = $state(['']);
 
-	let chat = $state(null);
-	let user = $state(null);
+	let chat = $state<any>(null);
+	let user = $state<any>(null);
 
 	let title = $state('');
-	let files = [];
+	let files: FileItem[] = [];
 
-	let messages = $state([]);
+	let messages = $state<Message[]>([]);
 	let history = $state({
 		messages: {},
 		currentId: null

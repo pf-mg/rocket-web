@@ -26,7 +26,7 @@
 	let command = $state('');
 	let content = $state('');
 
-	let accessControl = $state({});
+	let accessControl = $state<any>({});
 
 	let showAccessControlModal = $state(false);
 

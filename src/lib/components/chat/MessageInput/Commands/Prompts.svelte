@@ -57,7 +57,7 @@
 
 			const clipboardItems = await navigator.clipboard.read();
 
-			let imageUrl = null;
+			let imageUrl: any = null;
 			for (const item of clipboardItems) {
 				// Check for known image types
 				for (const type of item.types) {

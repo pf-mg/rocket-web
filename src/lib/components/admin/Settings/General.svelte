@@ -21,13 +21,13 @@
 
 	let { saveHandler }: Props = $props();
 
-	let updateAvailable = $state(null);
+	let updateAvailable = $state<any>(null);
 	let version = $state({
 		current: '',
 		latest: ''
 	});
 
-	let adminConfig = $state(null);
+	let adminConfig = $state<any>(null);
 	let webhookUrl = $state('');
 	let allowedDomainsText = $state('');
 

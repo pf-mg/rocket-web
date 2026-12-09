@@ -39,7 +39,7 @@
 	 * Finds multiple diffs in two strings and generates minimal change edits.
 	 */
 	function findChanges(oldStr, newStr) {
-		let changes = [];
+		let changes: any[] = [];
 		let oldIndex = 0,
 			newIndex = 0;
 

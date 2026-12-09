@@ -40,7 +40,7 @@
 		oncancel = () => {}
 	}: Props = $props();
 
-	let modalElement = $state(null);
+	let modalElement = $state<any>(null);
 	let mounted = $state(false);
 
 	const handleKeyDown = (event: KeyboardEvent) => {

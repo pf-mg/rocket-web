@@ -28,7 +28,7 @@
 	let items = $state.raw([]);
 	let fuse = $state.raw(null);
 
-	let filteredItemsPrev = [];
+	let filteredItemsPrev: any[] = [];
 	const filteredItems = $derived.by(() => {
 		if (fuse) {
 			filteredItemsPrev = command.slice(1)

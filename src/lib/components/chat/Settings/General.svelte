@@ -45,7 +45,7 @@
 	};
 
 	// Advanced
-	let requestFormat = $state(null);
+	let requestFormat = $state<any>(null);
 	let keepAlive: string | null = $state(null);
 
 	let params = $state({

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Prompt } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import fileSaver from 'file-saver';
@@ -29,13 +30,13 @@
 	let promptsImportInputElement: HTMLInputElement = $state();
 	let loaded = $state(false);
 
-	let importFiles = $state(null);
+	let importFiles = $state<any>(null);
 	let query = $state('');
 
-	let prompts = $state([]);
+	let prompts = $state<Prompt[]>([]);
 
 	let showDeleteConfirm = $state(false);
-	let deletePrompt = $state(null);
+	let deletePrompt = $state<any>(null);
 
 	let filteredItems = $derived(prompts.filter((p) => query === '' || p.command.includes(query)));
 

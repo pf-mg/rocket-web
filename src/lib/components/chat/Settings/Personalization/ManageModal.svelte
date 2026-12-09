@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Memory } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
@@ -22,13 +23,13 @@
 
 	let { show = $bindable(false) }: Props = $props();
 
-	let memories = $state([]);
+	let memories = $state<Memory[]>([]);
 	let loading = $state(true);
 
 	let showAddMemoryModal = $state(false);
 	let showEditMemoryModal = $state(false);
 
-	let selectedMemory = $state(null);
+	let selectedMemory = $state<any>(null);
 
 	let showClearConfirmDialog = $state(false);
 

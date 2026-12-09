@@ -22,7 +22,7 @@
 	let confirmed = false;
 
 	let durationSeconds = $state(0);
-	let durationCounter = null;
+	let durationCounter: any = null;
 
 	let transcription = '';
 
@@ -49,7 +49,7 @@
 	let speechRecognition;
 
 	let mediaRecorder;
-	let audioChunks = [];
+	let audioChunks: any[] = [];
 
 	const MIN_DECIBELS = -45;
 	let VISUALIZER_BUFFER_LENGTH = 300;

@@ -65,7 +65,7 @@
 		ontag
 	}: Props = $props();
 
-	let chat = null;
+	let chat: any = null;
 
 	let mouseOver = $state(false);
 	let draggable = $state(false);

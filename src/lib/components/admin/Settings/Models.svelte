@@ -39,12 +39,12 @@
 	let importFiles = $state();
 	let modelsImportInputElement: HTMLInputElement = $state();
 
-	let models = $state(null);
+	let models = $state<any>(null);
 
-	let workspaceModels = null;
-	let baseModels = null;
+	let workspaceModels: any = null;
+	let baseModels: any = null;
 
-	let selectedModelId = $state(null);
+	let selectedModelId = $state<any>(null);
 
 	let showConfigModal = $state(false);
 

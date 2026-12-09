@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Tag } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { DropdownMenu } from '$lib/components/common/bits';
@@ -61,7 +62,7 @@
 	let tagsContainerElement = $state();
 
 	let show = $state(false);
-	let tags = $state([]);
+	let tags = $state<Tag[]>([]);
 
 
 	let searchValue = $state('');

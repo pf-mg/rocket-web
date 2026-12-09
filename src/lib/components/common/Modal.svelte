@@ -20,7 +20,7 @@
 		children
 	}: Props = $props();
 
-	let modalElement = $state(null);
+	let modalElement = $state<any>(null);
 	let mounted = false;
 
 	const sizeToWidth = (size) => {

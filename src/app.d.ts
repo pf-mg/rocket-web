@@ -17,7 +17,5 @@ declare global {
 	const gapi: any;
 }
 
-declare module 'file-saver';
-declare module 'sortablejs';
 
 export {};

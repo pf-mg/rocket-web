@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Tag } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 
 	import { toast } from 'svelte-sonner';
@@ -37,13 +38,13 @@
 		'other'
 	];
 
-	let tags = $state([]);
+	let tags = $state<Tag[]>([]);
 
-	let selectedReason = $state(null);
+	let selectedReason = $state<any>(null);
 	let comment = $state('');
 
-	let detailedRating = $state(null);
-	let selectedModel = $state(null);
+	let detailedRating = $state<any>(null);
+	let selectedModel = $state<any>(null);
 
 
 
@@ -96,7 +97,7 @@
 		show = false;
 	};
 	// Svelte 4: `reasons` kept its previous value when the rating was neither 1 nor -1.
-	let reasons = $state([]);
+	let reasons = $state<any[]>([]);
 	$effect.pre(() => {
 		const rating = message?.annotation?.rating;
 		if (rating === 1) {

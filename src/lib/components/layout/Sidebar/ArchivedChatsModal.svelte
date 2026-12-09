@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Chat } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
@@ -29,7 +30,7 @@
 
 	let { show = $bindable(false), onchange }: Props = $props();
 
-	let chats = $state([]);
+	let chats = $state<Chat[]>([]);
 
 	let searchValue = $state('');
 	let showUnarchiveAllConfirmDialog = $state(false);

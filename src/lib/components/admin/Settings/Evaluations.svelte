@@ -18,7 +18,7 @@
 
 	let { onsave = () => {} } = $props();
 
-	let evaluationConfig = $state(null);
+	let evaluationConfig = $state<any>(null);
 	let showAddModel = $state(false);
 
 	const submitHandler = async () => {

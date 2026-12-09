@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { FileItem, Tag } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
@@ -110,7 +111,7 @@
 	let eventConfirmationInput = $state(false);
 	let eventConfirmationInputPlaceholder = $state('');
 	let eventConfirmationInputValue = $state('');
-	let eventCallback = $state(null);
+	let eventCallback = $state<any>(null);
 
 	let chatIdUnsubscriber: Unsubscriber | undefined;
 
@@ -120,21 +121,21 @@
 	let imageGenerationEnabled = $state(false);
 	let webSearchEnabled = $state(false);
 
-	let chat = null;
-	let tags = [];
+	let chat: any = null;
+	let tags: Tag[] = [];
 
 	let history = $state({
 		messages: {},
 		currentId: null
 	});
 
-	let taskIds = $state(null);
+	let taskIds = $state<any>(null);
 
 	// Chat Input
 	let prompt = $state('');
-	let chatFiles = $state([]);
-	let files = $state([]);
-	let params = $state({});
+	let chatFiles = $state<FileItem[]>([]);
+	let files = $state<FileItem[]>([]);
+	let params = $state<any>({});
 
 
 
@@ -150,7 +151,7 @@
 		const _chatId = JSON.parse(JSON.stringify($chatId));
 		let _messageId = JSON.parse(JSON.stringify(message.id));
 
-		let messageChildrenIds = [];
+		let messageChildrenIds: any[] = [];
 		if (_messageId === null) {
 			messageChildrenIds = Object.keys(history.messages).filter(
 				(id) => history.messages[id].parentId === null
@@ -1324,7 +1325,7 @@
 						responseMessageIds[`${modelId}-${modelIdx ? modelIdx : _modelIdx}`];
 					let responseMessage = _history.messages[responseMessageId];
 
-					let userContext = null;
+					let userContext: any = null;
 					if ($settings?.memory ?? false) {
 						if (userContext === null) {
 							const res = await queryMemory(localStorage.token, prompt).catch((error) => {

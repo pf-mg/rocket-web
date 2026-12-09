@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Model } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { marked } from 'marked';
@@ -43,13 +44,13 @@
 	let modelsImportInputElement: HTMLInputElement = $state();
 	let loaded = $state(false);
 
-	let models = $state([]);
+	let models = $state<Model[]>([]);
 
-	let selectedModel = $state(null);
+	let selectedModel = $state<any>(null);
 
 	let showModelDeleteConfirm = $state(false);
 
-	let group_ids = $state([]);
+	let group_ids = $state<any[]>([]);
 
 	let searchValue = $state('');
 	let filteredModels = $derived(

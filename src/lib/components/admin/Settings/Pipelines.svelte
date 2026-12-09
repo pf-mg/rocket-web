@@ -35,14 +35,14 @@
 
 	let pipelineFiles = $state();
 
-	let PIPELINES_LIST = $state(null);
+	let PIPELINES_LIST = $state<any>(null);
 	let selectedPipelinesUrlIdx = $state('');
 
-	let pipelines = $state(null);
+	let pipelines = $state<any>(null);
 
-	let valves = $state(null);
-	let valves_spec = $state(null);
-	let selectedPipelineIdx = $state(null);
+	let valves = $state<any>(null);
+	let valves_spec = $state<any>(null);
+	let selectedPipelineIdx = $state<any>(null);
 
 	let pipelineDownloadUrl = $state('');
 

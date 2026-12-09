@@ -18,7 +18,7 @@
 
 	let { show = $bindable(false) }: Props = $props();
 
-	let changelog = $state(null);
+	let changelog = $state<any>(null);
 
 	onMount(async () => {
 		const res = await getChangelog();

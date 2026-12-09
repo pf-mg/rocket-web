@@ -55,7 +55,7 @@
 		hybrid: false
 	};
 
-	let RAGConfig = $state(null);
+	let RAGConfig = $state<any>(null);
 
 	const embeddingModelUpdateHandler = async () => {
 		if (embeddingEngine === '' && embeddingModel.split('/').length - 1 > 1) {

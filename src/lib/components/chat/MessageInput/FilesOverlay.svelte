@@ -7,7 +7,7 @@
 	}
 
 	let { show = false }: Props = $props();
-	let overlayElement = $state(null);
+	let overlayElement = $state<any>(null);
 
 	$effect.pre(() => {
 		if (show && overlayElement) {

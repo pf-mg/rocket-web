@@ -23,9 +23,9 @@
 
 	let { show = $bindable(false), user }: Props = $props();
 
-	let chats = $state(null);
+	let chats = $state<any>(null);
 	let showDeleteConfirmDialog = $state(false);
-	let chatToDelete = $state(null);
+	let chatToDelete = $state<any>(null);
 
 	const deleteChatHandler = async (chatId) => {
 		const res = await deleteChatById(localStorage.token, chatId).catch((error) => {

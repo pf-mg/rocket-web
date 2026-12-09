@@ -224,7 +224,7 @@
 		speaking = true;
 
 		if ($config.audio.tts.engine === '') {
-			let voices = [];
+			let voices: any[] = [];
 			const getVoicesLoop = setInterval(() => {
 				voices = speechSynthesis.getVoices();
 				if (voices.length > 0) {
@@ -316,11 +316,11 @@
 		}
 	};
 
-	let preprocessedDetailsCache = [];
+	let preprocessedDetailsCache: any[] = [];
 
 	function preprocessForEditing(content: string): string {
 		// Replace <details>...</details> with unique ID placeholder
-		const detailsBlocks = [];
+		const detailsBlocks: any[] = [];
 		let i = 0;
 
 		content = content.replace(/<details[\s\S]*?<\/details>/gi, (match) => {
@@ -467,7 +467,7 @@
 		}, {});
 		feedbackItem.meta.base_models = baseModels;
 
-		let feedback = null;
+		let feedback: any = null;
 		if (message?.feedbackId) {
 			feedback = await updateFeedbackById(
 				localStorage.token,

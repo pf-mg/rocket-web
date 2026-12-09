@@ -150,7 +150,7 @@
 
 	const downloadJSONExport = async () => {
 		if (chat.id) {
-			let chatObj = null;
+			let chatObj: any = null;
 
 			if (chat.id === 'local' || $temporaryChatEnabled) {
 				chatObj = chat;

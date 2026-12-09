@@ -14,7 +14,7 @@
 
 	let { show = $bindable(false), className = '', children, onclose = () => {} }: Props = $props();
 
-	let modalElement = $state(null);
+	let modalElement = $state<any>(null);
 	let mounted = false;
 
 	const handleKeyDown = (event: KeyboardEvent) => {

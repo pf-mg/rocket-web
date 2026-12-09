@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Group } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { getContext, onMount, untrack } from 'svelte';
 
@@ -27,7 +28,7 @@
 
 	let selectedGroupId = $state('');
 	let initialized = false;
-	let groups = $state([]);
+	let groups = $state<Group[]>([]);
 
 	onMount(async () => {
 		groups = await getGroups(localStorage.token);

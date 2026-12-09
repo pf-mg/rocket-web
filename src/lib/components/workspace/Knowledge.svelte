@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Knowledge } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import Fuse from 'fuse.js';
 
@@ -31,10 +32,10 @@
 	let loaded = $state(false);
 
 	let query = $state('');
-	let selectedItem = $state(null);
+	let selectedItem = $state<any>(null);
 	let showDeleteConfirm = $state(false);
 
-	let knowledgeBases = $state([]);
+	let knowledgeBases = $state<Knowledge[]>([]);
 	let fuse = $derived(new Fuse(knowledgeBases, { keys: ['name', 'description'] }));
 	let filteredItems = $derived(query ? fuse.search(query).map((e) => e.item) : knowledgeBases);
 

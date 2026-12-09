@@ -11,8 +11,8 @@
 	import Link from '../icons/Link.svelte';
 
 
-	let chat = $state(null);
-	let shareUrl = null;
+	let chat = $state<any>(null);
+	let shareUrl: any = null;
 	const i18n = getI18n();
 
 	const shareLocalChat = async () => {

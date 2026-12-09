@@ -15,7 +15,7 @@
 
 	let name = $state('');
 	let description = $state('');
-	let userIds = [];
+	let userIds: any[] = [];
 
 	let loading = $state(false);
 
