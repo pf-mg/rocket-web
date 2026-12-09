@@ -50,7 +50,7 @@
 	 * @property {(detail?: any) => void} [onopen]
 	 */
 
-	/** @type {Props} */
+	/** @type {any} */
 	let {
 		open = $bindable(false),
 		folders = $bindable(),
@@ -61,7 +61,7 @@
 		onupdate,
 		onchange,
 		onopen
-	} = $props();
+	}: any = $props();
 
 	let folderElement = $state<any>();
 
@@ -93,7 +93,7 @@
 
 			if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
 				// Iterate over all items in the DataTransferItemList use functional programming
-				for (const item of Array.from(e.dataTransfer.items)) {
+				for (const item of (Array.from(e.dataTransfer.items) as DataTransferItem[])) {
 					// If dropped items aren't files, reject them
 					if (item.kind === 'file') {
 						const file = item.getAsFile();
@@ -104,7 +104,7 @@
 							const reader = new FileReader();
 							reader.onload = async function (event) {
 								try {
-									const fileContent = JSON.parse(event.target!.result);
+									const fileContent = JSON.parse(event.target!.result as string);
 									open = true;
 									onimport?.({
 										folderId: folderId,

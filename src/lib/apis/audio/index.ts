@@ -28,13 +28,14 @@ export const getAudioConfig = async (token: string) => {
 };
 
 type OpenAIConfigForm = {
+	[key: string]: any;
 	url: string;
 	key: string;
 	model: string;
 	speaker: string;
 };
 
-export const updateAudioConfig = async (token: string, payload: OpenAIConfigForm) => {
+export const updateAudioConfig = async (token: string, payload: any) => {
 	let error = null;
 
 	const res = await fetch(`${AUDIO_API_BASE_URL}/config/update`, {

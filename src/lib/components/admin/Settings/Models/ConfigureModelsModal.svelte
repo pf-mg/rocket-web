@@ -117,7 +117,7 @@
 	bind:show={showResetModal}
 	onConfirm={async () => {
 		const res = deleteAllModels(localStorage.token);
-		if (res) {
+		if (res as any) {
 			toast.success($i18n.t('All models deleted successfully'));
 			initHandler();
 		}

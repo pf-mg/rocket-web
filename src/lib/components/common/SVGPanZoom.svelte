@@ -28,7 +28,7 @@
 
 	let { className = '', svg = '', content = '' }: Props = $props();
 
-	let instance: PanZoom = $state.raw();
+	let instance: PanZoom = $state.raw<any>();
 
 	let sceneParentElement: HTMLElement = $state<any>();
 	let sceneElement: HTMLElement = $state<any>();

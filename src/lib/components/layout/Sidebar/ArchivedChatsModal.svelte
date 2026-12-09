@@ -62,7 +62,7 @@
 
 	const unarchiveAllHandler = async () => {
 		for (const chat of chats) {
-			await archiveChatById(localStorage.token, chat.id);
+			await archiveChatById(localStorage.token, chat.id!);
 		}
 		chats = await getArchivedChatList(localStorage.token);
 	};

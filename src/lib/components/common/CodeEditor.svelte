@@ -188,7 +188,7 @@
 				doc: _value,
 				extensions: extensions
 			}),
-			parent: document.getElementById(`code-textarea-${id}`)
+			parent: document.getElementById(`code-textarea-${id}`)!
 		});
 
 		if (isDarkMode) {
@@ -211,7 +211,7 @@
 							});
 						} else {
 							codeEditor.dispatch({
-								effects: editorTheme.reconfigure()
+								effects: (editorTheme as any).reconfigure()
 							});
 						}
 					}

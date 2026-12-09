@@ -109,7 +109,7 @@
 				const virtualHeight = 1400; // Fixed height (adjust as needed)
 
 				// Clone the container to avoid layout shifts
-				const clonedElement = containerElement.cloneNode(true);
+				const clonedElement = containerElement.cloneNode(true) as HTMLElement;
 				clonedElement.style.width = `${virtualWidth}px`; // Apply fixed width
 				clonedElement.style.height = 'auto'; // Allow content to expand
 

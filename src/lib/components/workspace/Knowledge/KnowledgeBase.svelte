@@ -44,7 +44,7 @@
 
 	let largeScreen = $state(true);
 
-	let pane;
+	let pane: any;
 	let showSidepanel = $state(true);
 	let minSize = 0;
 
@@ -56,10 +56,11 @@
 			file_ids: string[];
 		};
 		files: any[];
+		[key: string]: any;
 	};
 
 	let id = $state<any>(null);
-	let knowledge: Knowledge | null = $state(null);
+	let knowledge = $state<any>(null);
 	let query = $state('');
 
 	let showAddTextContentModal = $state(false);
@@ -138,7 +139,7 @@
 
 			if (uploadedFile) {
 				console.log(uploadedFile);
-				knowledge!.files = knowledge!.files.map((item) => {
+				knowledge!.files = knowledge!.files.map((item: any) => {
 					if (item.itemId === tempItemId) {
 						item.id = uploadedFile.id;
 					}
@@ -246,12 +247,12 @@
 
 	// Firefox fallback implementation using traditional file input
 	const handleFirefoxUpload = async () => {
-		return new Promise((resolve, reject) => {
+		return new Promise<void>((resolve, reject) => {
 			// Create hidden file input
 			const input = document.createElement('input');
 			input.type = 'file';
 			input.webkitdirectory = true;
-			input.directory = true;
+			(input as any).directory = true;
 			input.multiple = true;
 			input.style.display = 'none';
 
@@ -260,7 +261,7 @@
 
 			input.onchange = async () => {
 				try {
-					const files = Array.from(input.files)
+					const files = Array.from(input.files as FileList)
 						// Filter out files from hidden folders
 						.filter((file) => !hasHiddenFolder(file.webkitRelativePath));
 
@@ -350,7 +351,7 @@
 			toast.success($i18n.t('File added successfully.'));
 		} else {
 			toast.error($i18n.t('Failed to add file.'));
-			knowledge!.files = knowledge!.files.filter((file) => file.id !== fileId);
+			knowledge!.files = knowledge!.files.filter((file: any) => file.id !== fileId);
 		}
 	};
 
@@ -389,7 +390,7 @@
 			toast.error(`${e}`);
 		});
 
-		if (res && updatedKnowledge) {
+		if ((res as any) && updatedKnowledge) {
 			knowledge = updatedKnowledge;
 			toast.success($i18n.t('File content updated successfully.'));
 		}
@@ -496,7 +497,7 @@
 		});
 
 		// Start observing the container's size changes
-		resizeObserver.observe(container);
+		resizeObserver.observe(container as Element);
 
 		if (pane) {
 			pane.expand();
@@ -538,7 +539,7 @@
 	};
 	$effect.pre(() => {
 		if (selectedFileId) {
-			const file = (knowledge?.files ?? []).find((file) => file.id === selectedFileId);
+			const file = (knowledge?.files ?? []).find((file: any) => file.id === selectedFileId);
 			if (file) {
 				file.data = file.data ?? { content: '' };
 				selectedFile = file;
@@ -836,7 +837,7 @@
 											} else if (e.type === 'text') {
 												showAddTextContentModal = true;
 											} else {
-												document.getElementById('files-input').click();
+												document.getElementById('files-input')!.click();
 											}
 										}}
 										onsync={() => {

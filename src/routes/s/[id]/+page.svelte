@@ -8,6 +8,7 @@
 
 	import { settings, chatId, WEBUI_NAME, models, config } from '$lib/stores';
 	import { convertMessagesToHistory, createMessagesList } from '$lib/utils';
+	import { getI18n } from '$lib/i18n/context';
 
 	import { getChatByShareId, cloneSharedChatById } from '$lib/apis/chats';
 
@@ -19,7 +20,7 @@
 	import { toast } from 'svelte-sonner';
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 	dayjs.extend(localizedFormat);
 
 	let loaded = $state(false);
@@ -71,7 +72,7 @@
 		}
 
 		await models.set(await getModels(localStorage.token));
-		await chatId.set($page.params.id);
+		await chatId.set($page.params.id!);
 		chat = await getChatByShareId(localStorage.token, $chatId).catch(async (error) => {
 			await goto('/');
 			return null;
@@ -102,7 +103,7 @@
 				await tick();
 
 				if (messages.length > 0) {
-					history.messages[messages.at(-1).id].done = true;
+					history.messages[messages.at(-1)!.id!].done = true;
 				}
 				await tick();
 
@@ -182,9 +183,9 @@
 							chatId={$chatId}
 							readOnly={true}
 							{selectedModels}
-							{processing}
+							
 							bind:history
-							bind:messages
+							
 							bind:autoScroll
 							bottomPadding={files.length > 0}
 							sendPrompt={() => {}}

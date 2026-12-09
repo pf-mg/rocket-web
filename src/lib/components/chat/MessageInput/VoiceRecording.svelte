@@ -199,7 +199,7 @@
 		if ($config!.audio.stt.engine === 'web' || ($settings?.audio?.stt?.engine ?? '') === 'web') {
 			if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
 				// Create a SpeechRecognition object
-				speechRecognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+				speechRecognition = new ((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)();
 
 				// Set continuous to true for continuous recognition
 				speechRecognition.continuous = true;

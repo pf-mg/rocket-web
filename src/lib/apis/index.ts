@@ -30,8 +30,9 @@ export const getModels = async (token: string = '', base: boolean = false) => {
 };
 
 type ChatCompletedForm = {
+	[key: string]: any;
 	model: string;
-	messages: string[];
+	messages: any[];
 	chat_id: string;
 	session_id: string;
 };
@@ -72,7 +73,7 @@ export const chatCompleted = async (token: string, body: ChatCompletedForm) => {
 type ChatActionForm = {
 	[key: string]: any;
 	model: string;
-	messages: string[];
+	messages: any[];
 	chat_id: string;
 };
 
@@ -237,7 +238,7 @@ export const updateTaskConfig = async (token: string, config: object) => {
 export const generateTitle = async (
 	token: string = '',
 	model: string,
-	messages: string[],
+	messages: any[],
 	chat_id?: string
 ) => {
 	let error = null;
@@ -277,7 +278,7 @@ export const generateTitle = async (
 export const generateTags = async (
 	token: string = '',
 	model: string,
-	messages: string,
+	messages: any,
 	chat_id?: string
 ) => {
 	let error = null;
@@ -467,7 +468,7 @@ export const generateAutoCompletion = async (
 	token: string = '',
 	model: string,
 	prompt: string,
-	messages?: object[],
+	messages?: object[] | null,
 	type: string = 'search query'
 ) => {
 	const controller = new AbortController();

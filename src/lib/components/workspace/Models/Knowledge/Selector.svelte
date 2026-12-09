@@ -20,7 +20,7 @@
 	let query = $state('');
 
 	let items = $state<any[]>([]);
-	let fuse = $state.raw(null);
+	let fuse = $state.raw<any>(null);
 	let filteredItems = $derived(fuse ? (query ? fuse.search(query).map((e: any) => e.item) : items) : []);
 
 	onMount(() => {
@@ -39,9 +39,9 @@
 						},
 
 						...legacy_documents
-							.reduce((a, item) => {
+							.reduce((a: any[], item: any) => {
 								return [...new Set([...a, ...((item as any)?.meta?.tags ?? []).map((tag: any) => tag.name)])];
-							}, [])
+							}, [] as any[])
 							.map((tag: any) => ({
 								name: tag,
 								legacy: true,
@@ -55,7 +55,7 @@
 					]
 				: [];
 
-		items = [...$knowledge, ...legacy_collections].map((item) => {
+		items = [...($knowledge as any[]), ...legacy_collections].map((item) => {
 			return {
 				...item,
 				...(item?.legacy || item?.meta?.legacy || item?.meta?.document ? { legacy: true } : {}),

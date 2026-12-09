@@ -146,7 +146,7 @@
 				class=" flex space-x-4 cursor-pointer w-full px-3 py-2 dark:hover:bg-white/5 hover:bg-black/5 rounded-xl transition"
 			>
 				<div class=" flex flex-1 space-x-4 cursor-pointer w-full">
-					<a href={`/workspace/prompts/edit?command=${encodeURIComponent(prompt.command)}`}>
+					<a href={`/workspace/prompts/edit?command=${encodeURIComponent(prompt.command!)}`}>
 						<div class=" flex-1 flex items-center gap-2 self-center">
 							<div class=" font-semibold line-clamp-1 capitalize">{prompt.title}</div>
 							<div class=" text-xs overflow-hidden text-ellipsis line-clamp-1">
@@ -175,7 +175,7 @@
 					<a aria-label={$i18n.t('Edit')}
 						class="self-center w-fit text-sm px-2 py-2 dark:text-gray-300 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-xl"
 						type="button"
-						href={`/workspace/prompts/edit?command=${encodeURIComponent(prompt.command)}`}
+						href={`/workspace/prompts/edit?command=${encodeURIComponent(prompt.command!)}`}
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -236,7 +236,7 @@
 
 						const reader = new FileReader();
 						reader.onload = async (event) => {
-							const savedPrompts = JSON.parse(event.target!.result);
+							const savedPrompts = JSON.parse(event.target!.result as string);
 							console.log(savedPrompts);
 
 							for (const prompt of savedPrompts) {

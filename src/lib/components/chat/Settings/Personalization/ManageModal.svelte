@@ -144,7 +144,7 @@
 															onclick={async () => {
 																const res = await deleteMemoryById(
 																	localStorage.token,
-																	memory.id
+																	memory.id!
 																).catch((error) => {
 																	toast.error(`${error}`);
 																	return null;

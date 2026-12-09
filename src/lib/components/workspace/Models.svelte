@@ -256,7 +256,7 @@
 
 					<a
 						class=" flex flex-1 cursor-pointer w-full"
-						href={`/?models=${encodeURIComponent(model.id)}`}
+						href={`/?models=${encodeURIComponent(model.id!)}`}
 					>
 						<div class=" flex-1 self-center {model.is_active ? '' : 'text-gray-500'}">
 							<Tooltip
@@ -315,7 +315,7 @@
 								<a aria-label={$i18n.t('Edit')}
 									class="self-center w-fit text-sm px-2 py-2 dark:text-gray-300 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-xl"
 									type="button"
-									href={`/workspace/models/edit?id=${encodeURIComponent(model.id)}`}
+									href={`/workspace/models/edit?id=${encodeURIComponent(model.id!)}`}
 								>
 									<svg
 										xmlns="http://www.w3.org/2000/svg"
@@ -368,7 +368,7 @@
 									<Switch
 										bind:state={model.is_active}
 										onchange={async (e) => {
-											toggleModelById(localStorage.token, model.id);
+											toggleModelById(localStorage.token, model.id!);
 											_models.set(await getModels(localStorage.token));
 										}}
 									/>
@@ -396,7 +396,7 @@
 
 						let reader = new FileReader();
 						reader.onload = async (event) => {
-							let savedModels = JSON.parse(event.target!.result);
+							let savedModels = JSON.parse(event.target!.result as string);
 							console.log(savedModels);
 
 							for (const model of savedModels) {

@@ -122,7 +122,7 @@
 			return;
 		}
 
-		const rootFolders = Object.values(folders).filter((folder) => folder.parent_id === null);
+		const rootFolders = (Object.values(folders) as any[]).filter((folder) => folder.parent_id === null);
 		if (rootFolders.find((folder) => folder.name.toLowerCase() === name.toLowerCase())) {
 			// If a folder with the same name already exists, append a number to the name
 			let i = 1;
@@ -241,7 +241,7 @@
 		for (const file of files) {
 			const reader = new FileReader();
 			reader.onload = async (e) => {
-				const content = e.target!.result;
+				const content = e.target!.result as string;
 
 				try {
 					const chatItems = JSON.parse(content);
@@ -354,7 +354,7 @@
 			if ($showSidebar && !value) {
 				const navElement = document.getElementsByTagName('nav')[0];
 				if (navElement) {
-					navElement.style['-webkit-app-region'] = 'drag';
+					(navElement.style as any)['-webkit-app-region'] = 'drag';
 				}
 			}
 
@@ -373,12 +373,12 @@
 			if (navElement) {
 				if ($mobile) {
 					if (!value) {
-						navElement.style['-webkit-app-region'] = 'drag';
+						(navElement.style as any)['-webkit-app-region'] = 'drag';
 					} else {
-						navElement.style['-webkit-app-region'] = 'no-drag';
+						(navElement.style as any)['-webkit-app-region'] = 'no-drag';
 					}
 				} else {
-					navElement.style['-webkit-app-region'] = 'drag';
+					(navElement.style as any)['-webkit-app-region'] = 'drag';
 				}
 			}
 		});
@@ -625,7 +625,7 @@
 						if (chat) {
 							console.log(chat);
 							if (chat.folder_id) {
-								const res = await updateChatFolderIdById(localStorage.token, chat.id, null).catch(
+								const res = await updateChatFolderIdById(localStorage.token, chat.id, null as any).catch(
 									(error) => {
 										toast.error(`${error}`);
 										return null;
@@ -644,7 +644,7 @@
 							return;
 						}
 
-						const res = await updateFolderParentIdById(localStorage.token, id, null).catch(
+						const res = await updateFolderParentIdById(localStorage.token, id, null as any).catch(
 							(error) => {
 								toast.error(`${error}`);
 								return null;
@@ -667,7 +667,7 @@
 							className=""
 							bind:open={showPinnedChat}
 							onchange={(e) => {
-								localStorage.setItem('showPinnedChat', e);
+								localStorage.setItem('showPinnedChat', String(e));
 								console.log(e);
 							}}
 							onimport={(e) => {
@@ -690,7 +690,7 @@
 											const res = await updateChatFolderIdById(
 												localStorage.token,
 												chat.id,
-												null
+												null as any
 											).catch((error) => {
 												toast.error(`${error}`);
 												return null;

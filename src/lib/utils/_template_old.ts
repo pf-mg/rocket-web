@@ -1,4 +1,5 @@
 import { titleGenerationTemplate } from '$lib/utils/index';
+// @ts-expect-error vitest is not installed; this legacy template is not executed by any suite
 import { expect, test } from 'vitest';
 
 test('titleGenerationTemplate correctly replaces {{prompt}} placeholder', () => {

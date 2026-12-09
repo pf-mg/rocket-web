@@ -13,11 +13,11 @@ export const user: Writable<SessionUser | undefined> = writable(undefined);
 
 // Electron App
 export const isApp = writable(false);
-export const appInfo = writable(null);
-export const appData = writable(null);
+export const appInfo: Writable<any> = writable(null);
+export const appData: Writable<any> = writable(null);
 
 // Frontend
-export const MODEL_DOWNLOAD_POOL = writable({});
+export const MODEL_DOWNLOAD_POOL: Writable<any> = writable({});
 
 export const mobile = writable(false);
 
@@ -38,16 +38,16 @@ export const shortCodesToEmojis = writable(
 		}
 
 		return acc;
-	}, {})
+	}, {} as Record<string, string>)
 );
 
 
 export const chatId = writable('');
 export const chatTitle = writable('');
 
-export const chats = writable(null);
-export const pinnedChats = writable([]);
-export const tags = writable([]);
+export const chats: Writable<any> = writable(null);
+export const pinnedChats: Writable<any> = writable([]);
+export const tags: Writable<any> = writable([]);
 
 export const models: Writable<Model[]> = writable([]);
 
@@ -56,7 +56,7 @@ export const knowledge: Writable<null | Document[]> = writable(null);
 
 export const banners: Writable<Banner[]> = writable([]);
 
-export const settings: Writable<Settings> = writable({});
+export const settings: Writable<Settings> = writable({} as Settings);
 
 export const showSidebar = writable(false);
 export const showSettings = writable(false);
@@ -78,6 +78,7 @@ export const playingNotificationSound = writable(false);
 export type Model = OpenAIModel | OllamaModel;
 
 type BaseModel = {
+	[key: string]: any;
 	id: string;
 	name: string;
 	info?: ModelConfig;
@@ -85,7 +86,7 @@ type BaseModel = {
 };
 
 export interface OpenAIModel extends BaseModel {
-	owned_by: 'openai';
+	owned_by: 'openai' | 'arena';
 	external: boolean;
 	source?: string;
 }
@@ -182,6 +183,7 @@ type Prompt = {
 };
 
 type Document = {
+	[key: string]: any;
 	collection_name: string;
 	filename: string;
 	name: string;

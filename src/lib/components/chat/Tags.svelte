@@ -28,8 +28,8 @@
 	 * @property {(detail: { name: string }) => void} [ondelete]
 	 */
 
-	/** @type {Props} */
-	let { chatId = '', onadd, ondelete } = $props();
+	/** @type {any} */
+	let { chatId = '', onadd, ondelete }: any = $props();
 	let tags = $state<Tag[]>([]);
 
 	const getTags = async () => {

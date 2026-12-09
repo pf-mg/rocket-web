@@ -23,7 +23,7 @@
 		oninput
 	}: Props = $props();
 
-	let selectedIdx = $state(0);
+	let selectedIdx = $state<any>(0);
 
 	let lastWord = $derived(value ? value.split(' ').at(-1) : value);
 
@@ -38,7 +38,7 @@
 
 	let filteredOptions = $derived(
 		options.filter((option) => {
-			return option.name.startsWith(lastWord);
+			return option.name.startsWith(lastWord!);
 		})
 	);
 

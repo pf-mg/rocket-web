@@ -87,7 +87,7 @@
 				// Define a fixed virtual screen size
 				const virtualWidth = 800; // Fixed width (adjust as needed)
 				// Clone the container to avoid layout shifts
-				const clonedElement = containerElement.cloneNode(true);
+				const clonedElement = containerElement.cloneNode(true) as HTMLElement;
 				clonedElement.classList.add('text-black');
 				clonedElement.classList.add('dark:text-white');
 				clonedElement.style.width = `${virtualWidth}px`; // Apply fixed width

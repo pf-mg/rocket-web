@@ -93,7 +93,7 @@
 
 			let reader = new FileReader();
 			reader.onload = (event) => {
-				let chats = JSON.parse(event.target!.result);
+				let chats = JSON.parse(event.target!.result as string);
 				console.log(chats);
 				if (getImportOrigin(chats) == 'openai') {
 					try {

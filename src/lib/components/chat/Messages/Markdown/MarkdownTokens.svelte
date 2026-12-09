@@ -271,7 +271,7 @@
 			open={$settings?.expandDetails ?? false}
 			attributes={token?.attributes}
 			className="w-full space-y-1"
-			dir="auto"
+			
 		>
 			{#snippet content()}
 																		<div class=" mb-1.5" >

@@ -7,7 +7,7 @@
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import Heart from '$lib/components/icons/Heart.svelte';
 
-	let { data }: NodeProps = $props();
+	let { data }: any = $props();
 
 	// A mutacao em data.message nao e reativa (os nos ficam em $state.raw), por isso o estado local.
 	// svelte-ignore state_referenced_locally
@@ -19,7 +19,7 @@
 >
 	<Tooltip
 		content={data?.message?.error ? data.message.error.content : data.message.content}
-		class="w-full"
+		
 		allowHTML={false}
 	>
 		{#if data.message.role === 'user'}

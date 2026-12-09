@@ -18,7 +18,7 @@
 
 	let previewElement = $state<any>(null);
 
-	let instance: PanZoom = $state.raw();
+	let instance: PanZoom = $state.raw<any>();
 
 	let sceneParentElement: HTMLElement;
 	let sceneElement: HTMLElement = $state<any>();

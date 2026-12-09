@@ -63,7 +63,7 @@
 
 			if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
 				// Iterate over all items in the DataTransferItemList use functional programming
-				for (const item of Array.from(e.dataTransfer.items)) {
+				for (const item of (Array.from(e.dataTransfer.items) as DataTransferItem[])) {
 					// If dropped items aren't files, reject them
 					if (item.kind === 'file') {
 						const file = item.getAsFile();
@@ -74,7 +74,7 @@
 							const reader = new FileReader();
 							reader.onload = async function (event) {
 								try {
-									const fileContent = JSON.parse(event.target!.result);
+									const fileContent = JSON.parse(event.target!.result as string);
 									console.log('Parsed JSON Content: ', fileContent);
 									open = true;
 									onimport(fileContent);

@@ -23,13 +23,12 @@
 			<div class=" flex flex-wrap items-center gap-2 mt-2">
 				{#each selectedKnowledge as file, fileIdx}
 					<FileItem
-						{file}
 						name={file.name}
 						type={file?.legacy
 							? `Legacy${file.type ? ` ${file.type}` : ''}`
 							: (file?.type ?? 'Collection')}
 						dismissible
-						ondismiss={(e: any) => {
+						ondismiss={(e?: any) => {
 							selectedKnowledge = selectedKnowledge.filter((_, idx) => idx !== fileIdx);
 						}}
 					/>

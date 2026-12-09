@@ -148,7 +148,7 @@
 		onchange?.();
 	};
 
-	const focusEdit = async (node: HTMLInputElement) => {
+	const focusEdit: any = async (node: HTMLInputElement) => {
 		node.focus();
 	};
 

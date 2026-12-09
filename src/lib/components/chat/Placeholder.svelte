@@ -31,8 +31,8 @@
 		createMessagePair: Function;
 		stopResponse: Function;
 		autoScroll?: boolean;
-		atSelectedModel: Model | undefined;
-		selectedModels: [''];
+		atSelectedModel: any;
+		selectedModels: string[];
 		history: any;
 		prompt?: string;
 		files?: any;

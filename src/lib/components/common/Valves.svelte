@@ -11,7 +11,7 @@
 	 * @property {any} [valves]
 	 */
 
-	/** @type {Props} */
+	/** @type {any} */
 	let { valvesSpec = null, valves = $bindable({}), onchange = () => {} } = $props();
 </script>
 

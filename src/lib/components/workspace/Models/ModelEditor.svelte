@@ -89,6 +89,7 @@
 	});
 
 	let knowledge = $state<KnowledgeItem[]>([]);
+	const baseModelOptions: any[] = $derived($models.filter((m: any) => (model ? m.id !== model.id : true) && !m?.preset && m?.owned_by !== 'arena'));
 
 	let accessControl = $state<any>({});
 
@@ -453,7 +454,7 @@
 									<option value={null} class=" text-gray-900"
 										>{$i18n.t('Select a base model')}</option
 									>
-									{#each $models.filter((m) => (model ? m.id !== model.id : true) && !m?.preset && m?.owned_by !== 'arena') as model}
+									{#each baseModelOptions as model}
 										<option value={model.id} class=" text-gray-900">{model.name}</option>
 									{/each}
 								</select>
@@ -673,7 +674,7 @@
 					<hr class=" border-gray-100 dark:border-gray-850 my-1.5" />
 
 					<div class="my-2">
-						<Knowledge bind:selectedKnowledge={knowledge} collections={$knowledgeCollections} />
+						<Knowledge bind:selectedKnowledge={knowledge} collections={$knowledgeCollections as any[]} />
 					</div>
 
 					<div class="my-2">

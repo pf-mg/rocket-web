@@ -7,7 +7,7 @@
 	const i18n = getI18n();
 
 	let {
-		tags = [],
+		tags = $bindable([]),
 		ondelete = (name: string) => {},
 		onadd = (name: string) => {}
 	} = $props();

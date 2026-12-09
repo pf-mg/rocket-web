@@ -50,6 +50,7 @@ type YoutubeConfigForm = {
 };
 
 type RAGConfigForm = {
+	[key: string]: any;
 	PDF_EXTRACT_IMAGES?: boolean;
 	ENABLE_GOOGLE_DRIVE_INTEGRATION?: boolean;
 	ENABLE_ONEDRIVE_INTEGRATION?: boolean;
@@ -180,6 +181,7 @@ export const getEmbeddingConfig = async (token: string) => {
 };
 
 type OpenAIConfigForm = {
+	[key: string]: any;
 	key: string;
 	url: string;
 };

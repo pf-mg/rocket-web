@@ -136,7 +136,7 @@
 				num_thread: params.num_thread !== null ? params.num_thread : undefined,
 				num_gpu: params.num_gpu !== null ? params.num_gpu : undefined
 			},
-			keepAlive: keepAlive ? (isNaN(keepAlive) ? keepAlive : parseInt(keepAlive)) : undefined,
+			keepAlive: keepAlive ? (isNaN(keepAlive as any) ? keepAlive : parseInt(keepAlive)) : undefined,
 			requestFormat: requestFormat !== null ? requestFormat : undefined
 		});
 		onsave();
@@ -320,7 +320,7 @@
 				<Textarea
 					bind:value={system}
 					className="w-full text-sm bg-white dark:text-gray-300 dark:bg-gray-900 outline-hidden resize-none"
-					rows="4"
+					rows={4}
 					placeholder={$i18n.t('Enter system prompt here')}
 				/>
 			</div>

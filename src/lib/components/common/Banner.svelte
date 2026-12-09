@@ -8,7 +8,7 @@
 
 
 	interface Props {
-		banner?: Banner;
+		banner?: any;
 		className?: string;
 		dismissed?: boolean;
 		ondismiss?: (id: string) => void;

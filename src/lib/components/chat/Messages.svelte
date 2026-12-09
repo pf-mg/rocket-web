@@ -35,15 +35,15 @@
 		className?: string;
 		chatId?: string;
 		user?: any;
-		prompt: any;
+		prompt?: any;
 		history?: any;
 		selectedModels: any;
-		atSelectedModel: any;
+		atSelectedModel?: any;
 		sendPrompt: Function;
 		continueResponse: Function;
 		regenerateResponse: Function;
-		mergeResponses: Function;
-		chatActionHandler: Function;
+		mergeResponses?: Function;
+		chatActionHandler?: Function;
 		showMessage?: Function;
 		submitMessage?: Function;
 		addMessages?: Function;
@@ -334,7 +334,7 @@
 	};
 
 	const actionMessage = async (actionId: any, message: any, event = null) => {
-		await chatActionHandler(chatId, actionId, message.model, message.id, event);
+		await chatActionHandler!(chatId, actionId, message.model, message.id, event);
 	};
 
 	const saveMessage = async (messageId: any, message: any) => {

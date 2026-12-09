@@ -80,8 +80,8 @@
 	};
 
 	onMount(async () => {
-		name = $user?.name;
-		profileImageUrl = $user?.profile_image_url;
+		name = $user?.name as string;
+		profileImageUrl = $user?.profile_image_url as string;
 		webhookUrl = $settings?.notifications?.webhook_url ?? '';
 
 		APIKey = await getAPIKey(localStorage.token).catch((error) => {
@@ -219,7 +219,7 @@
 						<button
 							class=" text-xs text-center text-gray-800 dark:text-gray-400 rounded-full px-4 py-0.5 bg-gray-100 dark:bg-gray-850"
 							onclick={async () => {
-								const url = await getGravatarUrl(localStorage.token, $user?.email);
+								const url = await getGravatarUrl(localStorage.token, $user?.email as string);
 
 								profileImageUrl = url;
 							}}>{$i18n.t('Use Gravatar')}</button

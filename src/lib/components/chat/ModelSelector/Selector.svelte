@@ -37,7 +37,7 @@
 		items?: {
 		label: string;
 		value: string;
-		model: Model;
+		model: any;
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		[key: string]: any;
 	}[];
@@ -67,7 +67,7 @@
 
 	let searchValue = $state('');
 
-	let selectedTag = $state('');
+	let selectedTag = $state<any>('');
 
 	let selectedModelIdx = $state(0);
 

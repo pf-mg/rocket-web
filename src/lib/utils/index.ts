@@ -119,13 +119,13 @@ export const splitStream = (splitOn: any) => {
 };
 
 export const convertMessagesToHistory = (messages: any) => {
-	const history = {
+	const history: any = {
 		messages: {},
 		currentId: null
 	};
 
-	let parentMessageId = null;
-	let messageId = null;
+	let parentMessageId: any = null;
+	let messageId: any = null;
 
 	for (const message of messages) {
 		messageId = uuidv4();
@@ -158,7 +158,7 @@ export const getGravatarURL = (email: any) => {
 	const address = String(email).trim().toLowerCase();
 
 	// Create a SHA256 hash of the final string
-	const hash = sha256(address);
+	const hash = (sha256 as any)(address);
 
 	// Grab the actual image URL
 	return `https://www.gravatar.com/avatar/${hash}`;
@@ -314,7 +314,7 @@ export const formatDate = (inputDate: any) => {
 	}
 };
 
-export const copyToClipboard = async (text: any, formatted = false) => {
+export const copyToClipboard = async (text: any, formatted = false): Promise<any> => {
 	if (formatted) {
 		const options = {
 			throwOnError: false,
@@ -547,7 +547,7 @@ export const calculateSHA256 = async (file: any) => {
 		const buffer = await readFile;
 
 		// Convert the ArrayBuffer to a Uint8Array
-		const uint8Array = new Uint8Array(buffer);
+		const uint8Array = new Uint8Array(buffer as ArrayBuffer);
 
 		// Calculate the SHA-256 hash using Web Crypto API
 		const hashBuffer = await crypto.subtle.digest('SHA-256', uint8Array);
@@ -573,7 +573,7 @@ export const getImportOrigin = (_chats: any) => {
 
 export const getUserPosition = async (raw = false) => {
 	// Get the user's location using the Geolocation API
-	const position = await new Promise((resolve, reject) => {
+	const position = await new Promise<any>((resolve, reject) => {
 		navigator.geolocation.getCurrentPosition(resolve, reject);
 	}).catch((error) => {
 		console.error('Error getting user location:', error);
@@ -1157,7 +1157,7 @@ export const getWeekday = () => {
 	return weekdays[date.getDay()];
 };
 
-export const createMessagesList = (history: any, messageId: any) => {
+export const createMessagesList = (history: any, messageId: any): any[] => {
 	if (messageId === null) {
 		return [];
 	}
@@ -1207,7 +1207,7 @@ function resolveSchema(schemaRef: any, components: any, resolvedSchemas = new Se
 	}
 
 	if (schemaRef.type) {
-		const schemaObj = { type: schemaRef.type };
+		const schemaObj: any = { type: schemaRef.type };
 
 		if (schemaRef.description) {
 			schemaObj.description = schemaRef.description;
@@ -1242,8 +1242,8 @@ export const convertOpenApiToToolPayload = (openApiSpec: any) => {
 	const toolPayload: any[] = [];
 
 	for (const [path, methods] of Object.entries(openApiSpec.paths)) {
-		for (const [method, operation] of Object.entries(methods)) {
-			const tool = {
+		for (const [method, operation] of Object.entries(methods as Record<string, any>)) {
+			const tool: any = {
 				type: 'function',
 				name: operation.operationId,
 				description: operation.description || operation.summary || 'No description available.',
@@ -1273,7 +1273,7 @@ export const convertOpenApiToToolPayload = (openApiSpec: any) => {
 				const content = operation.requestBody.content;
 				if (content && content['application/json']) {
 					const requestSchema = content['application/json'].schema;
-					const resolvedRequestSchema = resolveSchema(requestSchema, openApiSpec.components);
+					const resolvedRequestSchema: any = resolveSchema(requestSchema, openApiSpec.components);
 
 					if (resolvedRequestSchema.properties) {
 						tool.parameters.properties = {

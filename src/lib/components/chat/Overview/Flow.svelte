@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { theme } from '$lib/stores';
 	import { Background, Controls, SvelteFlow, BackgroundVariant } from '@xyflow/svelte';
 
@@ -21,7 +21,7 @@
 	{nodeTypes}
 	fitView
 	minZoom={0.001}
-	{colorMode}
+	{...({ colorMode } as any)}
 	nodesConnectable={false}
 	nodesDraggable={false}
 	onnodeclick={(e) => onnodeclick(e)}

@@ -27,7 +27,7 @@
 		small?: boolean;
 		name: string;
 		type: string;
-		size: number;
+		size?: number;
 		onclick?: () => void;
 		ondismiss?: () => void;
 	}
@@ -79,9 +79,9 @@
 		} else {
 			if (url) {
 				if (type === 'file') {
-					window.open(`${url}/content`, '_blank').focus();
+					window.open(`${url}/content`, '_blank')!.focus();
 				} else {
-					window.open(`${url}`, '_blank').focus();
+					window.open(`${url}`, '_blank')!.focus();
 				}
 			}
 		}

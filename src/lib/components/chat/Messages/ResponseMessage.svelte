@@ -799,10 +799,10 @@
 								{/if}
 
 								{#if message?.error}
-									<Error content={message?.error?.content ?? message.content} />
+									<Error content={(message?.error as any)?.content ?? message.content} />
 								{/if}
 
-								{#if (message?.sources || message?.citations) && (model?.info?.meta?.capabilities?.citations ?? true)}
+								{#if (message?.sources || message?.citations) && ((model?.info?.meta?.capabilities as any)?.citations ?? true)}
 									<Citations id={message?.id} sources={message?.sources ?? message?.citations} />
 								{/if}
 							</div>

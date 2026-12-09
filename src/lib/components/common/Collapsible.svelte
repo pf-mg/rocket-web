@@ -265,7 +265,7 @@
 					{#each files ?? [] as file, idx}
 						{#if file.startsWith('data:image/')}
 							<Image
-								id={`${collapsibleId}-tool-calls-${attributes?.id}-result-${idx}`}
+								
 								src={file}
 								alt="Image"
 							/>

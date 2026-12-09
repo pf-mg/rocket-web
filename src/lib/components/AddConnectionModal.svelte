@@ -217,7 +217,7 @@
 
 								<div class="flex-1">
 									<SensitiveInput
-										class="w-full text-sm bg-transparent placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-hidden"
+										
 										bind:value={key}
 										placeholder={$i18n.t('API Key')}
 										required={false}
