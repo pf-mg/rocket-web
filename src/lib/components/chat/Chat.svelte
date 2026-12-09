@@ -1950,8 +1950,7 @@
 										localStorage.removeItem(`chat-input-${$chatId}`);
 									}
 								}}
-								on:upload={async (e) => {
-									const { type, data } = e.detail;
+								onupload={async ({ type, data }) => {
 
 									if (type === 'web') {
 										await uploadWeb(data);
@@ -1961,13 +1960,13 @@
 										await uploadGoogleDriveFile(data);
 									}
 								}}
-								on:submit={async (e) => {
-									if (e.detail || files.length > 0) {
+								onsubmit={async (detail) => {
+									if (detail || files.length > 0) {
 										await tick();
 										submitPrompt(
 											($settings?.richTextInput ?? true)
-												? e.detail.replaceAll('\n\n', '\n')
-												: e.detail
+												? detail.replaceAll('\n\n', '\n')
+												: detail
 										);
 									}
 								}}

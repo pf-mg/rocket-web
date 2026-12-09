@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { createEventDispatcher, tick, getContext, onMount, onDestroy } from 'svelte';
+	import { tick, getContext, onMount, onDestroy, untrack } from 'svelte';
 	import { config, settings } from '$lib/stores';
 	import { blobToFile, calculateSHA256, extractCurlyBraceWords } from '$lib/utils';
 
@@ -8,15 +8,19 @@
 
 	const i18n = getContext('i18n');
 
-	const dispatch = createEventDispatcher();
+	interface Props {
+		oncancel?: () => void;
+		onconfirm?: (detail: any) => void;
+		recording?: boolean;
+		className?: string;
+	}
 
-	export let recording = false;
-	export let className = ' p-2.5 w-full max-w-full';
+	let { recording = $bindable(false), className = ' p-2.5 w-full max-w-full', onconfirm = () => {}, oncancel = () => {} }: Props = $props();
 
-	let loading = false;
+	let loading = $state(false);
 	let confirmed = false;
 
-	let durationSeconds = 0;
+	let durationSeconds = $state(0);
 	let durationCounter = null;
 
 	let transcription = '';
@@ -32,11 +36,6 @@
 		durationSeconds = 0;
 	};
 
-	$: if (recording) {
-		startRecording();
-	} else {
-		stopRecording();
-	}
 
 	const formatSeconds = (seconds) => {
 		const minutes = Math.floor(seconds / 60);
@@ -54,7 +53,7 @@
 	const MIN_DECIBELS = -45;
 	let VISUALIZER_BUFFER_LENGTH = 300;
 
-	let visualizerData = Array(VISUALIZER_BUFFER_LENGTH).fill(0);
+	let visualizerData = $state(Array(VISUALIZER_BUFFER_LENGTH).fill(0));
 
 	// Function to calculate the RMS level from time domain data
 	const calculateRMS = (data: Uint8Array) => {
@@ -143,7 +142,7 @@
 
 		if (res) {
 			console.log(res);
-			dispatch('confirm', res);
+			onconfirm(res);
 		}
 	};
 
@@ -238,7 +237,7 @@
 					console.log('recognition ended');
 
 					confirmRecording();
-					dispatch('confirm', { text: transcription });
+					onconfirm({ text: transcription });
 					confirmed = false;
 					loading = false;
 				};
@@ -247,7 +246,7 @@
 				speechRecognition.onerror = function (event) {
 					console.log(event);
 					toast.error($i18n.t(`Speech recognition error: {{error}}`, { error: event.error }));
-					dispatch('cancel');
+					oncancel();
 
 					stopRecording();
 				};
@@ -293,10 +292,9 @@
 	};
 
 	let resizeObserver;
-	let containerWidth;
+	let containerWidth = $state();
 
-	let maxVisibleItems = 300;
-	$: maxVisibleItems = Math.floor(containerWidth / 5); // 2px width + 0.5px gap
+	let maxVisibleItems = $state(300);
 
 	onMount(() => {
 		// listen to width changes
@@ -318,6 +316,19 @@
 		// remove resize observer
 		resizeObserver.disconnect();
 	});
+	$effect.pre(() => {
+		const isRecording = recording;
+		untrack(() => {
+			if (isRecording) {
+				startRecording();
+			} else {
+				stopRecording();
+			}
+		});
+	});
+	$effect.pre(() => {
+		maxVisibleItems = Math.floor(containerWidth / 5);
+	}); // 2px width + 0.5px gap
 </script>
 
 <div
@@ -337,9 +348,9 @@
 
 
              rounded-full"
-			on:click={async () => {
+			onclick={async () => {
 				stopRecording();
-				dispatch('cancel');
+				oncancel();
 			}}
 		>
 			<svg
@@ -373,7 +384,7 @@
                     
                     inline-block h-full"
 						style="height: {Math.min(100, Math.max(14, rms * 100))}%;"
-					/>
+					></div>
 				</div>
 			{/each}
 		</div>
@@ -488,7 +499,7 @@
 				<button
 					type="button"
 					class="p-1.5 bg-indigo-500 text-white dark:bg-indigo-500 dark:text-blue-950 rounded-full"
-					on:click={async () => {
+					onclick={async () => {
 						await confirmRecording();
 					}}
 				>

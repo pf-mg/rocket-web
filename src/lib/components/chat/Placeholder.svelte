@@ -3,10 +3,8 @@
 	import { marked } from 'marked';
 	import { renderMarkdownHtml, safeImageSrc } from '$lib/utils/rocketRender';
 
-	import { onMount, getContext, tick, createEventDispatcher } from 'svelte';
+	import { onMount, getContext, tick } from 'svelte';
 	import { blur, fade } from 'svelte/transition';
-
-	const dispatch = createEventDispatcher();
 
 	import { config, user, models as _models, temporaryChatEnabled } from '$lib/stores';
 	import { sanitizeResponseContent, extractCurlyBraceWords } from '$lib/utils';
@@ -19,25 +17,44 @@
 
 	const i18n = getContext('i18n');
 
-	export let transparentBackground = false;
 
-	export let createMessagePair: Function;
-	export let stopResponse: Function;
 
-	export let autoScroll = false;
 
-	export let atSelectedModel: Model | undefined;
-	export let selectedModels: [''];
 
-	export let history;
 
-	export let prompt = '';
-	export let files = [];
 
-	export let imageGenerationEnabled = false;
-	export let webSearchEnabled = false;
+	interface Props {
+		onsubmit?: (detail: any) => void;
+		onupload?: (detail: any) => void;
+		transparentBackground?: boolean;
+		createMessagePair: Function;
+		stopResponse: Function;
+		autoScroll?: boolean;
+		atSelectedModel: Model | undefined;
+		selectedModels: [''];
+		history: any;
+		prompt?: string;
+		files?: any;
+		imageGenerationEnabled?: boolean;
+		webSearchEnabled?: boolean;
+	}
 
-	let models = [];
+	let {
+		transparentBackground = false,
+		createMessagePair,
+		stopResponse,
+		autoScroll = $bindable(false),
+		atSelectedModel = $bindable(),
+		selectedModels,
+		history,
+		prompt = $bindable(''),
+		files = $bindable([]),
+		imageGenerationEnabled = $bindable(false),
+		webSearchEnabled = $bindable(false),
+		onupload = () => {},
+		onsubmit = () => {}
+	}: Props = $props();
+
 
 	const selectSuggestionPrompt = async (p) => {
 		let text = p;
@@ -74,13 +91,15 @@
 		await tick();
 	};
 
-	let selectedModelIdx = 0;
+	let selectedModelIdx = $state(0);
 
-	$: if (selectedModels.length > 0) {
-		selectedModelIdx = models.length - 1;
-	}
+	$effect.pre(() => {
+		if (selectedModels.length > 0) {
+			selectedModelIdx = models.length - 1;
+		}
+	});
 
-	$: models = selectedModels.map((id) => $_models.find((m) => m.id === id));
+	const models = $derived(selectedModels.map((id) => $_models.find((m) => m.id === id)));
 
 	onMount(() => {});
 </script>
@@ -113,7 +132,7 @@
 								placement="top"
 							>
 								<button
-									on:click={() => {
+									onclick={() => {
 										selectedModelIdx = modelIdx;
 									}}
 								>
@@ -193,10 +212,10 @@
 					{createMessagePair}
 					placeholder={$i18n.t('How can I help you today?')}
 					on:upload={(e) => {
-						dispatch('upload', e.detail);
+						onupload(e.detail);
 					}}
 					on:submit={(e) => {
-						dispatch('submit', e.detail);
+						onsubmit(e.detail);
 					}}
 				/>
 			</div>
@@ -210,8 +229,8 @@
 					$config?.default_prompt_suggestions ??
 					[]}
 				inputValue={prompt}
-				on:select={(e) => {
-					selectSuggestionPrompt(e.detail);
+				onselect={(detail) => {
+					selectSuggestionPrompt(detail);
 				}}
 			/>
 		</div>

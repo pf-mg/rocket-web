@@ -85,11 +85,10 @@
 							<VoiceRecording
 								bind:recording={voiceInput}
 								className="p-1"
-								on:cancel={() => {
+								oncancel={() => {
 									voiceInput = false;
 								}}
-								on:confirm={(e) => {
-									const { text, filename } = e.detail;
+								onconfirm={({ text, filename }) => {
 									content = `${content}${text} `;
 
 									voiceInput = false;

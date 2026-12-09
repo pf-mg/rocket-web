@@ -419,11 +419,10 @@
 						bind:this={commandsElement}
 						bind:prompt
 						bind:files
-						on:upload={(e) => {
-							dispatch('upload', e.detail);
+						onupload={(detail) => {
+							dispatch('upload', detail);
 						}}
-						on:select={(e) => {
-							const data = e.detail;
+						onselect={(data) => {
 
 							if (data?.type === 'model') {
 								atSelectedModel = data.data;
@@ -465,14 +464,13 @@
 					{#if recording}
 						<VoiceRecording
 							bind:recording
-							on:cancel={async () => {
+							oncancel={async () => {
 								recording = false;
 
 								await tick();
 								document.getElementById('chat-input')?.focus();
 							}}
-							on:confirm={async (e) => {
-								const { text, filename } = e.detail;
+							onconfirm={async ({ text, filename }) => {
 								prompt = `${prompt}${text} `;
 
 								recording = false;

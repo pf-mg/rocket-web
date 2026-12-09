@@ -6,33 +6,44 @@
 	import relativeTime from 'dayjs/plugin/relativeTime';
 	dayjs.extend(relativeTime);
 
-	import { createEventDispatcher, tick, getContext, onMount } from 'svelte';
+	import { tick, getContext, onMount } from 'svelte';
 	import { removeLastWordFromString, isValidHttpUrl } from '$lib/utils';
 	import { knowledge } from '$lib/stores';
 
 	const i18n = getContext('i18n');
 
-	export let prompt = '';
-	export let command = '';
-
-	const dispatch = createEventDispatcher();
-	let selectedIdx = 0;
-
-	let items = [];
-	let fuse = null;
-
-	let filteredItems = [];
-	$: if (fuse) {
-		filteredItems = command.slice(1)
-			? fuse.search(command).map((e) => {
-					return e.item;
-				})
-			: items;
+	interface Props {
+		onyoutube?: (url: string) => void;
+		onurl?: (url: string) => void;
+		onselect?: (item: any) => void;
+		prompt?: string;
+		command?: string;
 	}
 
-	$: if (command) {
-		selectedIdx = 0;
-	}
+	let { prompt = $bindable(''), command = '', onselect = () => {}, onurl = () => {}, onyoutube = () => {} }: Props = $props();
+
+	let selectedIdx = $state(0);
+
+	let items = $state.raw([]);
+	let fuse = $state.raw(null);
+
+	let filteredItemsPrev = [];
+	const filteredItems = $derived.by(() => {
+		if (fuse) {
+			filteredItemsPrev = command.slice(1)
+				? fuse.search(command).map((e) => {
+						return e.item;
+					})
+				: items;
+		}
+		return filteredItemsPrev;
+	});
+
+	$effect.pre(() => {
+		if (command) {
+			selectedIdx = 0;
+		}
+	});
 
 	export const selectUp = () => {
 		selectedIdx = Math.max(0, selectedIdx - 1);
@@ -43,7 +54,7 @@
 	};
 
 	const confirmSelect = async (item) => {
-		dispatch('select', item);
+		onselect(item);
 
 		prompt = removeLastWordFromString(prompt, command);
 		const chatInputElement = document.getElementById('chat-input');
@@ -54,7 +65,7 @@
 	};
 
 	const confirmSelectWeb = async (url) => {
-		dispatch('url', url);
+		onurl(url);
 
 		prompt = removeLastWordFromString(prompt, command);
 		const chatInputElement = document.getElementById('chat-input');
@@ -65,7 +76,7 @@
 	};
 
 	const confirmSelectYoutube = async (url) => {
-		dispatch('youtube', url);
+		onyoutube(url);
 
 		prompt = removeLastWordFromString(prompt, command);
 		const chatInputElement = document.getElementById('chat-input');
@@ -181,11 +192,11 @@
 								? ' bg-gray-50 dark:bg-gray-850 dark:text-gray-100 selected-command-option-button'
 								: ''}"
 							type="button"
-							on:click={() => {
+							onclick={() => {
 								console.log(item);
 								confirmSelect(item);
 							}}
-							on:mousemove={() => {
+							onmousemove={() => {
 								selectedIdx = idx;
 							}}
 						>
@@ -279,7 +290,7 @@
 						<button
 							class="px-3 py-1.5 rounded-xl w-full text-left bg-gray-50 dark:bg-gray-850 dark:text-gray-100 selected-command-option-button"
 							type="button"
-							on:click={() => {
+							onclick={() => {
 								const url = prompt.split(' ')?.at(0)?.substring(1);
 								if (isValidHttpUrl(url)) {
 									confirmSelectYoutube(url);
@@ -302,7 +313,7 @@
 						<button
 							class="px-3 py-1.5 rounded-xl w-full text-left bg-gray-50 dark:bg-gray-850 dark:text-gray-100 selected-command-option-button"
 							type="button"
-							on:click={() => {
+							onclick={() => {
 								const url = prompt.split(' ')?.at(0)?.substring(1);
 								if (isValidHttpUrl(url)) {
 									confirmSelectWeb(url);

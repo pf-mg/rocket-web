@@ -1,33 +1,31 @@
 <script lang="ts">
 	import Fuse from 'fuse.js';
 	import Bolt from '$lib/components/icons/Bolt.svelte';
-	import { onMount, getContext, createEventDispatcher } from 'svelte';
+	import { onMount, getContext, untrack } from 'svelte';
 	import { WEBUI_NAME } from '$lib/stores';
 	import { WEBUI_VERSION } from '$lib/constants';
 
 	const i18n = getContext('i18n');
-	const dispatch = createEventDispatcher();
+	interface Props {
+		onselect?: (content: string) => void;
+		suggestionPrompts?: any;
+		className?: string;
+		inputValue?: string;
+	}
 
-	export let suggestionPrompts = [];
-	export let className = '';
-	export let inputValue = '';
+	let { suggestionPrompts = [], className = '', inputValue = '', onselect = () => {} }: Props = $props();
 
-	let sortedPrompts = [];
+	let sortedPrompts = $state.raw([]);
 
 	const fuseOptions = {
 		keys: ['content', 'title'],
 		threshold: 0.5
 	};
 
-	let fuse;
-	let filteredPrompts = [];
+	let fuse = $derived(new Fuse(sortedPrompts, fuseOptions));
+	let filteredPrompts = $state.raw([]);
 
-	// Initialize Fuse
-	$: fuse = new Fuse(sortedPrompts, fuseOptions);
 
-	// Update the filteredPrompts if inputValue changes
-	// Only increase version if something wirklich geändert hat
-	$: getFilteredPrompts(inputValue);
 
 	// Helper function to check if arrays are the same
 	// (based on unique IDs oder content)
@@ -58,10 +56,24 @@
 		}
 	};
 
-	$: if (suggestionPrompts) {
-		sortedPrompts = [...(suggestionPrompts ?? [])].sort(() => Math.random() - 0.5);
-		getFilteredPrompts(inputValue);
-	}
+	$effect.pre(() => {
+		if (suggestionPrompts) {
+			const sp = suggestionPrompts;
+			const iv = inputValue;
+			untrack(() => {
+				sortedPrompts = [...(sp ?? [])].sort(() => Math.random() - 0.5);
+				getFilteredPrompts(iv);
+			});
+		}
+	});
+	// Initialize Fuse
+	
+	// Update the filteredPrompts if inputValue changes
+	// Only increase version if something wirklich geändert hat
+	$effect.pre(() => {
+		const iv = inputValue;
+		untrack(() => getFilteredPrompts(iv));
+	});
 </script>
 
 <div class="mb-1 flex gap-1 text-xs font-medium items-center text-gray-400 dark:text-gray-600">
@@ -87,7 +99,7 @@
 				       px-3 py-2 rounded-xl bg-transparent hover:bg-black/5
 				       dark:hover:bg-white/5 transition group"
 				style="animation-delay: {idx * 60}ms"
-				on:click={() => dispatch('select', prompt.content)}
+				onclick={() => onselect(prompt.content)}
 			>
 				<div class="flex flex-col text-left">
 					{#if prompt.title && prompt.title[0] !== ''}

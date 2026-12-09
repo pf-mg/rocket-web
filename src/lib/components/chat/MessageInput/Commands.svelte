@@ -1,8 +1,6 @@
 <script>
-	import { createEventDispatcher, onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
-
-	const dispatch = createEventDispatcher();
 
 	import { knowledge, prompts } from '$lib/stores';
 
@@ -15,11 +13,24 @@
 	import Models from './Commands/Models.svelte';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 
-	export let prompt = '';
-	export let files = [];
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [prompt]
+	 * @property {any} [files]
+	 * @property {(detail: any) => void} [onupload]
+	 * @property {(detail?: any) => void} [onselect]
+	 */
 
-	let loading = false;
-	let commandElement = null;
+	/** @type {Props} */
+	let {
+		prompt = $bindable(''),
+		files = $bindable([]),
+		onupload = () => {},
+		onselect = () => {}
+	} = $props();
+
+	let loading = $state(false);
+	let commandElement = $state(null);
 
 	export const selectUp = () => {
 		commandElement?.selectUp();
@@ -29,15 +40,7 @@
 		commandElement?.selectDown();
 	};
 
-	let command = '';
-	$: command = prompt?.split('\n').pop()?.split(' ')?.pop() ?? '';
 
-	let show = false;
-	$: show = ['/', '#', '@'].includes(command?.charAt(0)) || '\\#' === command.slice(0, 2);
-
-	$: if (show) {
-		init();
-	}
 
 	const init = async () => {
 		loading = true;
@@ -51,6 +54,16 @@
 		]);
 		loading = false;
 	};
+	const command = $derived(prompt?.split('\n').pop()?.split(' ')?.pop() ?? '');
+	const show = $derived(
+		['/', '#', '@'].includes(command?.charAt(0)) || '\\#' === command.slice(0, 2)
+	);
+
+	$effect.pre(() => {
+		if (show) {
+			untrack(() => init());
+		}
+	});
 </script>
 
 {#if show}
@@ -62,47 +75,46 @@
 				bind:this={commandElement}
 				bind:prompt
 				command={command.includes('\\#') ? command.slice(2) : command}
-				on:youtube={(e) => {
-					console.log(e);
-					dispatch('upload', {
+				onyoutube={(detail) => {
+					console.log(detail);
+					onupload({
 						type: 'youtube',
-						data: e.detail
+						data: detail
 					});
 				}}
-				on:url={(e) => {
-					console.log(e);
-					dispatch('upload', {
+				onurl={(detail) => {
+					console.log(detail);
+					onupload({
 						type: 'web',
-						data: e.detail
+						data: detail
 					});
 				}}
-				on:select={(e) => {
-					console.log(e);
-					if (files.find((f) => f.id === e.detail.id)) {
+				onselect={(detail) => {
+					console.log(detail);
+					if (files.find((f) => f.id === detail.id)) {
 						return;
 					}
 
 					files = [
 						...files,
 						{
-							...e.detail,
+							...detail,
 							status: 'processed'
 						}
 					];
 
-					dispatch('select');
+					onselect();
 				}}
 			/>
 		{:else if command?.charAt(0) === '@'}
 			<Models
 				bind:this={commandElement}
 				{command}
-				on:select={(e) => {
+				onselect={(detail) => {
 					prompt = removeLastWordFromString(prompt, command);
-
-					dispatch('select', {
+					onselect({
 						type: 'model',
-						data: e.detail
+						data: detail
 					});
 				}}
 			/>

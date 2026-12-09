@@ -63,17 +63,17 @@ Os números do design (335 componentes `.svelte`, 267 com `export let`, 90 com `
 <!-- inventory:start -->
 Inventário gerado por `scripts/svelte-inventory.mjs` em 2026-12-09. A tabela por arquivo está em `docs/svelte5-inventory.md`.
 
-Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 102 pendentes, 169 migrados, 59 sem sintaxe legada.
+Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 81 pendentes, 190 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 306 | 74 |
+| `export let` | 216 | 52 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 72 | 45 |
-| `on:` | 351 | 82 |
-| `<slot` | 17 | 16 |
-| `slot=` | 13 | 11 |
-| `createEventDispatcher` | 75 | 38 |
+| `$:` | 45 | 30 |
+| `on:` | 278 | 64 |
+| `<slot` | 14 | 13 |
+| `slot=` | 8 | 8 |
+| `createEventDispatcher` | 53 | 27 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -89,12 +89,12 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 102 pendentes, 169 mig
 | `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
 | `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
 | `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
-| `src/lib/components/chat` | 62 | 29 | 33 | 0 | 395 |
+| `src/lib/components/chat` | 62 | 8 | 54 | 0 | 179 |
 | `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
 | `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
 | `src/lib/components/layout` | 15 | 0 | 15 | 0 | 0 |
-| `src/lib/components/playground` | 5 | 5 | 0 | 0 | 23 |
-| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 130 |
+| `src/lib/components/playground` | 5 | 5 | 0 | 0 | 21 |
+| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 128 |
 | `src/lib/i18n` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/stores` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/types` | 1 | 0 | 0 | 1 | 0 |

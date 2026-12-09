@@ -57,11 +57,10 @@
 					<VoiceRecording
 						bind:recording={voiceInput}
 						className="p-1 w-full max-w-full"
-						on:cancel={() => {
+						oncancel={() => {
 							voiceInput = false;
 						}}
-						on:confirm={(e) => {
-							const { text, filename } = e.detail;
+						onconfirm={({ text, filename }) => {
 
 							// url is hostname + /cache/audio/transcription/ + filename
 							const url = `${window.location.origin}/cache/audio/transcription/${filename}`;

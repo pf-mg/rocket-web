@@ -15,20 +15,23 @@
 
 	const i18n = getContext('i18n');
 
-	export let modelIds = [];
-	export let models = [];
-	export let atSelectedModel;
 
-	export let submitPrompt;
+	let {
+		modelIds = [],
+		atSelectedModel,
+		submitPrompt
+	} = $props();
 
-	let mounted = false;
-	let selectedModelIdx = 0;
+	let mounted = $state(false);
+	let selectedModelIdx = $state(0);
 
-	$: if (modelIds.length > 0) {
-		selectedModelIdx = models.length - 1;
-	}
+	$effect.pre(() => {
+		if (modelIds.length > 0) {
+			selectedModelIdx = models.length - 1;
+		}
+	});
 
-	$: models = modelIds.map((id) => $_models.find((m) => m.id === id));
+	const models = $derived(modelIds.map((id) => $_models.find((m) => m.id === id)));
 
 	onMount(() => {
 		mounted = true;
@@ -41,7 +44,7 @@
 			<div class="flex -space-x-4 mb-0.5" in:fade={{ duration: 200 }}>
 				{#each models as model, modelIdx}
 					<button
-						on:click={() => {
+						onclick={() => {
 							selectedModelIdx = modelIdx;
 						}}
 					>
@@ -129,8 +132,8 @@
 					models[selectedModelIdx]?.info?.meta?.suggestion_prompts ??
 					$config?.default_prompt_suggestions ??
 					[]}
-				on:select={(e) => {
-					submitPrompt(e.detail);
+				onselect={(detail) => {
+					submitPrompt(detail);
 				}}
 			/>
 		</div>
