@@ -185,6 +185,13 @@ Observações sobre a linha de base:
 
 CSP antes da migração e CSP final, com as diferenças: pendente (tarefa 11.2).
 
+### Tarefa 11.1: hashes dos scripts inline (2026-12-10)
+
+- `scripts/csp-hashes.mjs` roda no fim de `npm run build` (`vite build && node scripts/csp-hashes.mjs`) e grava `build/csp-hashes.json` no formato `{"script-src": ["'sha256-...'", ...]}`. O `build/index.html` tem 3 scripts inline executáveis (resizeIframe, tema antes do primeiro desenho e o bootstrap `__sveltekit_*` do SvelteKit); `<script src>` e blocos de dados (`application/json`) ficam de fora.
+- O hash é do texto exato entre as tags, com CRLF e CR convertidos em LF, como o navegador normaliza o HTML antes de calcular o hash. Sem isso, os arquivos gerados no Windows (CRLF) não casam. O teste `tests/frontend/csp-hashes.test.mjs` compara com o `textContent` do jsdom.
+- O build falha se o HTML tiver atributo de evento inline (`onclick=` etc.), que não pode ser coberto por hash. Hoje não há nenhum.
+- Alternativa avaliada: `kit.csp` com `mode: 'hash'`. Ela só cobre os scripts que o próprio SvelteKit gera, não os scripts inline de `src/app.html` (tema e `resizeIframe`), e emite a política em `<meta http-equiv>`, que se soma à do cabeçalho por interseção. Por isso fica a escolha do design: cabeçalho montado no backend com `build/csp-hashes.json` (tarefa 11.2). O nome da variável `__sveltekit_*` muda a cada build, então o arquivo precisa ser lido do build da mesma imagem.
+
 ## 10. Tamanho do build e tempo de carga do login
 
 | Medida | Antes | Depois |
