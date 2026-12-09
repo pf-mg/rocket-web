@@ -1,16 +1,18 @@
 <script lang="ts">
-	import { getContext, createEventDispatcher } from 'svelte';
+	import { getContext } from 'svelte';
 
-	const dispatch = createEventDispatcher();
 	const i18n = getContext('i18n');
 
 	import { WEBUI_VERSION } from '$lib/constants';
 	import XMark from '../icons/XMark.svelte';
 
-	export let version = {
-		current: WEBUI_VERSION,
-		latest: WEBUI_VERSION
-	};
+	let {
+		version = {
+			current: WEBUI_VERSION,
+			latest: WEBUI_VERSION
+		},
+		onclose
+	} = $props();
 </script>
 
 <div
@@ -29,8 +31,8 @@
 	<div class=" shrink-0 pr-1">
 		<button
 			class=" hover:text-blue-900 dark:hover:text-blue-300 transition"
-			on:click={() => {
-				dispatch('close');
+			onclick={() => {
+				onclose?.();
 			}}
 		>
 			<XMark />

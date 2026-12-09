@@ -1,35 +1,33 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
-
-	const dispatch = createEventDispatcher();
 	import RecursiveFolder from './RecursiveFolder.svelte';
-	export let folders = {};
+	let { folders = $bindable({}), onimport, onupdate, onchange } = $props();
 
-	let folderList = [];
 	// Get the list of folders that have no parent, sorted by name alphabetically
-	$: folderList = Object.keys(folders)
-		.filter((key) => folders[key].parent_id === null)
-		.sort((a, b) =>
-			folders[a].name.localeCompare(folders[b].name, undefined, {
-				numeric: true,
-				sensitivity: 'base'
-			})
-		);
+	let folderList = $derived(
+		Object.keys(folders)
+			.filter((key) => folders[key].parent_id === null)
+			.sort((a, b) =>
+				folders[a].name.localeCompare(folders[b].name, undefined, {
+					numeric: true,
+					sensitivity: 'base'
+				})
+			)
+	);
 </script>
 
 {#each folderList as folderId (folderId)}
 	<RecursiveFolder
 		className=""
-		{folders}
+		bind:folders
 		{folderId}
-		on:import={(e) => {
-			dispatch('import', e.detail);
+		onimport={(detail) => {
+			onimport?.(detail);
 		}}
-		on:update={(e) => {
-			dispatch('update', e.detail);
+		onupdate={(detail) => {
+			onupdate?.(detail);
 		}}
-		on:change={(e) => {
-			dispatch('change', e.detail);
+		onchange={(detail) => {
+			onchange?.(detail);
 		}}
 	/>
 {/each}

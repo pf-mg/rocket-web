@@ -15,15 +15,21 @@
 		currentChatPage,
 		scrollPaginationEnabled
 	} from '$lib/stores';
-	import { createEventDispatcher, onMount } from 'svelte';
-
-	const dispatch = createEventDispatcher();
+	import { onMount } from 'svelte';
 
 	import Tags from '../common/Tags.svelte';
 	import { toast } from 'svelte-sonner';
 
-	export let chatId = '';
-	let tags = [];
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [chatId]
+	 * @property {(detail: { name: string }) => void} [onadd]
+	 * @property {(detail: { name: string }) => void} [ondelete]
+	 */
+
+	/** @type {Props} */
+	let { chatId = '', onadd, ondelete } = $props();
+	let tags = $state([]);
 
 	const getTags = async () => {
 		return await getTagsById(localStorage.token, chatId).catch(async (error) => {
@@ -46,7 +52,7 @@
 		});
 
 		await _tags.set(await getAllTags(localStorage.token));
-		dispatch('add', {
+		onadd?.({
 			name: tagName
 		});
 	};
@@ -59,7 +65,7 @@
 		});
 
 		await _tags.set(await getAllTags(localStorage.token));
-		dispatch('delete', {
+		ondelete?.({
 			name: tagName
 		});
 	};

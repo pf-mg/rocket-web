@@ -157,8 +157,8 @@
 						<UserMenu
 							className="max-w-[200px]"
 							role={$user?.role}
-							on:show={(e) => {
-								if (e.detail === 'archived-chat') {
+							onshow={(detail) => {
+								if (detail === 'archived-chat') {
 									showArchivedChats.set(true);
 								}
 							}}

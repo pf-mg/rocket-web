@@ -1,8 +1,9 @@
 <script>
-	import { getContext, createEventDispatcher, onMount, onDestroy, tick } from 'svelte';
+	import RecursiveFolder from './RecursiveFolder.svelte';
+
+	import { getContext, onMount, onDestroy, tick } from 'svelte';
 
 	const i18n = getContext('i18n');
-	const dispatch = createEventDispatcher();
 
 	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 	import fileSaver from 'file-saver';
@@ -32,23 +33,43 @@
 	import FolderMenu from './Folders/FolderMenu.svelte';
 	import DeleteConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
 
-	export let open = false;
 
-	export let folders;
-	export let folderId;
 
-	export let className = '';
 
-	export let parentDragged = false;
+	/**
+	 * @typedef {Object} Props
+	 * @property {boolean} [open]
+	 * @property {any} folders
+	 * @property {any} folderId
+	 * @property {string} [className]
+	 * @property {boolean} [parentDragged]
+	 * @property {(detail: any) => void} [onimport]
+	 * @property {(detail?: any) => void} [onupdate]
+	 * @property {(detail?: any) => void} [onchange]
+	 * @property {(detail?: any) => void} [onopen]
+	 */
 
-	let folderElement;
+	/** @type {Props} */
+	let {
+		open = $bindable(false),
+		folders = $bindable(),
+		folderId,
+		className = '',
+		parentDragged = false,
+		onimport,
+		onupdate,
+		onchange,
+		onopen
+	} = $props();
 
-	let edit = false;
+	let folderElement = $state();
 
-	let draggedOver = false;
-	let dragged = false;
+	let edit = $state(false);
 
-	let name = '';
+	let draggedOver = $state(false);
+	let dragged = $state(false);
+
+	let name = $state('');
 
 	const onDragOver = (e) => {
 		e.preventDefault();
@@ -84,7 +105,7 @@
 								try {
 									const fileContent = JSON.parse(event.target.result);
 									open = true;
-									dispatch('import', {
+									onimport?.({
 										folderId: folderId,
 										items: fileContent
 									});
@@ -122,7 +143,7 @@
 							);
 
 							if (res) {
-								dispatch('update');
+								onupdate?.();
 							}
 						} else if (type === 'chat') {
 							open = true;
@@ -143,7 +164,7 @@
 							);
 
 							if (res) {
-								dispatch('update');
+								onupdate?.();
 							}
 						}
 					}
@@ -167,8 +188,8 @@
 	dragImage.src =
 		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-	let x;
-	let y;
+	let x = $state();
+	let y = $state();
 
 	const onDragStart = (event) => {
 		event.stopPropagation();
@@ -236,7 +257,7 @@
 		}
 	});
 
-	let showDeleteConfirm = false;
+	let showDeleteConfirm = $state(false);
 
 	const deleteHandler = async () => {
 		const res = await deleteFolderById(localStorage.token, folderId).catch((error) => {
@@ -246,7 +267,7 @@
 
 		if (res) {
 			toast.success($i18n.t('Folder deleted successfully'));
-			dispatch('update');
+			onupdate?.();
 		}
 	};
 
@@ -276,7 +297,7 @@
 		if (res) {
 			folders[folderId].name = name;
 			toast.success($i18n.t('Folder name updated successfully'));
-			dispatch('update');
+			onupdate?.();
 		}
 	};
 
@@ -298,7 +319,9 @@
 		}, 500);
 	};
 
-	$: isExpandedUpdateDebounceHandler(open);
+	$effect(() => {
+		isExpandedUpdateDebounceHandler(open);
+	});
 
 	const editHandler = async () => {
 		console.log('Edit');
@@ -375,15 +398,15 @@
 		hide={(folders[folderId]?.childrenIds ?? []).length === 0 &&
 			(folders[folderId].items?.chats ?? []).length === 0}
 		onchange={(e) => {
-			dispatch('open', e);
+			onopen?.(e);
 		}}
 	>
-		<!-- svelte-ignore a11y-no-static-element-interactions -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div class="w-full group">
 			<div
 				role="button"
 				tabindex="0"
-				on:keydown={(e) => {
+				onkeydown={(e) => {
 					if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
 						e.preventDefault();
 						e.currentTarget.click();
@@ -391,7 +414,7 @@
 				}}
 				id="folder-{folderId}-button"
 				class="relative w-full py-1.5 px-2 rounded-md flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-500 font-medium hover:bg-gray-100 dark:hover:bg-gray-900 transition"
-				on:dblclick={() => {
+				ondblclick={() => {
 					editHandler();
 				}}
 			>
@@ -409,22 +432,22 @@
 							id="folder-{folderId}-input"
 							type="text"
 							bind:value={name}
-							on:focus={(e) => {
+							onfocus={(e) => {
 								e.target.select();
 							}}
-							on:blur={() => {
+							onblur={() => {
 								nameUpdateHandler();
 								edit = false;
 							}}
-							on:click={(e) => {
+							onclick={(e) => {
 								// Prevent accidental collapse toggling when clicking inside input
 								e.stopPropagation();
 							}}
-							on:mousedown={(e) => {
+							onmousedown={(e) => {
 								// Prevent accidental collapse toggling when clicking inside input
 								e.stopPropagation();
 							}}
-							on:keydown={(e) => {
+							onkeydown={(e) => {
 								if (e.key === 'Enter') {
 									nameUpdateHandler();
 									edit = false;
@@ -440,25 +463,25 @@
 				<div
 					role="presentation"
 					class="absolute z-10 right-2 invisible group-hover:visible self-center flex items-center dark:text-gray-300"
-					on:pointerup={(e) => {
+					onpointerup={(e) => {
 						e.stopPropagation();
 					}}
 				>
 					<FolderMenu
-						on:rename={() => {
+						onrename={() => {
 							// Requires a timeout to prevent the click event from closing the dropdown
 							setTimeout(() => {
 								editHandler();
 							}, 200);
 						}}
-						on:delete={() => {
+						ondelete={() => {
 							showDeleteConfirm = true;
 						}}
-						on:export={() => {
+						onexport={() => {
 							exportHandler();
 						}}
 					>
-						<button class="p-0.5 dark:hover:bg-gray-850 rounded-lg touch-auto" on:click={(e) => {}}>
+						<button class="p-0.5 dark:hover:bg-gray-850 rounded-lg touch-auto" onclick={(e) => {}}>
 							<EllipsisHorizontal className="size-4" strokeWidth="2.5" />
 						</button>
 					</FolderMenu>
@@ -466,52 +489,54 @@
 			</div>
 		</div>
 
-		<div slot="content" class="w-full">
-			{#if (folders[folderId]?.childrenIds ?? []).length > 0 || (folders[folderId].items?.chats ?? []).length > 0}
-				<div
-					class="ml-3 pl-1 mt-[1px] flex flex-col overflow-y-auto scrollbar-hidden border-s border-gray-100 dark:border-gray-900"
-				>
-					{#if folders[folderId]?.childrenIds}
-						{@const children = folders[folderId]?.childrenIds
-							.map((id) => folders[id])
-							.sort((a, b) =>
-								a.name.localeCompare(b.name, undefined, {
-									numeric: true,
-									sensitivity: 'base'
-								})
-							)}
+		{#snippet content()}
+				<div class="w-full">
+				{#if (folders[folderId]?.childrenIds ?? []).length > 0 || (folders[folderId].items?.chats ?? []).length > 0}
+					<div
+						class="ml-3 pl-1 mt-[1px] flex flex-col overflow-y-auto scrollbar-hidden border-s border-gray-100 dark:border-gray-900"
+					>
+						{#if folders[folderId]?.childrenIds}
+							{@const children = folders[folderId]?.childrenIds
+								.map((id) => folders[id])
+								.sort((a, b) =>
+									a.name.localeCompare(b.name, undefined, {
+										numeric: true,
+										sensitivity: 'base'
+									})
+								)}
 
-						{#each children as childFolder (`${folderId}-${childFolder.id}`)}
-							<svelte:self
-								{folders}
-								folderId={childFolder.id}
-								parentDragged={dragged}
-								on:import={(e) => {
-									dispatch('import', e.detail);
-								}}
-								on:update={(e) => {
-									dispatch('update', e.detail);
-								}}
-								on:change={(e) => {
-									dispatch('change', e.detail);
-								}}
-							/>
-						{/each}
-					{/if}
+							{#each children as childFolder (`${folderId}-${childFolder.id}`)}
+								<RecursiveFolder
+									bind:folders
+									folderId={childFolder.id}
+									parentDragged={dragged}
+									onimport={(detail) => {
+										onimport?.(detail);
+									}}
+									onupdate={(detail) => {
+										onupdate?.(detail);
+									}}
+									onchange={(detail) => {
+										onchange?.(detail);
+									}}
+								/>
+							{/each}
+						{/if}
 
-					{#if folders[folderId].items?.chats}
-						{#each folders[folderId].items.chats as chat (chat.id)}
-							<ChatItem
-								id={chat.id}
-								title={chat.title}
-								on:change={(e) => {
-									dispatch('change', e.detail);
-								}}
-							/>
-						{/each}
-					{/if}
-				</div>
-			{/if}
-		</div>
+						{#if folders[folderId].items?.chats}
+							{#each folders[folderId].items.chats as chat (chat.id)}
+								<ChatItem
+									id={chat.id}
+									title={chat.title}
+									onchange={() => {
+										onchange?.();
+									}}
+								/>
+							{/each}
+						{/if}
+					</div>
+				{/if}
+			</div>
+			{/snippet}
 	</Collapsible>
 </div>

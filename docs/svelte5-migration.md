@@ -63,17 +63,17 @@ Os números do design (335 componentes `.svelte`, 267 com `export let`, 90 com `
 <!-- inventory:start -->
 Inventário gerado por `scripts/svelte-inventory.mjs` em 2026-12-09. A tabela por arquivo está em `docs/svelte5-inventory.md`.
 
-Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 147 pendentes, 124 migrados, 59 sem sintaxe legada.
+Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 131 pendentes, 140 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 425 | 112 |
+| `export let` | 384 | 100 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 95 | 62 |
-| `on:` | 580 | 116 |
-| `<slot` | 25 | 23 |
-| `slot=` | 21 | 19 |
-| `createEventDispatcher` | 119 | 60 |
+| `$:` | 87 | 56 |
+| `on:` | 493 | 104 |
+| `<slot` | 19 | 18 |
+| `slot=` | 16 | 14 |
+| `createEventDispatcher` | 99 | 50 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -89,10 +89,10 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 147 pendentes, 124 mig
 | `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
 | `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
 | `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
-| `src/lib/components/chat` | 62 | 59 | 3 | 0 | 663 |
+| `src/lib/components/chat` | 62 | 58 | 4 | 0 | 658 |
 | `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
 | `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
-| `src/lib/components/layout` | 15 | 15 | 0 | 0 | 161 |
+| `src/lib/components/layout` | 15 | 0 | 15 | 0 | 0 |
 | `src/lib/components/playground` | 5 | 5 | 0 | 0 | 23 |
 | `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 131 |
 | `src/lib/i18n` | 1 | 0 | 0 | 1 | 0 |
@@ -100,7 +100,7 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 147 pendentes, 124 mig
 | `src/lib/types` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/utils` | 10 | 0 | 0 | 10 | 0 |
 | `src/routes` | 2 | 1 | 0 | 1 | 2 |
-| `src/routes/(app)` | 25 | 5 | 0 | 20 | 12 |
+| `src/routes/(app)` | 25 | 5 | 0 | 20 | 11 |
 | `src/routes/auth` | 1 | 1 | 0 | 0 | 8 |
 | `src/routes/error` | 1 | 1 | 0 | 0 | 1 |
 | `src/routes/s` | 1 | 1 | 0 | 0 | 3 |
@@ -436,3 +436,30 @@ Escolhas e armadilhas:
 - `Checkbox` renomeia a prop interna (`state`) porque `$state` conflita com uma variável chamada `state`.
 
 Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `svelte-check` 3844 erros (antes 3859), nenhum aviso de sintaxe legada em `common/` nem em `icons/`. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageC1/`): tooltip, menu do usuário (Dropdown), Configurações (Modal) com Escape e `overflow` restaurado, painel de Controles e Collapsible, Switch em Conexões (sem salvar ao montar), ConfirmDialog em Documentos com Escape. E2E `test_e2e_editor_i18n.py` e `test_e2e_preservation.py`: 128 passaram, 1 pulado (cabeçalhos de segurança, só valem no contêiner).
+
+## Etapa C, tarefa 7.2: layout/ para runes
+Mesmo método da 7.1 (`migrate()` de `svelte/compiler` por arquivo, revisão manual). Os 15 componentes de `src/lib/components/layout/` ficam sem sintaxe legada (inventário: 131 pendentes, 140 migrados no total, antes 147 e 124). Não existe `SearchModal` em `layout/`; a busca é o `Sidebar/SearchInput.svelte`. Também migrado, por ser dependência direta do menu de chat: `chat/Tags.svelte`.
+
+Contratos que mudaram (chamadores atualizados no mesmo commit; o valor do callback é o antigo `e.detail`):
+| Componente | Antes | Depois |
+| --- | --- | --- |
+| `UserMenu` | `on:change`, `on:show` | `onchange(aberto)`, `onshow('archived-chat')` |
+| `UpdateInfoToast` | `on:close` | `onclose()` |
+| `ArchivedChatsModal` | `on:change` | `onchange()` |
+| `ChatItem` | `on:select`, `on:unselect`, `on:change`, `on:tag` | `onselect()`, `onunselect()`, `onchange()`, `ontag({ type, name })` |
+| `ChatMenu` | `on:change`, `on:tag` | `onchange()`, `ontag({ type, name })` |
+| `FolderMenu` | `on:rename`, `on:export`, `on:delete`, `on:close` | `onrename()`, `onexport()`, `ondelete()`, `onclose()` |
+| `Folders`, `RecursiveFolder` | `on:import`, `on:update`, `on:change`, `on:open` | `onimport({ folderId, items })`, `onupdate()`, `onchange()`, `onopen(estado)`; `folders` passa a `bind:folders` |
+| `SearchInput` | `on:input` | `oninput()` |
+| `chat/Tags` | `on:add`, `on:delete` (detail `{ name }`) | `onadd({ name })`, `ondelete({ name })` |
+
+Escolhas e armadilhas:
+- O `migrate()` gerou um `import` quebrado em `RecursiveFolder` (caminho absoluto do próprio arquivo); corrigido para `./RecursiveFolder.svelte`.
+- `$:` com valor virou `$derived` (`SearchInput`: `lastWord`, `filteredOptions`, `filteredTags`; `Folders`: `folderList`). `$:` com chamada (`checkPinned`, `loadChat`, carga dos arquivados) virou `$effect` com a chamada em `untrack`, para manter a dependência só no gatilho (`show`, `mouseOver`), como no Svelte 4.
+- `RecursiveFolder` altera `folders[...]`; sem `bind:` o Svelte 5 avisava `ownership_invalid_mutation` no console. O `bind:folders` vai de `Sidebar` até `RecursiveFolder` (inclusive na recursão).
+- `on:close` do `Tags` no `ChatMenu` nunca era disparado (o `Tags` não emitia `close`); removido.
+- `ChatItem`: `chatTitle` começa vazio (só é usado depois de `chatTitle = title` ao iniciar a edição); evita o aviso de captura do valor inicial.
+- `stopPropagation` de `svelte/legacy` trocado por `e.stopPropagation()` no `SearchInput`.
+- Sem mudança de texto em `Overlay/AccountPending.svelte` (só `$state` e `onclick`).
+
+Verificação: `npm run build` sem erros; `npm run test:frontend` 37 passaram; `svelte-check` 3830 erros e 190 avisos (7.1: 3844; linha de base 3844 no pedido), sem erro novo em `layout/`. Navegador (Playwright em `scripts/dev.ps1`, `.audit-reports/svelte5/stageC2/smoke.py`, fora do Git): abrir e fechar a barra lateral, novo chat, menu do chat (renomear, fixar, arquivar, excluir com cancelar e confirmar), modal de arquivados (listar, Escape e `overflow` restaurado), pasta (criar, renomear pelo menu, arrastar um chat para dentro, excluir com confirmação), busca (`tag:` e texto), menu do usuário (Configurações, Painel do Admin, Sair). Todos passaram; zero avisos `ownership_invalid_mutation` depois do `bind:folders`. A mesma verificação do menu de chat na linha de base (commit anterior) tem o mesmo comportamento: o conteúdo do menu fica dentro do bloco `invisible group-hover:visible`, então o teste usa `dispatch_event("click")` nos itens. E2E `test_e2e_editor_i18n.py` e `test_e2e_preservation.py`: 128 passaram, 1 pulado, `test_security_headers_and_cors_on_running_stack` fora (só vale no contêiner). Contêiner `rocket-web-app-1` reiniciado depois.
