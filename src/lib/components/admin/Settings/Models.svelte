@@ -50,7 +50,7 @@
 
 	let searchValue = $state('');
 
-	const downloadModels = async (models) => {
+	const downloadModels = async (models: any) => {
 		let blob = new Blob([JSON.stringify(models)], {
 			type: 'application/json'
 		});
@@ -61,8 +61,8 @@
 		workspaceModels = await getBaseModels(localStorage.token);
 		baseModels = await getModels(localStorage.token, true);
 
-		models = baseModels.map((m) => {
-			const workspaceModel = workspaceModels.find((wm) => wm.id === m.id);
+		models = baseModels.map((m: any) => {
+			const workspaceModel = workspaceModels.find((wm: any) => wm.id === m.id);
 
 			if (workspaceModel) {
 				return {
@@ -81,10 +81,10 @@
 		});
 	};
 
-	const upsertModelHandler = async (model) => {
+	const upsertModelHandler = async (model: any) => {
 		model.base_model_id = null;
 
-		if (workspaceModels.find((m) => m.id === model.id)) {
+		if (workspaceModels.find((m: any) => m.id === model.id)) {
 			const res = await updateModelById(localStorage.token, model.id, model).catch((error) => {
 				return null;
 			});
@@ -114,7 +114,7 @@
 		await init();
 	};
 
-	const toggleModelHandler = async (model) => {
+	const toggleModelHandler = async (model: any) => {
 		if (!Object.keys(model).includes('base_model_id')) {
 			await createNewModel(localStorage.token, {
 				id: model.id,
@@ -135,7 +135,7 @@
 		_models.set(await getModels(localStorage.token));
 	};
 
-	const hideModelHandler = async (model) => {
+	const hideModelHandler = async (model: any) => {
 		model.meta = {
 			...model.meta,
 			hidden: !(model?.meta?.hidden ?? false)
@@ -156,7 +156,7 @@
 		upsertModelHandler(model);
 	};
 
-	const exportModelHandler = async (model) => {
+	const exportModelHandler = async (model: any) => {
 		let blob = new Blob([JSON.stringify([model])], {
 			type: 'application/json'
 		});
@@ -166,13 +166,13 @@
 	onMount(async () => {
 		await init();
 
-		const onKeyDown = (event) => {
+		const onKeyDown = (event: any) => {
 			if (event.key === 'Shift') {
 				shiftKey = true;
 			}
 		};
 
-		const onKeyUp = (event) => {
+		const onKeyUp = (event: any) => {
 			if (event.key === 'Shift') {
 				shiftKey = false;
 			}
@@ -196,9 +196,9 @@
 		models
 			? models
 					.filter(
-						(m) => searchValue === '' || m.name.toLowerCase().includes(searchValue.toLowerCase())
+						(m: any) => searchValue === '' || m.name.toLowerCase().includes(searchValue.toLowerCase())
 					)
-					.sort((a, b) => {
+					.sort((a: any, b: any) => {
 						// // Check if either model is inactive and push them to the bottom
 						// if ((a.is_active ?? true) !== (b.is_active ?? true)) {
 						// 	return (b.is_active ?? true) - (a.is_active ?? true);
@@ -491,9 +491,9 @@
 	{:else}
 		<ModelEditor
 			edit
-			model={models.find((m) => m.id === selectedModelId)}
+			model={models.find((m: any) => m.id === selectedModelId)}
 			preset={false}
-			onSubmit={(model) => {
+			onSubmit={(model: any) => {
 				console.log(model);
 				upsertModelHandler(model);
 				selectedModelId = null;

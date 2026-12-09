@@ -169,7 +169,7 @@
 
 	let showRateComment = $state(false);
 
-	const copyToClipboard = async (text) => {
+	const copyToClipboard = async (text: any) => {
 		text = removeAllDetails(text);
 
 		const res = await _copyToClipboard(text, $settings?.copyFormatted ?? false);
@@ -389,7 +389,7 @@
 		console.log(res);
 
 		if (res) {
-			const files = res.map((image) => ({
+			const files = res.map((image: any) => ({
 				type: 'image',
 				url: `${image.url}`
 			}));
@@ -435,8 +435,8 @@
 				...(history.messages[message.parentId].childrenIds.length > 1
 					? {
 							sibling_model_ids: history.messages[message.parentId].childrenIds
-								.filter((id) => id !== message.id)
-								.map((id) => history.messages[id]?.selectedModelId ?? history.messages[id].model)
+								.filter((id: any) => id !== message.id)
+								.map((id: any) => history.messages[id]?.selectedModelId ?? history.messages[id].model)
 						}
 					: {})
 			},
@@ -765,10 +765,10 @@
 										floatingButtons={message?.done && !readOnly}
 										save={!readOnly}
 										{model}
-										onTaskClick={async (e) => {
+										onTaskClick={async (e: any) => {
 											console.log(e);
 										}}
-										onSourceClick={async (id, idx) => {
+										onSourceClick={async (id: any, idx: any) => {
 											console.log(id, idx);
 											let sourceButton = document.getElementById(`source-${message.id}-${idx}`);
 											const sourcesCollapsible = document.getElementById(

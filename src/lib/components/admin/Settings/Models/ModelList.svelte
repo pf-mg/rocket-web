@@ -31,7 +31,7 @@
 			sortable = Sortable.create(modelListElement, {
 				animation: 150,
 				handle: '.item-handle',
-				onUpdate: async (event) => {
+				onUpdate: async (event: any) => {
 					positionChangeHandler();
 				}
 			});

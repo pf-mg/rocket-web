@@ -92,7 +92,7 @@
 
 	let accessControl = $state<any>({});
 
-	const addUsage = (base_model_id) => {
+	const addUsage = (base_model_id: any) => {
 		const baseModel = $models.find((m) => m.id === base_model_id);
 
 		if (baseModel) {
@@ -136,7 +136,7 @@
 			}
 		}
 
-		info.params.stop = params.stop ? params.stop.split(',').filter((s) => s.trim()) : null;
+		info.params.stop = params.stop ? params.stop.split(',').filter((s: any) => s.trim()) : null;
 		Object.keys(info.params).forEach((key) => {
 			if (info.params[key] === '' || info.params[key] === null) {
 				delete info.params[key];
@@ -187,7 +187,7 @@
 					)
 				: null;
 
-			knowledge = (model?.meta?.knowledge ?? []).map((item) => {
+			knowledge = (model?.meta?.knowledge ?? []).map((item: any) => {
 				if (item?.collection_name) {
 					return {
 						id: item.collection_name,
@@ -493,11 +493,11 @@
 						<div class="">
 							<Tags
 								tags={info?.meta?.tags ?? []}
-								ondelete={(e) => {
+								ondelete={(e: any) => {
 									const tagName = e;
 									info.meta.tags = info.meta.tags.filter((tag) => tag.name !== tagName);
 								}}
-								onadd={(e) => {
+								onadd={(e: any) => {
 									const tagName = e;
 									if (!(info?.meta?.tags ?? null)) {
 										info.meta.tags = [{ name: tagName }];

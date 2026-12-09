@@ -1,4 +1,5 @@
-<script>
+<script lang="ts">
+	import type { Tag } from '$lib/types';
 	import {
 		addTagById,
 		deleteTagById,
@@ -29,7 +30,7 @@
 
 	/** @type {Props} */
 	let { chatId = '', onadd, ondelete } = $props();
-	let tags = $state([]);
+	let tags = $state<Tag[]>([]);
 
 	const getTags = async () => {
 		return await getTagsById(localStorage.token, chatId).catch(async (error) => {
@@ -37,7 +38,7 @@
 		});
 	};
 
-	const addTag = async (tagName) => {
+	const addTag = async (tagName: any) => {
 		const res = await addTagById(localStorage.token, chatId, tagName).catch(async (error) => {
 			toast.error(`${error}`);
 			return null;
@@ -57,7 +58,7 @@
 		});
 	};
 
-	const deleteTag = async (tagName) => {
+	const deleteTag = async (tagName: any) => {
 		const res = await deleteTagById(localStorage.token, chatId, tagName);
 		tags = await getTags();
 		await updateChatById(localStorage.token, chatId, {
@@ -79,10 +80,10 @@
 
 <Tags
 	{tags}
-	ondelete={(e) => {
+	ondelete={(e: any) => {
 		deleteTag(e);
 	}}
-	onadd={(e) => {
+	onadd={(e: any) => {
 		addTag(e);
 	}}
 />

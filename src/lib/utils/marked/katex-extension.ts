@@ -21,12 +21,12 @@ const DELIMITER_LIST = [
 let inlinePatterns = [];
 let blockPatterns = [];
 
-function escapeRegex(string) {
+function escapeRegex(string: any) {
 	return string.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
 }
 
-function generateRegexRules(delimiters) {
-	delimiters.forEach((delimiter) => {
+function generateRegexRules(delimiters: any) {
+	delimiters.forEach((delimiter: any) => {
 		const { left, right, display } = delimiter;
 		// Ensure regex-safe delimiters
 		const escapedLeft = escapeRegex(left);
@@ -60,7 +60,7 @@ export default function (options = {}) {
 	};
 }
 
-function katexStart(src, displayMode: boolean) {
+function katexStart(src: any, displayMode: boolean) {
 	let ruleReg = displayMode ? blockRule : inlineRule;
 
 	let indexSrc = src;
@@ -104,7 +104,7 @@ function katexStart(src, displayMode: boolean) {
 	}
 }
 
-function katexTokenizer(src, tokens, displayMode: boolean) {
+function katexTokenizer(src: any, tokens: any, displayMode: boolean) {
 	let ruleReg = displayMode ? blockRule : inlineRule;
 	let type = displayMode ? 'blockKatex' : 'inlineKatex';
 
@@ -113,8 +113,8 @@ function katexTokenizer(src, tokens, displayMode: boolean) {
 	if (match) {
 		const text = match
 			.slice(2)
-			.filter((item) => item)
-			.find((item) => item.trim());
+			.filter((item: any) => item)
+			.find((item: any) => item.trim());
 
 		return {
 			type,
@@ -125,33 +125,33 @@ function katexTokenizer(src, tokens, displayMode: boolean) {
 	}
 }
 
-function inlineKatex(options) {
+function inlineKatex(options: any) {
 	return {
 		name: 'inlineKatex',
 		level: 'inline',
-		start(src) {
+		start(src: any) {
 			return katexStart(src, false);
 		},
-		tokenizer(src, tokens) {
+		tokenizer(src: any, tokens: any) {
 			return katexTokenizer(src, tokens, false);
 		},
-		renderer(token) {
+		renderer(token: any) {
 			return `${token?.text ?? ''}`;
 		}
 	};
 }
 
-function blockKatex(options) {
+function blockKatex(options: any) {
 	return {
 		name: 'blockKatex',
 		level: 'block',
-		start(src) {
+		start(src: any) {
 			return katexStart(src, true);
 		},
-		tokenizer(src, tokens) {
+		tokenizer(src: any, tokens: any) {
 			return katexTokenizer(src, tokens, true);
 		},
-		renderer(token) {
+		renderer(token: any) {
 			return `${token?.text ?? ''}`;
 		}
 	};

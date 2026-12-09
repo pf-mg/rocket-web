@@ -16,7 +16,7 @@
 <div class="flex flex-row flex-wrap gap-1 line-clamp-1">
 	<TagList
 		{tags}
-		ondelete={(name) => {
+		ondelete={(name: any) => {
 			ondelete(name);
 		}}
 	/>

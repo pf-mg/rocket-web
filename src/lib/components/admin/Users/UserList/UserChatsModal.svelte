@@ -27,7 +27,7 @@
 	let showDeleteConfirmDialog = $state(false);
 	let chatToDelete = $state<any>(null);
 
-	const deleteChatHandler = async (chatId) => {
+	const deleteChatHandler = async (chatId: any) => {
 		const res = await deleteChatById(localStorage.token, chatId).catch((error) => {
 			toast.error(`${error}`);
 		});
@@ -49,7 +49,7 @@
 
 	let sortKey = $state('updated_at'); // default sort key
 	let sortOrder = $state('desc'); // default sort order
-	function setSortKey(key) {
+	function setSortKey(key: any) {
 		if (sortKey === key) {
 			sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
 		} else {
@@ -132,7 +132,7 @@
 									</tr>
 								</thead>
 								<tbody>
-									{#each chats.sort((a, b) => {
+									{#each chats.sort((a: any, b: any) => {
 										if (a[sortKey] < b[sortKey]) return sortOrder === 'asc' ? -1 : 1;
 										if (a[sortKey] > b[sortKey]) return sortOrder === 'asc' ? 1 : -1;
 										return 0;

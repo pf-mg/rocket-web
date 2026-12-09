@@ -75,7 +75,7 @@
 		num_gpu: null
 	});
 
-	const validateJSON = (json) => {
+	const validateJSON = (json: any) => {
 		try {
 			const obj = JSON.parse(json);
 
@@ -112,7 +112,7 @@
 				stream_response: params.stream_response !== null ? params.stream_response : undefined,
 				function_calling: params.function_calling !== null ? params.function_calling : undefined,
 				seed: (params.seed !== null ? params.seed : undefined) ?? undefined,
-				stop: params.stop ? params.stop.split(',').filter((e) => e) : undefined,
+				stop: params.stop ? params.stop.split(',').filter((e: any) => e) : undefined,
 				temperature: params.temperature !== null ? params.temperature : undefined,
 				reasoning_effort: params.reasoning_effort !== null ? params.reasoning_effort : undefined,
 				logit_bias: params.logit_bias !== null ? params.logit_bias : undefined,

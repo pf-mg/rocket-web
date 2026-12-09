@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -30,7 +30,7 @@
 	} = $props();
 
 	let loading = $state(false);
-	let commandElement = $state(null);
+	let commandElement = $state<any>(null);
 
 	export const selectUp = () => {
 		commandElement?.selectUp();
@@ -91,7 +91,7 @@
 				}}
 				onselect={(detail) => {
 					console.log(detail);
-					if (files.find((f) => f.id === detail.id)) {
+					if (files.find((f: any) => f.id === detail.id)) {
 						return;
 					}
 

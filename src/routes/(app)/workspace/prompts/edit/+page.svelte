@@ -13,7 +13,7 @@
 	import PromptEditor from '$lib/components/workspace/Prompts/PromptEditor.svelte';
 
 	let prompt = $state<any>(null);
-	const onSubmit = async (_prompt) => {
+	const onSubmit = async (_prompt: any) => {
 		console.log(_prompt);
 		const prompt = await updatePromptByCommand(localStorage.token, _prompt).catch((error) => {
 			toast.error(`${error}`);

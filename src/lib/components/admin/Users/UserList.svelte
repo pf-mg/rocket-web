@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc, safeCssImageUrl } from '$lib/utils/rocketRender';
 	import { WEBUI_BASE_URL } from '$lib/constants';
@@ -38,7 +38,7 @@
 	let { users = $bindable([]) } = $props();
 
 	let search = $state('');
-	let selectedUser = $state(null);
+	let selectedUser = $state<any>(null);
 
 	let page = $state(1);
 
@@ -48,7 +48,7 @@
 	let showUserChatsModal = $state(false);
 	let showEditUserModal = $state(false);
 
-	const updateRoleHandler = async (id, role) => {
+	const updateRoleHandler = async (id: any, role: any) => {
 		const res = await updateUserRole(localStorage.token, id, role).catch((error) => {
 			toast.error(`${error}`);
 			return null;
@@ -59,7 +59,7 @@
 		}
 	};
 
-	const deleteUserHandler = async (id) => {
+	const deleteUserHandler = async (id: any) => {
 		const res = await deleteUserById(localStorage.token, id).catch((error) => {
 			toast.error(`${error}`);
 			return null;
@@ -72,7 +72,7 @@
 	let sortKey = $state('created_at'); // default sort key
 	let sortOrder = $state('asc'); // default sort order
 
-	function setSortKey(key) {
+	function setSortKey(key: any) {
 		if (sortKey === key) {
 			sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
 		} else {

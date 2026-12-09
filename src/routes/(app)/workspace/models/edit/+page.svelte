@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
@@ -14,7 +14,7 @@
 	import { getModels } from '$lib/apis';
 	import ModelEditor from '$lib/components/workspace/Models/ModelEditor.svelte';
 
-	let model = $state(null);
+	let model = $state<any>(null);
 
 	onMount(async () => {
 		const _id = $page.url.searchParams.get('id');
@@ -31,7 +31,7 @@
 		}
 	});
 
-	const onSubmit = async (modelInfo) => {
+	const onSubmit = async (modelInfo: any) => {
 		const res = await updateModelById(localStorage.token, modelInfo.id, modelInfo);
 
 		if (res) {

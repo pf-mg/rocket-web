@@ -73,7 +73,7 @@
 
 	const message = $derived(JSON.parse(JSON.stringify(history.messages[messageId])));
 
-	const gotoMessage = async (modelIdx, messageIdx) => {
+	const gotoMessage = async (modelIdx: any, messageIdx: any) => {
 		// Clamp messageIdx to ensure it's within valid range
 		groupedMessageIdsIdx[modelIdx] = Math.max(
 			0,
@@ -102,7 +102,7 @@
 		triggerScroll();
 	};
 
-	const showPreviousMessage = async (modelIdx) => {
+	const showPreviousMessage = async (modelIdx: any) => {
 		groupedMessageIdsIdx[modelIdx] = Math.max(0, groupedMessageIdsIdx[modelIdx] - 1);
 
 		let messageId = groupedMessageIds[modelIdx].messageIds[groupedMessageIdsIdx[modelIdx]];
@@ -122,7 +122,7 @@
 		triggerScroll();
 	};
 
-	const showNextMessage = async (modelIdx) => {
+	const showNextMessage = async (modelIdx: any) => {
 		groupedMessageIdsIdx[modelIdx] = Math.min(
 			groupedMessageIds[modelIdx].messageIds.length - 1,
 			groupedMessageIdsIdx[modelIdx] + 1
@@ -154,25 +154,25 @@
 			? history.messages[history.messages[messageId].parentId]
 			: null;
 
-		groupedMessageIds = parentMessage?.models.reduce((a, model, modelIdx) => {
+		groupedMessageIds = parentMessage?.models.reduce((a: any, model: any, modelIdx: any) => {
 			// Find all messages that are children of the parent message and have the same model
 			let modelMessageIds = parentMessage?.childrenIds
-				.map((id) => history.messages[id])
-				.filter((m) => m?.modelIdx === modelIdx)
-				.map((m) => m.id);
+				.map((id: any) => history.messages[id])
+				.filter((m: any) => m?.modelIdx === modelIdx)
+				.map((m: any) => m.id);
 
 			// Legacy support for messages that don't have a modelIdx
 			// Find all messages that are children of the parent message and have the same model
 			if (modelMessageIds.length === 0) {
 				let modelMessages = parentMessage?.childrenIds
-					.map((id) => history.messages[id])
-					.filter((m) => m?.model === model);
+					.map((id: any) => history.messages[id])
+					.filter((m: any) => m?.model === model);
 
-				modelMessages.forEach((m) => {
+				modelMessages.forEach((m: any) => {
 					m.modelIdx = modelIdx;
 				});
 
-				modelMessageIds = modelMessages.map((m) => m.id);
+				modelMessageIds = modelMessages.map((m: any) => m.id);
 			}
 
 			return {
@@ -181,8 +181,8 @@
 			};
 		}, {});
 
-		groupedMessageIdsIdx = parentMessage?.models.reduce((a, model, modelIdx) => {
-			const idx = groupedMessageIds[modelIdx].messageIds.findIndex((id) => id === messageId);
+		groupedMessageIdsIdx = parentMessage?.models.reduce((a: any, model: any, modelIdx: any) => {
+			const idx = groupedMessageIds[modelIdx].messageIds.findIndex((id: any) => id === messageId);
 			if (idx !== -1) {
 				return {
 					...a,
@@ -268,7 +268,7 @@
 									messageId={_messageId}
 									isLastMessage={true}
 									siblings={groupedMessageIds[modelIdx].messageIds}
-									gotoMessage={(message, messageIdx) => gotoMessage(modelIdx, messageIdx)}
+									gotoMessage={(message: any, messageIdx: any) => gotoMessage(modelIdx, messageIdx)}
 									showPreviousMessage={() => showPreviousMessage(modelIdx)}
 									showNextMessage={() => showNextMessage(modelIdx)}
 									{updateChat}
@@ -279,7 +279,7 @@
 									{actionMessage}
 									{submitMessage}
 									{continueResponse}
-									regenerateResponse={async (message) => {
+									regenerateResponse={async (message: any) => {
 										regenerateResponse(message);
 										await tick();
 										groupedMessageIdsIdx[modelIdx] =

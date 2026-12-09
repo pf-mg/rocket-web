@@ -253,7 +253,7 @@
 								<div class="flex-1">
 									<Tags
 										bind:tags
-										onadd={(e) => {
+										onadd={(e: any) => {
 											tags = [
 												...tags,
 												{
@@ -261,7 +261,7 @@
 												}
 											];
 										}}
-										ondelete={(e) => {
+										ondelete={(e: any) => {
 											tags = tags.filter((tag) => tag.name !== e);
 										}}
 									/>

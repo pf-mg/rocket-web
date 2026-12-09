@@ -38,7 +38,7 @@
 	};
 
 
-	const formatSeconds = (seconds) => {
+	const formatSeconds = (seconds: any) => {
 		const minutes = Math.floor(seconds / 60);
 		const remainingSeconds = seconds % 60;
 		const formattedSeconds = remainingSeconds < 10 ? `0${remainingSeconds}` : remainingSeconds;
@@ -66,7 +66,7 @@
 		return Math.sqrt(sumSquares / data.length);
 	};
 
-	const normalizeRMS = (rms) => {
+	const normalizeRMS = (rms: any) => {
 		rms = rms * 10;
 		const exp = 1.5; // Adjust exponent value; values greater than 1 expand larger numbers more and compress smaller numbers more
 		const scaledRMS = Math.pow(rms, exp);
@@ -75,7 +75,7 @@
 		return Math.min(1.0, Math.max(0.01, scaledRMS));
 	};
 
-	const analyseAudio = (stream) => {
+	const analyseAudio = (stream: any) => {
 		const audioContext = new AudioContext();
 		const audioStreamSource = audioContext.createMediaStreamSource(stream);
 
@@ -130,7 +130,7 @@
 		detectSound();
 	};
 
-	const transcribeHandler = async (audioBlob) => {
+	const transcribeHandler = async (audioBlob: any) => {
 		// Create a blob from the audio chunks
 
 		await tick();
@@ -147,7 +147,7 @@
 		}
 	};
 
-	const saveRecording = (blob) => {
+	const saveRecording = (blob: any) => {
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		document.body.appendChild(a);
@@ -212,7 +212,7 @@
 				speechRecognition.start();
 
 				// Event triggered when speech is recognized
-				speechRecognition.onresult = async (event) => {
+				speechRecognition.onresult = async (event: any) => {
 					// Clear the inactivity timeout
 					clearTimeout(timeoutId);
 
@@ -244,7 +244,7 @@
 				};
 
 				// Event triggered when an error occurs
-				speechRecognition.onerror = function (event) {
+				speechRecognition.onerror = function (event: any) {
 					console.log(event);
 					toast.error($i18n.t(`Speech recognition error: {{error}}`, { error: event.error }));
 					oncancel();
@@ -269,7 +269,7 @@
 
 		if (stream) {
 			const tracks = stream.getTracks();
-			tracks.forEach((track) => track.stop());
+			tracks.forEach((track: any) => track.stop());
 		}
 
 		stream = null;
@@ -286,7 +286,7 @@
 
 		if (stream) {
 			const tracks = stream.getTracks();
-			tracks.forEach((track) => track.stop());
+			tracks.forEach((track: any) => track.stop());
 		}
 
 		stream = null;

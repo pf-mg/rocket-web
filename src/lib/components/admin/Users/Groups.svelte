@@ -1,4 +1,5 @@
-<script>
+<script lang="ts">
+	import type { Group } from '$lib/types';
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
@@ -32,7 +33,7 @@
 
 	let { users = [] } = $props();
 
-	let groups = $state([]);
+	let groups = $state<Group[]>([]);
 	let filteredGroups = $derived(
 		groups.filter((user) => {
 			if (search === '') {
@@ -86,7 +87,7 @@
 		groups = await getGroups(localStorage.token);
 	};
 
-	const addGroupHandler = async (group) => {
+	const addGroupHandler = async (group: any) => {
 		const res = await createNewGroup(localStorage.token, group).catch((error) => {
 			toast.error(`${error}`);
 			return null;
@@ -98,7 +99,7 @@
 		}
 	};
 
-	const updateDefaultPermissionsHandler = async (group) => {
+	const updateDefaultPermissionsHandler = async (group: any) => {
 		console.log(group.permissions);
 
 		const res = await updateUserDefaultPermissions(localStorage.token, group.permissions).catch(

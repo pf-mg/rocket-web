@@ -23,7 +23,7 @@
 	let modalElement = $state<any>(null);
 	let mounted = false;
 
-	const sizeToWidth = (size) => {
+	const sizeToWidth = (size: any) => {
 		if (size === 'full') {
 			return 'w-full';
 		}

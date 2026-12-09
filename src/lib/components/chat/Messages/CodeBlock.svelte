@@ -38,8 +38,8 @@
 
 	let {
 		id = '',
-		onSave = (e) => {},
-		onCode = (e) => {},
+		onSave = (e: any) => {},
+		onCode = (e: any) => {},
 		save = false,
 		collapsed = $bindable(false),
 		token,
@@ -221,7 +221,7 @@
 						onSave={() => {
 							saveCode();
 						}}
-						onChange={(value) => {
+						onChange={(value: any) => {
 							_code = value;
 						}}
 					/>

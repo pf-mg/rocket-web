@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 
@@ -35,20 +35,20 @@
 	// Rocket: login failures are always shown in pt-BR. Backend details are already pt-BR;
 	// anything else (network error, English text) falls back to a generic pt-BR message.
 	const LOGIN_FAILURE_FALLBACK = 'Não foi possível entrar. Tente novamente.';
-	const loginFailureMessage = (error) => {
+	const loginFailureMessage = (error: any) => {
 		const text = typeof error === 'string' ? error : (error?.detail ?? error?.message ?? '');
 		return typeof text === 'string' && /[ãõçéíáêôú]|Entre|Fale|Verifique|Use /.test(text)
 			? text
 			: LOGIN_FAILURE_FALLBACK;
 	};
 
-	const querystringValue = (key) => {
+	const querystringValue = (key: any) => {
 		const querystring = window.location.search;
 		const urlParams = new URLSearchParams(querystring);
 		return urlParams.get(key);
 	};
 
-	const setSessionUser = async (sessionUser) => {
+	const setSessionUser = async (sessionUser: any) => {
 		if (sessionUser) {
 			console.log(sessionUser);
 			toast.success($i18n.t(`You're now logged in.`));
@@ -118,9 +118,9 @@
 	};
 
 	let onboarding = false;
-	let orgSlides = $state([]);
+	let orgSlides = $state<any[]>([]);
 	let intro = $state(false);
-	let languages = $state([]);
+	let languages = $state<any[]>([]);
 
 	async function setLogoImage() {
 		await tick();

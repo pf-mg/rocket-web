@@ -122,7 +122,7 @@
 	const stopVideoStream = async () => {
 		if (cameraStream) {
 			const tracks = cameraStream.getTracks();
-			tracks.forEach((track) => track.stop());
+			tracks.forEach((track: any) => track.stop());
 		}
 
 		cameraStream = null;
@@ -160,7 +160,7 @@
 	const MIN_DECIBELS = -55;
 	const VISUALIZER_BUFFER_LENGTH = 300;
 
-	const transcribeHandler = async (audioBlob) => {
+	const transcribeHandler = async (audioBlob: any) => {
 		// Create a blob from the audio chunks
 
 		await tick();
@@ -222,7 +222,7 @@
 
 			if (audioStream) {
 				const tracks = audioStream.getTracks();
-				tracks.forEach((track) => track.stop());
+				tracks.forEach((track: any) => track.stop());
 			}
 			audioStream = null;
 		}
@@ -272,7 +272,7 @@
 
 		if (!audioStream) return;
 
-		audioStream.getAudioTracks().forEach(function (track) {
+		audioStream.getAudioTracks().forEach(function (track: any) {
 			track.stop();
 		});
 
@@ -289,7 +289,7 @@
 		return Math.sqrt(sumSquares / data.length);
 	};
 
-	const analyseAudio = (stream) => {
+	const analyseAudio = (stream: any) => {
 		const audioContext = new AudioContext();
 		const audioStreamSource = audioContext.createMediaStreamSource(stream);
 
@@ -371,7 +371,7 @@
 	let currentMessageId: any = null;
 	let currentUtterance: any = null;
 
-	const speakSpeechSynthesisHandler = (content) => {
+	const speakSpeechSynthesisHandler = (content: any) => {
 		if ($showCallOverlay) {
 			return new Promise((resolve) => {
 				let voices: any[] = [];
@@ -395,7 +395,7 @@
 						}
 
 						speechSynthesis.speak(currentUtterance);
-						currentUtterance.onend = async (e) => {
+						currentUtterance.onend = async (e: any) => {
 							await new Promise((r) => setTimeout(r, 200));
 							resolve(e);
 						};
@@ -407,7 +407,7 @@
 		}
 	};
 
-	const playAudio = (audio) => {
+	const playAudio = (audio: any) => {
 		if ($showCallOverlay) {
 			return new Promise((resolve) => {
 				const audioElement = document.getElementById('audioElement') as HTMLAudioElement;
@@ -464,7 +464,7 @@
 	const audioCache = new Map();
 	const emojiCache = new Map();
 
-	const fetchAudio = async (content) => {
+	const fetchAudio = async (content: any) => {
 		if (!audioCache.has(content)) {
 			try {
 				// Set the emoji for the content if needed
@@ -505,7 +505,7 @@
 
 	let messages: any = {};
 
-	const monitorAndPlayAudio = async (id, signal) => {
+	const monitorAndPlayAudio = async (id: any, signal: any) => {
 		while (!signal.aborted) {
 			if (messages[id] && messages[id].length > 0) {
 				// Retrieve the next content string from the queue
@@ -557,7 +557,7 @@
 		console.log(`Audio monitoring and playing stopped for message ID ${id}`);
 	};
 
-	const chatStartHandler = async (e) => {
+	const chatStartHandler = async (e: any) => {
 		const { id } = e.detail;
 
 		chatStreaming = true;
@@ -577,7 +577,7 @@
 		}
 	};
 
-	const chatEventHandler = async (e) => {
+	const chatEventHandler = async (e: any) => {
 		const { id, content } = e.detail;
 		// "id" here is message id
 		// if "id" is not the same as "currentMessageId" then do not process
@@ -603,7 +603,7 @@
 		}
 	};
 
-	const chatFinishHandler = async (e) => {
+	const chatFinishHandler = async (e: any) => {
 		const { id, content } = e.detail;
 		// "content" here is the entire message from the assistant
 		finishedMessages[id] = true;

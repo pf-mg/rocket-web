@@ -83,7 +83,7 @@
 	let mediaQuery;
 	let dragged = $state(false);
 
-	const createFileFromText = (name, content) => {
+	const createFileFromText = (name: any, content: any) => {
 		const blob = new Blob([content], { type: 'text/plain' });
 		const file = blobToFile(blob, `${name}.txt`);
 
@@ -91,7 +91,7 @@
 		return file;
 	};
 
-	const uploadFileHandler = async (file) => {
+	const uploadFileHandler = async (file: any) => {
 		console.log(file);
 
 		const tempItemId = uuidv4();
@@ -174,8 +174,8 @@
 	};
 
 	// Helper function to check if a path contains hidden folders
-	const hasHiddenFolder = (path) => {
-		return path.split('/').some((part) => part.startsWith('.'));
+	const hasHiddenFolder = (path: any) => {
+		return path.split('/').some((part: any) => part.startsWith('.'));
 	};
 
 	// Modern browsers implementation using File System Access API
@@ -191,7 +191,7 @@
 		};
 
 		// Recursive function to count all files excluding hidden ones
-		async function countFiles(dirHandle) {
+		async function countFiles(dirHandle: any) {
 			for await (const entry of dirHandle.values()) {
 				// Skip hidden files and directories
 				if (entry.name.startsWith('.')) continue;
@@ -208,7 +208,7 @@
 		}
 
 		// Recursive function to process directories excluding hidden files and folders
-		async function processDirectory(dirHandle, path = '') {
+		async function processDirectory(dirHandle: any, path = '') {
 			for await (const entry of dirHandle.values()) {
 				// Skip hidden files and directories
 				if (entry.name.startsWith('.')) continue;
@@ -309,7 +309,7 @@
 	};
 
 	// Error handler
-	const handleUploadError = (error) => {
+	const handleUploadError = (error: any) => {
 		if (error.name === 'AbortError') {
 			toast.info('Directory selection was cancelled');
 		} else {
@@ -337,7 +337,7 @@
 		}
 	};
 
-	const addFileHandler = async (fileId) => {
+	const addFileHandler = async (fileId: any) => {
 		const updatedKnowledge = await addFileToKnowledgeById(localStorage.token, id, fileId).catch(
 			(e) => {
 				toast.error(`${e}`);
@@ -354,7 +354,7 @@
 		}
 	};
 
-	const deleteFileHandler = async (fileId) => {
+	const deleteFileHandler = async (fileId: any) => {
 		try {
 			console.log('Starting file deletion process for:', fileId);
 
@@ -423,7 +423,7 @@
 		}, 1000);
 	};
 
-	const handleMediaQuery = async (e) => {
+	const handleMediaQuery = async (e: any) => {
 		if (e.matches) {
 			largeScreen = true;
 		} else {
@@ -431,7 +431,7 @@
 		}
 	};
 
-	const onDragOver = (e) => {
+	const onDragOver = (e: any) => {
 		e.preventDefault();
 
 		// Check if a file is being draggedOver.
@@ -446,7 +446,7 @@
 		dragged = false;
 	};
 
-	const onDrop = async (e) => {
+	const onDrop = async (e: any) => {
 		e.preventDefault();
 		dragged = false;
 

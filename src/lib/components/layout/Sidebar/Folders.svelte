@@ -20,13 +20,13 @@
 		className=""
 		bind:folders
 		{folderId}
-		onimport={(detail) => {
+		onimport={(detail: any) => {
 			onimport?.(detail);
 		}}
-		onupdate={(detail) => {
+		onupdate={(detail: any) => {
 			onupdate?.(detail);
 		}}
-		onchange={(detail) => {
+		onchange={(detail: any) => {
 			onchange?.(detail);
 		}}
 	/>

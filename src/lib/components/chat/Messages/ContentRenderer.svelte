@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { onDestroy, onMount, tick, getContext } from 'svelte';
 	const i18n = getI18n();
@@ -44,7 +44,7 @@
 
 	let floatingButtonsElement = $state();
 
-	const updateButtonPosition = (event) => {
+	const updateButtonPosition = (event: any) => {
 		const buttonsContainerElement = document.getElementById(`floating-buttons-${id}`);
 		if (
 			!contentContainerElement?.contains(event.target) &&
@@ -111,7 +111,7 @@
 		}
 	};
 
-	const keydownHandler = (e) => {
+	const keydownHandler = (e: any) => {
 		if (e.key === 'Escape') {
 			closeFloatingButtons();
 		}
@@ -140,9 +140,9 @@
 		{content}
 		{model}
 		{save}
-		sourceIds={(sources ?? []).reduce((acc, s) => {
-			let ids = [];
-			s.document.forEach((document, index) => {
+		sourceIds={(sources ?? []).reduce((acc: any, s: any) => {
+			let ids: any[] = [];
+			s.document.forEach((document: any, index: any) => {
 				if (model?.info?.meta?.capabilities?.citations == false) {
 					ids.push('N/A');
 					return ids;
@@ -168,7 +168,7 @@
 			acc = [...acc, ...ids];
 
 			// remove duplicates
-			return acc.filter((item, index) => acc.indexOf(item) === index);
+			return acc.filter((item: any, index: any) => acc.indexOf(item) === index);
 		}, [])}
 		{onSourceClick}
 		{onTaskClick}

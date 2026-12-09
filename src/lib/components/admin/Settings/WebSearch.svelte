@@ -45,8 +45,8 @@
 		// Convert domain filter string to array before sending
 		if (webConfig.WEB_SEARCH_DOMAIN_FILTER_LIST) {
 			webConfig.WEB_SEARCH_DOMAIN_FILTER_LIST = webConfig.WEB_SEARCH_DOMAIN_FILTER_LIST.split(',')
-				.map((domain) => domain.trim())
-				.filter((domain) => domain.length > 0);
+				.map((domain: any) => domain.trim())
+				.filter((domain: any) => domain.length > 0);
 		} else {
 			webConfig.WEB_SEARCH_DOMAIN_FILTER_LIST = [];
 		}
@@ -54,8 +54,8 @@
 		// Convert Youtube loader language string to array before sending
 		if (webConfig.YOUTUBE_LOADER_LANGUAGE) {
 			webConfig.YOUTUBE_LOADER_LANGUAGE = webConfig.YOUTUBE_LOADER_LANGUAGE.split(',')
-				.map((lang) => lang.trim())
-				.filter((lang) => lang.length > 0);
+				.map((lang: any) => lang.trim())
+				.filter((lang: any) => lang.length > 0);
 		} else {
 			webConfig.YOUTUBE_LOADER_LANGUAGE = [];
 		}

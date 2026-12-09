@@ -35,7 +35,7 @@
 	let searchValue = $state('');
 	let showUnarchiveAllConfirmDialog = $state(false);
 
-	const unarchiveChatHandler = async (chatId) => {
+	const unarchiveChatHandler = async (chatId: any) => {
 		const res = await archiveChatById(localStorage.token, chatId).catch((error) => {
 			toast.error(`${error}`);
 		});
@@ -44,7 +44,7 @@
 		onchange?.();
 	};
 
-	const deleteChatHandler = async (chatId) => {
+	const deleteChatHandler = async (chatId: any) => {
 		const res = await deleteChatById(localStorage.token, chatId).catch((error) => {
 			toast.error(`${error}`);
 		});

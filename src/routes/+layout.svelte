@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { io } from 'socket.io-client';
 	import { spring } from 'svelte/motion';
 
@@ -61,7 +61,7 @@
 
 	const BREAKPOINT = 768;
 
-	const setupSocket = async (enableWebsocket) => {
+	const setupSocket = async (enableWebsocket: any) => {
 		const _socket = io(`${WEBUI_BASE_URL}` || undefined, {
 			reconnection: true,
 			reconnectionDelay: 1000,
@@ -108,7 +108,7 @@
 		});
 	};
 
-	const chatEventHandler = async (event, cb) => {
+	const chatEventHandler = async (event: any, cb: any) => {
 		const chat = $page.url.pathname.includes(`/c/${event.chat_id}`);
 
 		let isFocused = document.visibilityState !== 'visible';
@@ -228,7 +228,7 @@
 			}
 		});
 
-		let backendConfig = null;
+		let backendConfig: any = null;
 		try {
 			backendConfig = await getBackendConfig();
 			console.log('Backend config:', backendConfig);

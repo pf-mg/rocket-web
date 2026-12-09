@@ -83,7 +83,7 @@
 
 	let chatTitle = $state(''); // set from `title` when editing starts
 
-	const editChatTitle = async (id, title) => {
+	const editChatTitle = async (id: any, title: any) => {
 		if (title === '') {
 			toast.error($i18n.t('Title cannot be an empty string.'));
 		} else {
@@ -103,7 +103,7 @@
 		}
 	};
 
-	const cloneChatHandler = async (id) => {
+	const cloneChatHandler = async (id: any) => {
 		const res = await cloneChatById(
 			localStorage.token,
 			id,
@@ -124,7 +124,7 @@
 		}
 	};
 
-	const deleteChatHandler = async (id) => {
+	const deleteChatHandler = async (id: any) => {
 		const res = await deleteChatById(localStorage.token, id).catch((error) => {
 			toast.error(`${error}`);
 			return null;
@@ -143,7 +143,7 @@
 		}
 	};
 
-	const archiveChatHandler = async (id) => {
+	const archiveChatHandler = async (id: any) => {
 		await archiveChatById(localStorage.token, id);
 		onchange?.();
 	};
@@ -162,7 +162,7 @@
 	dragImage.src =
 		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-	const onDragStart = (event) => {
+	const onDragStart = (event: any) => {
 		event.stopPropagation();
 
 		event.dataTransfer.setDragImage(dragImage, 0, 0);
@@ -181,14 +181,14 @@
 		itemElement.style.opacity = '0.5'; // Optional: Visual cue to show it's being dragged
 	};
 
-	const onDrag = (event) => {
+	const onDrag = (event: any) => {
 		event.stopPropagation();
 
 		x = event.clientX;
 		y = event.clientY;
 	};
 
-	const onDragEnd = (event) => {
+	const onDragEnd = (event: any) => {
 		event.stopPropagation();
 
 		itemElement.style.opacity = '1'; // Reset visual cue after drag
@@ -216,7 +216,7 @@
 
 	let showDeleteConfirm = $state(false);
 
-	const chatTitleInputKeydownHandler = (e) => {
+	const chatTitleInputKeydownHandler = (e: any) => {
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			editChatTitle(id, chatTitle);

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
@@ -13,7 +13,7 @@
 
 	const i18n = getI18n();
 
-	const onSubmit = async (modelInfo) => {
+	const onSubmit = async (modelInfo: any) => {
 		if ($models.find((m) => m.id === modelInfo.id)) {
 			toast.error(
 				`Error: A model with the ID '${modelInfo.id}' already exists. Please select a different ID to proceed.`
@@ -33,7 +33,7 @@
 					...modelInfo.meta,
 					profile_image_url: modelInfo.meta.profile_image_url ?? '/static/favicon.png',
 					suggestion_prompts: modelInfo.meta.suggestion_prompts
-						? modelInfo.meta.suggestion_prompts.filter((prompt) => prompt.content !== '')
+						? modelInfo.meta.suggestion_prompts.filter((prompt: any) => prompt.content !== '')
 						: null
 				},
 				params: { ...modelInfo.params }
@@ -50,7 +50,7 @@
 		}
 	};
 
-	let model = $state(null);
+	let model = $state<any>(null);
 
 	onMount(async () => {
 		window.addEventListener('message', async (event) => {

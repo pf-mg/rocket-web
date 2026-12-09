@@ -40,7 +40,7 @@
 
 	let filteredItems = $derived(prompts.filter((p) => query === '' || p.command.includes(query)));
 
-	const shareHandler = async (prompt) => {
+	const shareHandler = async (prompt: any) => {
 		toast.success($i18n.t('Redirecting you to Open WebUI Community'));
 
 		const url = 'https://openwebui.com';
@@ -58,19 +58,19 @@
 		);
 	};
 
-	const cloneHandler = async (prompt) => {
+	const cloneHandler = async (prompt: any) => {
 		sessionStorage.prompt = JSON.stringify(prompt);
 		goto('/workspace/prompts/create');
 	};
 
-	const exportHandler = async (prompt) => {
+	const exportHandler = async (prompt: any) => {
 		let blob = new Blob([JSON.stringify([prompt])], {
 			type: 'application/json'
 		});
 		saveAs(blob, `prompt-export-${Date.now()}.json`);
 	};
 
-	const deleteHandler = async (prompt) => {
+	const deleteHandler = async (prompt: any) => {
 		const command = prompt.command;
 		await deletePromptByCommand(localStorage.token, command);
 		await init();

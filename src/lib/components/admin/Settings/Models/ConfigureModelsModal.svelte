@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 
@@ -27,11 +27,11 @@
 	/** @type {Props} */
 	let { show = $bindable(false), initHandler = () => {} } = $props();
 
-	let config = $state(null);
+	let config = $state<any>(null);
 
 	let selectedModelId = $state('');
-	let defaultModelIds = $state([]);
-	let modelIds = $state([]);
+	let defaultModelIds = $state<any[]>([]);
+	let modelIds = $state<any[]>([]);
 
 	let sortKey = $state('');
 	let sortOrder = $state('');
@@ -57,7 +57,7 @@
 		config = await getModelsConfig(localStorage.token);
 
 		if (config?.DEFAULT_MODELS) {
-			defaultModelIds = (config?.DEFAULT_MODELS).split(',').filter((id) => id);
+			defaultModelIds = (config?.DEFAULT_MODELS).split(',').filter((id: any) => id);
 		} else {
 			defaultModelIds = [];
 		}
@@ -69,7 +69,7 @@
 
 		modelIds = [
 			// Add all IDs from MODEL_ORDER_LIST that exist in allModelIds
-			...modelOrderList.filter((id) => orderedSet.has(id) && allModelIds.includes(id)),
+			...modelOrderList.filter((id: any) => orderedSet.has(id) && allModelIds.includes(id)),
 			// Add remaining IDs not in MODEL_ORDER_LIST, sorted alphabetically
 			...allModelIds.filter((id) => !orderedSet.has(id)).sort((a, b) => a.localeCompare(b))
 		];

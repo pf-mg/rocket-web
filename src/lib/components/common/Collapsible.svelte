@@ -13,7 +13,7 @@
 	dayjs.extend(duration);
 	dayjs.extend(relativeTime);
 
-	async function loadLocale(locales) {
+	async function loadLocale(locales: any) {
 		for (const locale of locales) {
 			try {
 				dayjs.locale(locale);
@@ -73,7 +73,7 @@
 
 	const collapsibleId = uuidv4();
 
-	function parseJSONString(str) {
+	function parseJSONString(str: any) {
 		try {
 			return parseJSONString(JSON.parse(str));
 		} catch (e) {
@@ -81,7 +81,7 @@
 		}
 	}
 
-	function formatJSONString(str) {
+	function formatJSONString(str: any) {
 		try {
 			const parsed = parseJSONString(str);
 			// If parsed is an object/array, then it's valid JSON

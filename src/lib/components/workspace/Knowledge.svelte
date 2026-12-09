@@ -39,7 +39,7 @@
 	let fuse = $derived(new Fuse(knowledgeBases, { keys: ['name', 'description'] }));
 	let filteredItems = $derived(query ? fuse.search(query).map((e) => e.item) : knowledgeBases);
 
-	const deleteHandler = async (item) => {
+	const deleteHandler = async (item: any) => {
 		const res = await deleteKnowledgeById(localStorage.token, item.id).catch((e) => {
 			toast.error(`${e}`);
 		});

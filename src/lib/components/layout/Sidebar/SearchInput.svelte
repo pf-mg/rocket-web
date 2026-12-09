@@ -78,7 +78,7 @@
 		oninput?.();
 	};
 
-	const documentClickHandler = (e) => {
+	const documentClickHandler = (e: any) => {
 		const searchContainer = document.getElementById('search-container');
 		const chatSearch = document.getElementById('chat-search');
 

@@ -147,7 +147,7 @@
 		console.log('saveSessionSelectedModels', selectedModels, sessionStorage.selectedModels);
 	};
 
-	const showMessage = async (message) => {
+	const showMessage = async (message: any) => {
 		const _chatId = JSON.parse(JSON.stringify($chatId));
 		let _messageId = JSON.parse(JSON.stringify(message.id));
 
@@ -180,7 +180,7 @@
 		saveChatHandler(_chatId, history);
 	};
 
-	const chatEventHandler = async (event, cb) => {
+	const chatEventHandler = async (event: any, cb: any) => {
 		console.log(event);
 
 		if (event.chat_id === $chatId) {
@@ -367,7 +367,7 @@
 
 	// File upload functions
 
-	const uploadGoogleDriveFile = async (fileData) => {
+	const uploadGoogleDriveFile = async (fileData: any) => {
 		console.log('Starting uploadGoogleDriveFile with:', {
 			id: fileData.id,
 			name: fileData.name,
@@ -481,7 +481,7 @@
 		}
 	};
 
-	const uploadWeb = async (url) => {
+	const uploadWeb = async (url: any) => {
 		console.log(url);
 
 		const fileItem = {
@@ -514,7 +514,7 @@
 		}
 	};
 
-	const uploadYoutubeTranscription = async (url) => {
+	const uploadYoutubeTranscription = async (url: any) => {
 		console.log(url);
 
 		const fileItem = {
@@ -735,10 +735,10 @@
 			messagesContainerElement.scrollTop = messagesContainerElement.scrollHeight;
 		}
 	};
-	const chatCompletedHandler = async (_chatId, modelId, responseMessageId, messages) => {
+	const chatCompletedHandler = async (_chatId: any, modelId: any, responseMessageId: any, messages: any) => {
 		const res = await chatCompleted(localStorage.token, {
 			model: modelId,
-			messages: messages.map((m) => ({
+			messages: messages.map((m: any) => ({
 				id: m.id,
 				role: m.role,
 				content: m.content,
@@ -794,12 +794,12 @@
 		taskIds = null;
 	};
 
-	const chatActionHandler = async (_chatId, actionId, modelId, responseMessageId, event = null) => {
+	const chatActionHandler = async (_chatId: any, actionId: any, modelId: any, responseMessageId: any, event = null) => {
 		const messages = createMessagesList(history, responseMessageId);
 
 		const res = await chatAction(localStorage.token, actionId, {
 			model: modelId,
-			messages: messages.map((m) => ({
+			messages: messages.map((m: any) => ({
 				id: m.id,
 				role: m.role,
 				content: m.content,
@@ -857,7 +857,7 @@
 		}, 1000);
 	};
 
-	const createMessagePair = async (userPrompt) => {
+	const createMessagePair = async (userPrompt: any) => {
 		prompt = '';
 		if (selectedModels.length === 0) {
 			toast.error($i18n.t('Model not selected'));
@@ -980,7 +980,7 @@
 		}
 	};
 
-	const chatCompletionEventHandler = async (data, message, chatId) => {
+	const chatCompletionEventHandler = async (data: any, message: any, chatId: any) => {
 		const { id, done, choices, content, sources, selected_model_id, error, usage } = data;
 
 		if (error) {
@@ -1128,7 +1128,7 @@
 	// Chat functions
 	//////////////////////////
 
-	const submitPrompt = async (userPrompt, { _raw = false } = {}) => {
+	const submitPrompt = async (userPrompt: any, { _raw = false } = {}) => {
 		console.log('submitPrompt', userPrompt, $chatId);
 
 		const messages = createMessagesList(history, history.currentId);
@@ -1191,7 +1191,7 @@
 		}
 
 		const _files = JSON.parse(JSON.stringify(files));
-		chatFiles.push(..._files.filter((item) => ['doc', 'file', 'collection'].includes(item.type)));
+		chatFiles.push(..._files.filter((item: any) => ['doc', 'file', 'collection'].includes(item.type)));
 		chatFiles = chatFiles.filter(
 			// Remove duplicates
 			(item, index, array) =>
@@ -1233,7 +1233,7 @@
 	};
 
 	const sendPrompt = async (
-		_history,
+		_history: any,
 		prompt: string,
 		parentId: string,
 		{ modelId = null, modelIdx = null, newChat = false } = {}
@@ -1309,8 +1309,8 @@
 				if (model) {
 					const messages = createMessagesList(_history, parentId);
 					// If there are image files, check if model is vision capable
-					const hasImages = messages.some((message) =>
-						message.files?.some((file) => file.type === 'image')
+					const hasImages = messages.some((message: any) =>
+						message.files?.some((file: any) => file.type === 'image')
 					);
 
 					if (hasImages && !(model.info?.meta?.capabilities?.vision ?? true)) {
@@ -1334,7 +1334,7 @@
 							});
 							if (res) {
 								if (res.documents[0].length > 0) {
-									userContext = res.documents[0].reduce((acc, doc, index) => {
+									userContext = res.documents[0].reduce((acc: any, doc: any, index: any) => {
 										const createdAtTimestamp = res.metadatas[0][index].created_at;
 										const createdAtDate = new Date(createdAtTimestamp * 1000)
 											.toISOString()
@@ -1365,21 +1365,21 @@
 		chats.set(await getChatList(localStorage.token, $currentChatPage));
 	};
 
-	const sendPromptSocket = async (_history, model, responseMessageId, _chatId) => {
+	const sendPromptSocket = async (_history: any, model: any, responseMessageId: any, _chatId: any) => {
 		const responseMessage = _history.messages[responseMessageId];
 		const userMessage = _history.messages[responseMessage.parentId];
 
 		let files = JSON.parse(JSON.stringify(chatFiles));
 		files.push(
-			...(userMessage?.files ?? []).filter((item) =>
+			...(userMessage?.files ?? []).filter((item: any) =>
 				['doc', 'file', 'collection'].includes(item.type)
 			),
-			...(responseMessage?.files ?? []).filter((item) => ['web_search_results'].includes(item.type))
+			...(responseMessage?.files ?? []).filter((item: any) => ['web_search_results'].includes(item.type))
 		);
 		// Remove duplicates
 		files = files.filter(
-			(item, index, array) =>
-				array.findIndex((i) => JSON.stringify(i) === JSON.stringify(item)) === index
+			(item: any, index: any, array: any) =>
+				array.findIndex((i: any) => JSON.stringify(i) === JSON.stringify(item)) === index
 		);
 
 		scrollToBottom();
@@ -1418,7 +1418,7 @@
 						}`
 					}
 				: undefined,
-			...createMessagesList(_history, responseMessageId).map((message) => ({
+			...createMessagesList(_history, responseMessageId).map((message: any) => ({
 				...message,
 				content: processDetails(message.content)
 			}))
@@ -1427,7 +1427,7 @@
 		messages = messages
 			.map((message, idx, arr) => ({
 				role: message.role,
-				...((message.files?.filter((file) => file.type === 'image').length > 0 ?? false) &&
+				...((message.files?.filter((file: any) => file.type === 'image').length > 0 ?? false) &&
 				message.role === 'user'
 					? {
 							content: [
@@ -1436,8 +1436,8 @@
 									text: message?.merged?.content ?? message.content
 								},
 								...message.files
-									.filter((file) => file.type === 'image')
-									.map((file) => ({
+									.filter((file: any) => file.type === 'image')
+									.map((file: any) => ({
 										type: 'image_url',
 										image_url: {
 											url: file.url
@@ -1465,8 +1465,8 @@
 					keep_alive: $settings.keepAlive ?? undefined,
 					stop:
 						(params?.stop ?? $settings?.params?.stop ?? undefined)
-							? (params?.stop.split(',').map((token) => token.trim()) ?? $settings.params.stop).map(
-									(str) => decodeURIComponent(JSON.parse('"' + str.replace(/\"/g, '\\"') + '"'))
+							? (params?.stop.split(',').map((token: any) => token.trim()) ?? $settings.params.stop).map(
+									(str: any) => decodeURIComponent(JSON.parse('"' + str.replace(/\"/g, '\\"') + '"'))
 								)
 							: undefined
 				},
@@ -1554,7 +1554,7 @@
 		scrollToBottom();
 	};
 
-	const handleOpenAIError = async (error, responseMessage) => {
+	const handleOpenAIError = async (error: any, responseMessage: any) => {
 		let errorMessage = '';
 		let innerError;
 
@@ -1589,7 +1589,7 @@
 
 		if (responseMessage.statusHistory) {
 			responseMessage.statusHistory = responseMessage.statusHistory.filter(
-				(status) => status.action !== 'knowledge_search'
+				(status: any) => status.action !== 'knowledge_search'
 			);
 		}
 
@@ -1621,7 +1621,7 @@
 		}
 	};
 
-	const submitMessage = async (parentId, prompt) => {
+	const submitMessage = async (parentId: any, prompt: any) => {
 		let userPrompt = prompt;
 		let userMessageId = uuidv4();
 
@@ -1653,7 +1653,7 @@
 		await sendPrompt(history, userPrompt, userMessageId);
 	};
 
-	const regenerateResponse = async (message) => {
+	const regenerateResponse = async (message: any) => {
 		console.log('regenerateResponse');
 
 		if (history.currentId) {
@@ -1697,7 +1697,7 @@
 		}
 	};
 
-	const mergeResponses = async (messageId, responses, _chatId) => {
+	const mergeResponses = async (messageId: any, responses: any, _chatId: any) => {
 		console.log('mergeResponses', messageId, responses);
 		const message = history.messages[messageId];
 		const mergedResponse = {
@@ -1744,7 +1744,7 @@
 		}
 	};
 
-	const initChatHandler = async (history) => {
+	const initChatHandler = async (history: any) => {
 		let _chatId = $chatId;
 
 		if (!$temporaryChatEnabled) {
@@ -1776,7 +1776,7 @@
 		return _chatId;
 	};
 
-	const saveChatHandler = async (_chatId, history) => {
+	const saveChatHandler = async (_chatId: any, history: any) => {
 		if ($chatId == _chatId) {
 			if (!$temporaryChatEnabled) {
 				chat = await updateChatById(localStorage.token, _chatId, {
@@ -1956,7 +1956,7 @@
 								transparentBackground={$settings?.backgroundImageUrl ?? false}
 								{stopResponse}
 								{createMessagePair}
-								onChange={(input) => {
+								onChange={(input: any) => {
 									if (input.prompt) {
 										localStorage.setItem(`chat-input-${$chatId}`, JSON.stringify(input));
 									} else {

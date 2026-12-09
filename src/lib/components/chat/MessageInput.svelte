@@ -156,7 +156,7 @@
 		}
 	};
 
-	const uploadFileHandler = async (file, fullContext: boolean = false) => {
+	const uploadFileHandler = async (file: any, fullContext: boolean = false) => {
 		if ($_user?.role !== 'admin' && !($_user?.permissions?.chat?.file_upload ?? true)) {
 			toast.error($i18n.t('You do not have permission to upload files.'));
 			return null;
@@ -209,17 +209,17 @@
 
 				files = files;
 			} else {
-				files = files.filter((item) => item?.itemId !== tempItemId);
+				files = files.filter((item: any) => item?.itemId !== tempItemId);
 			}
 		} catch (e) {
 			toast.error(`${e}`);
-			files = files.filter((item) => item?.itemId !== tempItemId);
+			files = files.filter((item: any) => item?.itemId !== tempItemId);
 		}
 	};
 
-	const inputFilesHandler = async (inputFiles) => {
+	const inputFilesHandler = async (inputFiles: any) => {
 		console.log('Input files handler called with:', inputFiles);
-		inputFiles.forEach((file) => {
+		inputFiles.forEach((file: any) => {
 			console.log('Processing file:', {
 				name: file.name,
 				type: file.type,
@@ -285,7 +285,7 @@
 		}
 	};
 
-	const onDragOver = (e) => {
+	const onDragOver = (e: any) => {
 		e.preventDefault();
 
 		// Check if a file is being dragged.
@@ -300,7 +300,7 @@
 		dragged = false;
 	};
 
-	const onDrop = async (e) => {
+	const onDrop = async (e: any) => {
 		e.preventDefault();
 		console.log(e);
 
@@ -437,10 +437,10 @@
 						bind:this={commandsElement}
 						bind:prompt
 						bind:files
-						onupload={(detail) => {
+						onupload={(detail: any) => {
 							onupload(detail);
 						}}
-						onselect={(data) => {
+						onselect={(data: any) => {
 
 							if (data?.type === 'model') {
 								atSelectedModel = data.data;
@@ -625,7 +625,7 @@ e.preventDefault();
 												largeTextAsFile={$settings?.largeTextAsFile ?? false}
 												autocomplete={$config?.features?.enable_autocomplete_generation &&
 													($settings?.promptAutocomplete ?? false)}
-												generateAutoCompletion={async (text) => {
+												generateAutoCompletion={async (text: any) => {
 													if (selectedModelIds.length === 0 || !selectedModelIds.at(0)) {
 														toast.error($i18n.t('Please select a model first.'));
 													}

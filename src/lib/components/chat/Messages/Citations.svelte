@@ -46,12 +46,12 @@
 	}
 
 	const citations = $derived.by(() =>
-		sources.reduce((acc, source) => {
+		sources.reduce((acc: any, source: any) => {
 			if (Object.keys(source).length === 0) {
 				return acc;
 			}
 
-			source.document.forEach((document, index) => {
+			source.document.forEach((document: any, index: any) => {
 				const metadata = source.metadata?.[index];
 				const distance = source.distances?.[index];
 
@@ -67,7 +67,7 @@
 					_source = { ..._source, name: id, url: id };
 				}
 
-				const existingSource = acc.find((item) => item.id === id);
+				const existingSource = acc.find((item: any) => item.id === id);
 
 				if (existingSource) {
 					existingSource.document.push(document);
@@ -118,7 +118,7 @@
 							selectedCitation = citation;
 						}}
 					>
-						{#if citations.every((c) => c.distances !== undefined)}
+						{#if citations.every((c: any) => c.distances !== undefined)}
 							<div class="bg-gray-50 dark:bg-gray-800 rounded-full size-4">
 								{idx + 1}
 							</div>
@@ -160,7 +160,7 @@
 											e.stopPropagation();
 										}}
 									>
-										{#if citations.every((c) => c.distances !== undefined)}
+										{#if citations.every((c: any) => c.distances !== undefined)}
 											<div class="bg-gray-50 dark:bg-gray-800 rounded-full size-4">
 												{idx + 1}
 											</div>
@@ -198,7 +198,7 @@
 									selectedCitation = citation;
 								}}
 								>
-									{#if citations.every((c) => c.distances !== undefined)}
+									{#if citations.every((c: any) => c.distances !== undefined)}
 										<div class="bg-gray-50 dark:bg-gray-800 rounded-full size-4">
 											{idx + 1}
 										</div>

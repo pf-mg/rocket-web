@@ -44,7 +44,7 @@
 
 	const mergedDocuments = $derived.by(() => {
 		if (!citation) return [];
-		let docs = citation.document?.map((c, i) => {
+		let docs = citation.document?.map((c: any, i: any) => {
 			return {
 				source: citation.source,
 				document: c,
@@ -52,8 +52,8 @@
 				distance: citation.distances?.[i]
 			};
 		});
-		if (docs.every((doc) => doc.distance !== undefined)) {
-			docs = docs.sort((a, b) => (b.distance ?? Infinity) - (a.distance ?? Infinity));
+		if (docs.every((doc: any) => doc.distance !== undefined)) {
+			docs = docs.sort((a: any, b: any) => (b.distance ?? Infinity) - (a.distance ?? Infinity));
 		}
 		return docs;
 	});

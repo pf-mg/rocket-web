@@ -46,7 +46,7 @@
 		selectedPromptIdx = Math.min(selectedPromptIdx + 1, filteredPrompts.length - 1);
 	};
 
-	const confirmPrompt = async (command) => {
+	const confirmPrompt = async (command: any) => {
 		let text = command.content;
 
 		if (command.content.includes('{{CLIPBOARD}}')) {

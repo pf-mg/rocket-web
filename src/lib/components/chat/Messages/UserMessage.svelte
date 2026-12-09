@@ -64,7 +64,7 @@
 
 	const message = $derived(JSON.parse(JSON.stringify(history.messages[messageId])));
 
-	const copyToClipboard = async (text) => {
+	const copyToClipboard = async (text: any) => {
 		const res = await _copyToClipboard(text);
 		if (res) {
 			toast.success($i18n.t('Copying to clipboard was successful!'));

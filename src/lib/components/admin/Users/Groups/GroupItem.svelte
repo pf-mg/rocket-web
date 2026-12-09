@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { getContext } from 'svelte';
@@ -23,7 +23,7 @@
 
 	let showEdit = $state(false);
 
-	const updateHandler = async (_group) => {
+	const updateHandler = async (_group: any) => {
 		const res = await updateGroupById(localStorage.token, group.id, _group).catch((error) => {
 			toast.error(`${error}`);
 			return null;

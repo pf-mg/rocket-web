@@ -71,10 +71,10 @@
 		pinned = await getChatPinnedStatusById(localStorage.token, chatId);
 	};
 
-	const getChatAsText = async (chat) => {
+	const getChatAsText = async (chat: any) => {
 		const history = chat.chat.history;
 		const messages = createMessagesList(history, history.currentId);
-		const chatText = messages.reduce((a, message, i, arr) => {
+		const chatText = messages.reduce((a: any, message: any, i: any, arr: any) => {
 			return `${a}### ${message.role.toUpperCase()}\n${message.content}\n\n`;
 		}, '');
 
@@ -318,7 +318,7 @@
 				<div class="flex p-1">
 					<Tags
 						{chatId}
-						onadd={(detail) => {
+						onadd={(detail: any) => {
 							ontag?.({
 								type: 'add',
 								name: detail.name
@@ -326,7 +326,7 @@
 
 							show = false;
 						}}
-						ondelete={(detail) => {
+						ondelete={(detail: any) => {
 							ontag?.({
 								type: 'delete',
 								name: detail.name

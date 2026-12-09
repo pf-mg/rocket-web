@@ -57,7 +57,7 @@
 			comment = message?.annotation?.comment ?? '';
 		}
 
-		tags = (message?.annotation?.tags ?? []).map((tag) => ({
+		tags = (message?.annotation?.tags ?? []).map((tag: any) => ({
 			name: tag
 		}));
 
@@ -245,14 +245,14 @@
 		<div class="flex items-end group">
 			<Tags
 				{tags}
-				ondelete={(e) => {
+				ondelete={(e: any) => {
 					tags = tags.filter(
 						(tag) =>
 							tag.name.replaceAll(' ', '_').toLowerCase() !==
 							e.replaceAll(' ', '_').toLowerCase()
 					);
 				}}
-				onadd={(e) => {
+				onadd={(e: any) => {
 					tags = [...tags, { name: e }];
 				}}
 			/>

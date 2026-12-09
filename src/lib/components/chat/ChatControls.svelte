@@ -63,7 +63,7 @@
 		}
 	};
 
-	const handleMediaQuery = async (e) => {
+	const handleMediaQuery = async (e: any) => {
 		if (e.matches) {
 			largeScreen = true;
 
@@ -84,11 +84,11 @@
 		}
 	};
 
-	const onMouseDown = (event) => {
+	const onMouseDown = (event: any) => {
 		dragged = true;
 	};
 
-	const onMouseUp = (event) => {
+	const onMouseUp = (event: any) => {
 		dragged = false;
 	};
 
@@ -189,7 +189,7 @@
 					{:else if $showOverview}
 						<Overview
 							{history}
-							onnodeclick={(e) => {
+							onnodeclick={(e: any) => {
 								showMessage(e.detail.node.data.message);
 							}}
 							onclose={() => {
@@ -270,7 +270,7 @@
 						{:else if $showOverview}
 							<Overview
 								{history}
-								onnodeclick={(e) => {
+								onnodeclick={(e: any) => {
 									if (e.detail.node.data.message.favorite) {
 										history.messages[e.detail.node.data.message.id].favorite = true;
 									} else {

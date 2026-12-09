@@ -38,7 +38,7 @@
 	/**
 	 * Finds multiple diffs in two strings and generates minimal change edits.
 	 */
-	function findChanges(oldStr, newStr) {
+	function findChanges(oldStr: any, newStr: any) {
 		let changes: any[] = [];
 		let oldIndex = 0,
 			newIndex = 0;
@@ -224,7 +224,7 @@
 			attributeFilter: ['class']
 		});
 
-		const keydownHandler = async (e) => {
+		const keydownHandler = async (e: any) => {
 			if ((e.ctrlKey || e.metaKey) && e.key === 's') {
 				e.preventDefault();
 

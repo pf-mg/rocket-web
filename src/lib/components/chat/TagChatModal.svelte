@@ -27,10 +27,10 @@
 	<div class="px-4 pt-4 pb-5 w-full flex flex-col justify-center">
 		<Tags
 			{tags}
-			ondelete={(e) => {
+			ondelete={(e: any) => {
 				deleteTag(e);
 			}}
-			onadd={(e) => {
+			onadd={(e: any) => {
 				addTag(e);
 			}}
 		/>

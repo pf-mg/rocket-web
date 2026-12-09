@@ -75,7 +75,7 @@
 					let userCount = 0;
 
 					for (const [idx, row] of rows.entries()) {
-						const columns = row.split(',').map((col) => col.trim());
+						const columns = row.split(',').map((col: any) => col.trim());
 						console.log(idx, columns);
 
 						if (idx > 0) {

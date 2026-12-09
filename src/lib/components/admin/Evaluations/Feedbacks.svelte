@@ -80,7 +80,7 @@
 		const tab = await window.open(`${url}/leaderboard`, '_blank');
 
 		// Define the event handler function
-		const messageHandler = (event) => {
+		const messageHandler = (event: any) => {
 			if (event.origin !== url) return;
 			if (event.data === 'loaded') {
 				tab.postMessage(JSON.stringify(feedbacksToShare), '*');

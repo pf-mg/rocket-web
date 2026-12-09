@@ -251,7 +251,7 @@
 											if (accessRoles.includes('write')) {
 												if (accessControl.write.group_ids.includes(group.id)) {
 													accessControl.write.group_ids = accessControl.write.group_ids.filter(
-														(group_id) => group_id !== group.id
+														(group_id: any) => group_id !== group.id
 													);
 												} else {
 													accessControl.write.group_ids = [
@@ -274,7 +274,7 @@
 										type="button"
 										onclick={() => {
 											accessControl.read.group_ids = accessControl.read.group_ids.filter(
-												(id) => id !== group.id
+												(id: any) => id !== group.id
 											);
 										}}
 									>

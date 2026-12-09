@@ -59,7 +59,7 @@
 		)
 	);
 
-	const deleteModelHandler = async (model) => {
+	const deleteModelHandler = async (model: any) => {
 		const res = await deleteModelById(localStorage.token, model.id).catch((e) => {
 			toast.error(`${e}`);
 			return null;
@@ -73,7 +73,7 @@
 		models = await getWorkspaceModels(localStorage.token);
 	};
 
-	const cloneModelHandler = async (model) => {
+	const cloneModelHandler = async (model: any) => {
 		sessionStorage.model = JSON.stringify({
 			...model,
 			id: `${model.id}-clone`,
@@ -82,14 +82,14 @@
 		goto('/workspace/models/create');
 	};
 
-	const shareModelHandler = async (model) => {
+	const shareModelHandler = async (model: any) => {
 		toast.success($i18n.t('Redirecting you to Open WebUI Community'));
 
 		const url = 'https://openwebui.com';
 
 		const tab = await window.open(`${url}/models/create`, '_blank');
 
-		const messageHandler = (event) => {
+		const messageHandler = (event: any) => {
 			if (event.origin !== url) return;
 			if (event.data === 'loaded') {
 				tab.postMessage(JSON.stringify(model), '*');
@@ -100,7 +100,7 @@
 		window.addEventListener('message', messageHandler, false);
 	};
 
-	const hideModelHandler = async (model) => {
+	const hideModelHandler = async (model: any) => {
 		let info = model.info;
 
 		if (!info) {
@@ -136,14 +136,14 @@
 		models = await getWorkspaceModels(localStorage.token);
 	};
 
-	const downloadModels = async (models) => {
+	const downloadModels = async (models: any) => {
 		let blob = new Blob([JSON.stringify(models)], {
 			type: 'application/json'
 		});
 		saveAs(blob, `models-export-${Date.now()}.json`);
 	};
 
-	const exportModelHandler = async (model) => {
+	const exportModelHandler = async (model: any) => {
 		let blob = new Blob([JSON.stringify([model])], {
 			type: 'application/json'
 		});
@@ -153,17 +153,17 @@
 	onMount(async () => {
 		models = await getWorkspaceModels(localStorage.token);
 		let groups = await getGroups(localStorage.token);
-		group_ids = groups.map((group) => group.id);
+		group_ids = groups.map((group: any) => group.id);
 
 		loaded = true;
 
-		const onKeyDown = (event) => {
+		const onKeyDown = (event: any) => {
 			if (event.key === 'Shift') {
 				shiftKey = true;
 			}
 		};
 
-		const onKeyUp = (event) => {
+		const onKeyUp = (event: any) => {
 			if (event.key === 'Shift') {
 				shiftKey = false;
 			}
@@ -311,7 +311,7 @@
 								</button>
 							</Tooltip>
 						{:else}
-							{#if $user?.role === 'admin' || model.user_id === $user?.id || model.access_control.write.group_ids.some( (wg) => group_ids.includes(wg) )}
+							{#if $user?.role === 'admin' || model.user_id === $user?.id || model.access_control.write.group_ids.some( (wg: any) => group_ids.includes(wg) )}
 								<a aria-label={$i18n.t('Edit')}
 									class="self-center w-fit text-sm px-2 py-2 dark:text-gray-300 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-xl"
 									type="button"

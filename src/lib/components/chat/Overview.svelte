@@ -14,7 +14,7 @@
 	import XMark from '../icons/XMark.svelte';
 	import ArrowLeft from '../icons/ArrowLeft.svelte';
 
-	let { history, onclose = () => {}, onnodeclick = (_e) => {} } = $props();
+	let { history, onclose = () => {}, onnodeclick = (_e: any) => {} } = $props();
 
 	const store = useSvelteFlowStore();
 	const { fitView } = useSvelteFlow();
@@ -112,11 +112,11 @@
 		nodes = nodeList;
 	};
 
-	const recurseCheckChild = (nodeId, currentId) => {
+	const recurseCheckChild = (nodeId: any, currentId: any) => {
 		const node = history.messages[nodeId];
 		return (
 			node.childrenIds &&
-			node.childrenIds.some((id) => id === currentId || recurseCheckChild(id, currentId))
+			node.childrenIds.some((id: any) => id === currentId || recurseCheckChild(id, currentId))
 		);
 	};
 

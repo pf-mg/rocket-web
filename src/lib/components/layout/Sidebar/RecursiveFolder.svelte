@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import RecursiveFolder from './RecursiveFolder.svelte';
 
@@ -72,7 +72,7 @@
 
 	let name = $state('');
 
-	const onDragOver = (e) => {
+	const onDragOver = (e: any) => {
 		e.preventDefault();
 		e.stopPropagation();
 		if (dragged || parentDragged) {
@@ -81,7 +81,7 @@
 		draggedOver = true;
 	};
 
-	const onDrop = async (e) => {
+	const onDrop = async (e: any) => {
 		e.preventDefault();
 		e.stopPropagation();
 		if (dragged || parentDragged) {
@@ -176,7 +176,7 @@
 		}
 	};
 
-	const onDragLeave = (e) => {
+	const onDragLeave = (e: any) => {
 		e.preventDefault();
 		if (dragged || parentDragged) {
 			return;
@@ -192,7 +192,7 @@
 	let x = $state();
 	let y = $state();
 
-	const onDragStart = (event) => {
+	const onDragStart = (event: any) => {
 		event.stopPropagation();
 		event.dataTransfer.setDragImage(dragImage, 0, 0);
 
@@ -209,14 +209,14 @@
 		folderElement.style.opacity = '0.5'; // Optional: Visual cue to show it's being dragged
 	};
 
-	const onDrag = (event) => {
+	const onDrag = (event: any) => {
 		event.stopPropagation();
 
 		x = event.clientX;
 		y = event.clientY;
 	};
 
-	const onDragEnd = (event) => {
+	const onDragEnd = (event: any) => {
 		event.stopPropagation();
 
 		folderElement.style.opacity = '1'; // Reset visual cue after drag
@@ -313,7 +313,7 @@
 
 	let isExpandedUpdateTimeout;
 
-	const isExpandedUpdateDebounceHandler = (open) => {
+	const isExpandedUpdateDebounceHandler = (open: any) => {
 		clearTimeout(isExpandedUpdateTimeout);
 		isExpandedUpdateTimeout = setTimeout(() => {
 			isExpandedUpdateHandler();
@@ -498,8 +498,8 @@
 					>
 						{#if folders[folderId]?.childrenIds}
 							{@const children = folders[folderId]?.childrenIds
-								.map((id) => folders[id])
-								.sort((a, b) =>
+								.map((id: any) => folders[id])
+								.sort((a: any, b: any) =>
 									a.name.localeCompare(b.name, undefined, {
 										numeric: true,
 										sensitivity: 'base'
@@ -511,13 +511,13 @@
 									bind:folders
 									folderId={childFolder.id}
 									parentDragged={dragged}
-									onimport={(detail) => {
+									onimport={(detail: any) => {
 										onimport?.(detail);
 									}}
-									onupdate={(detail) => {
+									onupdate={(detail: any) => {
 										onupdate?.(detail);
 									}}
-									onchange={(detail) => {
+									onchange={(detail: any) => {
 										onchange?.(detail);
 									}}
 								/>

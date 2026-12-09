@@ -19,7 +19,7 @@
 	let { selectedModels = $bindable(['']), disabled = false, showSetDefault = true }: Props = $props();
 
 	const saveDefaultModel = async () => {
-		const hasEmptyModel = selectedModels.filter((it) => it === '');
+		const hasEmptyModel = selectedModels.filter((it: any) => it === '');
 		if (hasEmptyModel.length) {
 			toast.error($i18n.t('Choose a model before saving...'));
 			return;
@@ -33,9 +33,9 @@
 	$effect.pre(() => {
 		if (selectedModels.length > 0 && $models.length > 0) {
 			const ids = $models.map((m) => m.id);
-			const next = selectedModels.map((model) => (ids.includes(model) ? model : ''));
+			const next = selectedModels.map((model: any) => (ids.includes(model) ? model : ''));
 			// Svelte 4 re-assigned a new array every time without looping; here we only assign on change.
-			if (next.some((model, i) => model !== selectedModels[i])) {
+			if (next.some((model: any, i: any) => model !== selectedModels[i])) {
 				selectedModels = next;
 			}
 		}

@@ -37,7 +37,7 @@
 	let chatImportInputElement: HTMLInputElement = $state();
 
 
-	const importChats = async (_chats) => {
+	const importChats = async (_chats: any) => {
 		for (const chat of _chats) {
 			console.log(chat);
 

@@ -32,7 +32,7 @@
 	const filteredItems = $derived.by(() => {
 		if (fuse) {
 			filteredItemsPrev = command.slice(1)
-				? fuse.search(command).map((e) => {
+				? fuse.search(command).map((e: any) => {
 						return e.item;
 					})
 				: items;
@@ -54,7 +54,7 @@
 		selectedIdx = Math.min(selectedIdx + 1, filteredItems.length - 1);
 	};
 
-	const confirmSelect = async (item) => {
+	const confirmSelect = async (item: any) => {
 		onselect(item);
 
 		prompt = removeLastWordFromString(prompt, command);
@@ -65,7 +65,7 @@
 		await tick();
 	};
 
-	const confirmSelectWeb = async (url) => {
+	const confirmSelectWeb = async (url: any) => {
 		onurl(url);
 
 		prompt = removeLastWordFromString(prompt, command);
@@ -76,7 +76,7 @@
 		await tick();
 	};
 
-	const confirmSelectYoutube = async (url) => {
+	const confirmSelectYoutube = async (url: any) => {
 		onyoutube(url);
 
 		prompt = removeLastWordFromString(prompt, command);
@@ -109,15 +109,15 @@
 
 						...legacy_documents
 							.reduce((a, item) => {
-								return [...new Set([...a, ...(item?.meta?.tags ?? []).map((tag) => tag.name)])];
+								return [...new Set([...a, ...(item?.meta?.tags ?? []).map((tag: any) => tag.name)])];
 							}, [])
-							.map((tag) => ({
+							.map((tag: any) => ({
 								name: tag,
 								legacy: true,
 								type: 'collection',
 								description: 'Deprecated (legacy collection), please create a new knowledge base.',
 								collection_names: legacy_documents
-									.filter((item) => (item?.meta?.tags ?? []).map((tag) => tag.name).includes(tag))
+									.filter((item) => (item?.meta?.tags ?? []).map((tag: any) => tag.name).includes(tag))
 									.map((item) => item.id)
 							}))
 					]
@@ -137,14 +137,14 @@
 								return [
 									...new Set([
 										...a,
-										...(item?.files ?? []).map((file) => ({
+										...(item?.files ?? []).map((file: any) => ({
 											...file,
 											collection: { name: item.name, description: item.description } // DO NOT REMOVE, USED IN FILE DESCRIPTION/ATTACHMENT
 										}))
 									])
 								];
 							}, [])
-							.map((file) => ({
+							.map((file: any) => ({
 								...file,
 								name: file?.meta?.name,
 								description: `${file?.collection?.name} - ${file?.collection?.description}`,

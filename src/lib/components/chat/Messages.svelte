@@ -110,7 +110,7 @@
 		}
 	};
 
-	const gotoMessage = async (message, idx) => {
+	const gotoMessage = async (message: any, idx: any) => {
 		// Determine the correct sibling list (either parent's children or root messages)
 		let siblings;
 		if (message.parentId !== null) {
@@ -151,7 +151,7 @@
 		}
 	};
 
-	const showPreviousMessage = async (message) => {
+	const showPreviousMessage = async (message: any) => {
 		if (message.parentId !== null) {
 			let messageId =
 				history.messages[message.parentId].childrenIds[
@@ -198,7 +198,7 @@
 		}
 	};
 
-	const showNextMessage = async (message) => {
+	const showNextMessage = async (message: any) => {
 		if (message.parentId !== null) {
 			let messageId =
 				history.messages[message.parentId].childrenIds[
@@ -249,7 +249,7 @@
 		}
 	};
 
-	const rateMessage = async (messageId, rating) => {
+	const rateMessage = async (messageId: any, rating: any) => {
 		history.messages[messageId].annotation = {
 			...history.messages[messageId].annotation,
 			rating: rating
@@ -258,7 +258,7 @@
 		await updateChat();
 	};
 
-	const editMessage = async (messageId, content, submit = true) => {
+	const editMessage = async (messageId: any, content: any, submit = true) => {
 		if (history.messages[messageId].role === 'user') {
 			if (submit) {
 				// New user message
@@ -333,35 +333,35 @@
 		}
 	};
 
-	const actionMessage = async (actionId, message, event = null) => {
+	const actionMessage = async (actionId: any, message: any, event = null) => {
 		await chatActionHandler(chatId, actionId, message.model, message.id, event);
 	};
 
-	const saveMessage = async (messageId, message) => {
+	const saveMessage = async (messageId: any, message: any) => {
 		history.messages[messageId] = message;
 		await updateChat();
 	};
 
-	const deleteMessage = async (messageId) => {
+	const deleteMessage = async (messageId: any) => {
 		const messageToDelete = history.messages[messageId];
 		const parentMessageId = messageToDelete.parentId;
 		const childMessageIds = messageToDelete.childrenIds ?? [];
 
 		// Collect all grandchildren
 		const grandchildrenIds = childMessageIds.flatMap(
-			(childId) => history.messages[childId]?.childrenIds ?? []
+			(childId: any) => history.messages[childId]?.childrenIds ?? []
 		);
 
 		// Update parent's children
 		if (parentMessageId && history.messages[parentMessageId]) {
 			history.messages[parentMessageId].childrenIds = [
-				...history.messages[parentMessageId].childrenIds.filter((id) => id !== messageId),
+				...history.messages[parentMessageId].childrenIds.filter((id: any) => id !== messageId),
 				...grandchildrenIds
 			];
 		}
 
 		// Update grandchildren's parent
-		grandchildrenIds.forEach((grandchildId) => {
+		grandchildrenIds.forEach((grandchildId: any) => {
 			if (history.messages[grandchildId]) {
 				history.messages[grandchildId].parentId = parentMessageId;
 			}
@@ -417,7 +417,7 @@
 		<ChatPlaceholder
 			modelIds={selectedModels}
 			{atSelectedModel}
-			submitPrompt={async (p) => {
+			submitPrompt={async (p: any) => {
 				let text = p;
 
 				if (p.includes('{{CLIPBOARD}}')) {
@@ -439,7 +439,7 @@
 				<div class="w-full">
 					{#if messages.at(0)?.parentId !== null}
 						<Loader
-							onvisible={(e) => {
+							onvisible={(e: any) => {
 								console.log('visible');
 								if (!messagesLoading) {
 									loadMoreMessages();

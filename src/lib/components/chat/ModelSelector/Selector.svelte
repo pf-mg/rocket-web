@@ -76,7 +76,7 @@
 			const _item = {
 				...item,
 				modelName: item.model?.name,
-				tags: (item.model?.tags ?? []).map((tag) => tag.name).join(' '),
+				tags: (item.model?.tags ?? []).map((tag: any) => tag.name).join(' '),
 				desc: item.model?.info?.meta?.description
 			};
 			return _item;
@@ -130,13 +130,13 @@
 						if (selectedTag === '') {
 							return true;
 						}
-						return (item.model?.tags ?? []).map((tag) => tag.name).includes(selectedTag);
+						return (item.model?.tags ?? []).map((tag: any) => tag.name).includes(selectedTag);
 					})
 			: items.filter((item) => {
 					if (selectedTag === '') {
 						return true;
 					}
-					return (item.model?.tags ?? []).map((tag) => tag.name).includes(selectedTag);
+					return (item.model?.tags ?? []).map((tag: any) => tag.name).includes(selectedTag);
 				})
 	).filter((item) => !(item.model?.info?.meta?.hidden ?? false)));
 	$effect.pre(() => {
@@ -275,7 +275,7 @@
 						<div class="flex flex-col">
 							{#if $mobile && (item?.model?.tags ?? []).length > 0}
 								<div class="flex gap-0.5 self-start h-full mb-1.5 -translate-x-1">
-									{#each item.model?.tags.sort((a, b) => a.name.localeCompare(b.name)) as tag}
+									{#each item.model?.tags.sort((a: any, b: any) => a.name.localeCompare(b.name)) as tag}
 										<div
 											class=" text-xs font-bold px-1 rounded-sm uppercase line-clamp-1 bg-gray-500/20 text-gray-700 dark:text-gray-200"
 										>
@@ -383,7 +383,7 @@
 									<div
 										class="flex gap-0.5 self-center items-center h-full translate-y-[0.5px] overflow-x-auto scrollbar-none"
 									>
-										{#each item.model?.tags.sort((a, b) => a.name.localeCompare(b.name)) as tag}
+										{#each item.model?.tags.sort((a: any, b: any) => a.name.localeCompare(b.name)) as tag}
 											<Tooltip content={tag.name} className="flex-shrink-0">
 												<div
 													class=" text-xs font-bold px-1 rounded-sm uppercase bg-gray-500/20 text-gray-700 dark:text-gray-200"

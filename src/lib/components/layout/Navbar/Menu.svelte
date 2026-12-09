@@ -58,7 +58,7 @@
 	const getChatAsText = async () => {
 		const history = chat.chat.history;
 		const messages = createMessagesList(history, history.currentId);
-		const chatText = messages.reduce((a, message, i, arr) => {
+		const chatText = messages.reduce((a: any, message: any, i: any, arr: any) => {
 			return `${a}### ${message.role.toUpperCase()}\n${message.content}\n\n`;
 		}, '');
 
@@ -335,7 +335,7 @@
 					class="flex gap-2 items-center px-3 py-2 text-sm  cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md"
 					id="chat-copy-button"
 					onclick={async () => {
-						const res = await copyToClipboard(await getChatAsText()).catch((e) => {
+						const res = await copyToClipboard(await getChatAsText()).catch((e: any) => {
 							console.error(e);
 						});
 

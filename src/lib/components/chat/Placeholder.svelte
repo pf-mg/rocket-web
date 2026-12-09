@@ -57,7 +57,7 @@
 	}: Props = $props();
 
 
-	const selectSuggestionPrompt = async (p) => {
+	const selectSuggestionPrompt = async (p: any) => {
 		let text = p;
 
 		if (p.includes('{{CLIPBOARD}}')) {
@@ -128,7 +128,7 @@
 						{#each models as model, modelIdx}
 							<Tooltip
 								content={(models[modelIdx]?.info?.meta?.tags ?? [])
-									.map((tag) => tag.name.toUpperCase())
+									.map((tag: any) => tag.name.toUpperCase())
 									.join(', ')}
 								placement="top"
 							>

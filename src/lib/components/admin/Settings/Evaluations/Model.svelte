@@ -15,7 +15,7 @@
 	bind:show={showModel}
 	edit={true}
 	{model}
-	onsubmit={async (detail) => {
+	onsubmit={async (detail: any) => {
 		onedit(detail);
 	}}
 	ondelete={async () => {

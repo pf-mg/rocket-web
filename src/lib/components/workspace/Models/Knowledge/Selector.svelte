@@ -21,7 +21,7 @@
 
 	let items = $state<any[]>([]);
 	let fuse = $state.raw(null);
-	let filteredItems = $derived(fuse ? (query ? fuse.search(query).map((e) => e.item) : items) : []);
+	let filteredItems = $derived(fuse ? (query ? fuse.search(query).map((e: any) => e.item) : items) : []);
 
 	onMount(() => {
 		let legacy_documents = $knowledge.filter((item) => item?.meta?.document);
@@ -40,16 +40,16 @@
 
 						...legacy_documents
 							.reduce((a, item) => {
-								return [...new Set([...a, ...(item?.meta?.tags ?? []).map((tag) => tag.name)])];
+								return [...new Set([...a, ...(item?.meta?.tags ?? []).map((tag: any) => tag.name)])];
 							}, [])
-							.map((tag) => ({
+							.map((tag: any) => ({
 								name: tag,
 								legacy: true,
 								type: 'collection',
 								description: 'Deprecated (legacy collection), please create a new knowledge base.',
 
 								collection_names: legacy_documents
-									.filter((item) => (item?.meta?.tags ?? []).map((tag) => tag.name).includes(tag))
+									.filter((item) => (item?.meta?.tags ?? []).map((tag: any) => tag.name).includes(tag))
 									.map((item) => item.id)
 							}))
 					]

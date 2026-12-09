@@ -33,7 +33,7 @@
 		}
 	};
 
-	const addModelHandler = async (model) => {
+	const addModelHandler = async (model: any) => {
 		evaluationConfig.EVALUATION_ARENA_MODELS.push(model);
 		evaluationConfig.EVALUATION_ARENA_MODELS = [...evaluationConfig.EVALUATION_ARENA_MODELS];
 
@@ -41,7 +41,7 @@
 		models.set(await getModels(localStorage.token));
 	};
 
-	const editModelHandler = async (model, modelIdx) => {
+	const editModelHandler = async (model: any, modelIdx: any) => {
 		evaluationConfig.EVALUATION_ARENA_MODELS[modelIdx] = model;
 		evaluationConfig.EVALUATION_ARENA_MODELS = [...evaluationConfig.EVALUATION_ARENA_MODELS];
 
@@ -49,9 +49,9 @@
 		models.set(await getModels(localStorage.token));
 	};
 
-	const deleteModelHandler = async (modelIdx) => {
+	const deleteModelHandler = async (modelIdx: any) => {
 		evaluationConfig.EVALUATION_ARENA_MODELS = evaluationConfig.EVALUATION_ARENA_MODELS.filter(
-			(m, mIdx) => mIdx !== modelIdx
+			(m: any, mIdx: any) => mIdx !== modelIdx
 		);
 
 		await submitHandler();
@@ -70,7 +70,7 @@
 
 <ArenaModelModal
 	bind:show={showAddModel}
-	onsubmit={async (model) => {
+	onsubmit={async (model: any) => {
 		addModelHandler(model);
 	}}
 />
@@ -129,7 +129,7 @@
 								{#each evaluationConfig.EVALUATION_ARENA_MODELS as model, index}
 									<Model
 										{model}
-										onedit={(model) => {
+										onedit={(model: any) => {
 											editModelHandler(model, index);
 										}}
 										ondelete={() => {

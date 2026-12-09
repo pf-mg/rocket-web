@@ -30,7 +30,7 @@
 
 	// Helper function to check if arrays are the same
 	// (based on unique IDs oder content)
-	function arraysEqual(a, b) {
+	function arraysEqual(a: any, b: any) {
 		if (a.length !== b.length) return false;
 		for (let i = 0; i < a.length; i++) {
 			if ((a[i].id ?? a[i].content) !== (b[i].id ?? b[i].content)) {
@@ -40,7 +40,7 @@
 		return true;
 	}
 
-	const getFilteredPrompts = (inputValue) => {
+	const getFilteredPrompts = (inputValue: any) => {
 		if (inputValue.length > 500) {
 			filteredPrompts = [];
 		} else {

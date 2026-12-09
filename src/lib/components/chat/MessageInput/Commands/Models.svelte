@@ -26,7 +26,7 @@
 				const _item = {
 					...model,
 					modelName: model?.name,
-					tags: model?.info?.meta?.tags?.map((tag) => tag.name).join(' '),
+					tags: model?.info?.meta?.tags?.map((tag: any) => tag.name).join(' '),
 					desc: model?.info?.meta?.description
 				};
 				return _item;
@@ -59,7 +59,7 @@
 		selectedIdx = Math.min(selectedIdx + 1, filteredItems.length - 1);
 	};
 
-	const confirmSelect = async (model) => {
+	const confirmSelect = async (model: any) => {
 		command = '';
 		onselect(model);
 	};

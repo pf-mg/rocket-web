@@ -109,7 +109,7 @@
 					: [folder.id];
 
 				// Sort the children by updated_at field
-				folders[folder.parent_id].childrenIds.sort((a, b) => {
+				folders[folder.parent_id].childrenIds.sort((a: any, b: any) => {
 					return folders[b].updated_at - folders[a].updated_at;
 				});
 			}
@@ -223,7 +223,7 @@
 		}
 	};
 
-	const importChatHandler = async (items, pinned = false, folderId = null) => {
+	const importChatHandler = async (items: any, pinned = false, folderId = null) => {
 		console.log('importChatHandler', items, pinned, folderId);
 		for (const item of items) {
 			console.log(item);
@@ -235,7 +235,7 @@
 		initChatList();
 	};
 
-	const inputFilesHandler = async (files) => {
+	const inputFilesHandler = async (files: any) => {
 		console.log(files);
 
 		for (const file of files) {
@@ -255,7 +255,7 @@
 		}
 	};
 
-	const tagEventHandler = async (type, tagName, chatId) => {
+	const tagEventHandler = async (type: any, tagName: any, chatId: any) => {
 		console.log(type, tagName, chatId);
 		if (type === 'delete') {
 			initChatList();
@@ -266,7 +266,7 @@
 
 	let draggedOver = false;
 
-	const onDragOver = (e) => {
+	const onDragOver = (e: any) => {
 		e.preventDefault();
 
 		// Check if a file is being draggedOver.
@@ -281,7 +281,7 @@
 		draggedOver = false;
 	};
 
-	const onDrop = async (e) => {
+	const onDrop = async (e: any) => {
 		e.preventDefault();
 		console.log(e); // Log the drop event
 
@@ -314,23 +314,23 @@
 		}
 	}
 
-	const onTouchStart = (e) => {
+	const onTouchStart = (e: any) => {
 		touchstart = e.changedTouches[0];
 		console.log(touchstart.clientX);
 	};
 
-	const onTouchEnd = (e) => {
+	const onTouchEnd = (e: any) => {
 		touchend = e.changedTouches[0];
 		checkDirection();
 	};
 
-	const onKeyDown = (e) => {
+	const onKeyDown = (e: any) => {
 		if (e.key === 'Shift') {
 			shiftKey = true;
 		}
 	};
 
-	const onKeyUp = (e) => {
+	const onKeyUp = (e: any) => {
 		if (e.key === 'Shift') {
 			shiftKey = false;
 		}
@@ -740,7 +740,7 @@
 				{#if !search && folders}
 					<Folders
 						bind:folders
-						onimport={(detail) => {
+						onimport={(detail: any) => {
 							const { folderId, items } = detail;
 							importChatHandler(items, false, folderId);
 						}}
@@ -810,7 +810,7 @@
 
 							{#if $scrollPaginationEnabled && !allChatsLoaded}
 								<Loader
-									onvisible={(e) => {
+									onvisible={(e: any) => {
 										if (!chatListLoading) {
 											loadMoreChats();
 										}

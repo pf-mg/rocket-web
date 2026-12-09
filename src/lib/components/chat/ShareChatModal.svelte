@@ -60,7 +60,7 @@
 
 	let { chatId, show = $bindable(false) }: Props = $props();
 
-	const isDifferentChat = (_chat) => {
+	const isDifferentChat = (_chat: any) => {
 		if (!chat) {
 			return true;
 		}
