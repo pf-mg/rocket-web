@@ -322,7 +322,7 @@
 									bind:value={config.automatic1111.AUTOMATIC1111_BASE_URL}
 								/>
 							</div>
-							<button
+							<button aria-label={$i18n.t('Verify Connection')}
 								class="px-2.5 bg-gray-50 hover:bg-gray-100 text-gray-800 dark:bg-gray-850 dark:hover:bg-gray-800 dark:text-gray-100 rounded-lg transition"
 								type="button"
 								onclick={async () => {
@@ -458,7 +458,7 @@
 									bind:value={config.comfyui.COMFYUI_BASE_URL}
 								/>
 							</div>
-							<button
+							<button aria-label={$i18n.t('Verify Connection')}
 								class="px-2.5 bg-gray-50 hover:bg-gray-100 text-gray-800 dark:bg-gray-850 dark:hover:bg-gray-800 dark:text-gray-100 rounded-lg transition"
 								type="button"
 								onclick={async () => {

@@ -106,7 +106,7 @@
 							showDownloadChatModal = !showDownloadChatModal;
 						}}
 					>
-						<button
+						<button aria-label={$i18n.t('Chat options')}
 							class="flex cursor-pointer px-2 py-2 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-850 transition"
 							id="chat-context-menu-button"
 						>

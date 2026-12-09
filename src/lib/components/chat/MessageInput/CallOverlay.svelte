@@ -859,7 +859,7 @@
 					<canvas id="camera-canvas" style="display:none;"></canvas>
 
 					<div class=" absolute top-4 md:top-8 left-4">
-						<button
+						<button aria-label={$i18n.t('Close')}
 							type="button"
 							class="p-1.5 text-white cursor-pointer backdrop-blur-xl bg-black/10 rounded-full"
 							onclick={() => {
@@ -894,7 +894,7 @@
 							await startVideoStream();
 						}}
 					>
-						<button class=" p-3 rounded-full bg-gray-50 dark:bg-gray-900" type="button">
+						<button aria-label={$i18n.t('Switch camera')} class=" p-3 rounded-full bg-gray-50 dark:bg-gray-900" type="button">
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
 								viewBox="0 0 20 20"
@@ -911,7 +911,7 @@
 					</VideoInputMenu>
 				{:else}
 					<Tooltip content={$i18n.t('Camera')}>
-						<button
+						<button aria-label={$i18n.t('Camera')}
 							class=" p-3 rounded-full bg-gray-50 dark:bg-gray-900"
 							type="button"
 							onclick={async () => {
@@ -965,7 +965,7 @@
 			</div>
 
 			<div>
-				<button
+				<button aria-label={$i18n.t('Close')}
 					class=" p-3 rounded-full bg-gray-50 dark:bg-gray-900"
 					onclick={async () => {
 						await stopAudioStream();

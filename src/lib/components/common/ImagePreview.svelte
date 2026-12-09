@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 
 	import { onDestroy, onMount } from 'svelte';
 	import panzoom, { type PanZoom } from 'panzoom';
+
+	const i18n = getI18n();
 
 	interface Props {
 		show?: boolean;
@@ -94,7 +97,7 @@
 	>
 		<div class=" absolute left-0 w-full flex justify-between select-none z-10">
 			<div>
-				<button
+				<button aria-label={$i18n.t('Close')}
 					class=" p-5"
 					onpointerdown={(e) => {
 						e.stopImmediatePropagation();
@@ -119,7 +122,7 @@
 			</div>
 
 			<div>
-				<button
+				<button aria-label={$i18n.t('Download')}
 					class=" p-5"
 					onpointerdown={(e) => {
 						e.stopImmediatePropagation();

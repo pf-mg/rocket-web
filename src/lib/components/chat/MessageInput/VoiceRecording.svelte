@@ -339,7 +339,7 @@
 		: 'bg-indigo-300/10 dark:bg-indigo-500/10 '} rounded-full flex justify-between {className}"
 >
 	<div class="flex items-center mr-1">
-		<button
+		<button aria-label={$i18n.t('Cancel')}
 			type="button"
 			class="p-1.5
 
@@ -497,7 +497,7 @@
 					>
 				</div>
 			{:else}
-				<button
+				<button aria-label={$i18n.t('Confirm')}
 					type="button"
 					class="p-1.5 bg-indigo-500 text-white dark:bg-indigo-500 dark:text-blue-950 rounded-full"
 					onclick={async () => {

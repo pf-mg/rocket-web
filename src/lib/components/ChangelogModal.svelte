@@ -33,7 +33,7 @@
 				{$i18n.t('What’s New in')}
 				{$WEBUI_NAME}
 			</div>
-			<button
+			<button aria-label={$i18n.t('Close')}
 				class="self-center"
 				onclick={() => {
 					localStorage.version = $config.version;

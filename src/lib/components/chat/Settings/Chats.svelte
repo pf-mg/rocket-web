@@ -220,7 +220,7 @@
 					</div>
 
 					<div class="flex space-x-1.5 items-center">
-						<button
+						<button aria-label={$i18n.t('Confirm')}
 							class="hover:text-white transition"
 							onclick={() => {
 								archiveAllChatsHandler();
@@ -240,7 +240,7 @@
 								/>
 							</svg>
 						</button>
-						<button
+						<button aria-label={$i18n.t('Cancel')}
 							class="hover:text-white transition"
 							onclick={() => {
 								showArchiveConfirm = false;
@@ -307,7 +307,7 @@
 					</div>
 
 					<div class="flex space-x-1.5 items-center">
-						<button
+						<button aria-label={$i18n.t('Confirm')}
 							class="hover:text-white transition"
 							onclick={() => {
 								deleteAllChatsHandler();
@@ -327,7 +327,7 @@
 								/>
 							</svg>
 						</button>
-						<button
+						<button aria-label={$i18n.t('Cancel')}
 							class="hover:text-white transition"
 							onclick={() => {
 								showDeleteConfirm = false;

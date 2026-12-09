@@ -12,7 +12,7 @@
 </script>
 
 <div class=" hidden lg:flex fixed bottom-0 right-0 px-1 py-1 z-20">
-	<button
+	<button aria-label={$i18n.t('Keyboard shortcuts')}
 		id="show-shortcuts-button"
 		class="hidden"
 		onclick={() => {

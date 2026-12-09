@@ -158,7 +158,7 @@
 											<td class="px-3 py-1 text-right">
 												<div class="flex justify-end w-full">
 													<Tooltip content={$i18n.t('Delete Chat')}>
-														<button
+														<button aria-label={$i18n.t('Delete')}
 															class="self-center w-fit text-sm px-2 py-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-xl"
 															onclick={async () => {
 																chatToDelete = chat.id;

@@ -50,7 +50,7 @@
 	</div>
 
 	<div class=" pt-1">
-		<button
+		<button aria-label={$i18n.t('Delete')}
 			class=" group-hover:text-gray-500 dark:text-gray-900 dark:hover:text-gray-300 transition"
 			onclick={() => {
 				onDelete();

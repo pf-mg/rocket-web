@@ -291,7 +291,7 @@
 							{$i18n.t('Banners')}
 						</div>
 
-						<button
+						<button aria-label={$i18n.t('Add')}
 							class="p-1 px-3 text-xs flex rounded-sm transition"
 							type="button"
 							onclick={() => {
@@ -358,7 +358,7 @@
 									</div>
 								</div>
 
-								<button
+								<button aria-label={$i18n.t('Remove')}
 									class="px-2"
 									type="button"
 									onclick={() => {
@@ -389,7 +389,7 @@
 								{$i18n.t('Default Prompt Suggestions')}
 							</div>
 
-							<button
+							<button aria-label={$i18n.t('Add')}
 								class="p-1 px-3 text-xs flex rounded-sm transition"
 								type="button"
 								onclick={() => {
@@ -440,7 +440,7 @@
 										></textarea>
 									</div>
 
-									<button
+									<button aria-label={$i18n.t('Remove')}
 										class="px-3"
 										type="button"
 										onclick={() => {

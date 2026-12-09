@@ -260,7 +260,7 @@
 							{#if !($settings?.chatBubble ?? true)}
 								{#if siblings.length > 1}
 									<div class="flex self-center" dir="ltr">
-										<button
+										<button aria-label={$i18n.t('Previous')}
 											class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
 											onclick={() => {
 												showPreviousMessage(message);
@@ -329,7 +329,7 @@
 											</div>
 										{/if}
 
-										<button
+										<button aria-label={$i18n.t('Next')}
 											class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
 											onclick={() => {
 												showNextMessage(message);
@@ -355,7 +355,7 @@
 							{/if}
 							{#if !readOnly}
 								<Tooltip content={$i18n.t('Edit')} placement="bottom">
-									<button
+									<button aria-label={$i18n.t('Edit')}
 										class="invisible group-hover:visible p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition edit-user-message-button"
 										onclick={() => {
 											editMessageHandler();
@@ -380,7 +380,7 @@
 							{/if}
 
 							<Tooltip content={$i18n.t('Copy')} placement="bottom">
-								<button
+								<button aria-label={$i18n.t('Copy')}
 									class="invisible group-hover:visible p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition"
 									onclick={() => {
 										copyToClipboard(message.content);
@@ -405,7 +405,7 @@
 
 							{#if !readOnly && (!isFirstMessage || siblings.length > 1)}
 								<Tooltip content={$i18n.t('Delete')} placement="bottom">
-									<button
+									<button aria-label={$i18n.t('Delete')}
 										class="invisible group-hover:visible p-1 rounded-sm dark:hover:text-white hover:text-black transition"
 										onclick={() => {
 											showDeleteConfirm = true;
@@ -432,7 +432,7 @@
 							{#if $settings?.chatBubble ?? true}
 								{#if siblings.length > 1}
 									<div class="flex self-center" dir="ltr">
-										<button
+										<button aria-label={$i18n.t('Previous')}
 											class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
 											onclick={() => {
 												showPreviousMessage(message);
@@ -501,7 +501,7 @@
 											</div>
 										{/if}
 
-										<button
+										<button aria-label={$i18n.t('Next')}
 											class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
 											onclick={() => {
 												showNextMessage(message);

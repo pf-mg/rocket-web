@@ -396,7 +396,7 @@
 								</button>
 
 								<Tooltip content={$i18n.t('Create new key')}>
-									<button
+									<button aria-label={$i18n.t('Create new secret key')}
 										class=" px-1.5 py-1 dark:hover:bg-gray-850transition rounded-lg"
 										onclick={() => {
 											createAPIKeyHandler();

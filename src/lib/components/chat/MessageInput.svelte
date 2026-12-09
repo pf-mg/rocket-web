@@ -372,7 +372,7 @@
 						<div
 							class=" absolute -top-12 left-0 right-0 flex justify-center z-30 pointer-events-none"
 						>
-							<button
+							<button aria-label={$i18n.t('Scroll to bottom')}
 								class=" bg-white border border-gray-100 dark:border-none dark:bg-white/20 p-1.5 rounded-full pointer-events-auto"
 								onclick={() => {
 									autoScroll = true;
@@ -552,7 +552,7 @@ e.preventDefault();
 														{/if}
 													</div>
 													<div class=" absolute -top-1 -right-1">
-														<button
+														<button aria-label={$i18n.t('Remove')}
 															class=" bg-white text-black border border-white rounded-full group-hover:visible invisible transition"
 															type="button"
 															onclick={() => {
@@ -1202,7 +1202,7 @@ e.preventDefault();
 										{#if (taskIds && taskIds.length > 0) || (history.currentId && history.messages[history.currentId]?.done != true)}
 											<div class=" flex items-center">
 												<Tooltip content={$i18n.t('Stop')}>
-													<button
+													<button aria-label={$i18n.t('Stop')}
 														class="bg-white hover:bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-800 transition rounded-full p-1.5"
 														onclick={() => {
 															stopResponse();
@@ -1275,7 +1275,7 @@ e.preventDefault();
 										{:else}
 											<div class=" flex items-center">
 												<Tooltip content={$i18n.t('Send message')}>
-													<button
+													<button aria-label={$i18n.t('Send message')}
 														id="send-message-button"
 														class="{!(prompt === '' && files.length === 0)
 															? 'bg-black text-white hover:bg-gray-900 dark:bg-white dark:text-black dark:hover:bg-gray-100 '

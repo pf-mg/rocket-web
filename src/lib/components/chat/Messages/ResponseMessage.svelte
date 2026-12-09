@@ -829,7 +829,7 @@
 						{#if message.done || siblings.length > 1}
 							{#if siblings.length > 1}
 								<div class="flex self-center min-w-fit" dir="ltr">
-									<button
+									<button aria-label={$i18n.t('Previous')}
 										class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
 										onclick={() => {
 											showPreviousMessage(message);
@@ -896,7 +896,7 @@
 										</div>
 									{/if}
 
-									<button
+									<button aria-label={$i18n.t('Next')}
 										class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition"
 										onclick={() => {
 											showNextMessage(message);
@@ -924,7 +924,7 @@
 								{#if !readOnly}
 									{#if $user?.role === 'user' ? ($user?.permissions?.chat?.edit ?? true) : true}
 										<Tooltip content={$i18n.t('Edit')} placement="bottom">
-											<button
+											<button aria-label={$i18n.t('Edit')}
 												class="{isLastMessage
 													? 'visible'
 													: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition"
@@ -952,7 +952,7 @@
 								{/if}
 
 								<Tooltip content={$i18n.t('Copy')} placement="bottom">
-									<button
+									<button aria-label={$i18n.t('Copy')}
 										class="{isLastMessage
 											? 'visible'
 											: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition copy-response-button"
@@ -1136,7 +1136,7 @@
 											: ''}
 										placement="bottom"
 									>
-										<button
+										<button aria-label={$i18n.t('Info')}
 											class=" {isLastMessage
 												? 'visible'
 												: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg dark:hover:text-white hover:text-black transition whitespace-pre-wrap"
@@ -1166,7 +1166,7 @@
 								{#if !readOnly}
 									{#if !$temporaryChatEnabled && ($config?.features.enable_message_rating ?? true)}
 										<Tooltip content={$i18n.t('Good Response')} placement="bottom">
-											<button
+											<button aria-label={$i18n.t('Good Response')}
 												class="{isLastMessage
 													? 'visible'
 													: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg {(
@@ -1202,7 +1202,7 @@
 										</Tooltip>
 
 										<Tooltip content={$i18n.t('Bad Response')} placement="bottom">
-											<button
+											<button aria-label={$i18n.t('Bad Response')}
 												class="{isLastMessage
 													? 'visible'
 													: 'invisible group-hover:visible'} p-1.5 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg {(
@@ -1240,7 +1240,7 @@
 
 									{#if isLastMessage}
 										<Tooltip content={$i18n.t('Continue Response')} placement="bottom">
-											<button
+											<button aria-label={$i18n.t('Continue Response')}
 												type="button"
 												id="continue-response-button"
 												class="{isLastMessage
@@ -1274,7 +1274,7 @@
 									{/if}
 
 									<Tooltip content={$i18n.t('Regenerate')} placement="bottom">
-										<button
+										<button aria-label={$i18n.t('Regenerate')}
 											type="button"
 											class="{isLastMessage
 												? 'visible'
@@ -1304,7 +1304,7 @@
 
 									{#if siblings.length > 1}
 										<Tooltip content={$i18n.t('Delete')} placement="bottom">
-											<button
+											<button aria-label={$i18n.t('Delete')}
 												type="button"
 												id="delete-response-button"
 												class="{isLastMessage

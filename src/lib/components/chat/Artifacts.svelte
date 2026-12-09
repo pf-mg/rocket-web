@@ -215,7 +215,7 @@
 				<div class="flex-1 flex items-center justify-between">
 					<div class="flex items-center space-x-2">
 						<div class="flex items-center gap-0.5 self-center min-w-fit" dir="ltr">
-							<button
+							<button aria-label={$i18n.t('Previous')}
 								class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition disabled:cursor-not-allowed"
 								onclick={() => navigateContent('prev')}
 								disabled={contents.length <= 1}
@@ -243,7 +243,7 @@
 								})}
 							</div>
 
-							<button
+							<button aria-label={$i18n.t('Next')}
 								class="self-center p-1 hover:bg-black/5 dark:hover:bg-white/5 dark:hover:text-white hover:text-black rounded-md transition disabled:cursor-not-allowed"
 								onclick={() => navigateContent('next')}
 								disabled={contents.length <= 1}

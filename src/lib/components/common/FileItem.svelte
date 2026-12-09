@@ -152,7 +152,7 @@
 
 	{#if dismissible}
 		<div class=" absolute -top-1 -right-1">
-			<button
+			<button aria-label={$i18n.t('Remove')}
 				class=" bg-white text-black border border-gray-50 rounded-full group-hover:visible invisible transition"
 				type="button"
 				onclick={(e) => {

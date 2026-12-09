@@ -601,7 +601,7 @@
 							</div>
 
 							{#if (info?.meta?.suggestion_prompts ?? null) !== null}
-								<button
+								<button aria-label={$i18n.t('Add')}
 									class="p-1 px-2 text-xs flex rounded-sm transition"
 									type="button"
 									onclick={() => {
@@ -641,7 +641,7 @@
 												bind:value={prompt.content}
 											/>
 
-											<button
+											<button aria-label={$i18n.t('Remove')}
 												class="px-2"
 												type="button"
 												onclick={() => {
