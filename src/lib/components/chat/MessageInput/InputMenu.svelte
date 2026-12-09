@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DropdownMenu } from 'bits-ui';
+	import { DropdownMenu } from '$lib/components/common/bits';
 	import { flyAndScale } from '$lib/utils/transitions';
 	import { getContext, onMount, tick } from 'svelte';
 
@@ -84,7 +84,7 @@
 					class="flex gap-2 items-center px-3 py-2 text-sm  font-medium cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800  rounded-xl {!fileUploadEnabled
 						? 'opacity-50'
 						: ''}"
-					on:click={() => {
+					onclick={() => {
 						if (fileUploadEnabled) {
 							if (!detectMobile()) {
 								screenCaptureHandler();
@@ -111,7 +111,7 @@
 					class="flex gap-2 items-center px-3 py-2 text-sm font-medium cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl {!fileUploadEnabled
 						? 'opacity-50'
 						: ''}"
-					on:click={() => {
+					onclick={() => {
 						if (fileUploadEnabled) {
 							uploadFilesHandler();
 						}
@@ -125,7 +125,7 @@
 			{#if $config?.features?.enable_google_drive_integration}
 				<DropdownMenu.Item
 					class="flex gap-2 items-center px-3 py-2 text-sm font-medium cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl"
-					on:click={() => {
+					onclick={() => {
 						uploadGoogleDriveHandler();
 					}}
 				>
@@ -162,7 +162,7 @@
 			{#if $config?.features?.enable_onedrive_integration}
 				<DropdownMenu.Item
 					class="flex gap-2 items-center px-3 py-2 text-sm font-medium cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-xl"
-					on:click={() => {
+					onclick={() => {
 						uploadOneDriveHandler();
 					}}
 				>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DropdownMenu } from 'bits-ui';
+	import { DropdownMenu } from '$lib/components/common/bits';
 	import { getContext } from 'svelte';
 
 	import { showSettings } from '$lib/stores';
@@ -37,7 +37,7 @@
 			<DropdownMenu.Item
 				class="flex gap-2 items-center px-3 py-2 text-sm  cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md"
 				id="chat-share-button"
-				on:click={() => {
+				onclick={() => {
 					window.open('https://docs.openwebui.com', '_blank');
 				}}
 			>
@@ -48,7 +48,7 @@
 			<DropdownMenu.Item
 				class="flex gap-2 items-center px-3 py-2 text-sm  cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 rounded-md"
 				id="chat-share-button"
-				on:click={() => {
+				onclick={() => {
 					showShortcutsHandler();
 				}}
 			>

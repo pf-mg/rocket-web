@@ -300,3 +300,26 @@ Mensagens do console do navegador, comparadas com a imagem Svelte 4:
 As requisições canceladas durante o redirecionamento do login (módulos do Vite carregados por antecipação) são efeito da navegação e não indicam erro.
 
 Observação de ambiente: um processo filho órfão do `uvicorn --reload` de uma execução anterior do `dev.ps1` continuava ocupando a porta 17101 e respondia ao `/health`, o que fazia o callback do SSO falhar com "Não foi possível entrar". Encerrado esse processo, o login funcionou. No Windows, se o SSO falhar no modo de desenvolvimento, confira com `netstat -ano | findstr :17101` se não sobrou processo antigo na porta.
+
+## Etapa B, tarefa 5.1: bits-ui 2
+
+Guia oficial consultado: guia de migração do bits-ui (bits-ui.com, v0 para v1) e documentação do bits-ui 2.
+Versão: `bits-ui` ^0.22.0 para ^2.24.0 (2.24.0, peer `svelte` ^5.33.0). O `@melt-ui/svelte` aninhado (peer `svelte` < 5) saiu da árvore; `npm ls` sem pacote inválido.
+
+Camada de encapsulamento em `src/lib/components/common/bits/`: `index.ts` exporta `DropdownMenu`, `Select`, `Switch` e `Pagination`. Nenhum componente fora dessa pasta importa `bits-ui` diretamente (19 arquivos migrados).
+| Wrapper | Função |
+| --- | --- |
+| `MenuRoot.svelte` | `DropdownMenu.Root` com `open` vinculável, `onOpenChange`, e as opções antigas `closeFocus` (vira `onCloseAutoFocus` com `preventDefault`) e `typeahead` (aceita e ignora) |
+| `MenuContent.svelte` e `MenuSubContent.svelte` | Conteúdo com `forceMount` e snippet `child`, mantendo a transição `flyAndScale` (prop `transition`) |
+| `DropdownMenu.Item`, `Trigger`, `Sub`, `SubTrigger` | Repassados do bits-ui |
+
+Mudanças de comportamento e de API:
+- `on:click` em `DropdownMenu.Item` e `SubTrigger` virou `onclick` (56 usos); o bits-ui 2 não usa mais eventos de componente.
+- A prop `transition` do conteúdo deixou de existir no bits-ui; a transição agora é aplicada pelo wrapper.
+- `common/Selector.svelte` (sem uso no momento) foi reescrito em runes para a API nova de `Select` (`type="single"`, `bind:value`, `Select.Portal`); o `Select.Value` foi trocado por texto do item escolhido.
+- `Pagination.svelte`: `let:pages` virou snippet `children({ pages })`.
+- `Switch.svelte`: sem mudança além do import.
+- `typeahead` não existe no menu do bits-ui 2; a busca por letra do teclado nos menus segue o padrão da biblioteca.
+- `svelte-check`: 3863 erros (linha da etapa A: 3862); saíram erros de props antigas e entraram 4 de parâmetros sem tipo em arquivos legados, sem categoria nova.
+
+Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageB1/`): seletor de modelos abre e fecha com Escape, menu do usuário, Configurações, menu de item de conversa na barra lateral, tooltip (tippy) e Administração > Geral funcionam. Console: só as duas mensagens já registradas no checkpoint da Etapa A (paneforge, tarefa 5.2; tiptap, tarefa 5.4). O submenu "Baixar" não foi exercitado pelo script.

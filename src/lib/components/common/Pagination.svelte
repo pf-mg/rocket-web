@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Pagination } from 'bits-ui';
+	import { Pagination } from '$lib/components/common/bits';
 	import { createEventDispatcher } from 'svelte';
 
 	import ChevronLeft from '../icons/ChevronLeft.svelte';
@@ -11,7 +11,8 @@
 </script>
 
 <div class="flex justify-center">
-	<Pagination.Root bind:page {count} {perPage} let:pages>
+	<Pagination.Root bind:page {count} {perPage}>
+		{#snippet children({ pages })}
 		<div class="my-2 flex items-center">
 			<Pagination.PrevButton
 				class="mr-[25px] inline-flex size-8 items-center justify-center rounded-[9px] bg-transparent hover:bg-gray-50 dark:hover:bg-gray-850 active:scale-98 disabled:cursor-not-allowed disabled:text-gray-400 dark:disabled:text-gray-700 hover:disabled:bg-transparent dark:hover:disabled:bg-transparent"
@@ -38,5 +39,6 @@
 				<ChevronRight className="size-4" strokeWidth="2" />
 			</Pagination.NextButton>
 		</div>
+		{/snippet}
 	</Pagination.Root>
 </div>

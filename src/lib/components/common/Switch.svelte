@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createEventDispatcher, tick } from 'svelte';
-	import { Switch } from 'bits-ui';
+	import { Switch } from '$lib/components/common/bits';
 	export let state = true;
 
 	const dispatch = createEventDispatcher();

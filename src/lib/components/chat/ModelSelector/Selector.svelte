@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { safeImageSrc } from '$lib/utils/rocketRender';
-	import { DropdownMenu } from 'bits-ui';
+	import { DropdownMenu } from '$lib/components/common/bits';
 	import { marked } from 'marked';
 	import Fuse from 'fuse.js';
 

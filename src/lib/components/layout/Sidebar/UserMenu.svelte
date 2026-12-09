@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DropdownMenu } from 'bits-ui';
+	import { DropdownMenu } from '$lib/components/common/bits';
 	import { createEventDispatcher, getContext, onMount } from 'svelte';
 
 	import { flyAndScale } from '$lib/utils/transitions';
@@ -21,7 +21,7 @@
 
 <DropdownMenu.Root
 	bind:open={show}
-	onOpenChange={(state) => {
+	onOpenChange={(state: boolean) => {
 		dispatch('change', state);
 	}}
 >
