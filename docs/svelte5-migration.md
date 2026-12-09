@@ -349,3 +349,18 @@ Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `
 - `@pyscript/core` e `@mediapipe/tasks-vision`: já tinham saído na tarefa 7.2 do hardening. `vite-plugin-static-copy`: também removido lá e não é usado em `vite.config.ts`. A tarefa 9.1 só precisa confirmar que continua sem necessidade.
 - `uv.lock`: arquivo herdado da Base_Version, sem uso (o Dockerfile instala `backend/requirements.txt`). Apagado, junto com a exceção dele em `scripts/neutrality-allowlist.json`. Isso tira os 25 críticos, 261 altos, 248 médios e 68 baixos de falso positivo do Trivy fs. Os caminhos `uv.lock` nos filtros de `.github/workflows` ficam, pois só disparam fluxos.
 - Resultado: `npm install` sem erro de peer, build, `test:frontend` (37 testes) e `check-neutrality` passando.
+
+## Etapa B, tarefa 5.4: Tiptap 3
+
+Guia oficial consultado: guia de atualização do Tiptap 2 para 3 (tiptap.dev), conferido contra os tipos publicados em `node_modules`.
+
+Versões: todos os `@tiptap/*` (`core`, `pm`, `starter-kit`, `extension-code-block-lowlight`, `extension-highlight`, `extension-placeholder`, `extension-typography`) de ^2.x para ^3.35.2. `npm install` sem erro de peer dependency (`lowlight` 3.3 já atendia a `^2 || ^3`).
+
+Mudanças de comportamento e de código:
+
+- `RichTextInput.svelte`: `StarterKit` passou a `StarterKit.configure({ codeBlock: false })`. O `CodeBlockLowlight` substitui o bloco de código padrão. Isso elimina o aviso `[tiptap warn]: Duplicate extension names found: ['codeBlock']` que aparecia no console desde a Etapa A. Nenhuma outra linha do componente mudou: `Editor`, `Highlight`, `Typography`, `Placeholder` e a extensão `AutoCompletion.js` (API de `Extension` e plugins ProseMirror) funcionam sem alteração.
+- O `StarterKit` 3 inclui agora `link`, `underline` e `listKeymap`. Elas não eram usadas como extensões separadas aqui, então não há duplicata. Efeito: `Ctrl+U` sublinha e links colados ou digitados viram `<a>` no editor. O conteúdo continua passando por `sanitizeEditorContent` (`rocketSanitize`) antes de `setContent` e antes da criação do `Editor`, o que o teste estático de `tests/frontend/markdown-components.test.mjs` confere.
+- `@tiptap/extension-placeholder` 3.x só reexporta o `Placeholder` de `@tiptap/extensions`. O import atual continua válido. Trocar o import fica para uma revisão futura.
+- Colar markdown: sem mudança em relação à versão 2. Texto com `# `, `- ` colado é inserido como parágrafos de texto, e só negrito e código inline em linha viram formatação (regras de colagem do Tiptap). A conversão completa de markdown em `setContent` (via `marked`) continua como antes.
+
+Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `svelte-check` 3859 erros (antes 3862), sem categoria nova. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageB3/editor_check.py`): digitar, `Ctrl+B` (`<strong>`), `Shift+Enter` (`<br>`), colar markdown, `/` mostra a sugestão de prompt, bloco de código com realce, e console sem avisos do tiptap. O `#` não mostrou sugestão de base de conhecimento com uma base recém-criada, e o resultado é idêntico com o código anterior (testado com `git stash`), então não é regressão desta tarefa; fica anotado para a revisão da Etapa C (`Commands/Knowledge.svelte`).

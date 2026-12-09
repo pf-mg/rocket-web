@@ -168,7 +168,8 @@
 		editor = new Editor({
 			element: element,
 			extensions: [
-				StarterKit,
+				// StarterKit 3 traz codeBlock; o CodeBlockLowlight o substitui.
+				StarterKit.configure({ codeBlock: false }),
 				CodeBlockLowlight.configure({
 					lowlight
 				}),
