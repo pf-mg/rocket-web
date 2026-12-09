@@ -825,3 +825,7 @@ Testes: `tests/unit/test_rocket_branding_manifest.py`.
 | 3. Arquivos inválidos misturados com válidos | 13.28 | Passou. Ignorados, com linha de log em inglês e nome do arquivo: slides `bad-content.png` e `truncated.jpg`, logos `logo-dark.svg` (DOCTYPE com entidade) e `logo-dark.png` (PNG corrompido), campos `accent_light` (contraste) e `accent_dark` (formato), `alt` com marcação e `alt` de arquivo desconhecido. `notes.txt` é pulado sem log. O SVG com `<script>` e `onload` é servido já sanitizado. Slides válidos mostrados (o de `alt` inválido com o texto genérico), logo claro como único logo, nenhuma imagem quebrada, console limpo. |
 
 Resultado final: 4 testes passando em 3 min. Contêineres, redes e diretórios temporários removidos ao fim de cada módulo.
+
+## Dependências, tarefa 13.1: função evaluate (2026-12-10)
+
+Em `scripts/dependency_audit.py`, `evaluate(audit_json, exceptions, pip_report=None)` devolve `(código, [(ecossistema:pacote, motivo)])`. Falha com 1 quando há achado high/critical sem exceção e quando há exceção para achado com correção publicada (npm: `fixAvailable` verdadeiro ou objeto; pip: `fix_versions` não vazio). A tabela de `docs/dependency-exceptions.md` ganhou a coluna de controle compensatório. Relatórios em `.audit-reports/` (ignorado pelo Git).

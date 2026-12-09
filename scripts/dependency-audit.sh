@@ -33,7 +33,7 @@ fi
 BLOCKED="$("$PY" "$WEB_ROOT/scripts/dependency_audit.py" "$PIP_JSON" "$NPM_JSON" "$EXCEPTIONS")"
 STATUS=$?
 if [ "$STATUS" -eq 1 ]; then
-  echo "dependency-audit: vulnerabilidades high/critical sem exceção documentada:" >&2
+  echo "dependency-audit: vulnerabilidades high/critical sem exceção, ou exceção para achado com correção publicada:" >&2
   echo "$BLOCKED" | sed 's/^/  - /' >&2
   echo "Relatórios em $REPORT_DIR; exceções em docs/dependency-exceptions.md" >&2
   exit 1

@@ -73,6 +73,52 @@ def blocking_findings(pip_report, npm_report, exceptions):
     return sorted(out)
 
 
+def has_published_fix(ecosystem, info):
+    """True when the finding has a published fix.
+
+    npm: `fixAvailable` is true or an object (even a semver-major one is a published fix).
+    pip: any vulnerability lists `fix_versions`.
+    """
+    if ecosystem == "npm":
+        fix = (info or {}).get("fixAvailable")
+        return bool(fix) and fix is not False
+    return any(v.get("fix_versions") for v in (info or {}).get("vulns") or [])
+
+
+def _high_findings(pip_report, npm_report):
+    """Yield (ecosystem, package, severity, has_fix) for each high/critical finding."""
+    deps = (pip_report or {}).get("dependencies", pip_report) if isinstance(pip_report, dict) else pip_report
+    for dep in deps or []:
+        if dep.get("vulns"):
+            yield "pip", dep["name"], "high", has_published_fix("pip", dep)
+    for name, info in ((npm_report or {}).get("vulnerabilities") or {}).items():
+        sev = str(info.get("severity", "")).lower()
+        if sev in BLOCKING:
+            yield "npm", name, sev, has_published_fix("npm", info)
+
+
+NO_EXCEPTION = "sem exceção"
+EXCEPTION_WITH_FIX = "exceção para achado com correção publicada"
+
+
+def evaluate(audit_json, exceptions, pip_report=None):
+    """Pure gate decision. `audit_json` is the `npm audit --json` report.
+
+    Returns (exit_code, offenders); offenders is a sorted list of
+    ("ecosystem:package", reason). exit_code is 1 when a high/critical finding has
+    no exception (NO_EXCEPTION) or has an exception although a fix is published
+    (EXCEPTION_WITH_FIX, requirement 5.7); otherwise 0.
+    """
+    offenders = set()
+    for eco, pkg, _sev, fixed in _high_findings(pip_report, audit_json):
+        excepted = is_excepted(eco, pkg, exceptions)
+        if not excepted:
+            offenders.add((f"{eco}:{pkg}", NO_EXCEPTION))
+        elif fixed:
+            offenders.add((f"{eco}:{pkg}", EXCEPTION_WITH_FIX))
+    return (1 if offenders else 0), sorted(offenders)
+
+
 def _load_json(path):
     try:
         with open(path, encoding="utf-8") as fh:

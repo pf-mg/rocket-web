@@ -73,3 +73,35 @@ def test_ecosystem_prefix_scopes_exception(name, exc_eco, finding_eco):
     assert da.is_excepted(finding_eco, name, exceptions) == (exc_eco == finding_eco)
     unscoped = da.parse_exceptions(f"| {name} | x |")
     assert da.is_excepted(finding_eco, name, unscoped)
+
+
+@settings(max_examples=100)
+@given(
+    st.dictionaries(_name, st.tuples(_sev, st.sampled_from([False, True, "obj"])), max_size=5),
+    st.lists(_name, max_size=5),
+)
+def test_evaluate_matches_reference_model(npm, exc_names):
+    report = {"vulnerabilities": {
+        n: {"severity": s, "fixAvailable": ({"name": n} if f == "obj" else f)} for n, (s, f) in npm.items()}}
+    exceptions = da.parse_exceptions("\n".join(f"| {n} | x |" for n in exc_names))
+    excepted = {da.normalize(n) for n in exc_names}
+    expected = set()
+    for n, (s, f) in npm.items():
+        if s.lower() not in ("high", "critical"):
+            continue
+        if da.normalize(n) not in excepted:
+            expected.add((f"npm:{n}", da.NO_EXCEPTION))
+        elif f:
+            expected.add((f"npm:{n}", da.EXCEPTION_WITH_FIX))
+    code, offenders = da.evaluate(report, exceptions)
+    assert set(offenders) == expected
+    assert (code != 0) == bool(expected)
+
+
+def test_evaluate_pip_fix_versions_and_unfixed_exception():
+    pip = {"dependencies": [
+        {"name": "a", "vulns": [{"id": "X", "fix_versions": ["1.2"]}]},
+        {"name": "b", "vulns": [{"id": "Y", "fix_versions": []}]}]}
+    exceptions = da.parse_exceptions("| pip:a | x |\n| pip:b | x |")
+    code, offenders = da.evaluate({}, exceptions, pip)
+    assert code == 1 and offenders == [("pip:a", da.EXCEPTION_WITH_FIX)]
