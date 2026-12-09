@@ -5,10 +5,10 @@
 
 	const i18n = getContext('i18n');
 
-	let show = false;
-	let currentPassword = '';
-	let newPassword = '';
-	let newPasswordConfirm = '';
+	let show = $state(false);
+	let currentPassword = $state('');
+	let newPassword = $state('');
+	let newPasswordConfirm = $state('');
 
 	const updatePasswordHandler = async () => {
 		if (newPassword === newPasswordConfirm) {
@@ -38,7 +38,8 @@
 
 <form
 	class="flex flex-col text-sm"
-	on:submit|preventDefault={() => {
+	onsubmit={(e) => {
+e.preventDefault();
 		updatePasswordHandler();
 	}}
 >
@@ -47,7 +48,7 @@
 		<button
 			class=" text-xs font-medium text-gray-500"
 			type="button"
-			on:click={() => {
+			onclick={() => {
 				show = !show;
 			}}>{show ? $i18n.t('Hide') : $i18n.t('Show')}</button
 		>

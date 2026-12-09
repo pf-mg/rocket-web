@@ -3,20 +3,23 @@
 	import { setDefaultPromptSuggestions } from '$lib/apis/configs';
 	import Switch from '$lib/components/common/Switch.svelte';
 	import { config, models, settings, user } from '$lib/stores';
-	import { createEventDispatcher, onMount, getContext, tick } from 'svelte';
+	import { onMount, getContext, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import ManageModal from './Personalization/ManageModal.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	const dispatch = createEventDispatcher();
-
 	const i18n = getContext('i18n');
 
-	export let saveSettings: Function;
+	interface Props {
+		onsave?: () => void;
+		saveSettings: Function;
+	}
 
-	let showManageModal = false;
+	let { saveSettings, onsave = () => {} }: Props = $props();
+
+	let showManageModal = $state(false);
 
 	// Addons
-	let enableMemory = false;
+	let enableMemory = $state(false);
 
 	onMount(async () => {
 		enableMemory = $settings?.memory ?? false;
@@ -27,8 +30,9 @@
 
 <form
 	class="flex flex-col h-full justify-between space-y-3 text-sm"
-	on:submit|preventDefault={() => {
-		dispatch('save');
+	onsubmit={(e) => {
+e.preventDefault();
+		onsave();
 	}}
 >
 	<div class="py-1 overflow-y-scroll max-h-[28rem] lg:max-h-full">
@@ -78,7 +82,7 @@
 			<button
 				type="button"
 				class=" px-3.5 py-1.5 font-medium hover:bg-black/5 dark:hover:bg-white/5 outline outline-1 outline-gray-300 dark:outline-gray-800 rounded-3xl"
-				on:click={() => {
+				onclick={() => {
 					showManageModal = true;
 				}}
 			>

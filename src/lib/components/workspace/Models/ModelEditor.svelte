@@ -547,7 +547,7 @@
 									<AdvancedParams
 										admin={true}
 										bind:params
-										on:change={(e) => {
+										onchange={() => {
 											info.params = { ...info.params, ...params };
 										}}
 									/>

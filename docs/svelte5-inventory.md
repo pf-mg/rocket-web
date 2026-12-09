@@ -2,17 +2,17 @@
 
 Gerado por `node scripts/svelte-inventory.mjs --record` em 2026-12-09. Lista os arquivos pendentes, migrados e os que usam bibliotecas Svelte de terceiros. Arquivos sem sintaxe legada e sem biblioteca de terceiros ficam fora da tabela, mas estão no JSON.
 
-Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 115 pendentes, 156 migrados, 59 sem sintaxe legada.
+Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 102 pendentes, 169 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 321 | 85 |
+| `export let` | 306 | 74 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 77 | 50 |
-| `on:` | 470 | 95 |
+| `$:` | 72 | 45 |
+| `on:` | 351 | 82 |
 | `<slot` | 17 | 16 |
 | `slot=` | 13 | 11 |
-| `createEventDispatcher` | 91 | 46 |
+| `createEventDispatcher` | 75 | 38 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -28,12 +28,12 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 115 pendentes, 156 mig
 | `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
 | `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
 | `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
-| `src/lib/components/chat` | 62 | 42 | 20 | 0 | 549 |
+| `src/lib/components/chat` | 62 | 29 | 33 | 0 | 395 |
 | `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
 | `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
 | `src/lib/components/layout` | 15 | 0 | 15 | 0 | 0 |
 | `src/lib/components/playground` | 5 | 5 | 0 | 0 | 23 |
-| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 131 |
+| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 130 |
 | `src/lib/i18n` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/stores` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/types` | 1 | 0 | 0 | 1 | 0 |
@@ -140,19 +140,19 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 | `src/lib/components/chat/Overview/Flow.svelte` | migrado | 0 | @xyflow/svelte |
 | `src/lib/components/chat/Overview/Node.svelte` | migrado | 0 | @xyflow/svelte |
 | `src/lib/components/chat/Placeholder.svelte` | pendente | 19 | svelte-sonner |
-| `src/lib/components/chat/Settings/About.svelte` | pendente | 2 |  |
-| `src/lib/components/chat/Settings/Account.svelte` | pendente | 13 | svelte-sonner |
-| `src/lib/components/chat/Settings/Account/UpdatePassword.svelte` | pendente | 2 | svelte-sonner |
-| `src/lib/components/chat/Settings/Advanced/AdvancedParams.svelte` | pendente | 31 |  |
-| `src/lib/components/chat/Settings/Audio.svelte` | pendente | 6 | svelte-sonner |
-| `src/lib/components/chat/Settings/Chats.svelte` | pendente | 11 | svelte-sonner |
-| `src/lib/components/chat/Settings/General.svelte` | pendente | 11 | svelte-sonner |
-| `src/lib/components/chat/Settings/Interface.svelte` | pendente | 34 | svelte-sonner |
-| `src/lib/components/chat/Settings/Personalization.svelte` | pendente | 5 | svelte-sonner |
-| `src/lib/components/chat/Settings/Personalization/AddMemoryModal.svelte` | pendente | 5 | svelte-sonner |
-| `src/lib/components/chat/Settings/Personalization/EditMemoryModal.svelte` | pendente | 7 | svelte-sonner |
-| `src/lib/components/chat/Settings/Personalization/ManageModal.svelte` | pendente | 11 | svelte-sonner |
-| `src/lib/components/chat/SettingsModal.svelte` | pendente | 16 | svelte-sonner |
+| `src/lib/components/chat/Settings/About.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Settings/Account.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Account/UpdatePassword.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Advanced/AdvancedParams.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Settings/Audio.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Chats.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/General.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Interface.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Personalization.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Personalization/AddMemoryModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Personalization/EditMemoryModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Settings/Personalization/ManageModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/SettingsModal.svelte` | migrado | 0 | svelte-sonner |
 | `src/lib/components/chat/ShareChatModal.svelte` | pendente | 7 | svelte-sonner |
 | `src/lib/components/chat/ShortcutsModal.svelte` | pendente | 2 |  |
 | `src/lib/components/chat/Suggestions.svelte` | pendente | 9 |  |
@@ -316,7 +316,7 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 | `src/lib/components/workspace/Models/Capabilities.svelte` | pendente | 1 |  |
 | `src/lib/components/workspace/Models/Knowledge.svelte` | pendente | 3 |  |
 | `src/lib/components/workspace/Models/Knowledge/Selector.svelte` | pendente | 6 |  |
-| `src/lib/components/workspace/Models/ModelEditor.svelte` | pendente | 19 | svelte-sonner |
+| `src/lib/components/workspace/Models/ModelEditor.svelte` | pendente | 18 | svelte-sonner |
 | `src/lib/components/workspace/Models/ModelMenu.svelte` | pendente | 10 |  |
 | `src/lib/components/workspace/Prompts.svelte` | pendente | 4 | svelte-sonner |
 | `src/lib/components/workspace/Prompts/PromptEditor.svelte` | pendente | 6 | svelte-sonner |

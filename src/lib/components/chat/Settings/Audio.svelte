@@ -1,33 +1,36 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { createEventDispatcher, onMount, getContext } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 
 	import { user, settings, config } from '$lib/stores';
 	import { getVoices as _getVoices } from '$lib/apis/audio';
 
 	import Switch from '$lib/components/common/Switch.svelte';
-	const dispatch = createEventDispatcher();
-
 	const i18n = getContext('i18n');
 
-	export let saveSettings: Function;
+	interface Props {
+		onsave?: () => void;
+		saveSettings: Function;
+	}
+
+	let { saveSettings, onsave = () => {} }: Props = $props();
 
 	// Audio
 	let conversationMode = false;
-	let speechAutoSend = false;
-	let responseAutoPlayback = false;
-	let nonLocalVoices = false;
+	let speechAutoSend = $state(false);
+	let responseAutoPlayback = $state(false);
+	let nonLocalVoices = $state(false);
 
-	let STTEngine = '';
+	let STTEngine = $state('');
 
-	let TTSEngine = '';
-	let TTSEngineConfig = {};
+	let TTSEngine = $state('');
+	let TTSEngineConfig = $state({});
 
-	let voices = [];
-	let voice = '';
+	let voices = $state([]);
+	let voice = $state('');
 
 	// Audio speed control
-	let playbackRate = 1;
+	let playbackRate = $state(1);
 	const speedOptions = [2, 1.75, 1.5, 1.25, 1, 0.75, 0.5];
 
 	const getVoices = async () => {
@@ -88,7 +91,8 @@
 
 <form
 	class="flex flex-col h-full justify-between space-y-3 text-sm"
-	on:submit|preventDefault={async () => {
+	onsubmit={async (e) => {
+e.preventDefault();
 		saveSettings({
 			audio: {
 				stt: {
@@ -104,7 +108,7 @@
 				}
 			}
 		});
-		dispatch('save');
+		onsave();
 	}}
 >
 	<div class=" space-y-3 overflow-y-scroll max-h-[28rem] lg:max-h-full">
@@ -134,7 +138,7 @@
 
 				<button
 					class="p-1 px-3 text-xs flex rounded-sm transition"
-					on:click={() => {
+					onclick={() => {
 						toggleSpeechAutoSend();
 					}}
 					type="button"
@@ -156,7 +160,7 @@
 
 				<button
 					class="p-1 px-3 text-xs flex rounded-sm transition"
-					on:click={() => {
+					onclick={() => {
 						toggleResponseAutoPlayback();
 					}}
 					type="button"

@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { createEventDispatcher, onMount, getContext } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	import { getLanguages, changeLanguage } from '$lib/i18n';
-	const dispatch = createEventDispatcher();
-
 	import { models, settings, theme, user } from '$lib/stores';
 
 	const i18n = getContext('i18n');
@@ -11,19 +9,24 @@
 	import AdvancedParams from './Advanced/AdvancedParams.svelte';
 	import Textarea from '$lib/components/common/Textarea.svelte';
 
-	export let saveSettings: Function;
-	export let getModels: Function;
+	interface Props {
+		onsave?: () => void;
+		saveSettings: Function;
+		getModels: Function;
+	}
+
+	let { saveSettings, getModels, onsave = () => {} }: Props = $props();
 
 	// General
 	let themes = ['dark', 'light', 'rose-pine dark', 'rose-pine-dawn light', 'oled-dark'];
-	let selectedTheme = 'system';
+	let selectedTheme = $state('system');
 
-	let languages: Awaited<ReturnType<typeof getLanguages>> = [];
-	let lang = $i18n.language;
-	let notificationEnabled = false;
-	let system = '';
+	let languages: Awaited<ReturnType<typeof getLanguages>> = $state([]);
+	let lang = $state($i18n.language);
+	let notificationEnabled = $state(false);
+	let system = $state('');
 
-	let showAdvanced = false;
+	let showAdvanced = $state(false);
 
 	const toggleNotification = async () => {
 		const permission = await Notification.requestPermission();
@@ -41,10 +44,10 @@
 	};
 
 	// Advanced
-	let requestFormat = null;
-	let keepAlive: string | null = null;
+	let requestFormat = $state(null);
+	let keepAlive: string | null = $state(null);
 
-	let params = {
+	let params = $state({
 		// Advanced
 		stream_response: null,
 		function_calling: null,
@@ -69,7 +72,7 @@
 		num_keep: null,
 		max_tokens: null,
 		num_gpu: null
-	};
+	});
 
 	const validateJSON = (json) => {
 		try {
@@ -135,7 +138,7 @@
 			keepAlive: keepAlive ? (isNaN(keepAlive) ? keepAlive : parseInt(keepAlive)) : undefined,
 			requestFormat: requestFormat !== null ? requestFormat : undefined
 		});
-		dispatch('save');
+		onsave();
 
 		requestFormat =
 			typeof requestFormat === 'object' ? JSON.stringify(requestFormat, null, 2) : requestFormat;
@@ -244,7 +247,7 @@
 						class=" dark:bg-gray-900 w-fit pr-8 rounded-sm py-2 px-2 text-xs bg-transparent outline-hidden text-right"
 						bind:value={selectedTheme}
 						placeholder="Select a theme"
-						on:change={() => themeChangeHandler(selectedTheme)}
+						onchange={() => themeChangeHandler(selectedTheme)}
 					>
 						<option value="system">⚙️ {$i18n.t('System')}</option>
 						<option value="dark">🌑 {$i18n.t('Dark')}</option>
@@ -264,7 +267,7 @@
 						class=" dark:bg-gray-900 w-fit pr-8 rounded-sm py-2 px-2 text-xs bg-transparent outline-hidden text-right"
 						bind:value={lang}
 						placeholder="Select a language"
-						on:change={(e) => {
+						onchange={(e) => {
 						changeLanguage(lang, true);
 						}}
 					>
@@ -293,7 +296,7 @@
 
 					<button
 						class="p-1 px-3 text-xs flex rounded-sm transition"
-						on:click={() => {
+						onclick={() => {
 							toggleNotification();
 						}}
 						type="button"
@@ -327,7 +330,7 @@
 					<button
 						class=" text-xs font-medium text-gray-500"
 						type="button"
-						on:click={() => {
+						onclick={() => {
 							showAdvanced = !showAdvanced;
 						}}>{showAdvanced ? $i18n.t('Hide') : $i18n.t('Show')}</button
 					>
@@ -344,7 +347,7 @@
 							<button
 								class="p-1 px-3 text-xs flex rounded-sm transition"
 								type="button"
-								on:click={() => {
+								onclick={() => {
 									keepAlive = keepAlive === null ? '5m' : null;
 								}}
 							>
@@ -374,7 +377,7 @@
 
 							<button
 								class="p-1 px-3 text-xs flex rounded-sm transition"
-								on:click={() => {
+								onclick={() => {
 									toggleRequestFormat();
 								}}
 							>
@@ -414,7 +417,7 @@
 	<div class="flex justify-end pt-3 text-sm font-medium">
 		<button
 			class="px-3.5 py-1.5 text-sm font-medium bg-black hover:bg-gray-900 text-white dark:bg-white dark:text-black dark:hover:bg-gray-100 transition rounded-full"
-			on:click={() => {
+			onclick={() => {
 				saveHandler();
 			}}
 		>
