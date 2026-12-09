@@ -52,11 +52,6 @@
       "comment": "Upstream Open WebUI documentation with an example router address. Not a real host."
     },
     {
-      "path": "uv.lock",
-      "rule": "generic:private-ip",
-      "comment": "False positive: a package version number (four dotted integers) matches the address pattern."
-    },
-    {
       "path": "static/assets/emojis/1f3dd.svg",
       "rule": "generic:private-ip",
       "comment": "False positive: SVG path coordinates match the address pattern."

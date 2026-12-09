@@ -341,3 +341,11 @@ Mudanças:
   - `ChatControls.svelte` (ainda com sintaxe legada) passa `onnodeclick` e `onclose` para o `Overview`.
 
 Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `pytest tests/unit tests/property` 959 passaram, neutralidade OK. `svelte-check`: 3862 erros e 213 avisos (tarefa 5.1: 3863), sem categoria nova e sem erro nos arquivos alterados. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageB2/`): o painel de Controles abre (339 px), redimensiona arrastando o divisor (339 para 493 px) e fecha; o Overview de uma conversa com 3 mensagens mostra 3 nós e 2 arestas, o arraste move a viewport e o clique no nó funciona; salvar Administração > Geral mostra o toast "Configurações salvas com sucesso!". Console: só o aviso do tiptap (`Duplicate extension names found: ['codeBlock']`), já registrado no checkpoint da Etapa A, para a tarefa 5.4.
+## Etapa B, tarefa 5.3: pacotes sem uso e substituídos
+
+- `@sveltejs/svelte-virtual-list`: nenhum import em `src/` (inclusive dinâmico, verificado com `git grep`). Removido sem criar `VirtualList.svelte`. O aviso do `vite-plugin-svelte` sobre o campo `svelte` sem condição em `exports` some junto.
+- `svelte-confetti`: removido, com o efeito de confete em `ChangelogModal.svelte` (único uso; não é um Rocket_Behavior). O modal não tem outra mudança.
+- `@sveltejs/adapter-auto` e `@sveltejs/adapter-node`: sem import (`svelte.config.js` usa `adapter-static`). Removidos.
+- `@pyscript/core` e `@mediapipe/tasks-vision`: já tinham saído na tarefa 7.2 do hardening. `vite-plugin-static-copy`: também removido lá e não é usado em `vite.config.ts`. A tarefa 9.1 só precisa confirmar que continua sem necessidade.
+- `uv.lock`: arquivo herdado da Base_Version, sem uso (o Dockerfile instala `backend/requirements.txt`). Apagado, junto com a exceção dele em `scripts/neutrality-allowlist.json`. Isso tira os 25 críticos, 261 altos, 248 médios e 68 baixos de falso positivo do Trivy fs. Os caminhos `uv.lock` nos filtros de `.github/workflows` ficam, pois só disparam fluxos.
+- Resultado: `npm install` sem erro de peer, build, `test:frontend` (37 testes) e `check-neutrality` passando.
