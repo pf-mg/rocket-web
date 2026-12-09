@@ -33,9 +33,9 @@ Estado em 2026-12-08, no commit marcado pela tag `svelte4-final`. "Declarado" ve
 | `i18next-resources-to-backend` | ^1.2.0 | 1.3.0 | pendente |
 | `i18next-cli` | ^1.97.0 | 1.97.0 | pendente |
 | `bits-ui` | ^0.19.7 | 0.19.7 | ^0.22.0 (0.22.0, adiantado na etapa A por peer; revisar na tarefa 5.1) |
-| `svelte-sonner` | ^0.3.19 | 0.3.28 | pendente |
-| `paneforge` | ^0.0.6 | 0.0.6 | pendente |
-| `@xyflow/svelte` | ^0.1.19 | 0.1.39 | pendente |
+| `svelte-sonner` | ^0.3.19 | 0.3.28 | ^1.2.3 (1.2.3; tarefa 5.2) |
+| `paneforge` | ^0.0.6 | 0.0.6 | ^1.0.2 (1.0.2; tarefa 5.2) |
+| `@xyflow/svelte` | ^0.1.19 | 0.1.39 | ^2.0.3 (2.0.3; tarefa 5.2) |
 | `@sveltejs/svelte-virtual-list` | ^3.0.1 | 3.0.1 | pendente (substituir) |
 | `svelte-confetti` | ^1.3.2 | 1.4.0 | ^2.3.2 (adiantado na etapa A por peer; remover na tarefa 5.3) |
 | `mermaid` | ^11.6.0 | 11.17.2 | pendente |
@@ -323,3 +323,21 @@ Mudanças de comportamento e de API:
 - `svelte-check`: 3863 erros (linha da etapa A: 3862); saíram erros de props antigas e entraram 4 de parâmetros sem tipo em arquivos legados, sem categoria nova.
 
 Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageB1/`): seletor de modelos abre e fecha com Escape, menu do usuário, Configurações, menu de item de conversa na barra lateral, tooltip (tippy) e Administração > Geral funcionam. Console: só as duas mensagens já registradas no checkpoint da Etapa A (paneforge, tarefa 5.2; tiptap, tarefa 5.4). O submenu "Baixar" não foi exercitado pelo script.
+
+## Etapa B, tarefa 5.2: svelte-sonner, paneforge e @xyflow/svelte
+
+Guias oficiais consultados: documentação do svelte-sonner (README do pacote), documentação do Paneforge 1.x (paneforge.com) e guia de migração do Svelte Flow para Svelte 5 (svelteflow.dev, "Migrate to Svelte Flow 1.0"), conferidos contra os tipos publicados em `node_modules`.
+
+Versões: `svelte-sonner` ^0.3.19 para ^1.2.3, `paneforge` ^0.0.6 para ^1.0.2 e `@xyflow/svelte` ^0.1.19 para ^2.0.3 (a Latest_Stable é a 2.x, que mantém a API do 1.x com runes). `npm install` sem erro de peer dependency.
+
+Mudanças:
+
+- `svelte-sonner`: a API `toast(...)` (88 arquivos) não mudou. O `<Toaster>` de `src/routes/+layout.svelte` continua com `theme`, `richColors` e `position`, aceitos pela 1.x. Nenhum arquivo alterado.
+- `paneforge` 1.x: os componentes `PaneGroup`, `Pane` e `PaneResizer` e as props `defaultSize`, `collapsible`, `onResize` e `onCollapse` continuam. A API imperativa (`resize`, `collapse`, `expand`, `getSize`, `isExpanded`) passou a ser exportada pelo componente, então `bind:pane` virou `bind:this={pane}` em `ChatControls.svelte`. `Chat.svelte` e `workspace/Knowledge/KnowledgeBase.svelte` não precisaram de mudança. O `console.error` "Assertion failed!" do paneforge 0.0.6 (checkpoint da Etapa A) não aparece mais.
+- `@xyflow/svelte` 2.x: `nodes` e `edges` deixaram de ser stores e viraram `$state.raw` com `bind:nodes` e `bind:edges`. `useStore` saiu: largura e altura vêm de `useSvelteFlowStore()`, e `useNodesInitialized()` devolve `{ current }`. O evento `on:nodeclick` virou o callback `onnodeclick({ node, event })`. Os três arquivos do Overview foram escritos inteiros em runes (sem `export let`):
+  - `chat/Overview.svelte`: `$props()` com `history`, `onclose` e `onnodeclick`; `$effect` com `untrack` no lugar dos `$:` e das assinaturas de store. O callback `onnodeclick` repassa `{ detail: { node } }` para manter o contrato usado em `ChatControls.svelte`.
+  - `chat/Overview/Flow.svelte`: `$bindable` para `nodes` e `edges`, `colorMode` em `$derived`.
+  - `chat/Overview/Node.svelte`: `let { data }: NodeProps = $props()`. Como os nós são `$state.raw`, mudar `data.message.favorite` não redesenha o nó; o coração usa um `$state` local e continua gravando em `data.message.favorite`, como antes.
+  - `ChatControls.svelte` (ainda com sintaxe legada) passa `onnodeclick` e `onclose` para o `Overview`.
+
+Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `pytest tests/unit tests/property` 959 passaram, neutralidade OK. `svelte-check`: 3862 erros e 213 avisos (tarefa 5.1: 3863), sem categoria nova e sem erro nos arquivos alterados. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageB2/`): o painel de Controles abre (339 px), redimensiona arrastando o divisor (339 para 493 px) e fecha; o Overview de uma conversa com 3 mensagens mostra 3 nós e 2 arestas, o arraste move a viewport e o clique no nó funciona; salvar Administração > Geral mostra o toast "Configurações salvas com sucesso!". Console: só o aviso do tiptap (`Duplicate extension names found: ['codeBlock']`), já registrado no checkpoint da Etapa A, para a tarefa 5.4.

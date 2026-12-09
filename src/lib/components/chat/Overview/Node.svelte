@@ -7,8 +7,10 @@
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import Heart from '$lib/components/icons/Heart.svelte';
 
-	type $$Props = NodeProps;
-	export let data: $$Props['data'];
+	let { data }: NodeProps = $props();
+
+	// A mutacao em data.message nao e reativa (os nos ficam em $state.raw), por isso o estado local.
+	let favorite = $state(!!data?.message?.favorite);
 </script>
 
 <div
@@ -53,13 +55,14 @@
 						</div>
 
 						<button
-							class={data?.message?.favorite ? '' : 'invisible group-hover:visible'}
-							on:click={() => {
-								data.message.favorite = !(data?.message?.favorite ?? false);
+							class={favorite ? '' : 'invisible group-hover:visible'}
+							onclick={() => {
+								favorite = !favorite;
+								data.message.favorite = favorite;
 							}}
 						>
 							<Heart
-								className="size-3 {data?.message?.favorite
+								className="size-3 {favorite
 									? 'fill-red-500 stroke-red-500'
 									: 'hover:fill-red-500 hover:stroke-red-500'} "
 								strokeWidth="2.5"

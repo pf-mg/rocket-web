@@ -1,14 +1,10 @@
 <script lang="ts">
-	import { getContext, createEventDispatcher, onDestroy } from 'svelte';
-	import { useSvelteFlow, useNodesInitialized, useStore } from '@xyflow/svelte';
+	import { getContext, onDestroy, tick, untrack } from 'svelte';
+	import { useSvelteFlow, useNodesInitialized, useSvelteFlowStore } from '@xyflow/svelte';
 
-	const dispatch = createEventDispatcher();
 	const i18n = getContext('i18n');
 
-	import { onMount, tick } from 'svelte';
-
-	import { writable } from 'svelte/store';
-	import { models, showOverview, theme, user } from '$lib/stores';
+	import { models, showOverview, user } from '$lib/stores';
 
 	import '@xyflow/svelte/dist/style.css';
 
@@ -17,29 +13,32 @@
 	import XMark from '../icons/XMark.svelte';
 	import ArrowLeft from '../icons/ArrowLeft.svelte';
 
-	const { width, height } = useStore();
+	let { history, onclose = () => {}, onnodeclick = (_e) => {} } = $props();
 
-	const { fitView, getViewport } = useSvelteFlow();
+	const store = useSvelteFlowStore();
+	const { fitView } = useSvelteFlow();
 	const nodesInitialized = useNodesInitialized();
-
-	export let history;
 
 	let selectedMessageId = null;
 
-	const nodes = writable([]);
-	const edges = writable([]);
+	let nodes = $state.raw([]);
+	let edges = $state.raw([]);
 
 	const nodeTypes = {
 		custom: CustomNode
 	};
 
-	$: if (history) {
-		drawFlow();
-	}
+	$effect(() => {
+		if (history) {
+			untrack(() => drawFlow());
+		}
+	});
 
-	$: if (history && history.currentId) {
-		focusNode();
-	}
+	$effect(() => {
+		if (history && history.currentId) {
+			untrack(() => focusNode());
+		}
+	});
 
 	const focusNode = async () => {
 		if (selectedMessageId === null) {
@@ -51,7 +50,7 @@
 		selectedMessageId = null;
 	};
 
-	const drawFlow = async () => {
+	const drawFlow = () => {
 		const nodeList = [];
 		const edgeList = [];
 		const levelOffset = 150; // Vertical spacing between layers
@@ -59,12 +58,6 @@
 
 		// Map to keep track of node positions at each level
 		let positionMap = new Map();
-
-		// Helper function to truncate labels
-		function createLabel(content) {
-			const maxLength = 100;
-			return content.length > maxLength ? content.substr(0, maxLength) + '...' : content;
-		}
 
 		// Create nodes and map children to ensure alignment in width
 		let layerWidths = {}; // Track widths of each layer
@@ -114,8 +107,8 @@
 			}
 		});
 
-		await edges.set([...edgeList]);
-		await nodes.set([...nodeList]);
+		edges = edgeList;
+		nodes = nodeList;
 	};
 
 	const recurseCheckChild = (nodeId, currentId) => {
@@ -126,37 +119,31 @@
 		);
 	};
 
-	onMount(() => {
-		drawFlow();
-
-		nodesInitialized.subscribe(async (initialized) => {
-			if (initialized) {
+	$effect(() => {
+		if (nodesInitialized.current) {
+			untrack(async () => {
 				await tick();
-				const res = await fitView({ nodes: [{ id: history.currentId }] });
-			}
-		});
+				await fitView({ nodes: [{ id: history.currentId }] });
+			});
+		}
+	});
 
-		width.subscribe((value) => {
-			if (value) {
-				// fitView();
-				fitView({ nodes: [{ id: history.currentId }] });
-			}
-		});
-
-		height.subscribe((value) => {
-			if (value) {
-				// fitView();
-				fitView({ nodes: [{ id: history.currentId }] });
-			}
-		});
+	$effect(() => {
+		if (store.width || store.height) {
+			untrack(() => fitView({ nodes: [{ id: history.currentId }] }));
+		}
 	});
 
 	onDestroy(() => {
-		console.log('Overview destroyed');
-
-		nodes.set([]);
-		edges.set([]);
+		nodes = [];
+		edges = [];
 	});
+
+	const handleNodeClick = ({ node }) => {
+		onnodeclick({ detail: { node } });
+		selectedMessageId = node.data.message.id;
+		fitView({ nodes: [{ id: selectedMessageId }] });
+	};
 </script>
 
 <div class="w-full h-full relative">
@@ -164,7 +151,7 @@
 		<div class="flex items-center gap-2.5">
 			<button
 				class="self-center p-0.5"
-				on:click={() => {
+				onclick={() => {
 					showOverview.set(false);
 				}}
 			>
@@ -174,8 +161,8 @@
 		</div>
 		<button
 			class="self-center p-0.5"
-			on:click={() => {
-				dispatch('close');
+			onclick={() => {
+				onclose();
 				showOverview.set(false);
 			}}
 		>
@@ -183,17 +170,7 @@
 		</button>
 	</div>
 
-	{#if $nodes.length > 0}
-		<Flow
-			{nodes}
-			{nodeTypes}
-			{edges}
-			on:nodeclick={(e) => {
-				console.log(e.detail.node.data);
-				dispatch('nodeclick', e.detail);
-				selectedMessageId = e.detail.node.data.message.id;
-				fitView({ nodes: [{ id: selectedMessageId }] });
-			}}
-		/>
+	{#if nodes.length > 0}
+		<Flow bind:nodes bind:edges {nodeTypes} onnodeclick={handleNodeClick} />
 	{/if}
 </div>

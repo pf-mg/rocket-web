@@ -170,10 +170,10 @@
 					{:else if $showOverview}
 						<Overview
 							{history}
-							on:nodeclick={(e) => {
+							onnodeclick={(e) => {
 								showMessage(e.detail.node.data.message);
 							}}
-							on:close={() => {
+							onclose={() => {
 								showControls.set(false);
 							}}
 						/>
@@ -202,7 +202,7 @@
 		{/if}
 
 		<Pane
-			bind:pane
+			bind:this={pane}
 			defaultSize={0}
 			onResize={(size) => {
 				console.log('size', size, minSize);
@@ -251,7 +251,7 @@
 						{:else if $showOverview}
 							<Overview
 								{history}
-								on:nodeclick={(e) => {
+								onnodeclick={(e) => {
 									if (e.detail.node.data.message.favorite) {
 										history.messages[e.detail.node.data.message.id].favorite = true;
 									} else {
@@ -260,7 +260,7 @@
 
 									showMessage(e.detail.node.data.message);
 								}}
-								on:close={() => {
+								onclose={() => {
 									showControls.set(false);
 								}}
 							/>
