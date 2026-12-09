@@ -813,3 +813,15 @@ Testes: `tests/unit/test_rocket_branding_manifest.py`.
 - Contraste do texto de abertura sobre slides: camada preta de 60% sobre toda a tela (mais o gradiente). Pior caso, imagem branca: fundo `#666666`, texto branco, 5,7:1 (mínimo 4,5:1; basta 53,5% de opacidade). Tela de login: camada de 86%, fundo no pior caso `#242424`, mais de 15:1.
 - Acento: `--rocket-accent` (token já existente em `rocket-theme.css`, usado por `::selection`) é sobrescrito por tema via `<style id="rocket-org-accent">` com cores validadas; o backend já descarta cores sem contraste.
 - Verificação no navegador (Playwright, dev, amostra neutra em cópia temporária): (a) logo da organização, logo Rocket, crédito e slides com alt no login e no chat; (b) sem diretório, só Rocket; (c) `reduced_motion="reduce"`: uma imagem estática; (d) capturas em `.audit-reports/svelte5/orgbranding/`. Console sem erros e sem respostas HTTP >= 400.
+
+## Org_Branding, tarefa 12.11: E2E dos três cenários (2026-12-10)
+
+`tests/e2e/test_e2e_org_branding.py` sobe, para cada cenário, um contêiner isolado da imagem (pgvector próprio, rede própria, porta livre em 127.0.0.1 e Mock_OIDC). A pilha local e o `org-branding/` real não são tocados. Os diretórios de teste são cópias temporárias da amostra neutra `docs/org-branding-sample/`, montadas somente leitura. Imagem usada: `rocket-web:svelte5-orgbranding`, construída do commit `25cdfff` (a imagem `0.1.0-owui0.6.5` local era anterior à tarefa 12.7). Sem imagem com o frontend de Org_Branding, o teste pula com o motivo (ou falha com `ROCKET_WEB_E2E_STRICT=1`).
+
+| Cenário | Requisito | Resultado |
+|---|---|---|
+| 1. Diretório ausente | 13.26 | Passou. Só a identidade Rocket: gradiente da marca (sem slides), sem `#org-identity`, sem barra da organização, sem `Rocket ·`, sem estilo de acento, nenhuma imagem quebrada, console sem erros nem respostas HTTP >= 400, logo Rocket e Web_Credit visíveis, chat sem logo da organização. |
+| 2. Logo, slides e manifesto | 13.27, 13.10 | Passou. Logo da organização (uma variante visível por tema), logo Rocket, Web_Credit, `Rocket · Organização Exemplo`, dois slides com o `alt` do manifesto, logo da organização no chat após o login por SSO. Com `prefers-reduced-motion: reduce`: um único slide estático, sem rotação. |
+| 3. Arquivos inválidos misturados com válidos | 13.28 | Passou. Ignorados, com linha de log em inglês e nome do arquivo: slides `bad-content.png` e `truncated.jpg`, logos `logo-dark.svg` (DOCTYPE com entidade) e `logo-dark.png` (PNG corrompido), campos `accent_light` (contraste) e `accent_dark` (formato), `alt` com marcação e `alt` de arquivo desconhecido. `notes.txt` é pulado sem log. O SVG com `<script>` e `onload` é servido já sanitizado. Slides válidos mostrados (o de `alt` inválido com o texto genérico), logo claro como único logo, nenhuma imagem quebrada, console limpo. |
+
+Resultado final: 4 testes passando em 3 min. Contêineres, redes e diretórios temporários removidos ao fim de cada módulo.
