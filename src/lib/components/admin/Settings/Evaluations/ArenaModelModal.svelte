@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { getI18n } from '$lib/i18n/context';
 	import { getContext, onMount, untrack } from 'svelte';
 	const i18n = getI18n();
