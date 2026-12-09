@@ -395,3 +395,17 @@ Arquivo novo: `tests/e2e/test_e2e_editor_i18n.py` (pytest + Playwright). Pula co
 - O `#` "sem sugestão" da tarefa 5.4 não era defeito do componente: o contêiner `#commands-container` aparece primeiro com um indicador de carregamento, e a checagem anterior olhava cedo demais. Com a espera pelo texto, `#` e `#nome` funcionam também no código atual. Não há pendência para a Etapa C.
 - Um rascunho do teste anterior é restaurado do `localStorage` (`chat-input-*`) e quebrava o teste seguinte. Os testes limpam essas chaves antes de abrir a página.
 - Execução: pilha de desenvolvimento (`scripts/dev.ps1`), pois o contêiner ainda roda a imagem Svelte 4. 121 testes passaram, em 3 execuções seguidas. O contêiner `rocket-web-app-1` foi restaurado depois.
+
+## Checkpoint da Etapa B (tarefa 6, 2026-12-09)
+Portões, no commit `c09b097` (sem alteração de código neste checkpoint):
+| Portão | Resultado |
+| --- | --- |
+| `npm run build` | sem erros |
+| `npm run test:frontend` | 37 passaram, 0 falharam |
+| `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q` | 959 passaram, 0 falharam (13 min 56 s) |
+| `npm ls` | sai com 0, sem pacote inválido nem erro de peer dependency |
+| `npm run check` (`svelte-check`) | 3859 erros e 213 avisos em 181 arquivos (Etapa A: 3862 erros), sem categoria nova, sem erro vindo do compilador do Svelte 5 |
+| `npm audit --omit=dev` | 7 achados: 6 baixos e 1 alto. O alto é o `@sveltejs/kit` 2.x (`<=3.1.0`) e o `cookie` que ele traz; a correção é o SvelteKit 3 da tarefa 9.1. O `katex` aninhado em `mermaid` fica para a tarefa 13.3 |
+| E2E contra a pilha de desenvolvimento (`scripts/dev.ps1`): `test_e2e_editor_i18n.py` e `test_e2e_preservation.py` | 128 passaram, 1 pulado, 1 falhou (abaixo) |
+A falha é `test_security_headers_and_cors_on_running_stack`: ele espera `X-Frame-Options: DENY` em `/health`, mas esses cabeçalhos vêm de variáveis do `docker-compose.yaml` (`XFRAME_OPTIONS`, `CONTENT_SECURITY_POLICY`) que o `dev.ps1` não define. O `/health` direto no uvicorn (17101) também não os envia. É limite do ambiente de desenvolvimento, não regressão da migração; o teste vale contra o contêiner e é reexecutado na tarefa 15.2.
+Procedimento: contêiner `rocket-web-app-1` parado, `dev.ps1` em execução, depois processos nas portas 17100 e 17101 encerrados e o contêiner reiniciado. Logs em `.audit-reports/svelte5/stageB/` (fora do Git).
