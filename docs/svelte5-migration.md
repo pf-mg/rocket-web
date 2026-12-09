@@ -15,15 +15,15 @@ Estado em 2026-12-08, no commit marcado pela tag `svelte4-final`. "Declarado" ve
 
 | Pacote | Declarado | Instalado | Depois |
 | --- | --- | --- | --- |
-| `svelte` | ^4.2.18 | 4.2.20 | pendente |
-| `@sveltejs/kit` | ^2.5.20 | 2.70.4 | pendente |
-| `vite` | ^5.4.14 | 5.4.21 | pendente |
-| `@sveltejs/vite-plugin-svelte` | ^3.1.1 | 3.1.2 | pendente |
+| `svelte` | ^4.2.18 | 4.2.20 | ^5.60.2 (5.60.2, etapa A) |
+| `@sveltejs/kit` | ^2.5.20 | 2.70.4 | ^2.70.4 (2.70.4, última 2.x; etapa A) |
+| `vite` | ^5.4.14 | 5.4.21 | ^8.4.2 (8.4.2; etapa A, ver seção 5) |
+| `@sveltejs/vite-plugin-svelte` | ^3.1.1 | 3.1.2 | ^7.3.3 (7.3.3; etapa A) |
 | `@sveltejs/adapter-static` | ^3.0.2 | 3.0.11 | pendente |
 | `@sveltejs/adapter-auto` | 3.2.2 | 3.2.2 | pendente (remover se sem uso) |
 | `@sveltejs/adapter-node` | ^2.0.0 | 2.1.2 | pendente (remover se sem uso) |
 | `typescript` | ^5.5.4 | 5.9.3 | pendente |
-| `svelte-check` | ^3.8.5 | 3.8.6 | pendente |
+| `svelte-check` | ^3.8.5 | 3.8.6 | ^4.7.9 (4.7.9; etapa A) |
 | `eslint` | ^8.56.0 | 8.57.1 | pendente |
 | `eslint-plugin-svelte` | ^2.43.0 | 2.46.1 | pendente |
 | `tailwindcss` | ^4.0.0 | 4.3.5 | pendente |
@@ -32,12 +32,12 @@ Estado em 2026-12-08, no commit marcado pela tag `svelte4-final`. "Declarado" ve
 | `i18next-browser-languagedetector` | ^7.2.0 | 7.2.2 | pendente |
 | `i18next-resources-to-backend` | ^1.2.0 | 1.3.0 | pendente |
 | `i18next-cli` | ^1.97.0 | 1.97.0 | pendente |
-| `bits-ui` | ^0.19.7 | 0.19.7 | pendente |
+| `bits-ui` | ^0.19.7 | 0.19.7 | ^0.22.0 (0.22.0, adiantado na etapa A por peer; revisar na tarefa 5.1) |
 | `svelte-sonner` | ^0.3.19 | 0.3.28 | pendente |
 | `paneforge` | ^0.0.6 | 0.0.6 | pendente |
 | `@xyflow/svelte` | ^0.1.19 | 0.1.39 | pendente |
 | `@sveltejs/svelte-virtual-list` | ^3.0.1 | 3.0.1 | pendente (substituir) |
-| `svelte-confetti` | ^1.3.2 | 1.4.0 | pendente (remover) |
+| `svelte-confetti` | ^1.3.2 | 1.4.0 | ^2.3.2 (adiantado na etapa A por peer; remover na tarefa 5.3) |
 | `mermaid` | ^11.6.0 | 11.17.2 | pendente |
 | `katex` | ^0.19.1 | 0.19.1 | pendente |
 | `vite-plugin-static-copy` | não declarado | não instalado | verificar na tarefa 9.1 |
@@ -119,8 +119,14 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 
 ## 5. Incompatibilidades e escolhas
 
-Pendente. Cada incompatibilidade de peer dependency, substituição de biblioteca e desvio do plano é registrada aqui com o motivo.
+### Etapa A (tarefa 3.1, 2026-12-09)
 
+- O `@sveltejs/kit` 2.70.4 (última 2.x) aceita `vite` ^5 a ^8 e `@sveltejs/vite-plugin-svelte` ^3 a ^7. O plugin 7.3.3 exige `vite` ^8 e `svelte` ^5.46.4 (Node ^20.19, ^22.12 ou >=24). Como o `vite` 5 e 6 têm achados sem correção na linha, a etapa A usa o par mais novo aceito: `vite` 8.4.2 com plugin 7.3.3. O Kit 2 continua em 2.70.4.
+- `bits-ui` 0.19.7 exigia `svelte` ^4 (peer). Adiantado para 0.22.0 (peer `^4 || ^5`) só para a instalação resolver. O `@melt-ui/svelte` interno do bits-ui ainda declara `svelte >=3 <5`, e `npm ls` reporta `invalid` para esse peer aninhado. Fica registrado como exceção temporária até a tarefa 5.1.
+- `svelte-confetti` 1.4.0 exigia `svelte` ^4. Adiantado para 2.3.2 (peer `>=5`); o pacote sai na tarefa 5.3.
+- `svelte-sonner` 0.3.28, `@xyflow/svelte` 0.1.39, `eslint-plugin-svelte` 2.46.1 e `prettier-plugin-svelte` 3.5.2 já aceitam Svelte 5 nos peers. `paneforge` 0.0.6 e `@sveltejs/svelte-virtual-list` 3.0.1 não declaram peer.
+- O `package-lock.json` antigo fixava o plugin 3.1.2 e travava a resolução; foi regenerado (`npm install` sem lock, mantendo `overrides`).
+- Sem `--legacy-peer-deps` e sem `--force`.
 ## 6. Avisos de build restantes
 
 Linha de base (2026-12-09, `npm run build` no commit `278a07c`, Vite 5.4.21), log em `.audit-reports/svelte5/before/build.log`:
@@ -155,7 +161,7 @@ Linha de base de 2026-12-09, no commit `278a07c`. A pilha local roda a imagem co
 | E2E (`tests/e2e`, pilha local, tarefa 16.3) | 35 passaram, 1 pulado (sem usuário fora do domínio no realm) | pendente |
 | `node scripts/check-neutrality.mjs` | OK (4632 arquivos, 62 binários pulados) | pendente |
 | Provenance_Check (`scripts/provenance-check.py`) | OK (Base_Version 0.6.5) | pendente |
-| `svelte-check` (`npm run check`) | 3880 erros e 58 avisos em 181 arquivos (sai com código 1) | pendente (meta: 0 erros) |
+| `svelte-check` (`npm run check`) | 3880 erros e 58 avisos em 181 arquivos (sai com código 1) | Etapa A: 3862 erros e 212 avisos em 182 arquivos (sai com código 1); meta de zero erros segue aberta (ver seção Etapa A, tarefa 3.2) |
 | ESLint (`npx eslint .`, sem `--fix`) | 3684 problemas (3684 erros, 0 avisos), 19 corrigíveis com `--fix` (sai com código 1) | pendente (meta: 0 erros) |
 | Semgrep 1.187.0 (`p/python`, `p/javascript`, `p/secrets`, tarefa 16.2) | 0 achados | pendente |
 | Trivy fs 0.77.0, `package-lock.json` | 0 críticos, 2 altos (`vite` e `@sveltejs/kit`, os mesmos do `npm audit`), 16 médios, 5 baixos | pendente |
@@ -245,3 +251,18 @@ Regras:
 | Todos os Rocket_Behaviors verificados no navegador (inclusive os três cenários de Org_Branding) | | aberto |
 | Test_Suite e todas as varreduras passando | | aberto |
 | Provenance_Check passando | | aberto |
+
+
+## Etapa A, tarefa 3.2: correções do compilador e svelte-check`n
+Correções exigidas pelo Svelte 5 e pelo Vite 8 (Rolldown):
+
+- src/lib/apis/index.ts: parâmetro 	ype?: string = 'web_search' (opcional com valor padrão) virou 	ype: string = 'web_search'.
+- src/lib/components/chat/Chat.svelte: parâmetros chatId de chatCompletedHandler e chatActionHandler sombreavam o store chatId usado como $chatId (store_invalid_scoped_subscription); renomeados para _chatId.
+- src/lib/components/layout/Sidebar/RecursiveFolder.svelte: <button> dentro de <button> (
+ode_invalid_placement). O botão externo virou <div role=\"button\" tabindex=\"0\"> com tratamento de Enter e Espaço; o contêiner do menu virou <div role=\"presentation\">.
+- src/app.d.ts: declarações de APP_VERSION, APP_BASE_VERSION, APP_BUILD_HASH, google, gapi e dos módulos ile-saver e sortablejs; @types/node 24 em devDependencies.
+
+Resultado: 
+pm run build sem erros. svelte-check: 3880 erros (antes) para 3862 erros e 212 avisos (3888 antes das declarações).
+
+Erros restantes, por categoria (aprox.): 1274 Cannot use 'i18n' as a store (getContext('i18n') sem tipo), 679 propriedade inexistente em tipo, 604 e 219 variáveis com tipo ny implícito, 467 parâmetros ny implícitos, 197 possivelmente nulo, e o restante incompatibilidades de tipos. Todos são ruído de tipagem de código JavaScript sem anotações sob strict, já presente na Base_Version; nenhum vem da sintaxe legada. A meta de zero erros será tratada junto com a Etapa C (tipos dos contextos e props), tarefa 7.6.
