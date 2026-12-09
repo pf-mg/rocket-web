@@ -40,7 +40,7 @@
 			};
 		});
 
-		console.log(version);
+		console.log($state.snapshot(version));
 
 		updateAvailable = compareVersion(version.latest, version.current);
 		console.log(updateAvailable);

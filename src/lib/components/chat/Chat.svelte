@@ -145,7 +145,7 @@
 			return;
 		}
 		sessionStorage.selectedModels = JSON.stringify(selectedModels);
-		console.log('saveSessionSelectedModels', selectedModels, sessionStorage.selectedModels);
+		console.log('saveSessionSelectedModels', $state.snapshot(selectedModels), sessionStorage.selectedModels);
 	};
 
 	const showMessage = async (message: any) => {

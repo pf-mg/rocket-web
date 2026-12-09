@@ -26,11 +26,8 @@
 
 	import { PASTED_TEXT_CHARACTER_LIMIT } from '$lib/constants';
 
-
 	// create a lowlight instance with all languages loaded
 	const lowlight = createLowlight(all);
-
-
 
 	interface Props {
 		oncompositionstart?: any;
@@ -222,35 +219,50 @@
 			content: content,
 			autofocus: messageInput ? true : false,
 			onTransaction: () => {
-				// force re-render so `editor.isActive` works as expected
-				editor = editor;
+				// (`editor = editor` was removed: assigning the same object never re-rendered in
+				// Svelte 5 and threw state_unsafe_mutation when a blur fired during teardown.)
+				const syncValue = () => {
+					if (!raw) {
+						let newValue = turndownService
+							.turndown(
+								editor
+									.getHTML()
+									.replace(/<p><\/p>/g, '<br/>')
+									.replace(/ {2,}/g, (m: any) => m.replace(/ /g, '\u00a0'))
+							)
+							.replace(/\u00a0/g, ' ');
 
-				if (!raw) {
-					let newValue = turndownService
-						.turndown(
-							editor
-								.getHTML()
-								.replace(/<p><\/p>/g, '<br/>')
-								.replace(/ {2,}/g, (m: any) => m.replace(/ /g, '\u00a0'))
-						)
-						.replace(/\u00a0/g, ' ');
+						if (!preserveBreaks) {
+							newValue = newValue.replace(/<br\/>/g, '');
+						}
 
-					if (!preserveBreaks) {
-						newValue = newValue.replace(/<br\/>/g, '');
-					}
+						if (value !== newValue) {
+							value = newValue;
 
-					if (value !== newValue) {
-						value = newValue;
-
-						// check if the node is paragraph as well
-						if (editor.isActive('paragraph')) {
-							if (value === '') {
-								editor.commands.clearContent();
+							// check if the node is paragraph as well
+							if (editor.isActive('paragraph')) {
+								if (value === '') {
+									editor.commands.clearContent();
+								}
 							}
 						}
+					} else {
+						value = editor.getHTML();
 					}
-				} else {
-					value = editor.getHTML();
+				};
+
+				try {
+					syncValue();
+				} catch (err: any) {
+					// The blur transaction fired while a template effect was tearing the
+					// input down (state_unsafe_mutation); apply the value right after.
+					if (err?.name === 'Svelte error' || /state_unsafe_mutation/.test(String(err?.message))) {
+						queueMicrotask(() => {
+							if (editor && !editor.isDestroyed) syncValue();
+						});
+					} else {
+						throw err;
+					}
 				}
 			},
 			editorProps: {
@@ -405,9 +417,11 @@
 				preserveBreaks
 					? editor.commands.setContent(sanitizeEditorContent(value))
 					: editor.commands.setContent(
-							sanitizeEditorContent(marked.parse(value.replaceAll(`\n<br/>`, `<br/>`), {
-								breaks: false
-							}))
+							sanitizeEditorContent(
+								marked.parse(value.replaceAll(`\n<br/>`, `<br/>`), {
+									breaks: false
+								})
+							)
 						); // Update editor content
 			}
 
