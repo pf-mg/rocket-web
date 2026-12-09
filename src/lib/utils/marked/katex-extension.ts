@@ -18,8 +18,8 @@ const DELIMITER_LIST = [
 // const inlineRule = /^(\${1,2})(?!\$)((?:\\.|[^\\\n])*?(?:\\.|[^\\\n\$]))\1(?=[\s?!\.,:？！。，：]|$)/;
 // const blockRule = /^(\${1,2})\n((?:\\[^]|[^\\])+?)\n\1(?:\n|$)/;
 
-let inlinePatterns = [];
-let blockPatterns = [];
+let inlinePatterns: any[] = [];
+let blockPatterns: any[] = [];
 
 function escapeRegex(string: any) {
 	return string.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');

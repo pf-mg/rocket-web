@@ -150,6 +150,7 @@ type Settings = {
 	num_batch?: string;
 	num_keep?: string;
 	options?: ModelOptions;
+	[key: string]: any;
 };
 
 type ModelOptions = {
@@ -162,6 +163,7 @@ type AudioSettings = {
 	speaker?: string;
 	model?: string;
 	nonLocalVoices?: boolean;
+	[key: string]: any;
 };
 
 type TitleSettings = {
@@ -193,6 +195,7 @@ type Config = {
 	default_locale: string;
 	default_models: string;
 	default_prompt_suggestions: PromptSuggestion[];
+	[key: string]: any;
 	features: {
 		auth: boolean;
 		auth_trusted_header: boolean;
@@ -207,6 +210,7 @@ type Config = {
 		enable_admin_chat_access: boolean;
 		enable_community_sharing: boolean;
 		enable_autocomplete_generation: boolean;
+		[key: string]: any;
 	};
 	oauth: {
 		providers: {
@@ -226,4 +230,5 @@ type SessionUser = {
 	name: string;
 	role: string;
 	profile_image_url: string;
+	[key: string]: any;
 };

@@ -451,7 +451,7 @@ export const compareVersion = (latest: any, current: any) => {
 
 export const extractCurlyBraceWords = (text: any) => {
 	const regex = /\{\{([^}]+)\}\}/g;
-	const matches = [];
+	const matches: any[] = [];
 	let match;
 
 	while ((match = regex.exec(text)) !== null) {
@@ -597,7 +597,7 @@ export const getUserPosition = async (raw = false) => {
 const convertOpenAIMessages = (convo: any) => {
 	// Parse OpenAI chat messages and create chat dictionary for creating new chats
 	const mapping = convo['mapping'];
-	const messages = [];
+	const messages: any[] = [];
 	let currentId = '';
 	let lastId = null;
 
@@ -685,7 +685,7 @@ const validateChat = (chat: any) => {
 
 export const convertOpenAIChats = (_chats: any) => {
 	// Create a list of dictionaries with each conversation from import
-	const chats = [];
+	const chats: any[] = [];
 	let failed = 0;
 	for (const convo of _chats) {
 		const chat = convertOpenAIMessages(convo);
@@ -785,7 +785,7 @@ export const processDetails = (content: any) => {
 	if (matches) {
 		for (const match of matches) {
 			const attributesRegex = /(\w+)="([^"]*)"/g;
-			const attributes = {};
+			const attributes: Record<string, any> = {};
 			let attributeMatch;
 			while ((attributeMatch = attributesRegex.exec(match)) !== null) {
 				attributes[attributeMatch[1]] = attributeMatch[2];
@@ -1077,7 +1077,7 @@ export const getTimeRange = (timestamp: any) => {
  * @returns {Object} - The extracted frontmatter as a dictionary.
  */
 export const extractFrontmatter = (content: any) => {
-	const frontmatter = {};
+	const frontmatter: Record<string, any> = {};
 	let frontmatterStarted = false;
 	let frontmatterEnded = false;
 	const frontmatterPattern = /^\s*([a-z_]+):\s*(.*)\s*$/i;
@@ -1239,7 +1239,7 @@ function resolveSchema(schemaRef: any, components: any, resolvedSchemas = new Se
 
 // Main conversion function
 export const convertOpenApiToToolPayload = (openApiSpec: any) => {
-	const toolPayload = [];
+	const toolPayload: any[] = [];
 
 	for (const [path, methods] of Object.entries(openApiSpec.paths)) {
 		for (const [method, operation] of Object.entries(methods)) {

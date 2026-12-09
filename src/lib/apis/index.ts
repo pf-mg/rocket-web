@@ -1152,9 +1152,12 @@ export interface ModelMeta {
 	description?: string;
 	capabilities?: object;
 	profile_image_url?: string;
+	[key: string]: any;
 }
 
-export interface ModelParams {}
+export interface ModelParams {
+	[key: string]: any;
+}
 
 export type GlobalModelConfig = ModelConfig[];
 

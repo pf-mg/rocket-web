@@ -74,7 +74,7 @@ const readPngChunks = (data: any) => {
 
 	if (!isValidPng) throw new Error('Invalid PNG file');
 
-	let chunks = [];
+	let chunks: any[] = [];
 	let offset = 8; // Skip PNG signature
 
 	while (offset < data.length) {
@@ -101,8 +101,8 @@ const readPngChunks = (data: any) => {
 
 const decodeTextChunk = (data: any) => {
 	let i = 0;
-	const keyword = [];
-	const text = [];
+	const keyword: any[] = [];
+	const text: any[] = [];
 
 	for (; i < data.length && data[i] !== 0; i++) {
 		keyword.push(String.fromCharCode(data[i]));
@@ -155,7 +155,7 @@ const extractCharacter = (json: any) => {
 };
 
 const detectFormats = (json: any) => {
-	const formats = [];
+	const formats: any[] = [];
 
 	if (
 		json.char_name &&
