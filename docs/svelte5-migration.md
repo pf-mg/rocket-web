@@ -133,7 +133,11 @@ Linha de base (2026-12-09, `npm run build` no commit `278a07c`, Vite 5.4.21), lo
 - `vite-plugin-svelte`: `@sveltejs/svelte-virtual-list@3.0.1` tem o campo `svelte` no `package.json` sem a condição `svelte` em `exports` (4 vezes, uma por fase do build). Deve sumir com a troca pelo `VirtualList.svelte` próprio (tarefa 5.3).
 - Rollup: chunks maiores que 500 kB depois da minificação (ver seção 10).
 
-Os avisos do build depois da migração entram aqui com a causa (tarefa 9.4).
+Depois da migração (2026-12-10, tarefa 9.4, Vite 8 com Rolldown, 
+pm run build em main): o build termina com código 0 e um único aviso.
+- Rolldown: chunks maiores que 500 kB depois da minificação. Causa: as bibliotecas pesadas (editor, KaTeX, Mermaid e realce de código) continuam em chunks grandes, como na linha de base. Os dois maiores têm 1.322.909 e 1.205.307 bytes (eram 1.368.356 e 1.311.436). Não é corrigido: a divisão do código fica fora do escopo desta spec, e subir chunkSizeWarningLimit só esconderia o aviso.
+- O aviso do @sveltejs/svelte-virtual-list sumiu (pacote trocado na tarefa 5.3). Não restam avisos de a11y, CSS sem uso ou depreciação.
+- Linha [PLUGIN_TIMINGS] do Vite 8: informativa, não é aviso.
 
 ## 7. Resultado do `npm audit` (antes e depois)
 
@@ -671,3 +675,15 @@ svelte/no-at-html-tags continua como erro. Os 9 usos de {@html} ganharam <!-- es
 
 Correções de código (sem mudança de comportamento): config.DEFAULT_MODELS.split sem parênteses com ?. em ConfigureModelsModal.svelte; classe isible fixa no botão de mesclar em MultiResponseMessages.svelte (a condição era 	rue); let pane: any = undefined em KnowledgeBase.svelte; \.role ?? '' no lugar de ! em outes/(app)/+layout.svelte; 
 o-async-promise-executor suprimido em google-drive-picker.ts com motivo (erros vão para eject no 	ry/catch).
+
+## Etapa D, tarefa 9.4: build e servidor (2026-12-10)
+- **Estrutura do uild/:** index.html, _app/ (inclui ersion.json), ssets/, static/, udio/, 	hemes/, mais manifest.json, opensearch.xml, obots.txt, favicons e logos SVG na raiz, nos mesmos caminhos da linha de base. Tamanhos na seção 10 (o total subiu 7,7%, sobretudo nos mapas de código; o JavaScript caiu 1,7%).
+- **Servidor:** imagem ocket-web:svelte5-94 construída com docker build (estágio 
+ode:24-alpine, 
+pm ci && npm run build, sem --legacy-peer-deps). Contêiner temporário em 127.0.0.1:18894 com Postgres pgvector temporário na mesma rede: /health 200 {"status":true}; /, /auth e /c/xyz 200 com o index.html (9118 bytes); /_app/version.json 200 ({"version":"..."}, pollInterval: 0 no cliente); /static/favicon.png 200 image/png; /manifest.json 200 pplication/json; /opensearch.xml 200 pplication/xml; /robots.txt 200; /api/v1/tools 404. Contêineres e rede removidos; ocket-web-app-1 não foi tocado.
+- **Rede no build:** package.json só tem "build": "vite build", sem prepare, postinstall nem script de pré-build. ite.config.ts e scripts/ não fazem etch nem baixam fontes. A única URL é o proxy do servidor de desenvolvimento (ROCKET_WEB_BACKEND_URL). Fontes e index.html não apontam para URLs externas. Só o 
+pm ci precisa do registro npm. Não houve execução com --network none: o 
+ode_modules do Windows não serve num contêiner Linux, então a conclusão vem da revisão.
+- **Web Workers:** src/lib/workers não existe mais e não há 
+ew Worker( nem ?worker em src/ (Kokoro e Pyodide saíram na spec de hardening). Nada a verificar no navegador. A CSP mantém worker-src 'self' blob:, o que a tarefa 11 reavalia.
+- **Dockerfile:** sem flags de npm fixadas. Dois avisos do BuildKit (SecretsUsedInArgOrEnv para OPENAI_API_KEY e WEBUI_SECRET_KEY, linha 71) são valores vazios de ambiente e já existiam.
