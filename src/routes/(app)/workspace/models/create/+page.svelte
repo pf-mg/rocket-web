@@ -1,4 +1,5 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
@@ -10,7 +11,7 @@
 
 	import ModelEditor from '$lib/components/workspace/Models/ModelEditor.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	const onSubmit = async (modelInfo) => {
 		if ($models.find((m) => m.id === modelInfo.id)) {
@@ -49,7 +50,7 @@
 		}
 	};
 
-	let model = null;
+	let model = $state(null);
 
 	onMount(async () => {
 		window.addEventListener('message', async (event) => {

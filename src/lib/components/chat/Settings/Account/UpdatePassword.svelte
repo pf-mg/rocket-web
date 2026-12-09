@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { updateUserPassword } from '$lib/apis/auths';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let show = $state(false);
 	let currentPassword = $state('');

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { getVersionUpdates } from '$lib/apis';
 	import { WEBUI_BASE_VERSION, WEBUI_BUILD_HASH, WEBUI_VERSION } from '$lib/constants';
 	import { WEBUI_NAME, config, showChangelog } from '$lib/stores';
@@ -8,7 +9,7 @@
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import WebCredit from '$lib/components/common/WebCredit.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let updateAvailable = $state(null);
 	let version = $state({

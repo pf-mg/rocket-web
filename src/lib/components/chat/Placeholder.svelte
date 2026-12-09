@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { marked } from 'marked';
 	import { renderMarkdownHtml, safeImageSrc } from '$lib/utils/rocketRender';
@@ -15,7 +16,7 @@
 	import EyeSlash from '$lib/components/icons/EyeSlash.svelte';
 	import MessageInput from './MessageInput.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 

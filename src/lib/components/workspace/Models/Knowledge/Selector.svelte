@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import Fuse from 'fuse.js';
 
 	import { DropdownMenu } from '$lib/components/common/bits';
@@ -7,7 +8,7 @@
 	import { knowledge } from '$lib/stores';
 	import Dropdown from '$lib/components/common/Dropdown.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 	interface Props {
 		onselect?: (detail?: any) => void;
 		onClose?: Function;

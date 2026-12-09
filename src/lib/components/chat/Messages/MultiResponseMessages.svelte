@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import dayjs from 'dayjs';
 	import { onMount, tick, getContext } from 'svelte';
 	
@@ -16,7 +17,7 @@
 	import Name from './Name.svelte';
 	import Skeleton from './Skeleton.svelte';
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 	dayjs.extend(localizedFormat);
 
 
@@ -229,10 +230,10 @@
 		>
 			{#each Object.keys(groupedMessageIds) as modelIdx}
 				{#if groupedMessageIdsIdx[modelIdx] !== undefined && groupedMessageIds[modelIdx].messageIds.length > 0}
-					<!-- svelte-ignore a11y_no_static_element_interactions -->
-					<!-- svelte-ignore a11y_click_events_have_key_events -->
 					{@const _messageId =
 						groupedMessageIds[modelIdx].messageIds[groupedMessageIdsIdx[modelIdx]]}
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
+					<!-- svelte-ignore a11y_click_events_have_key_events -->
 
 					<div
 						class=" snap-center w-full max-w-full m-1 border {history.messages[messageId]

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { getBackendConfig } from '$lib/apis';
 	import { setDefaultPromptSuggestions } from '$lib/apis/configs';
 	import Switch from '$lib/components/common/Switch.svelte';
@@ -7,7 +8,7 @@
 	import { toast } from 'svelte-sonner';
 	import ManageModal from './Personalization/ManageModal.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		onsave?: () => void;

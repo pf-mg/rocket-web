@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 	import { getContext } from 'svelte';
@@ -12,7 +13,7 @@
 	import localizedFormat from 'dayjs/plugin/localizedFormat';
 	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 	dayjs.extend(localizedFormat);
 
 	interface Props {
@@ -59,7 +60,7 @@
 		<div class=" flex justify-between dark:text-gray-300 px-5 pt-4 pb-1">
 			<div class=" text-lg font-medium self-center">{$i18n.t('Memory')}</div>
 			<button
-				class="self-center"
+				class="self-center" aria-label={$i18n.t('Close')}
 				onclick={() => {
 					show = false;
 				}}

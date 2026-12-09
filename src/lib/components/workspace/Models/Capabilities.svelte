@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext } from 'svelte';
 	import Checkbox from '$lib/components/common/Checkbox.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
 	import { marked } from 'marked';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	const helpText = {
 		vision: $i18n.t('Model accepts image inputs'),

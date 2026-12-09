@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { DropdownMenu } from '$lib/components/common/bits';
 	import { flyAndScale } from '$lib/utils/transitions';
 	import { getContext } from 'svelte';
@@ -14,7 +15,7 @@
 	import ArrowUpCircle from '$lib/components/icons/ArrowUpCircle.svelte';
 	import EllipsisHorizontal from '$lib/components/icons/EllipsisHorizontal.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		ondelete?: (detail?: any) => void;

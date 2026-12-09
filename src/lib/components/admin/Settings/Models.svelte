@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { marked } from 'marked';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
 	import { onMount, getContext, tick } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import { WEBUI_NAME, config, mobile, models as _models, settings, user } from '$lib/stores';
 	import {

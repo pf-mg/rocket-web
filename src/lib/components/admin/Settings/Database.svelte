@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
@@ -9,7 +10,7 @@
 	import { getAllUserChats } from '$lib/apis/chats';
 	import { exportConfig, importConfig } from '$lib/apis/configs';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		saveHandler: Function;

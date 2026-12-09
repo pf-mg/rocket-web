@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 
 	import { getContext, onMount } from 'svelte';
 	import { formatFileSize, getLineCount } from '$lib/utils';
 	import { WEBUI_API_BASE_URL } from '$lib/constants';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import Modal from './Modal.svelte';
 	import XMark from '../icons/XMark.svelte';
@@ -39,6 +40,7 @@
 			<div class="flex items-start justify-between">
 				<div>
 					<div class=" font-medium text-lg dark:text-gray-100">
+						<!-- svelte-ignore a11y_invalid_attribute -->
 						<a
 							href="#"
 							class="hover:underline line-clamp-1"

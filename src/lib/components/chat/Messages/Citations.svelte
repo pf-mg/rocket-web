@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 
 	import { getContext } from 'svelte';
 	import CitationsModal from './CitationsModal.svelte';
@@ -6,7 +7,7 @@
 	import ChevronDown from '$lib/components/icons/ChevronDown.svelte';
 	import ChevronUp from '$lib/components/icons/ChevronUp.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		id?: string;

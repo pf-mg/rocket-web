@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { onMount, getContext, tick } from 'svelte';
 	import { models, knowledge as knowledgeCollections, user } from '$lib/stores';
@@ -13,7 +14,7 @@
 	import { stringify } from 'postcss';
 	import { toast } from 'svelte-sonner';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		onSubmit: Function;

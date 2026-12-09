@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 
 	import { getContext, onMount, tick } from 'svelte';
 	import Modal from '$lib/components/common/Modal.svelte';
@@ -7,7 +8,7 @@
 	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 	import { embedSandbox } from '$lib/utils/rocketRender';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		show?: boolean;
@@ -73,7 +74,7 @@
 				{$i18n.t('Citation')}
 			</div>
 			<button
-				class="self-center"
+				class="self-center" aria-label={$i18n.t('Close')}
 				onclick={() => {
 					show = false;
 				}}

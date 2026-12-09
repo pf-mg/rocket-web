@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { DropdownMenu } from '$lib/components/common/bits';
 	import { flyAndScale } from '$lib/utils/transitions';
 	import { getContext } from 'svelte';
@@ -6,7 +7,7 @@
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import Dropdown from '$lib/components/common/Dropdown.svelte';
 	import GarbageBin from '$lib/components/icons/GarbageBin.svelte';

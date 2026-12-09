@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import Fuse from 'fuse.js';
 
 	import dayjs from 'dayjs';
@@ -7,7 +8,7 @@
 
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import { WEBUI_NAME, knowledge } from '$lib/stores';
 	import {

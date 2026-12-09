@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import Fuse from 'fuse.js';
 
@@ -7,7 +8,7 @@
 
 	import { models } from '$lib/stores';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		onselect?: (model: any) => void;

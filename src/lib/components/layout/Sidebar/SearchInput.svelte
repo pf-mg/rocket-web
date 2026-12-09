@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 
 	import { getAllTags } from '$lib/apis/chats';
 	import { tags } from '$lib/stores';
@@ -6,7 +7,7 @@
 	import { fade } from 'svelte/transition';
 	import XMark from '$lib/components/icons/XMark.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		placeholder?: string;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { models, settings, user, config } from '$lib/stores';
 	import { onMount, getContext, tick } from 'svelte';
@@ -13,7 +14,7 @@
 	import Model from './Evaluations/Model.svelte';
 	import ArenaModelModal from './Evaluations/ArenaModelModal.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let { onsave = () => {} } = $props();
 

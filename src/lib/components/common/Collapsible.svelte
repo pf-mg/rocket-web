@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { decode } from 'html-entities';
 	import { v4 as uuidv4 } from 'uuid';
 
 	import { getContext, untrack } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import dayjs from '$lib/dayjs';
 	import duration from 'dayjs/plugin/duration';

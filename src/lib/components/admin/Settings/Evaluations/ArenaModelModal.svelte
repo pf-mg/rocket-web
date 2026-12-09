@@ -1,6 +1,7 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext, onMount, untrack } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 	import Modal from '$lib/components/common/Modal.svelte';
 	import { models } from '$lib/stores';
 	import Plus from '$lib/components/icons/Plus.svelte';
@@ -147,7 +148,7 @@
 				{/if}
 			</div>
 			<button
-				class="self-center"
+				class="self-center" aria-label={$i18n.t('Close')}
 				onclick={() => {
 					show = false;
 				}}

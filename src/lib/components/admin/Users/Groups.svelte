@@ -1,4 +1,5 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 	import relativeTime from 'dayjs/plugin/relativeTime';
@@ -25,7 +26,7 @@
 	import { createNewGroup, getGroups } from '$lib/apis/groups';
 	import { getUserDefaultPermissions, updateUserDefaultPermissions } from '$lib/apis/users';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let loaded = $state(false);
 

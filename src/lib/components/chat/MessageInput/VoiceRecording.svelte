@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { tick, getContext, onMount, onDestroy, untrack } from 'svelte';
 	import { config, settings } from '$lib/stores';
@@ -6,7 +7,7 @@
 
 	import { transcribeAudio } from '$lib/apis/audio';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		oncancel?: () => void;

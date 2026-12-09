@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import TagInput from './Tags/TagInput.svelte';
 	import TagList from './Tags/TagList.svelte';
 	import { getContext } from 'svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let {
 		tags = [],

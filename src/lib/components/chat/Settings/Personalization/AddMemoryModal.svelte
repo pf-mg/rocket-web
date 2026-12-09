@@ -1,4 +1,5 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext } from 'svelte';
 
 	import Modal from '$lib/components/common/Modal.svelte';
@@ -6,7 +7,7 @@
 	import { toast } from 'svelte-sonner';
 
 	let { show = $bindable(), onsave = () => {} } = $props();
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let loading = $state(false);
 	let content = $state('');
@@ -39,7 +40,7 @@
 				{$i18n.t('Add Memory')}
 			</div>
 			<button
-				class="self-center"
+				class="self-center" aria-label={$i18n.t('Close')}
 				onclick={() => {
 					show = false;
 				}}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { onMount, tick, getContext } from 'svelte';
 	import { openDB, deleteDB } from 'idb';
@@ -47,7 +48,7 @@
 
 	let { children }: Props = $props();
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let loaded = $state(false);
 	let DB = $state(null);

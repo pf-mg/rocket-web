@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 
 	import { onMount, getContext } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 	import Modal from '$lib/components/common/Modal.svelte';
 	import RichTextInput from '$lib/components/common/RichTextInput.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
@@ -167,6 +168,7 @@
 	}
 
 	input[type='number'] {
+		appearance: textfield;
 		-moz-appearance: textfield; /* Firefox */
 	}
 </style>

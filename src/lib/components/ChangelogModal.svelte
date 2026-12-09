@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { onMount, getContext } from 'svelte';
 
 	import { WEBUI_NAME, config, settings } from '$lib/stores';
@@ -9,7 +10,7 @@
 	import Modal from './common/Modal.svelte';
 	import { updateUserSettings } from '$lib/apis/users';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		show?: boolean;

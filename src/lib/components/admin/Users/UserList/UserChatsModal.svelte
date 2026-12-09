@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 	import { getContext } from 'svelte';
@@ -13,7 +14,7 @@
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	interface Props {
 		show?: boolean;
@@ -74,7 +75,7 @@
 			{$i18n.t("{{user}}'s Chats", { user: user.name })}
 		</div>
 		<button
-			class="self-center"
+			class="self-center" aria-label={$i18n.t('Close')}
 			onclick={() => {
 				show = false;
 			}}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { DropdownMenu } from '$lib/components/common/bits';
 	import { marked } from 'marked';
@@ -21,7 +22,7 @@
 	import ChatBubbleOval from '$lib/components/icons/ChatBubbleOval.svelte';
 	import { goto } from '$app/navigation';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 
@@ -69,7 +70,7 @@
 
 	let selectedModelIdx = $state(0);
 
-	const fuse = new Fuse(
+	const fuse = $derived(new Fuse(
 		items.map((item) => {
 			const _item = {
 				...item,
@@ -83,7 +84,7 @@
 			keys: ['value', 'tags', 'modelName'],
 			threshold: 0.4
 		}
-	);
+	));
 
 
 

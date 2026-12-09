@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { prompts, settings, user } from '$lib/stores';
 	import {
 		extractCurlyBraceWords,
@@ -12,7 +13,7 @@
 	import { tick, getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 	interface Props {

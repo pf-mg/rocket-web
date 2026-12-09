@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
 	import mermaid from 'mermaid';
 	import { PaneGroup, Pane, PaneResizer } from 'paneforge';
 
 	import { getContext, onDestroy, onMount, tick, untrack } from 'svelte';
-	const i18n: Writable<i18nType> = getContext('i18n');
+	const i18n = getI18n();
 
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';

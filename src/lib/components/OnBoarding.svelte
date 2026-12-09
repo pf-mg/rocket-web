@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 import { getContext } from 'svelte';
 import ArrowRightCircle from './icons/ArrowRightCircle.svelte';
 
-const i18n = getContext('i18n');
+const i18n = getI18n();
 
 // Rocket: intro shown before the sign-in panel. The phrase builds up once,
 // in three parts on one line, and stays; then the continue arrow appears.

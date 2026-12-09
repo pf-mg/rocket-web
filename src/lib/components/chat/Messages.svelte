@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { v4 as uuidv4 } from 'uuid';
 	import {
 		chats,
@@ -20,7 +21,7 @@
 
 	import ChatPlaceholder from './ChatPlaceholder.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 

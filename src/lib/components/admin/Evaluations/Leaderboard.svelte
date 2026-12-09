@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { onMount, getContext } from 'svelte';
 	import { models } from '$lib/stores';
 
 	import Spinner from '$lib/components/common/Spinner.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let { feedbacks = [] } = $props();
 

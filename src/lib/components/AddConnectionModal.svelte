@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { getContext, onMount, untrack } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import { models } from '$lib/stores';
 	import { verifyOpenAIConnection } from '$lib/apis/openai';
@@ -135,7 +136,7 @@
 				{/if}
 			</div>
 			<button
-				class="self-center"
+				class="self-center" aria-label={$i18n.t('Close')}
 				onclick={() => {
 					show = false;
 				}}

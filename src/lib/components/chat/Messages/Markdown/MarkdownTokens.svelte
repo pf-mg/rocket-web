@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import MarkdownTokens from './MarkdownTokens.svelte';
 	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 	import { renderHtmlToken, embedSandbox } from '$lib/utils/rocketRender';
 	import { onMount, getContext } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import fileSaver from 'file-saver';
 	const { saveAs } = fileSaver;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { DropdownMenu } from '$lib/components/common/bits';
 	import { getContext } from 'svelte';
 
@@ -9,7 +10,7 @@
 	import QuestionMarkCircle from '$lib/components/icons/QuestionMarkCircle.svelte';
 	import Lifebuoy from '$lib/components/icons/Lifebuoy.svelte';
 	import Keyboard from '$lib/components/icons/Keyboard.svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 	interface Props {

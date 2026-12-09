@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { onMount, getContext } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import { fade } from 'svelte/transition';
 	import { flyAndScale } from '$lib/utils/transitions';

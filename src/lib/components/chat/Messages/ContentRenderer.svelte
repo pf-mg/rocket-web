@@ -1,6 +1,7 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { onDestroy, onMount, tick, getContext } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 	import Markdown from './Markdown.svelte';
 	import { chatId, mobile, settings, showArtifacts, showControls, showOverview } from '$lib/stores';
 	import FloatingButtons from '../ContentRenderer/FloatingButtons.svelte';

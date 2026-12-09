@@ -16,7 +16,11 @@ const config = {
 			fallback: 'index.html'
 		})
 	},
+	// Runes mode is forced for project files only; libraries in node_modules keep their own mode.
 	vitePlugin: {
+		dynamicCompileOptions({ filename }) {
+			if (!filename.includes('node_modules')) return { runes: true };
+		},
 		// inspector: {
 		// 	toggleKeyCombo: 'meta-shift', // Key combination to open the inspector
 		// 	holdMode: false, // Enable or disable hold mode

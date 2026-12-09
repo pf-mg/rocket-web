@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import Fuse from 'fuse.js';
 	import { toast } from 'svelte-sonner';
 	import { v4 as uuidv4 } from 'uuid';
 	import { PaneGroup, Pane, PaneResizer } from 'paneforge';
 
 	import { onMount, getContext, onDestroy, tick } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';

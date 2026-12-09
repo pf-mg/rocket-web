@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import MarkdownInlineTokens from './MarkdownInlineTokens.svelte';
 	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 	import { renderHtmlToken, safeLinkHref, embedSandbox } from '$lib/utils/rocketRender';
@@ -7,7 +8,7 @@
 	import type { Token } from 'marked';
 	import { getContext } from 'svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import { WEBUI_BASE_URL } from '$lib/constants';
 	import { copyToClipboard, unescapeHtml } from '$lib/utils';

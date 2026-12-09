@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 
 	import { getContext } from 'svelte';
 	import { formatFileSize } from '$lib/utils';
@@ -8,7 +9,7 @@
 	import Spinner from './Spinner.svelte';
 	import Tooltip from './Tooltip.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 
@@ -62,11 +63,16 @@
 	<FileItemModal bind:show={showModal} bind:item {edit} />
 {/if}
 
-<button
+<div role="button" tabindex="0"
 	class="relative group p-1.5 {className} flex items-center gap-1 {colorClassName} {small
 		? 'rounded-xl'
 		: 'rounded-2xl'} text-left"
-	type="button"
+	onkeydown={(e) => {
+		if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+			e.preventDefault();
+			e.currentTarget.click();
+		}
+	}}
 	onclick={async () => {
 		if (item?.file?.data?.content) {
 			showModal = !showModal;
@@ -176,4 +182,4 @@
 			</button> -->
 		</div>
 	{/if}
-</button>
+</div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { safeImageSrc } from '$lib/utils/rocketRender';
 	import { getContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -29,7 +30,7 @@
 	import PencilSquare from '../icons/PencilSquare.svelte';
 	import Plus from '../icons/Plus.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 	interface Props {

@@ -1,4 +1,5 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext, tick, onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -20,7 +21,7 @@
 	import DocumentChartBar from '../icons/DocumentChartBar.svelte';
 	import Evaluations from './Settings/Evaluations.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let selectedTab = $state('general');
 

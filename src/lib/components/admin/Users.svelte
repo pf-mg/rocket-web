@@ -1,4 +1,5 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext, tick, onMount, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -10,7 +11,7 @@
 	import UserList from './Users/UserList.svelte';
 	import Groups from './Users/Groups.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let users = $state([]);
 

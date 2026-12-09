@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { goto, invalidate, invalidateAll } from '$app/navigation';
 	import { onMount, getContext, tick, onDestroy, untrack } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 
 	import {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getI18n } from '$lib/i18n/context';
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext, tick } from 'svelte';
 
@@ -15,7 +16,7 @@
 	import OpenAIConnection from './Connections/OpenAIConnection.svelte';
 	import AddConnectionModal from '$lib/components/AddConnectionModal.svelte';
 
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	let { onsave = () => {} } = $props();
 

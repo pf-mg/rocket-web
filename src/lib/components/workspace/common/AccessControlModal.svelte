@@ -1,6 +1,7 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext } from 'svelte';
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 
 	import Modal from '$lib/components/common/Modal.svelte';
 	import AccessControl from './AccessControl.svelte';
@@ -31,7 +32,7 @@
 				{$i18n.t('Access Control')}
 			</div>
 			<button
-				class="self-center"
+				class="self-center" aria-label={$i18n.t('Close')}
 				onclick={() => {
 					show = false;
 				}}

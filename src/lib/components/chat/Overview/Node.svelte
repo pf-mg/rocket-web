@@ -10,6 +10,7 @@
 	let { data }: NodeProps = $props();
 
 	// A mutacao em data.message nao e reativa (os nos ficam em $state.raw), por isso o estado local.
+	// svelte-ignore state_referenced_locally
 	let favorite = $state(!!data?.message?.favorite);
 </script>
 

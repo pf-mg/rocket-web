@@ -1,4 +1,5 @@
 <script>
+	import { getI18n } from '$lib/i18n/context';
 	import { getContext } from 'svelte';
 
 	/**
@@ -10,7 +11,7 @@
 
 	/** @type {Props} */
 	let { title = '', content = '', children } = $props();
-	const i18n = getContext('i18n');
+	const i18n = getI18n();
 </script>
 
 <div class="px-3">
