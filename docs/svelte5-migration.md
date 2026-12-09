@@ -562,3 +562,26 @@ Props passadas e ignoradas pelo componente de destino (sem efeito antes e agora)
 Comportamento preservado de propósito, mesmo parecendo defeito herdado: `Documents.svelte` (reset do vetor) e `ConfigureModelsModal.svelte` (apagar modelos) testam uma Promise sem `await`, então o toast de sucesso aparece sempre; `onMount(async ...)` com função de limpeza em `admin/Settings/Models`, `workspace/Models`, `CallOverlay` e `routes/+layout` segue sem registrar a limpeza (apenas ajuste de tipo com `as any`). Ficam como dívida do código herdado.
 Exceções de tipagem: um único `@ts-expect-error`, em `src/lib/utils/_template_old.ts` (importa `vitest`, que não está instalado; o arquivo é um modelo antigo que nenhuma suíte executa). O `any` explícito segue como dívida de tipagem a apertar depois.
 Verificação: `npm run check` 0 erros e 0 avisos; `npm run build` sem erros; `npm run test:frontend` 39 passaram; `python -m pytest tests/unit -q` 807 passaram; `scripts/svelte-inventory.mjs --check` sem Legacy_Syntax; neutralidade OK. Navegador (Playwright em `scripts/dev.ps1`, `.audit-reports/svelte5/stageC6/smoke.py`, fora do Git): login pelo SSO, chat (campo de entrada, digitação, abrir uma conversa existente), Configurações (modal abre e fecha), Administração (Configurações, Usuários, Avaliações) e Workspace (Modelos, Conhecimento, Prompts) carregam sem erro de console. Único aviso: `console_log_state` do Svelte em `/admin/settings` (um `console.log` de objeto `$state`, já existente). Contêiner `rocket-web-app-1` parado durante o teste e reiniciado depois; processos nas portas 17100 e 17101 encerrados.
+## Checkpoint da Etapa C (tarefa 8, 2026-12-10)
+
+Portões, depois da correção descrita abaixo:
+| Portão | Resultado |
+| --- | --- |
+| `npm run build` | sem erros |
+| `npm run check` (`svelte-check`) | 0 erros e 0 avisos |
+| `node scripts/svelte-inventory.mjs --check` | zero Legacy_Syntax |
+| `npm run test:frontend` | 39 passaram, 0 falharam |
+| `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q` | 959 passaram, 0 falharam (12 min 4 s) |
+| `npm ls` | sai com 0 |
+| E2E contra `scripts/dev.ps1`: `test_e2e_editor_i18n.py` e `test_e2e_preservation.py` (sem o teste de cabeçalhos) | 128 passaram, 1 pulado |
+| Passagem manual com Playwright (rotas, layout, chat, administração, workspace, `.audit-reports/svelte5/stageC5` e `stageC6`) | SSO, chat, configurações, `/admin/*` e `/workspace/*` sem erro de console |
+
+Streaming real, exercitado pela primeira vez: um servidor OpenAI compatível mínimo (`.audit-reports/svelte5/stageC8/stub.py`, porta 17999, SSE com 12 trechos a cada 0,6 s) foi ligado só ao backend de desenvolvimento por uma cópia do `dev.ps1` (`OPENAI_API_BASE_URL(S)` e `ENABLE_PERSISTENT_CONFIG=false` apenas nesse processo; o `.env` não foi tocado). Resultado (`stream.py`, 12 verificações): o botão Parar aparece durante o streaming; o texto cresce em 12 estados sucessivos e termina igual ao texto enviado; o botão Gerar novamente aparece ao final e o regerar faz streaming de novo; Parar no meio do streaming mantém o texto parcial, ele não muda depois e o botão some; o chat é gravado.
+
+Regressões encontradas e corrigidas:
+- `RichTextInput.svelte`: o blur do editor durante o desmonte do campo de mensagem disparava `onTransaction` dentro de um efeito de template e lançava `state_unsafe_mutation` (erro não tratado no primeiro envio). Removido `editor = editor` (mesmo objeto, sem efeito no Svelte 5) e a propagação de `value` passou a cair para um microtask, só se o editor ainda existir, quando o Svelte recusa a escrita.
+- `Chat.svelte` e `admin/Settings/General.svelte`: `console.log` de estado `$state` gerava o aviso `console_log_state`; agora usa `$state.snapshot`.
+
+Herdado, não corrigido: `window.history.replaceState` em `Chat.svelte` (linha 1770, `/c/<id>` depois do primeiro envio) gera o aviso do SvelteKit no modo de desenvolvimento. O código vem da Base_Version e funciona; a troca por `replaceState` de `$app/navigation` fica fora do escopo desta etapa.
+
+Procedimento: contêiner `rocket-web-app-1` parado, `dev.ps1` (cópia com o stub) e o stub em execução, depois processos nas portas 17100, 17101 e 17999 encerrados e o contêiner reiniciado. Logs em `.audit-reports/svelte5/stageC8/` (fora do Git).
