@@ -759,3 +759,7 @@ Diferenças: saem `'unsafe-inline'` e `'unsafe-eval'` do `script-src`; entram `m
 **Achado corrigido.** Em `admin/Settings/General.svelte`, três selos carregados de `img.shields.io` (Discord, X, GitHub) eram bloqueados por `img-src` e iam contra o requisito 7.14 (nada de CDN externo). Viraram links de texto.
 
 Testes: `tests/unit/test_csp_hashes.py` (hashes acrescentados, arquivo ausente, JSON malformado, entradas inválidas descartadas, cabeçalho a partir do ambiente, CSP padrão do compose).
+
+## Etapa E, tarefa 11.3: teste de violações de CSP (2026-12-10)
+
+O teste 	ests/e2e/test_e2e_csp.py roda contra a imagem do compose (ocket-web-app-1). Um ouvinte de `securitypolicyviolation` (`add_init_script`) grava os eventos em `window.__csp`, e as mensagens de console com "Content Security Policy" ou "Refused to" também são coletadas. Telas: login, chat inicial, chat salvo com Markdown, código, KaTeX, Mermaid e tabela (criado pela API e apagado depois), todas as abas de Configurações e do painel de administração, workspace (modelos, conhecimento, prompts), usuários e avaliações. Resultado: zero eventos e zero mensagens. O teste também confere que o cabeçalho de `/` não tem `'unsafe-eval'` nem `'unsafe-inline'` no `script-src` e contém os hashes do `csp-hashes.json` lido do contêiner, e inclui um controle negativo (`<script>` inline criado na página deve ser bloqueado e reportado). 13 testes passando.
