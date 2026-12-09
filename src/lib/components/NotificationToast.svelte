@@ -50,6 +50,7 @@
 		{/if}
 
 		<div class=" line-clamp-2 text-xs self-center dark:text-gray-300 font-normal">
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por renderMarkdownHtml (sanitizada) -->
 			{@html renderMarkdownHtml(content, marked.parse)}
 		</div>
 	</div>

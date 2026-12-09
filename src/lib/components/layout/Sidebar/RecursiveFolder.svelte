@@ -364,6 +364,7 @@
 	}}
 >
 	<div class=" text-sm text-gray-700 dark:text-gray-300 flex-1 line-clamp-3">
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por sanitizeHtml -->
 		{@html sanitizeHtml(
 			$i18n.t('This will delete <strong>{{NAME}}</strong> and <strong>all its contents</strong>.', {
 				NAME: folders[folderId].name

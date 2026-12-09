@@ -44,7 +44,7 @@
 
 	let largeScreen = $state(true);
 
-	let pane: any;
+	let pane: any = undefined;
 	let showSidepanel = $state(true);
 	let minSize = 0;
 

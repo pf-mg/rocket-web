@@ -105,6 +105,7 @@ const initialize = async () => {
 };
 
 export const createPicker = () => {
+	// eslint-disable-next-line no-async-promise-executor -- todo erro é capturado no try/catch interno e vai para reject
 	return new Promise(async (resolve, reject) => {
 		try {
 			console.log('Initializing Google Drive Picker...');

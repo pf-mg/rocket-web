@@ -32,6 +32,7 @@
 	{:else if token.type === 'html'}
 		{@const rendered = renderHtmlToken(token.text, true)}
 		{#if rendered.kind === 'html'}
+			<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por sanitizeHtml -->
 			{@html sanitizeHtml(rendered.html)}
 		{:else if rendered.kind === 'source'}
 			<Source {id} {token} onClick={onSourceClick} />

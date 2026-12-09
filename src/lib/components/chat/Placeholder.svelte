@@ -174,6 +174,7 @@
 							<div
 								class="mt-0.5 px-2 text-sm font-normal text-gray-500 dark:text-gray-400 line-clamp-2 max-w-xl markdown"
 							>
+								<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por renderMarkdownHtml (sanitizada) -->
 								{@html renderMarkdownHtml(models[selectedModelIdx]?.info?.meta?.description, marked.parse)}
 							</div>
 						</Tooltip>

@@ -225,6 +225,7 @@
 									</a>
 									{#if $config?.license_metadata?.html}
 										<div class="mt-0.5">
+											<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por sanitizeHtml -->
 											{@html sanitizeHtml($config?.license_metadata?.html)}
 										</div>
 									{/if}

@@ -57,7 +57,7 @@
 		config = await getModelsConfig(localStorage.token);
 
 		if (config?.DEFAULT_MODELS) {
-			defaultModelIds = (config?.DEFAULT_MODELS).split(',').filter((id: any) => id);
+			defaultModelIds = config.DEFAULT_MODELS.split(',').filter((id: any) => id);
 		} else {
 			defaultModelIds = [];
 		}
