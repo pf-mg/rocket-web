@@ -183,7 +183,7 @@
 								hidden
 								accept="image/*"
 								onchange={(e) => {
-									const files = e.target.files ?? [];
+									const files = (e.target as any).files ?? [];
 									let reader = new FileReader();
 									reader.onload = (event) => {
 										let originalImageUrl = `${event.target.result}`;
@@ -225,7 +225,7 @@
 											// Display the compressed image
 											profileImageUrl = compressedSrc;
 
-											e.target.files = null;
+											(e.target as any).files = null;
 										};
 									};
 

@@ -113,8 +113,8 @@
 
 			if (cameraStream) {
 				await getVideoInputDevices();
-				video.srcObject = cameraStream;
-				await video.play();
+				(video as any).srcObject = cameraStream;
+				await (video as any).play();
 			}
 		}
 	};
@@ -136,17 +136,17 @@
 			return;
 		}
 
-		const context = canvas.getContext('2d');
+		const context = (canvas as any).getContext('2d');
 
 		// Make the canvas match the video dimensions
-		canvas.width = video.videoWidth;
-		canvas.height = video.videoHeight;
+		(canvas as any).width = (video as any).videoWidth;
+		(canvas as any).height = (video as any).videoHeight;
 
 		// Draw the image from the video onto the canvas
-		context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+		context.drawImage(video, 0, 0, (video as any).videoWidth, (video as any).videoHeight);
 
 		// Convert the canvas to a data base64 URL and console log it
-		const dataURL = canvas.toDataURL('image/png');
+		const dataURL = (canvas as any).toDataURL('image/png');
 		console.log(dataURL);
 
 		return dataURL;
@@ -452,9 +452,9 @@
 
 		const audioElement = document.getElementById('audioElement');
 		if (audioElement) {
-			audioElement.muted = true;
-			audioElement.pause();
-			audioElement.currentTime = 0;
+			(audioElement as any).muted = true;
+			(audioElement as any).pause();
+			(audioElement as any).currentTime = 0;
 		}
 	};
 

@@ -150,7 +150,7 @@
 					class="outline-hidden bg-transparent text-sm font-medium rounded-lg block w-fit pr-10 max-w-full placeholder-gray-400"
 					value={accessControl !== null ? 'private' : 'public'}
 					onchange={(e) => {
-						if (e.target.value === 'public') {
+						if ((e.target as any).value === 'public') {
 							accessControl = null;
 						} else {
 							accessControl = {

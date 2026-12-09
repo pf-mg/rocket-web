@@ -446,7 +446,7 @@
 									placeholder="Select a base model (e.g. llama3, gpt-4o)"
 									bind:value={info.base_model_id}
 									onchange={(e) => {
-										addUsage(e.target.value);
+										addUsage((e.target as any).value);
 									}}
 									required
 								>

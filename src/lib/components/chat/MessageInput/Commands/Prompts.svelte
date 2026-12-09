@@ -174,7 +174,7 @@
 				prompt = fullPrompt;
 				await tick();
 
-				chatInputElement.setSelectionRange(word?.startIndex, word.endIndex + 1);
+				(chatInputElement as any).setSelectionRange(word?.startIndex, word.endIndex + 1);
 			} else {
 				chatInputElement.scrollTop = chatInputElement.scrollHeight;
 			}

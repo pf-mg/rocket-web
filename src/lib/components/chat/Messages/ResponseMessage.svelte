@@ -697,8 +697,8 @@
 									class=" bg-transparent outline-hidden w-full resize-none"
 									bind:value={editedContent}
 									oninput={(e) => {
-										e.target.style.height = '';
-										e.target.style.height = `${e.target.scrollHeight}px`;
+										(e.target as any).style.height = '';
+										(e.target as any).style.height = `${(e.target as any).scrollHeight}px`;
 									}}
 									onkeydown={(e) => {
 										if (e.key === 'Escape') {
@@ -862,15 +862,15 @@
 												min="1"
 												max={siblings.length}
 												onfocus={(e) => {
-													e.target.select();
+													(e.target as any).select();
 												}}
 												onblur={(e) => {
-													gotoMessage(message, e.target.value - 1);
+													gotoMessage(message, (e.target as any).value - 1);
 													messageIndexEdit = false;
 												}}
 												onkeydown={(e) => {
 													if (e.key === 'Enter') {
-														gotoMessage(message, e.target.value - 1);
+														gotoMessage(message, (e.target as any).value - 1);
 														messageIndexEdit = false;
 													}
 												}}
@@ -888,7 +888,7 @@
 												const input = document.getElementById(`message-index-input-${message.id}`);
 												if (input) {
 													input.focus();
-													input.select();
+													(input as any).select();
 												}
 											}}
 										>

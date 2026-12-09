@@ -165,7 +165,7 @@
 		const pipelineUploadInputElement = document.getElementById('pipelines-upload-input');
 
 		if (pipelineUploadInputElement) {
-			pipelineUploadInputElement.value = null;
+			(pipelineUploadInputElement as any).value = null;
 		}
 
 		uploading = false;

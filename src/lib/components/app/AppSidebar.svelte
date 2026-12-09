@@ -19,8 +19,8 @@
 				onclick={() => {
 					selected = 'home';
 
-					if (window.electronAPI) {
-						window.electronAPI.load('home');
+					if ((window as any).electronAPI) {
+						(window as any).electronAPI.load('home');
 					}
 				}}
 			>

@@ -89,7 +89,7 @@
 
 	onMount(() => {
 		let legacy_documents = $knowledge
-			.filter((item) => item?.meta?.document)
+			.filter((item) => (item as any)?.meta?.document)
 			.map((item) => ({
 				...item,
 				type: 'file'
@@ -124,7 +124,7 @@
 				: [];
 
 		let collections = $knowledge
-			.filter((item) => !item?.meta?.document)
+			.filter((item) => !(item as any)?.meta?.document)
 			.map((item) => ({
 				...item,
 				type: 'collection'
@@ -137,9 +137,9 @@
 								return [
 									...new Set([
 										...a,
-										...(item?.files ?? []).map((file: any) => ({
+										...((item as any)?.files ?? []).map((file: any) => ({
 											...file,
-											collection: { name: item.name, description: item.description } // DO NOT REMOVE, USED IN FILE DESCRIPTION/ATTACHMENT
+											collection: { name: item.name, description: (item as any).description } // DO NOT REMOVE, USED IN FILE DESCRIPTION/ATTACHMENT
 										}))
 									])
 								];

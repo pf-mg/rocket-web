@@ -568,7 +568,7 @@
 						const modelSelectorInput = document.getElementById('model-search-input');
 						if (modelSelectorInput) {
 							modelSelectorInput.focus();
-							modelSelectorInput.value = urlModels[0];
+							(modelSelectorInput as any).value = urlModels[0];
 							modelSelectorInput.dispatchEvent(new Event('input'));
 						}
 					}

@@ -216,7 +216,7 @@
 										tokenIdx: tokenIdx,
 										item: item,
 										itemIdx: itemIdx,
-										checked: e.target.checked
+										checked: (e.target as any).checked
 									});
 								}}
 							/>
@@ -248,7 +248,7 @@
 										tokenIdx: tokenIdx,
 										item: item,
 										itemIdx: itemIdx,
-										checked: e.target.checked
+										checked: (e.target as any).checked
 									});
 								}}
 							/>

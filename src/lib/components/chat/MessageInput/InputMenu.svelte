@@ -45,7 +45,7 @@
 	const fileUploadEnabled = $derived($user?.role === 'admin' || $user?.permissions?.chat?.file_upload);
 
 	const detectMobile = () => {
-		const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+		const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
 		return /android|iphone|ipad|ipod|windows phone/i.test(userAgent);
 	};
 

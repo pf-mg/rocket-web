@@ -180,7 +180,7 @@
 
 	// Modern browsers implementation using File System Access API
 	const handleModernBrowserUpload = async () => {
-		const dirHandle = await window.showDirectoryPicker();
+		const dirHandle = await (window as any).showDirectoryPicker();
 		let totalFiles = 0;
 		let uploadedFiles = 0;
 
@@ -608,7 +608,7 @@
 			const fileInputElement = document.getElementById('files-input');
 
 			if (fileInputElement) {
-				fileInputElement.value = '';
+				(fileInputElement as any).value = '';
 			}
 		} else {
 			toast.error($i18n.t(`File not found.`));

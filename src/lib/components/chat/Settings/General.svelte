@@ -214,8 +214,8 @@
 			}
 		}
 
-		if (typeof window !== 'undefined' && window.applyTheme) {
-			window.applyTheme();
+		if (typeof window !== 'undefined' && (window as any).applyTheme) {
+			(window as any).applyTheme();
 		}
 
 		if (_theme.includes('oled')) {

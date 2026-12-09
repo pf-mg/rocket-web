@@ -333,12 +333,12 @@
 								role: role === 'user' ? $i18n.t('a user') : $i18n.t('an assistant')
 							})}
 							oninput={(e) => {
-								e.target.style.height = '';
-								e.target.style.height = Math.min(e.target.scrollHeight, 150) + 'px';
+								(e.target as any).style.height = '';
+								(e.target as any).style.height = Math.min((e.target as any).scrollHeight, 150) + 'px';
 							}}
 							onfocus={(e) => {
-								e.target.style.height = '';
-								e.target.style.height = Math.min(e.target.scrollHeight, 150) + 'px';
+								(e.target as any).style.height = '';
+								(e.target as any).style.height = Math.min((e.target as any).scrollHeight, 150) + 'px';
 							}}
 							rows="2"
 						></textarea>

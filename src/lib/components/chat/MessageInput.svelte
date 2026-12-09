@@ -674,7 +674,7 @@ e.preventDefault();
 															...document.getElementsByClassName('regenerate-response-button')
 														]?.at(-1);
 
-														regenerateButton?.click();
+														(regenerateButton as any)?.click();
 													}
 
 													if (prompt === '' && e.key == 'ArrowUp') {
@@ -690,7 +690,7 @@ e.preventDefault();
 																...document.getElementsByClassName('edit-user-message-button')
 															]?.at(-1);
 
-															editButton?.click();
+															(editButton as any)?.click();
 														}
 													}
 
@@ -722,7 +722,7 @@ e.preventDefault();
 																...document.getElementsByClassName('selected-command-option-button')
 															]?.at(-1);
 
-															commandOptionButton?.click();
+															(commandOptionButton as any)?.click();
 														}
 
 														if (commandsContainerElement && e.key === 'Enter') {
@@ -733,7 +733,7 @@ e.preventDefault();
 															]?.at(-1);
 
 															if (commandOptionButton) {
-																commandOptionButton?.click();
+																(commandOptionButton as any)?.click();
 															} else {
 																document.getElementById('send-message-button')?.click();
 															}
@@ -780,7 +780,7 @@ e.preventDefault();
 													e = e.event;
 													console.log(e);
 
-													const clipboardData = e.clipboardData || window.clipboardData;
+													const clipboardData = e.clipboardData || (window as any).clipboardData;
 
 													if (clipboardData && clipboardData.items) {
 														for (const item of clipboardData.items) {
@@ -854,7 +854,7 @@ e.preventDefault();
 														...document.getElementsByClassName('regenerate-response-button')
 													]?.at(-1);
 
-													regenerateButton?.click();
+													(regenerateButton as any)?.click();
 												}
 
 												if (prompt === '' && e.key == 'ArrowUp') {
@@ -871,7 +871,7 @@ e.preventDefault();
 													console.log(userMessageElement);
 
 													userMessageElement.scrollIntoView({ block: 'center' });
-													editButton?.click();
+													(editButton as any)?.click();
 												}
 
 												if (commandsContainerElement) {
@@ -905,7 +905,7 @@ e.preventDefault();
 														if (e.shiftKey) {
 															prompt = `${prompt}\n`;
 														} else if (commandOptionButton) {
-															commandOptionButton?.click();
+															(commandOptionButton as any)?.click();
 														} else {
 															document.getElementById('send-message-button')?.click();
 														}
@@ -918,7 +918,7 @@ e.preventDefault();
 															...document.getElementsByClassName('selected-command-option-button')
 														]?.at(-1);
 
-														commandOptionButton?.click();
+														(commandOptionButton as any)?.click();
 													}
 												} else {
 													if (
@@ -963,16 +963,16 @@ e.preventDefault();
 														prompt = prompt.substring(0, word?.endIndex + 1);
 														await tick();
 
-														e.target.scrollTop = e.target.scrollHeight;
+														(e.target as any).scrollTop = (e.target as any).scrollHeight;
 														prompt = fullPrompt;
 														await tick();
 
 														e.preventDefault();
-														e.target.setSelectionRange(word?.startIndex, word.endIndex + 1);
+														(e.target as any).setSelectionRange(word?.startIndex, word.endIndex + 1);
 													}
 
-													e.target.style.height = '';
-													e.target.style.height = Math.min(e.target.scrollHeight, 320) + 'px';
+													(e.target as any).style.height = '';
+													(e.target as any).style.height = Math.min((e.target as any).scrollHeight, 320) + 'px';
 												}
 
 												if (e.key === 'Escape') {
@@ -984,15 +984,15 @@ e.preventDefault();
 											}}
 											rows="1"
 											oninput={async (e) => {
-												e.target.style.height = '';
-												e.target.style.height = Math.min(e.target.scrollHeight, 320) + 'px';
+												(e.target as any).style.height = '';
+												(e.target as any).style.height = Math.min((e.target as any).scrollHeight, 320) + 'px';
 											}}
 											onfocus={async (e) => {
-												e.target.style.height = '';
-												e.target.style.height = Math.min(e.target.scrollHeight, 320) + 'px';
+												(e.target as any).style.height = '';
+												(e.target as any).style.height = Math.min((e.target as any).scrollHeight, 320) + 'px';
 											}}
 											onpaste={async (e) => {
-												const clipboardData = e.clipboardData || window.clipboardData;
+												const clipboardData = e.clipboardData || (window as any).clipboardData;
 
 												if (clipboardData && clipboardData.items) {
 													for (const item of clipboardData.items) {

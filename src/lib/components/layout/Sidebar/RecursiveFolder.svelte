@@ -434,7 +434,7 @@
 							type="text"
 							bind:value={name}
 							onfocus={(e) => {
-								e.target.select();
+								(e.target as any).select();
 							}}
 							onblur={() => {
 								nameUpdateHandler();

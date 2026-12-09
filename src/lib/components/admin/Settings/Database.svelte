@@ -47,7 +47,7 @@
 				type="file"
 				accept=".json"
 				onchange={(e) => {
-					const file = e.target.files[0];
+					const file = (e.target as any).files[0];
 					const reader = new FileReader();
 
 					reader.onload = async (e) => {

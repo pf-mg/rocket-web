@@ -422,9 +422,9 @@
 										bind:value={embeddingEngine}
 										placeholder="Select an embedding model engine"
 										onchange={(e) => {
-											if (e.target.value === 'openai') {
+											if ((e.target as any).value === 'openai') {
 												embeddingModel = 'text-embedding-3-small';
-											} else if (e.target.value === '') {
+											} else if ((e.target as any).value === '') {
 												embeddingModel = 'sentence-transformers/all-MiniLM-L6-v2';
 											}
 										}}

@@ -126,7 +126,7 @@
 					event.preventDefault();
 					console.log('copyLastCodeBlock');
 					const button = [...document.getElementsByClassName('copy-code-button')]?.at(-1);
-					button?.click();
+					(button as any)?.click();
 				}
 
 				// Check if Ctrl + Shift + C is pressed
@@ -135,7 +135,7 @@
 					console.log('copyLastResponse');
 					const button = [...document.getElementsByClassName('copy-response-button')]?.at(-1);
 					console.log(button);
-					button?.click();
+					(button as any)?.click();
 				}
 
 				// Check if Ctrl + Shift + S is pressed

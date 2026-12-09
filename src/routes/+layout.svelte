@@ -112,8 +112,8 @@
 		const chat = $page.url.pathname.includes(`/c/${event.chat_id}`);
 
 		let isFocused = document.visibilityState !== 'visible';
-		if (window.electronAPI) {
-			const res = await window.electronAPI.send({
+		if ((window as any).electronAPI) {
+			const res = await (window as any).electronAPI.send({
 				type: 'window:isFocused'
 			});
 			if (res) {
@@ -161,12 +161,12 @@
 	};
 
 	onMount(async () => {
-		if (typeof window !== 'undefined' && window.applyTheme) {
-			window.applyTheme();
+		if (typeof window !== 'undefined' && (window as any).applyTheme) {
+			(window as any).applyTheme();
 		}
 
-		if (window?.electronAPI) {
-			const info = await window.electronAPI.send({
+		if ((window as any)?.electronAPI) {
+			const info = await (window as any).electronAPI.send({
 				type: 'app:info'
 			});
 
@@ -174,7 +174,7 @@
 				isApp.set(true);
 				appInfo.set(info);
 
-				const data = await window.electronAPI.send({
+				const data = await (window as any).electronAPI.send({
 					type: 'app:data'
 				});
 
