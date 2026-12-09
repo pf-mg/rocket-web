@@ -28,10 +28,10 @@ Estado em 2026-12-08, no commit marcado pela tag `svelte4-final`. "Declarado" ve
 | `eslint-plugin-svelte` | ^2.43.0 | 2.46.1 | pendente |
 | `tailwindcss` | ^4.0.0 | 4.3.5 | pendente |
 | `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit` | ^2.10 / ^2.11.7 | 2.27.3 | pendente (3.x) |
-| `i18next` | ^23.10.0 | 23.16.8 | pendente |
-| `i18next-browser-languagedetector` | ^7.2.0 | 7.2.2 | pendente |
-| `i18next-resources-to-backend` | ^1.2.0 | 1.3.0 | pendente |
-| `i18next-cli` | ^1.97.0 | 1.97.0 | pendente |
+| `i18next` | ^23.10.0 | 23.16.8 | ^27.2.2 (27.2.11; etapa B, tarefa 5.5) |
+| `i18next-browser-languagedetector` | ^7.2.0 | 7.2.2 | ^8.3.1 (8.3.1; etapa B, tarefa 5.5) |
+| `i18next-resources-to-backend` | ^1.2.0 | 1.3.0 | ^1.3.0 (1.3.0; etapa B, tarefa 5.5) |
+| `i18next-cli` | ^1.97.0 | 1.97.0 | ^1.97.0 (sem mudança; compatível, ver tarefa 5.5) |
 | `bits-ui` | ^0.19.7 | 0.19.7 | ^0.22.0 (0.22.0, adiantado na etapa A por peer; revisar na tarefa 5.1) |
 | `svelte-sonner` | ^0.3.19 | 0.3.28 | ^1.2.3 (1.2.3; tarefa 5.2) |
 | `paneforge` | ^0.0.6 | 0.0.6 | ^1.0.2 (1.0.2; tarefa 5.2) |
@@ -364,3 +364,25 @@ Mudanças de comportamento e de código:
 - Colar markdown: sem mudança em relação à versão 2. Texto com `# `, `- ` colado é inserido como parágrafos de texto, e só negrito e código inline em linha viram formatação (regras de colagem do Tiptap). A conversão completa de markdown em `setContent` (via `marked`) continua como antes.
 
 Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `svelte-check` 3859 erros (antes 3862), sem categoria nova. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageB3/editor_check.py`): digitar, `Ctrl+B` (`<strong>`), `Shift+Enter` (`<br>`), colar markdown, `/` mostra a sugestão de prompt, bloco de código com realce, e console sem avisos do tiptap. O `#` não mostrou sugestão de base de conhecimento com uma base recém-criada, e o resultado é idêntico com o código anterior (testado com `git stash`), então não é regressão desta tarefa; fica anotado para a revisão da Etapa C (`Commands/Knowledge.svelte`).
+
+## Etapa B, tarefa 5.5: i18next 27
+
+Guia oficial consultado: guia de migração do i18next (i18next.com/misc/migration-guide, 23 até 27). A versão estável mais recente é a 27.x, então o salto passa pelas mudanças de padrão da 26 e da 27.
+
+Versões: `i18next` ^23.10.0 para ^27.2.2 (instalada 27.2.11), `i18next-browser-languagedetector` ^7.2.0 para ^8.3.1, `i18next-resources-to-backend` ^1.2.0 para ^1.3.0 (última). `npm install` sem erro de peer dependency. O `i18next-cli` 1.97.0 (já na última) traz o próprio `i18next` 27.2.2 aninhado, usado só pelo comando `i18n:parse`.
+
+Mudanças do guia avaliadas contra `src/lib/i18n/index.ts`, que **não precisou de alteração**:
+- `fallbackLng` passa a ser `false` por padrão: o código já define `fallbackLng` (`DEFAULT_LOCALE` ou `en-US`).
+- `returnEmptyString` passa a ser `false`: o código já usava `false`.
+- Código de idioma sem região vira minúsculo (`EN` vira `en`): os diretórios de `locales/` já são minúsculos (`ar`, `bg-BG`, etc.).
+- O escape de `/` mudou: `escapeValue: false` já está ativo, pois o Svelte escapa na saída.
+- Mudanças só de tipos (`strictInterpolationChecks`): o projeto não tipa os recursos.
+- `i18next-browser-languagedetector` 8: a API de `detection` (`order`, `caches`, `lookupQuerystring`, `lookupLocalStorage`) continua igual.
+
+Regra de persistência mantida: `caches: []` impede que o detector grave o idioma; só `changeLanguage(lang, true)` grava `localStorage.locale`. O idioma padrão continua vindo de `DEFAULT_LOCALE` (`backendConfig.default_locale`, pt-BR).
+
+`i18n:parse` (`i18next-cli extract`): roda com o i18next 27 e termina com sucesso (1048 chaves, executado com `--dry-run`; nenhum arquivo de tradução alterado).
+
+`npm audit`: nenhum achado de `i18next` (o achado médio da 23 saiu). Resta o achado de `i18next-cli` por `minimatch` (ferramenta de desenvolvimento, fora do build; fica para a tarefa 13.3).
+
+Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `svelte-check` 3859 erros (igual à tarefa 5.4). Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageB5/i18n_check.py`): navegador novo (locale do navegador en-US, sem localStorage) abre com a frase de abertura em pt-BR, `html lang` pt-BR e login "Faça login em Rocket" / "Continuar com SSO", sem gravar `locale`. Trocar para English na tela de login muda os textos ("Sign in to Rocket", "Continue with SSO") e grava `locale=en-US`; recarregar mantém inglês; limpar o localStorage volta ao pt-BR. Em Configurações > Geral, trocar para English e voltar para pt-BR funciona e grava o idioma. Console sem erros nem avisos.
