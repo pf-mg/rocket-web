@@ -796,3 +796,10 @@ O carregador lê `branding.json` na raiz do diretório da organização uma vez 
 **Resposta de `GET /api/v1/rocket/branding`:** `{display_name, accent: {light, dark}, logos: {light, dark}, slides: [{url, alt}]}`. `slides` passou de lista de URLs para lista de objetos; `getOrgSlides` (`src/lib/apis/rocket/index.ts`) devolve `{url, alt}` e a tela de login repassa só as URLs ao `SlideShow` (o `alt` será exibido na tarefa 12.7). Funções puras: `parse_manifest`, `contrast_ratio`, `accent_ok`.
 
 Testes: `tests/unit/test_rocket_branding_manifest.py`.
+
+## Org_Branding, tarefa 12.8: amostra neutra e neutralidade (2026-12-10)
+
+- Criada docs/org-branding-sample/ (randing.json, logo-light.svg, logo-dark.svg, slides/slide-1.webp, slides/slide-2.webp, README em pt-BR), com cerca de 15 KB. Acentos #F0C040 (tema claro) e #1A3A6B (tema escuro) passam na regra de contraste.
+- scripts/check-neutrality.mjs exporta 	racked_org_branding_violations(paths) e falha (saída 1) quando git ls-files lista arquivo dentro de um diretório org-branding/ em qualquer nível. A amostra fica fora da regra por ter outro nome de diretório.
+- .gitignore: /org-branding/ virou org-branding/ (qualquer nível). .env.example mantém só o caminho ./org-branding.
+- Testes: 	ests/unit/test_org_branding_untracked.py.

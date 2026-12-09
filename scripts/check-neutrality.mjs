@@ -190,6 +190,21 @@ export function formatRedacted(finding) {
   return `${where} rule=${finding.rule}`;
 }
 
+// Tracked paths located in an `org-branding/` directory (any depth). The
+// neutral sample lives in `docs/org-branding-sample/`, a different directory
+// name, so it is never matched.
+export function tracked_org_branding_violations(paths) {
+  return paths.filter((p) => {
+    const segments = String(p).replace(/\\/g, "/").split("/").slice(0, -1);
+    return segments.some((segment) => segment.toLowerCase() === "org-branding");
+  });
+}
+
+export function listTrackedFiles(cwd = repoRoot) {
+  const output = git(["ls-files", "-z"], cwd).toString("utf8");
+  return output.split("\u0000").filter(Boolean);
+}
+
 function git(args, cwd) {
   return execFileSync("git", args, { cwd, encoding: "buffer", maxBuffer: 256 * 1024 * 1024 });
 }
@@ -254,6 +269,14 @@ export function run(options = {}, io = { out: console.log, err: console.error })
     io.err("check-neutrality: WARNING: no Terms_File configured; running Generic_Checks only (partial result).");
   }
 
+  const orgViolations = tracked_org_branding_violations(listTrackedFiles(cwd));
+  for (const violation of orgViolations) {
+    io.out(`${violation} rule=org-branding-tracked`);
+  }
+  if (orgViolations.length > 0) {
+    io.err(`check-neutrality: ${orgViolations.length} tracked file(s) inside an org-branding directory.`);
+    return 1;
+  }
   const reportRoot = path.resolve(cwd, reportDir);
   const allowlist = options.allowlist ?? loadAllowlist();
   let findings = [];
