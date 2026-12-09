@@ -1,15 +1,21 @@
 <script lang="ts">
-import { createEventDispatcher, onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 
-// Rocket: no bundled photos; the images come from the organization branding.
-export let imageUrls: string[] = [];
-export let duration = 6000;
-// once: show each image a single time, stop on the last one and emit "done".
-export let once = false;
 
-const dispatch = createEventDispatcher();
-let selectedImageIdx = 0;
-let loaded: number[] = [0];
+
+	interface Props {
+		// Rocket: no bundled photos; the images come from the organization branding.
+		imageUrls?: string[];
+		duration?: number;
+		// once: show each image a single time, stop on the last one and emit "done".
+		once?: boolean;
+		ondone?: () => void;
+	}
+
+	let { imageUrls = [], duration = 6000, once = false, ondone = () => {} }: Props = $props();
+
+let selectedImageIdx = $state(0);
+let loaded: number[] = $state([0]);
 let timer: ReturnType<typeof setInterval> | undefined;
 
 const bg = (url: string, idx: number, ready: number[]) =>
@@ -28,14 +34,14 @@ if (once) {
 loaded = imageUrls.map((_, i) => i);
 if (reduceMotion || last <= 0) {
 selectedImageIdx = Math.max(last, 0);
-dispatch('done');
+ondone();
 return;
 }
 timer = setInterval(() => {
 selectedImageIdx += 1;
 if (selectedImageIdx >= last) {
 stop();
-setTimeout(() => dispatch('done'), duration);
+setTimeout(() => ondone(), duration);
 }
 }, duration);
 return;

@@ -233,15 +233,15 @@
 		<div class="flex items-end group">
 			<Tags
 				{tags}
-				on:delete={(e) => {
+				ondelete={(e) => {
 					tags = tags.filter(
 						(tag) =>
 							tag.name.replaceAll(' ', '_').toLowerCase() !==
-							e.detail.replaceAll(' ', '_').toLowerCase()
+							e.replaceAll(' ', '_').toLowerCase()
 					);
 				}}
-				on:add={(e) => {
-					tags = [...tags, { name: e.detail }];
+				onadd={(e) => {
+					tags = [...tags, { name: e }];
 				}}
 			/>
 		</div>

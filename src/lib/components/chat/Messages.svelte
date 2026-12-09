@@ -415,7 +415,7 @@
 				<div class="w-full">
 					{#if messages.at(0)?.parentId !== null}
 						<Loader
-							on:visible={(e) => {
+							onvisible={(e) => {
 								console.log('visible');
 								if (!messagesLoading) {
 									loadMoreMessages();

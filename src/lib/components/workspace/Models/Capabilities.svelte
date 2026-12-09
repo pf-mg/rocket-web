@@ -30,8 +30,8 @@
 			<div class=" flex items-center gap-2 mr-3">
 				<Checkbox
 					state={capabilities[capability] ? 'checked' : 'unchecked'}
-					on:change={(e) => {
-						capabilities[capability] = e.detail === 'checked';
+					onchange={(e) => {
+						capabilities[capability] = e === 'checked';
 					}}
 				/>
 

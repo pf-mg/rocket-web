@@ -220,7 +220,7 @@
 <DeleteConfirmDialog
 	bind:show={showDeleteConfirm}
 	title={$i18n.t('Delete chat?')}
-	on:confirm={() => {
+	onconfirm={() => {
 		deleteChatHandler(id);
 	}}
 >

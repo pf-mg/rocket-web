@@ -1,28 +1,40 @@
 <script lang="ts">
 	import { DropdownMenu } from '$lib/components/common/bits';
-	import { createEventDispatcher } from 'svelte';
 
 	import { flyAndScale } from '$lib/utils/transitions';
 
-	export let show = false;
-	export let side = 'bottom';
-	export let align = 'start';
-	const dispatch = createEventDispatcher();
+	interface Props {
+		show?: boolean;
+		side?: string;
+		align?: string;
+		children?: import('svelte').Snippet;
+		content?: import('svelte').Snippet;
+		onchange?: (open: boolean) => void;
+	}
+
+	let {
+		show = $bindable(false),
+		side = 'bottom',
+		align = 'start',
+		children,
+		content,
+		onchange = () => {}
+	}: Props = $props();
 </script>
 
 <DropdownMenu.Root
 	bind:open={show}
 	closeFocus={false}
 	onOpenChange={(state: boolean) => {
-		dispatch('change', state);
+		onchange(state);
 	}}
 	typeahead={false}
 >
 	<DropdownMenu.Trigger>
-		<slot />
+		{@render children?.()}
 	</DropdownMenu.Trigger>
 
-	<slot name="content">
+	{#if content}{@render content()}{:else}
 		<DropdownMenu.Content
 			class="w-full max-w-[130px] rounded-lg px-1 py-1.5 border border-gray-900 z-50 bg-gray-850 text-white"
 			sideOffset={8}
@@ -42,5 +54,5 @@
 				<div class="flex items-center">Profile</div>
 			</DropdownMenu.Item>
 		</DropdownMenu.Content>
-	</slot>
+	{/if}
 </DropdownMenu.Root>

@@ -213,8 +213,8 @@
 				{#each $banners.filter( (b) => (b.dismissible ? !JSON.parse(localStorage.getItem('dismissedBannerIds') ?? '[]').includes(b.id) : true) ) as banner}
 					<Banner
 						{banner}
-						on:dismiss={(e) => {
-							const bannerId = e.detail;
+						ondismiss={(e) => {
+							const bannerId = e;
 
 							localStorage.setItem(
 								'dismissedBannerIds',

@@ -1,13 +1,20 @@
 <script lang="ts">
 	import type { Banner } from '$lib/types';
-	import { onMount, createEventDispatcher } from 'svelte';
+	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { renderMarkdownHtml } from '$lib/utils/rocketRender';
 	import { marked } from 'marked';
 
-	const dispatch = createEventDispatcher();
 
-	export let banner: Banner = {
+
+	interface Props {
+		banner?: Banner;
+		className?: string;
+		dismissed?: boolean;
+		ondismiss?: (id: string) => void;
+	}
+
+	let { banner = {
 		id: '',
 		type: 'info',
 		title: '',
@@ -15,12 +22,9 @@
 		url: '',
 		dismissable: true,
 		timestamp: Math.floor(Date.now() / 1000)
-	};
-	export let className = 'mx-4';
+	}, className = 'mx-4', dismissed = $bindable(false), ondismiss = () => {} }: Props = $props();
 
-	export let dismissed = false;
-
-	let mounted = false;
+	let mounted = $state(false);
 
 	const classNames: Record<string, string> = {
 		info: 'bg-blue-500/20 text-blue-700 dark:text-blue-200 ',
@@ -31,7 +35,7 @@
 
 	const dismiss = (id) => {
 		dismissed = true;
-		dispatch('dismiss', id);
+		ondismiss(id);
 	};
 
 	onMount(() => {
@@ -116,7 +120,7 @@
 			<div class="flex self-start">
 				{#if banner.dismissible}
 					<button
-						on:click={() => {
+						onclick={() => {
 							dismiss(banner.id);
 						}}
 						class="  -mt-1 -mb-2 -translate-y-[1px] ml-1.5 mr-1 text-gray-400 dark:hover:text-white"

@@ -205,7 +205,7 @@
 
 <ResetUploadDirConfirmDialog
 	bind:show={showResetUploadDirConfirm}
-	on:confirm={async () => {
+	onconfirm={async () => {
 		const res = await deleteAllFiles(localStorage.token).catch((error) => {
 			toast.error(`${error}`);
 			return null;
@@ -219,7 +219,7 @@
 
 <ResetVectorDBConfirmDialog
 	bind:show={showResetConfirm}
-	on:confirm={() => {
+	onconfirm={() => {
 		const res = resetVectorDB(localStorage.token).catch((error) => {
 			toast.error(`${error}`);
 			return null;
@@ -233,7 +233,7 @@
 
 <ReindexKnowledgeFilesConfirmDialog
 	bind:show={showReindexConfirm}
-	on:confirm={async () => {
+	onconfirm={async () => {
 		const res = await reindexKnowledgeFiles(localStorage.token).catch((error) => {
 			toast.error(`${error}`);
 			return null;
@@ -575,7 +575,7 @@
 								<div class="flex items-center relative">
 									<Switch
 										bind:state={RAGConfig.ENABLE_RAG_HYBRID_SEARCH}
-										on:change={() => {
+										onchange={() => {
 											submitHandler();
 										}}
 									/>

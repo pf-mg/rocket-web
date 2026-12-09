@@ -49,7 +49,7 @@
 				<div class="">
 					<Switch
 						bind:state={enableMemory}
-						on:change={async () => {
+						onchange={async () => {
 							saveSettings({ memory: enableMemory });
 						}}
 					/>

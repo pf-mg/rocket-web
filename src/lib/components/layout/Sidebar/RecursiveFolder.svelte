@@ -335,7 +335,7 @@
 <DeleteConfirmDialog
 	bind:show={showDeleteConfirm}
 	title={$i18n.t('Delete folder?')}
-	on:confirm={() => {
+	onconfirm={() => {
 		deleteHandler();
 	}}
 >
@@ -374,8 +374,8 @@
 		buttonClassName="w-full"
 		hide={(folders[folderId]?.childrenIds ?? []).length === 0 &&
 			(folders[folderId].items?.chats ?? []).length === 0}
-		on:change={(e) => {
-			dispatch('open', e.detail);
+		onchange={(e) => {
+			dispatch('open', e);
 		}}
 	>
 		<!-- svelte-ignore a11y-no-static-element-interactions -->

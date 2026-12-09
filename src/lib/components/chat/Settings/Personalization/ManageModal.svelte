@@ -208,8 +208,8 @@
 	title={$i18n.t('Clear Memory')}
 	message={$i18n.t('Are you sure you want to clear all memories? This action cannot be undone.')}
 	show={showClearConfirmDialog}
-	on:confirm={onClearConfirmed}
-	on:cancel={() => {
+	onconfirm={onClearConfirmed}
+	oncancel={() => {
 		showClearConfirmDialog = false;
 	}}
 />

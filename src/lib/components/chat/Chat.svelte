@@ -1842,14 +1842,14 @@
 	input={eventConfirmationInput}
 	inputPlaceholder={eventConfirmationInputPlaceholder}
 	inputValue={eventConfirmationInputValue}
-	on:confirm={(e) => {
-		if (e.detail) {
-			eventCallback(e.detail);
+	onconfirm={(e) => {
+		if (e) {
+			eventCallback(e);
 		} else {
 			eventCallback(true);
 		}
 	}}
-	on:cancel={() => {
+	oncancel={() => {
 		eventCallback(false);
 	}}
 />

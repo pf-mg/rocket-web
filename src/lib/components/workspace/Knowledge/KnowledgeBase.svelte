@@ -585,7 +585,7 @@
 	message={$i18n.t(
 		'This will reset the knowledge base and sync all files. Do you wish to continue?'
 	)}
-	on:confirm={() => {
+	onconfirm={() => {
 		syncDirectoryHandler();
 	}}
 />
@@ -747,7 +747,7 @@
 				<Drawer
 					className="h-full"
 					show={selectedFileId !== null}
-					on:close={() => {
+					onclose={() => {
 						selectedFileId = null;
 					}}
 				>

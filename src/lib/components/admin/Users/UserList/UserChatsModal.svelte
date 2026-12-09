@@ -55,7 +55,7 @@
 
 <ConfirmDialog
 	bind:show={showDeleteConfirmDialog}
-	on:confirm={() => {
+	onconfirm={() => {
 		if (chatToDelete) {
 			deleteChatHandler(chatToDelete);
 			chatToDelete = null;

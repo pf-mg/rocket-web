@@ -246,8 +246,8 @@
 						<div class="px-1">
 							<Switch
 								bind:state={config.enabled}
-								on:change={(e) => {
-									const enabled = e.detail;
+								onchange={(e) => {
+									const enabled = e;
 
 									if (enabled) {
 										if (

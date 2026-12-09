@@ -142,7 +142,7 @@
 							<div class="">
 								<Switch
 									bind:state={ENABLE_OPENAI_API}
-									on:change={async () => {
+									onchange={async () => {
 										updateOpenAIHandler();
 									}}
 								/>

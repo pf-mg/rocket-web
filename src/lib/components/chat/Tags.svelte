@@ -73,10 +73,10 @@
 
 <Tags
 	{tags}
-	on:delete={(e) => {
-		deleteTag(e.detail);
+	ondelete={(e) => {
+		deleteTag(e);
 	}}
-	on:add={(e) => {
-		addTag(e.detail);
+	onadd={(e) => {
+		addTag(e);
 	}}
 />

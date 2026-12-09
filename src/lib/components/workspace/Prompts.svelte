@@ -96,7 +96,7 @@
 	<DeleteConfirmDialog
 		bind:show={showDeleteConfirm}
 		title={$i18n.t('Delete prompt?')}
-		on:confirm={() => {
+		onconfirm={() => {
 			deleteHandler(deletePrompt);
 		}}
 	>

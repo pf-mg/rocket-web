@@ -476,12 +476,12 @@
 						<div class="">
 							<Tags
 								tags={info?.meta?.tags ?? []}
-								on:delete={(e) => {
-									const tagName = e.detail;
+								ondelete={(e) => {
+									const tagName = e;
 									info.meta.tags = info.meta.tags.filter((tag) => tag.name !== tagName);
 								}}
-								on:add={(e) => {
-									const tagName = e.detail;
+								onadd={(e) => {
+									const tagName = e;
 									if (!(info?.meta?.tags ?? null)) {
 										info.meta.tags = [{ name: tagName }];
 									} else {

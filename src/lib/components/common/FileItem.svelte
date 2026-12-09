@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { createEventDispatcher, getContext } from 'svelte';
+
+	import { getContext } from 'svelte';
 	import { formatFileSize } from '$lib/utils';
 
 	import FileItemModal from './FileItemModal.svelte';
@@ -8,26 +9,45 @@
 	import Tooltip from './Tooltip.svelte';
 
 	const i18n = getContext('i18n');
-	const dispatch = createEventDispatcher();
 
-	export let className = 'w-60';
-	export let colorClassName = 'bg-white dark:bg-gray-850 border border-gray-50 dark:border-white/5';
-	export let url: string | null = null;
 
-	export let dismissible = false;
-	export let loading = false;
 
-	export let item = null;
-	export let edit = false;
-	export let small = false;
 
-	export let name: string;
-	export let type: string;
-	export let size: number;
 
 	import { deleteFileById } from '$lib/apis/files';
+	interface Props {
+		className?: string;
+		colorClassName?: string;
+		url?: string | null;
+		dismissible?: boolean;
+		loading?: boolean;
+		item?: any;
+		edit?: boolean;
+		small?: boolean;
+		name: string;
+		type: string;
+		size: number;
+		onclick?: () => void;
+		ondismiss?: () => void;
+	}
 
-	let showModal = false;
+	let {
+		className = 'w-60',
+		colorClassName = 'bg-white dark:bg-gray-850 border border-gray-50 dark:border-white/5',
+		url = null,
+		dismissible = false,
+		loading = false,
+		item = $bindable(null),
+		edit = false,
+		small = false,
+		name,
+		type,
+		size,
+		onclick = () => {},
+		ondismiss = () => {}
+	}: Props = $props();
+
+	let showModal = $state(false);
 
 	const decodeString = (str: string) => {
 		try {
@@ -47,7 +67,7 @@
 		? 'rounded-xl'
 		: 'rounded-2xl'} text-left"
 	type="button"
-	on:click={async () => {
+	onclick={async () => {
 		if (item?.file?.data?.content) {
 			showModal = !showModal;
 		} else {
@@ -60,7 +80,7 @@
 			}
 		}
 
-		dispatch('click');
+		onclick();
 	}}
 >
 	{#if !small}
@@ -129,8 +149,9 @@
 			<button
 				class=" bg-white text-black border border-gray-50 rounded-full group-hover:visible invisible transition"
 				type="button"
-				on:click|stopPropagation={() => {
-					dispatch('dismiss');
+				onclick={(e) => {
+					e.stopPropagation();
+					ondismiss();
 				}}
 			>
 				<svg
@@ -148,7 +169,7 @@
 			<!-- <button
 				class=" p-1 dark:text-gray-300 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 rounded-full group-hover:visible invisible transition"
 				type="button"
-				on:click={() => {
+				onclick={() => {
 				}}
 			>
 				<GarbageBin />

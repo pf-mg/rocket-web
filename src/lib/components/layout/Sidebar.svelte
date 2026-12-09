@@ -606,11 +606,11 @@
 					createFolder();
 				}}
 				onAddLabel={$i18n.t('New Folder')}
-				on:import={(e) => {
-					importChatHandler(e.detail);
+				onimport={(e) => {
+					importChatHandler(e);
 				}}
-				on:drop={async (e) => {
-					const { type, id, item } = e.detail;
+				ondrop={async (e) => {
+					const { type, id, item } = e;
 
 					if (type === 'chat') {
 						let chat = await getChatById(localStorage.token, id).catch((error) => {
@@ -664,15 +664,15 @@
 						<Folder
 							className=""
 							bind:open={showPinnedChat}
-							on:change={(e) => {
-								localStorage.setItem('showPinnedChat', e.detail);
-								console.log(e.detail);
+							onchange={(e) => {
+								localStorage.setItem('showPinnedChat', e);
+								console.log(e);
 							}}
-							on:import={(e) => {
-								importChatHandler(e.detail, true);
+							onimport={(e) => {
+								importChatHandler(e, true);
 							}}
-							on:drop={async (e) => {
-								const { type, id, item } = e.detail;
+							ondrop={async (e) => {
+								const { type, id, item } = e;
 
 								if (type === 'chat') {
 									let chat = await getChatById(localStorage.token, id).catch((error) => {
@@ -808,7 +808,7 @@
 
 							{#if $scrollPaginationEnabled && !allChatsLoaded}
 								<Loader
-									on:visible={(e) => {
+									onvisible={(e) => {
 										if (!chatListLoading) {
 											loadMoreChats();
 										}

@@ -63,17 +63,17 @@ Os números do design (335 componentes `.svelte`, 267 com `export let`, 90 com `
 <!-- inventory:start -->
 Inventário gerado por `scripts/svelte-inventory.mjs` em 2026-12-09. A tabela por arquivo está em `docs/svelte5-inventory.md`.
 
-Arquivos varridos em `src/`: 326 (290 `.svelte`). Estado: 268 pendentes, 0 migrados, 58 sem sintaxe legada.
+Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 147 pendentes, 124 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 724 | 232 |
+| `export let` | 425 | 112 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 114 | 77 |
-| `on:` | 748 | 153 |
-| `<slot` | 42 | 35 |
-| `slot=` | 22 | 20 |
-| `createEventDispatcher` | 160 | 81 |
+| `$:` | 95 | 62 |
+| `on:` | 580 | 116 |
+| `<slot` | 25 | 23 |
+| `slot=` | 21 | 19 |
+| `createEventDispatcher` | 119 | 60 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -86,15 +86,15 @@ Arquivos varridos em `src/`: 326 (290 `.svelte`). Estado: 268 pendentes, 0 migra
 | `src` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib` | 2 | 0 | 0 | 2 | 0 |
 | `src/lib/apis` | 20 | 0 | 0 | 20 | 0 |
-| `src/lib/components` | 5 | 5 | 0 | 0 | 31 |
-| `src/lib/components/admin` | 34 | 34 | 0 | 0 | 248 |
+| `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
+| `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
 | `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
-| `src/lib/components/chat` | 62 | 62 | 0 | 0 | 711 |
-| `src/lib/components/common` | 34 | 34 | 0 | 0 | 256 |
-| `src/lib/components/icons` | 84 | 84 | 0 | 0 | 155 |
-| `src/lib/components/layout` | 15 | 15 | 0 | 0 | 196 |
+| `src/lib/components/chat` | 62 | 59 | 3 | 0 | 663 |
+| `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
+| `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
+| `src/lib/components/layout` | 15 | 15 | 0 | 0 | 161 |
 | `src/lib/components/playground` | 5 | 5 | 0 | 0 | 23 |
-| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 162 |
+| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 131 |
 | `src/lib/i18n` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/stores` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/types` | 1 | 0 | 0 | 1 | 0 |
@@ -111,10 +111,9 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 | Biblioteca | Arquivos |
 | --- | ---: |
 | `svelte-sonner` | 88 |
-| `bits-ui` | 19 |
 | `@xyflow/svelte` | 4 |
+| `bits-ui` | 4 |
 | `paneforge` | 3 |
-| `svelte-confetti` | 1 |
 <!-- inventory:end -->
 
 ## 5. Incompatibilidades e escolhas
@@ -409,3 +408,31 @@ Portões, no commit `c09b097` (sem alteração de código neste checkpoint):
 | E2E contra a pilha de desenvolvimento (`scripts/dev.ps1`): `test_e2e_editor_i18n.py` e `test_e2e_preservation.py` | 128 passaram, 1 pulado, 1 falhou (abaixo) |
 A falha é `test_security_headers_and_cors_on_running_stack`: ele espera `X-Frame-Options: DENY` em `/health`, mas esses cabeçalhos vêm de variáveis do `docker-compose.yaml` (`XFRAME_OPTIONS`, `CONTENT_SECURITY_POLICY`) que o `dev.ps1` não define. O `/health` direto no uvicorn (17101) também não os envia. É limite do ambiente de desenvolvimento, não regressão da migração; o teste vale contra o contêiner e é reexecutado na tarefa 15.2.
 Procedimento: contêiner `rocket-web-app-1` parado, `dev.ps1` em execução, depois processos nas portas 17100 e 17101 encerrados e o contêiner reiniciado. Logs em `.audit-reports/svelte5/stageB/` (fora do Git).
+
+## Etapa C, tarefa 7.1: common/ e icons/ para runes
+Ferramenta: `migrate()` de `svelte/compiler` (a mesma do `npx sv migrate svelte-5`, aplicada por arquivo), com revisão manual de cada arquivo. 84 ícones e 37 componentes de `common/` (mais `bits/`) sem sintaxe legada. Os `run()` de `svelte/legacy` viraram `$derived`, `$effect` ou `$effect.pre`.
+
+Contratos que mudaram (os chamadores fora de `common/` foram atualizados no mesmo commit; o valor do callback é o antigo `e.detail`):
+| Componente | Antes | Depois |
+| --- | --- | --- |
+| `Banner` | `on:dismiss` | `ondismiss(id)` |
+| `Checkbox` | `on:change` | `onchange(estado)` |
+| `Collapsible`, `Dropdown`, `Switch` | `on:change` | `onchange(valor)` |
+| `ConfirmDialog` | `on:confirm`, `on:cancel` | `onconfirm(inputValue)`, `oncancel()` (a prop `onConfirm` continua) |
+| `Drawer` | `on:close` | `onclose()` |
+| `FileItem` | `on:click`, `on:dismiss` | `onclick()`, `ondismiss()` |
+| `Folder` | `on:change`, `on:import`, `on:drop` | `onchange`, `onimport`, `ondrop` |
+| `Loader` | `on:visible` | `onvisible()` |
+| `RichTextInput` | `on:focus`, `on:keyup`, `on:keydown`, `on:paste` (detail `{ event }`) | `onfocus`, `onkeyup`, `onkeydown`, `onpaste` com o mesmo `{ event }` |
+| `SlideShow` | `on:done` | `ondone()` |
+| `Tags`, `TagList`, `TagInput`, `Valves` | `on:add`, `on:delete`, `on:change` | `onadd(nome)`, `ondelete(nome)`, `onchange()` |
+
+Slots: `children` e `content` (Dropdown, Collapsible) são snippets; os chamadores legados continuam com `slot="content"`, que o Svelte 5 entrega como o snippet `content` (verificado no navegador).
+
+Escolhas e armadilhas:
+- `Modal`, `Drawer`, `ConfirmDialog` e `ImagePreview` movem o elemento para `document.body`. O efeito virou `$effect.pre`: com `$effect` o bloco `{#if show}` remove o elemento antes do efeito, e o `overflow` do `body` ficaria em `hidden`.
+- `Switch` e `Collapsible` disparavam `change` na inicialização no Svelte 4 antes de existir ouvinte (o evento se perdia). Com callbacks o evento chegaria ao montar e salvaria configurações sem ação do usuário (visto em Administração > Conexões). Agora só notificam mudança real, fora do rastreamento (`untrack`).
+- `RichTextInput`: `$head` renomeado (`$` é reservado em runes). `turndownService` deixou de ser `$state`. `panzoom` usa `$state.raw`. `tippy` fica em variável comum.
+- `Checkbox` renomeia a prop interna (`state`) porque `$state` conflita com uma variável chamada `state`.
+
+Verificação: `npm run build` sem erros, `npm run test:frontend` 37 passaram, `svelte-check` 3844 erros (antes 3859), nenhum aviso de sintaxe legada em `common/` nem em `icons/`. Navegador (Playwright, `scripts/dev.ps1`, `.audit-reports/svelte5/stageC1/`): tooltip, menu do usuário (Dropdown), Configurações (Modal) com Escape e `overflow` restaurado, painel de Controles e Collapsible, Switch em Conexões (sem salvar ao montar), ConfirmDialog em Documentos com Escape. E2E `test_e2e_editor_i18n.py` e `test_e2e_preservation.py`: 128 passaram, 1 pulado (cabeçalhos de segurança, só valem no contêiner).

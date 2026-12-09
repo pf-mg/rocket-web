@@ -41,13 +41,13 @@
 							type={file.type}
 							size={file?.size}
 							dismissible={true}
-							on:dismiss={() => {
+							ondismiss={() => {
 								// Remove the file from the chatFiles array
 
 								chatFiles.splice(fileIdx, 1);
 								chatFiles = chatFiles;
 							}}
-							on:click={() => {
+							onclick={() => {
 								console.log(file);
 							}}
 						/>

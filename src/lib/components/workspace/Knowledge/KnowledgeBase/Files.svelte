@@ -25,14 +25,14 @@
 				size={file?.size ?? file?.meta?.size ?? ''}
 				loading={file.status === 'uploading'}
 				dismissible
-				on:click={() => {
+				onclick={() => {
 					if (file.status === 'uploading') {
 						return;
 					}
 
 					dispatch('click', file.id);
 				}}
-				on:dismiss={() => {
+				ondismiss={() => {
 					if (file.status === 'uploading') {
 						return;
 					}

@@ -29,7 +29,7 @@
 							? `Legacy${file.type ? ` ${file.type}` : ''}`
 							: (file?.type ?? 'Collection')}
 						dismissible
-						on:dismiss={(e) => {
+						ondismiss={(e) => {
 							selectedKnowledge = selectedKnowledge.filter((_, idx) => idx !== fileIdx);
 						}}
 					/>

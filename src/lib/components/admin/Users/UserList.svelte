@@ -103,7 +103,7 @@
 
 <ConfirmDialog
 	bind:show={showDeleteConfirmDialog}
-	on:confirm={() => {
+	onconfirm={() => {
 		deleteUserHandler(selectedUser.id);
 	}}
 />

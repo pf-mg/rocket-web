@@ -1,37 +1,44 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
-	const dispatch = createEventDispatcher();
+interface Props {
+state?: string;
+indeterminate?: boolean;
+disabled?: boolean;
+onchange?: (state: string) => void;
+}
 
-	export let state = 'unchecked';
-	export let indeterminate = false;
-	export let disabled = false;
+let {
+state: stateProp = 'unchecked',
+indeterminate = false,
+disabled = false,
+onchange = () => {}
+}: Props = $props();
 
-	let _state = 'unchecked';
-
-	$: _state = state;
+let _state = $state('unchecked');
+$effect(() => {
+_state = stateProp;
+});
 </script>
-
 <button
-	class=" outline -outline-offset-1 outline-[1.5px] outline-gray-200 dark:outline-gray-600 {state !==
+	class=" outline -outline-offset-1 outline-[1.5px] outline-gray-200 dark:outline-gray-600 {stateProp !==
 	'unchecked'
 		? 'bg-black outline-black '
 		: 'hover:outline-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'} text-white transition-all rounded-sm inline-block w-3.5 h-3.5 relative {disabled
 		? 'opacity-50 cursor-not-allowed'
 		: ''}"
-	on:click={() => {
+	onclick={() => {
 		if (disabled) return;
 
 		if (_state === 'unchecked') {
 			_state = 'checked';
-			dispatch('change', _state);
+			onchange(_state);
 		} else if (_state === 'checked') {
 			_state = 'unchecked';
 			if (!indeterminate) {
-				dispatch('change', _state);
+				onchange(_state);
 			}
 		} else if (indeterminate) {
 			_state = 'checked';
-			dispatch('change', _state);
+			onchange(_state);
 		}
 	}}
 	type="button"

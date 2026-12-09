@@ -1,6 +1,11 @@
 <script lang="ts">
-	// Web_Credit required by the base project's attribution terms. Rocket_Web patch.
-	export let className = '';
+	
+	interface Props {
+		// Web_Credit required by the base project's attribution terms. Rocket_Web patch.
+		className?: string;
+	}
+
+	let { className = '' }: Props = $props();
 </script>
 
 <div class="text-xs text-gray-500 {className}" data-testid="web-credit">

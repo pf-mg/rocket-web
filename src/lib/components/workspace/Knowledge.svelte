@@ -79,7 +79,7 @@
 {#if loaded}
 	<DeleteConfirmDialog
 		bind:show={showDeleteConfirm}
-		on:confirm={() => {
+		onconfirm={() => {
 			deleteHandler(selectedItem);
 		}}
 	/>

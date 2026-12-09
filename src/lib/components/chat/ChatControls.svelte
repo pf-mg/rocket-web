@@ -140,7 +140,7 @@
 		{#if $showControls}
 			<Drawer
 				show={$showControls}
-				on:close={() => {
+				onclose={() => {
 					showControls.set(false);
 				}}
 			>

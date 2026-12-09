@@ -119,7 +119,7 @@
 
 <ConfirmDialog
 	bind:show={showDeleteConfirmDialog}
-	on:confirm={() => {
+	onconfirm={() => {
 		dispatch('delete', model);
 		show = false;
 	}}

@@ -9,8 +9,6 @@
 	turndownService.escape = (string) => string;
 
 	import { onMount, onDestroy } from 'svelte';
-	import { createEventDispatcher } from 'svelte';
-	const eventDispatch = createEventDispatcher();
 
 	import { EditorState, Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 	import { Decoration, DecorationSet } from 'prosemirror-view';
@@ -28,28 +26,54 @@
 
 	import { PASTED_TEXT_CHARACTER_LIMIT } from '$lib/constants';
 
-	export let oncompositionstart = (e) => {};
-	export let oncompositionend = (e) => {};
 
 	// create a lowlight instance with all languages loaded
 	const lowlight = createLowlight(all);
 
-	export let className = 'input-prose';
-	export let placeholder = 'Type here...';
-	export let value = '';
-	export let id = '';
 
-	export let raw = false;
 
-	export let preserveBreaks = false;
-	export let generateAutoCompletion: Function = async () => null;
-	export let autocomplete = false;
-	export let messageInput = false;
-	export let shiftEnter = false;
-	export let largeTextAsFile = false;
+	interface Props {
+		oncompositionstart?: any;
+		oncompositionend?: any;
+		onfocus?: (detail: { event: Event }) => void;
+		onkeyup?: (detail: { event: Event }) => void;
+		onkeydown?: (detail: { event: Event }) => void;
+		onpaste?: (detail: { event: Event }) => void;
+		className?: string;
+		placeholder?: string;
+		value?: string;
+		id?: string;
+		raw?: boolean;
+		preserveBreaks?: boolean;
+		generateAutoCompletion?: Function;
+		autocomplete?: boolean;
+		messageInput?: boolean;
+		shiftEnter?: boolean;
+		largeTextAsFile?: boolean;
+	}
 
-	let element;
-	let editor;
+	let {
+		oncompositionstart = (e) => {},
+		oncompositionend = (e) => {},
+		onfocus = () => {},
+		onkeyup = () => {},
+		onkeydown = () => {},
+		onpaste = () => {},
+		className = 'input-prose',
+		placeholder = 'Type here...',
+		value = $bindable(''),
+		id = '',
+		raw = false,
+		preserveBreaks = false,
+		generateAutoCompletion = async () => null,
+		autocomplete = false,
+		messageInput = false,
+		shiftEnter = false,
+		largeTextAsFile = false
+	}: Props = $props();
+
+	let element = $state();
+	let editor = $state();
 
 	const options = {
 		throwOnError: false
@@ -241,11 +265,11 @@
 						return false;
 					},
 					focus: (view, event) => {
-						eventDispatch('focus', { event });
+						onfocus({ event });
 						return false;
 					},
 					keyup: (view, event) => {
-						eventDispatch('keyup', { event });
+						onkeyup({ event });
 						return false;
 					},
 					keydown: (view, event) => {
@@ -262,11 +286,11 @@
 							if (event.key === 'Enter') {
 								// Check if the current selection is inside a structured block (like codeBlock or list)
 								const { state } = view;
-								const { $head } = state.selection;
+								const { $head: selectionHead } = state.selection;
 
 								// Recursive function to check ancestors for specific node types
 								function isInside(nodeTypes: string[]): boolean {
-									let currentNode = $head;
+									let currentNode = selectionHead;
 									while (currentNode) {
 										if (nodeTypes.includes(currentNode.parent.type.name)) {
 											return true;
@@ -297,7 +321,7 @@
 								}
 							}
 						}
-						eventDispatch('keydown', { event });
+						onkeydown({ event });
 						return false;
 					},
 					paste: (view, event) => {
@@ -308,7 +332,7 @@
 								if (largeTextAsFile) {
 									if (plainText.length > PASTED_TEXT_CHARACTER_LIMIT) {
 										// Dispatch paste event to parent component
-										eventDispatch('paste', { event });
+										onpaste({ event });
 										event.preventDefault();
 										return true;
 									}
@@ -327,14 +351,14 @@
 							);
 							if (hasImageFile) {
 								// If there's an image, dispatch the event to the parent
-								eventDispatch('paste', { event });
+								onpaste({ event });
 								event.preventDefault();
 								return true;
 							}
 
 							if (hasImageItem) {
 								// If there's an image item, dispatch the event to the parent
-								eventDispatch('paste', { event });
+								onpaste({ event });
 								event.preventDefault();
 								return true;
 							}
@@ -360,34 +384,36 @@
 	});
 
 	// Update the editor content if the external `value` changes
-	$: if (
-		editor &&
-		(raw
-			? value !== editor.getHTML()
-			: value !==
-				turndownService
-					.turndown(
-						(preserveBreaks
-							? editor.getHTML().replace(/<p><\/p>/g, '<br/>')
-							: editor.getHTML()
-						).replace(/ {2,}/g, (m) => m.replace(/ /g, '\u00a0'))
-					)
-					.replace(/\u00a0/g, ' '))
-	) {
-		if (raw) {
-			editor.commands.setContent(sanitizeEditorContent(value));
-		} else {
-			preserveBreaks
-				? editor.commands.setContent(sanitizeEditorContent(value))
-				: editor.commands.setContent(
-						sanitizeEditorContent(marked.parse(value.replaceAll(`\n<br/>`, `<br/>`), {
-							breaks: false
-						}))
-					); // Update editor content
-		}
+	$effect(() => {
+		if (
+			editor &&
+			(raw
+				? value !== editor.getHTML()
+				: value !==
+					turndownService
+						.turndown(
+							(preserveBreaks
+								? editor.getHTML().replace(/<p><\/p>/g, '<br/>')
+								: editor.getHTML()
+							).replace(/ {2,}/g, (m) => m.replace(/ /g, '\u00a0'))
+						)
+						.replace(/\u00a0/g, ' '))
+		) {
+			if (raw) {
+				editor.commands.setContent(sanitizeEditorContent(value));
+			} else {
+				preserveBreaks
+					? editor.commands.setContent(sanitizeEditorContent(value))
+					: editor.commands.setContent(
+							sanitizeEditorContent(marked.parse(value.replaceAll(`\n<br/>`, `<br/>`), {
+								breaks: false
+							}))
+						); // Update editor content
+			}
 
-		selectTemplate();
-	}
+			selectTemplate();
+		}
+	});
 </script>
 
-<div bind:this={element} class="relative w-full min-w-full h-full min-h-fit {className}" />
+<div bind:this={element} class="relative w-full min-w-full h-full min-h-fit {className}"></div>

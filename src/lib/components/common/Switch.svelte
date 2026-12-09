@@ -1,11 +1,23 @@
 <script lang="ts">
-	import { createEventDispatcher, tick } from 'svelte';
+
+	import { untrack } from 'svelte';
 	import { Switch } from '$lib/components/common/bits';
-	export let state = true;
+	interface Props {
+		state?: boolean;
+		onchange?: (state: boolean) => void;
+	}
 
-	const dispatch = createEventDispatcher();
+	let { state = $bindable(true), onchange = () => {} }: Props = $props();
 
-	$: dispatch('change', state);
+	// Svelte 4 dispatched on init before any listener was attached, so only real changes notify.
+	let previous = state;
+	$effect(() => {
+		const current = state;
+		if (current !== previous) {
+			previous = current;
+			untrack(() => onchange(current));
+		}
+	});
 </script>
 
 <Switch.Root

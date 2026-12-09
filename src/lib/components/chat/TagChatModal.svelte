@@ -17,11 +17,11 @@
 	<div class="px-4 pt-4 pb-5 w-full flex flex-col justify-center">
 		<Tags
 			{tags}
-			on:delete={(e) => {
-				deleteTag(e.detail);
+			ondelete={(e) => {
+				deleteTag(e);
 			}}
-			on:add={(e) => {
-				addTag(e.detail);
+			onadd={(e) => {
+				addTag(e);
 			}}
 		/>
 	</div>

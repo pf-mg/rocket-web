@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
 	import Tooltip from '../Tooltip.svelte';
 	import XMark from '$lib/components/icons/XMark.svelte';
 	import Badge from '../Badge.svelte';
-	const dispatch = createEventDispatcher();
 
-	export let tags = [];
+	let { tags = [], ondelete = (name: string) => {} } = $props();
 </script>
 
 {#each tags as tag}
@@ -19,8 +17,8 @@
 			<div class="absolute invisible right-0.5 group-hover/tags:visible transition">
 				<button
 					class="rounded-full border bg-white dark:bg-gray-700 h-full flex self-center cursor-pointer"
-					on:click={() => {
-						dispatch('delete', tag.name);
+					onclick={() => {
+						ondelete(tag.name);
 					}}
 					type="button"
 				>

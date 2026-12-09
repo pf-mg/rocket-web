@@ -239,16 +239,16 @@
 								<div class="flex-1">
 									<Tags
 										bind:tags
-										on:add={(e) => {
+										onadd={(e) => {
 											tags = [
 												...tags,
 												{
-													name: e.detail
+													name: e
 												}
 											];
 										}}
-										on:delete={(e) => {
-											tags = tags.filter((tag) => tag.name !== e.detail);
+										ondelete={(e) => {
+											tags = tags.filter((tag) => tag.name !== e);
 										}}
 									/>
 								</div>

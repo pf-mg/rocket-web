@@ -18,8 +18,8 @@
 </script>
 
 <Dropdown
-	on:change={(e) => {
-		if (e.detail === false) {
+	onchange={(e) => {
+		if (e === false) {
 			onClose();
 		}
 	}}

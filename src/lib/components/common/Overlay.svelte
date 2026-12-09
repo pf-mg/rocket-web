@@ -1,10 +1,22 @@
 <script>
 	import Spinner from './Spinner.svelte';
 
-	export let show = false;
-	export let content = '';
 
-	export let opacity = 1;
+	/**
+	 * @typedef {Object} Props
+	 * @property {boolean} [show]
+	 * @property {string} [content]
+	 * @property {number} [opacity]
+	 * @property {import('svelte').Snippet} [children]
+	 */
+
+	/** @type {Props} */
+	let {
+		show = false,
+		content = '',
+		opacity = 1,
+		children
+	} = $props();
 </script>
 
 <div class="relative">
@@ -13,7 +25,7 @@
 			<div
 				class="absolute rounded-sm"
 				style="inset: -10px; opacity: {opacity}; backdrop-filter: blur(5px);"
-			/>
+			></div>
 
 			<div class="flex w-full flex-col justify-center">
 				<div class=" py-3">
@@ -29,5 +41,5 @@
 		</div>
 	{/if}
 
-	<slot />
+	{@render children?.()}
 </div>
