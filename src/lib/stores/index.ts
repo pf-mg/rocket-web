@@ -4,11 +4,15 @@ import type { ModelConfig } from '#lib/apis/index.ts';
 import type { Banner } from '#lib/types/index.ts';
 import type { Socket } from 'socket.io-client';
 
+import { EMPTY_ORG_BRANDING, type OrgBranding } from '#lib/utils/orgBranding.ts';
+
 import emojiShortCodes from '#lib/emoji-shortcodes.json';
 
 // Backend
 export const WEBUI_NAME = writable(APP_NAME);
 export const config: Writable<Config | undefined> = writable(undefined);
+// Optional organization identity (logos, name, slides, accent); empty = Rocket only.
+export const orgBranding: Writable<OrgBranding> = writable(EMPTY_ORG_BRANDING);
 export const user: Writable<SessionUser | undefined> = writable(undefined);
 
 // Electron App

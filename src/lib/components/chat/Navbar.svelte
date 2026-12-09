@@ -15,8 +15,10 @@
 		showControls,
 		showSidebar,
 		temporaryChatEnabled,
+		orgBranding,
 		user
 	} from '#lib/stores/index.ts';
+	import OrgLogo from '../common/OrgLogo.svelte';
 
 	import { slide } from 'svelte/transition';
 	import { page } from '$app/state';
@@ -97,6 +99,13 @@
 						<ModelSelector bind:selectedModels showSetDefault={!shareEnabled} />
 					{/if}
 				</div>
+
+				{#if !$showSidebar && ($orgBranding.logos.light || $orgBranding.logos.dark)}
+					<!-- Rocket: organization logo; with the sidebar open it is shown there instead. -->
+					<div id="org-navbar-logo" class="self-start hidden sm:flex items-center mr-2 py-1.5">
+						<OrgLogo className="h-6 w-auto max-w-[120px] object-contain" />
+					</div>
+				{/if}
 
 				<div class="self-start flex flex-none items-center text-gray-600 dark:text-gray-400">
 					<!-- <div class="md:hidden flex self-center w-[1px] h-5 mx-2 bg-gray-300 dark:bg-stone-700" /> -->

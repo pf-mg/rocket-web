@@ -10,7 +10,7 @@
 	import { getSessionUser, userSignIn, userSignUp } from '#lib/apis/auths/index.ts';
 
 	import { WEBUI_API_BASE_URL, WEBUI_BASE_URL } from '#lib/constants.ts';
-	import { WEBUI_NAME, config, user, socket } from '#lib/stores/index.ts';
+	import { WEBUI_NAME, config, user, socket, orgBranding } from '#lib/stores/index.ts';
 
 	import { generateInitialsImage, canvasPixelTest } from '#lib/utils/index.ts';
 
@@ -18,7 +18,8 @@
 	import OnBoarding from '#lib/components/OnBoarding.svelte';
 	import WebCredit from '#lib/components/common/WebCredit.svelte';
 	import SlideShow from '#lib/components/common/SlideShow.svelte';
-	import { getOrgSlides } from '#lib/apis/rocket/index.ts';
+	import OrgLogo from '#lib/components/common/OrgLogo.svelte';
+	import { brandTitle } from '#lib/utils/orgBranding.ts';
 	import { getLanguages, changeLanguage } from '#lib/i18n/index.ts';
 
 	const i18n = getI18n();
@@ -118,7 +119,7 @@
 	};
 
 	let onboarding = false;
-	let orgSlides = $state<any[]>([]);
+	const orgSlides = $derived($orgBranding.slides);
 	let intro = $state(false);
 	let languages = $state<any[]>([]);
 
@@ -155,7 +156,6 @@
 		loaded = true;
 		setLogoImage();
 		getLanguages().then((l) => (languages = l));
-		getOrgSlides().then((s) => (orgSlides = s));
 
 		if (($config?.features.auth_trusted_header ?? false) || $config?.features.auth === false) {
 			await signInHandler();
@@ -179,7 +179,7 @@ intro = true;
 {#if orgSlides.length}
 <!-- Rocket: organization slides play once, then the dark sign-in screen fades in
      over the last image, which stays faintly visible in the background. -->
-<SlideShow imageUrls={orgSlides.map((s) => s.url)} once duration={1000} />
+<SlideShow slides={orgSlides} once duration={1000} />
 <div
 class="w-full h-full absolute top-0 left-0 bg-black transition-opacity duration-700"
 style="opacity: {intro ? 0.25 : 0.86};"
@@ -263,6 +263,15 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 <img src="{WEBUI_BASE_URL}/static/logo-vertical-dark.svg" alt="Rocket" class="h-28 w-auto hidden dark:block" />
 {/if}
 </div>
+<!-- Rocket: the organization identity is shown together with Rocket, never instead of it. -->
+{#if $orgBranding.displayName || $orgBranding.logos.light || $orgBranding.logos.dark}
+<div id="org-identity" class="flex flex-col items-center gap-2 mb-6 -mt-2">
+<OrgLogo className="h-10 w-auto max-w-[200px] object-contain" />
+{#if $orgBranding.displayName}
+<div class="text-sm font-medium text-gray-600 dark:text-gray-300">{brandTitle($orgBranding.displayName)}</div>
+{/if}
+</div>
+{/if}
 <div class="rocket-title text-2xl font-medium">
 									{#if $config?.onboarding ?? false}
 										{$i18n.t(`Get started with {{WEBUI_NAME}}`, { WEBUI_NAME: $WEBUI_NAME })}

@@ -57,6 +57,7 @@
 	import Folders from './Sidebar/Folders.svelte';
 	import PencilSquare from '../icons/PencilSquare.svelte';
 	import Home from '../icons/Home.svelte';
+	import OrgBrandBar from './OrgBrandBar.svelte';
 
 	const BREAKPOINT = 768;
 
@@ -516,6 +517,8 @@
 				</div>
 			</a>
 		</div>
+
+		<OrgBrandBar />
 
 		<!-- {#if $user?.role === 'admin'}
 			<div class="px-1.5 flex justify-center text-gray-800 dark:text-gray-200">

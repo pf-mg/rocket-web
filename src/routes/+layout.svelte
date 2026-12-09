@@ -9,6 +9,7 @@
 	import { onMount, tick, setContext } from 'svelte';
 	import {
 		config,
+		orgBranding,
 		user,
 		settings,
 		theme,
@@ -33,6 +34,24 @@
 
 	import { getBackendConfig } from '#lib/apis/index.ts';
 	import { getSessionUser } from '#lib/apis/auths/index.ts';
+	import { getOrgBranding } from '#lib/apis/rocket/index.ts';
+	import { accentCss, type OrgBranding } from '#lib/utils/orgBranding.ts';
+
+	// Overrides --rocket-accent per theme with the (backend-validated) organization colors.
+	const applyOrgAccent = (accent: OrgBranding['accent']) => {
+		const css = accentCss(accent);
+		let style = document.getElementById('rocket-org-accent');
+		if (!css) {
+			style?.remove();
+			return;
+		}
+		if (!style) {
+			style = document.createElement('style');
+			style.id = 'rocket-org-accent';
+			document.head.appendChild(style);
+		}
+		style.textContent = css;
+	};
 
 	import '../tailwind.css';
 	import '../app.css';
@@ -227,6 +246,12 @@
 			} else {
 				$socket?.off('chat-events', chatEventHandler);
 			}
+		});
+
+		// Optional organization identity; failures leave the Rocket-only interface.
+		getOrgBranding().then((branding) => {
+			orgBranding.set(branding);
+			applyOrgAccent(branding.accent);
 		});
 
 		let backendConfig: any = null;

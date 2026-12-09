@@ -803,3 +803,13 @@ Testes: `tests/unit/test_rocket_branding_manifest.py`.
 - scripts/check-neutrality.mjs exporta 	racked_org_branding_violations(paths) e falha (saída 1) quando git ls-files lista arquivo dentro de um diretório org-branding/ em qualquer nível. A amostra fica fora da regra por ter outro nome de diretório.
 - .gitignore: /org-branding/ virou org-branding/ (qualquer nível). .env.example mantém só o caminho ./org-branding.
 - Testes: 	ests/unit/test_org_branding_untracked.py.
+
+## Org_Branding, tarefa 12.7: identidade da organização no frontend (2026-12-10)
+
+- Carga única de `GET /api/v1/rocket/branding` no layout raiz (`getOrgBranding`, store `orgBranding`). Falha ou diretório ausente: só a identidade Rocket, sem erro no console e sem imagem quebrada. `parseOrgBranding` aceita só caminhos do mesmo domínio (`/x`), cores `#rrggbb` e nome de até 60 caracteres.
+- Logo: `OrgLogo.svelte` renderiza as duas variantes e alterna pela classe `dark` (segue o tema e o login escuro forçado). Aparece na tela de login (abaixo do logo Rocket), na barra lateral (`OrgBrandBar`) e na barra superior do chat quando a barra lateral está fechada. Logo Rocket, nome Rocket e crédito Web_Credit permanecem. Título da página continua "Rocket".
+- Nome: texto puro, exibido como `Rocket · <nome>`, nunca com `{@html}` (teste de código-fonte em `tests/frontend/org-branding.test.mjs`).
+- Slides: `SlideShow` usa `<img>` com o `alt` do backend (texto genérico em pt-BR quando falta). Com `prefers-reduced-motion: reduce` (ou uma só imagem) mostra uma imagem estática, sem temporizador nem transição.
+- Contraste do texto de abertura sobre slides: camada preta de 60% sobre toda a tela (mais o gradiente). Pior caso, imagem branca: fundo `#666666`, texto branco, 5,7:1 (mínimo 4,5:1; basta 53,5% de opacidade). Tela de login: camada de 86%, fundo no pior caso `#242424`, mais de 15:1.
+- Acento: `--rocket-accent` (token já existente em `rocket-theme.css`, usado por `::selection`) é sobrescrito por tema via `<style id="rocket-org-accent">` com cores validadas; o backend já descarta cores sem contraste.
+- Verificação no navegador (Playwright, dev, amostra neutra em cópia temporária): (a) logo da organização, logo Rocket, crédito e slides com alt no login e no chat; (b) sem diretório, só Rocket; (c) `reduced_motion="reduce"`: uma imagem estática; (d) capturas em `.audit-reports/svelte5/orgbranding/`. Console sem erros e sem respostas HTTP >= 400.

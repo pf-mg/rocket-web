@@ -24,6 +24,11 @@ style={hasSlides
 ? ''
 : 'background: linear-gradient(160deg, #0B0C0E 0%, #0B0C0E 45%, #2A2410 100%);'}
 >
+<!-- Over org slides a uniform 60% black layer keeps the white text at >= 4.5:1 even on a
+     pure white image (white * 0.4 = #666 -> 5.7:1). The gradient only adds to it. -->
+{#if hasSlides}
+<div class="absolute inset-0 bg-black/60 pointer-events-none"></div>
+{/if}
 <div
 class="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent pointer-events-none"
 ></div>

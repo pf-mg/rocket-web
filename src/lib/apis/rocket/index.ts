@@ -1,4 +1,5 @@
 import { WEBUI_API_BASE_URL } from '#lib/constants.ts';
+import { EMPTY_ORG_BRANDING, parseOrgBranding, type OrgBranding } from '#lib/utils/orgBranding.ts';
 
 // Rocket-specific admin API (not part of the upstream Base_Version).
 
@@ -34,18 +35,14 @@ export const getAllowedDomains = async (token: string): Promise<string[]> =>
 	(await request(token, 'GET')).domains;
 
 // Optional organization branding (public, no token). Empty list when not configured.
-export type OrgSlide = { url: string; alt: string };
-
-export const getOrgSlides = async (): Promise<OrgSlide[]> => {
-try {
-const res = await fetch(`${WEBUI_API_BASE_URL}/rocket/branding`);
-if (!res.ok) return [];
-const data = await res.json();
-if (!Array.isArray(data?.slides)) return [];
-return data.slides.filter((s: any) => typeof s?.url === 'string' && s.url.startsWith('/')).map((s: any) => ({ url: s.url, alt: typeof s.alt === 'string' ? s.alt : '' }));
-} catch {
-return [];
-}
+export const getOrgBranding = async (): Promise<OrgBranding> => {
+	try {
+		const res = await fetch(`${WEBUI_API_BASE_URL}/rocket/branding`);
+		if (!res.ok) return EMPTY_ORG_BRANDING;
+		return parseOrgBranding(await res.json());
+	} catch {
+		return EMPTY_ORG_BRANDING;
+	}
 };
 
 export const setAllowedDomains = async (token: string, domains: string[]): Promise<string[]> =>
