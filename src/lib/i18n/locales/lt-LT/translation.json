@@ -200,7 +200,7 @@
 	"Context Length": "Konteksto ilgis",
 	"Continue": "",
 	"Continue Response": "Tęsti atsakymą",
-	"Continue with {{provider}}": "Tęstti su {{tiekėju}}",
+	"Continue with {{provider}}": "Tęstti su {{provider}}",
 	"Control how message text is split for TTS requests. 'Punctuation' splits into sentences, 'paragraphs' splits into paragraphs, and 'none' keeps the message as a single string.": "",
 	"Control the repetition of token sequences in the generated text. A higher value (e.g., 1.5) will penalize repetitions more strongly, while a lower value (e.g., 1.1) will be more lenient. At 1, it is disabled.": "",
 	"Controls": "Valdymas",
