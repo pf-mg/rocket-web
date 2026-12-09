@@ -613,3 +613,24 @@ Mudanças do guia de migração do SvelteKit 3 aplicadas (feitas à mão, pois `
 - `tests/frontend/svelte-runes.test.mjs` passou a ler `vite.config.ts`. `advisories.test.mjs` usa `page.url`.
 
 Resultados: `npm run build` ok, `npm run check` 0 erros e 0 avisos, `npm run test:frontend` 39 passaram, `npm ls` limpo, `check-neutrality` ok. `npm audit`: 11 (4 baixas, 7 moderadas), sem altas nem críticas (o Vite e o SvelteKit saíram da lista).
+
+### Tarefa 9.2: conferência com a ferramenta oficial e o guia (2026-12-10)
+Ferramenta: `npx sv migrate sveltekit-3 --tasks all --no-git-check --no-install --confirm --files "src/**"` (sv 1.9.0), rodada num `git worktree` descartável sobre o commit da 9.1 (removido depois). Sem `--files`, a tarefa `imports` falha no `scripts/svelte-inventory.mjs` (shebang). Resultado: nenhuma alteração em `src/`, `package.json`, `vite.config.ts` nem `MIGRATION_TASKS.md`. Único resíduo: a tarefa `tsconfig` removia de `compilerOptions` as opções que o `$app/tsconfig` já define (`allowJs`, `checkJs`, `esModuleInterop`, `forceConsistentCasingInFileNames`, `resolveJsonModule`, `skipLibCheck`) e o comentário antigo. Aplicado. `npm run check` continua em 0 erros e 0 avisos.
+Checklist do guia de migração do SvelteKit 3:
+| Item | Estado |
+| --- | --- |
+| Dependências atualizadas (Kit, Vite, plugin, TypeScript, Svelte, Node) | Feito (9.1) |
+| `svelte.config.js` não suportado, config em `sveltekit({...})` | Feito |
+| Opções removidas (`files.lib`, `experimental.*`, `vitePlugin`, `preloadStrategy`, `prerender.origin`) | N/A, o projeto não as usava |
+| `csrf.checkOrigin` para `csrf.trustedOrigins` | N/A, SPA estática sem formulários nem remote functions, sem servidor Kit em produção |
+| `paths.origin` atrás de proxy reverso (Caddy) | N/A, mesma razão. O FastAPI serve o build estático e o Kit não gera URLs absolutas no servidor |
+| Opções alteradas (`version.pollInterval`) | Feito: `pollInterval: 0` |
+| `$lib` para `#lib` | Feito (211 arquivos) |
+| `$app/environment` para `$app/env` | Feito |
+| `$app/stores` para `$app/state` | Feito |
+| `$app/forms`, `$app/manifest` | N/A, sem uso |
+| `$app/paths`, redirecionamentos externos, shallow routing (`pushState`/`replaceState` do Kit) | N/A, o projeto usa `history.replaceState` do navegador e `goto` |
+| Matchers de parâmetros (`src/params`) | N/A, sem `src/params` |
+| Service worker (`$service-worker`) | N/A, sem service worker |
+| `+error.svelte`, `handleError`, `reroute`, `hooks`, cabeçalhos `Link` | N/A, só `+error.svelte` existe e é compatível. Sem `hooks.*` nem `+server` |
+| `$lib`, `$app/environment`, `$app/stores`, `svelte.config` em scripts, docs, Dockerfile, ESLint e Prettier | Conferido com `git grep`: nenhum resto (o `.eslintrc.cjs` fica para a 9.3) |
