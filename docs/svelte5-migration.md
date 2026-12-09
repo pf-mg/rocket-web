@@ -160,7 +160,7 @@ Linha de base de 2026-12-09, no commit `278a07c`. A pilha local roda a imagem co
 | E2E (`tests/e2e`, pilha local, tarefa 16.3) | 35 passaram, 1 pulado (sem usuário fora do domínio no realm) | pendente |
 | `node scripts/check-neutrality.mjs` | OK (4632 arquivos, 62 binários pulados) | pendente |
 | Provenance_Check (`scripts/provenance-check.py`) | OK (Base_Version 0.6.5) | pendente |
-| `svelte-check` (`npm run check`) | 3880 erros e 58 avisos em 181 arquivos (sai com código 1) | Etapa A: 3862 erros e 212 avisos em 182 arquivos (sai com código 1); meta de zero erros segue aberta (ver seção Etapa A, tarefa 3.2) |
+| `svelte-check` (`npm run check`) | 3880 erros e 58 avisos em 181 arquivos (sai com código 1) | Etapa A: 3862 erros e 212 avisos em 182 arquivos (sai com código 1); meta de zero erros segue aberta (ver seção Etapa A, tarefa 3.2). Tarefa 7.6, lote 2: 0 erros e 0 avisos (atendida) |
 | ESLint (`npx eslint .`, sem `--fix`) | 3684 problemas (3684 erros, 0 avisos), 19 corrigíveis com `--fix` (sai com código 1) | pendente (meta: 0 erros) |
 | Semgrep 1.187.0 (`p/python`, `p/javascript`, `p/secrets`, tarefa 16.2) | 0 achados | pendente |
 | Trivy fs 0.77.0, `package-lock.json` | 0 críticos, 2 altos (`vite` e `@sveltejs/kit`, os mesmos do `npm audit`), 16 médios, 5 baixos | pendente |
@@ -246,7 +246,7 @@ Regras:
 | --- | --- | --- |
 | Zero achados críticos e altos no `npm audit`, salvo No_Fix_Findings documentados | | aberto |
 | Static_Build gerado pelo Toolchain Latest_Stable | | aberto |
-| `svelte-check` com zero erros | | aberto |
+| `svelte-check` com zero erros | `npm run check`: 0 erros e 0 avisos em 1887 arquivos (tarefa 7.6, lote 2) | atendido |
 | Todos os Rocket_Behaviors verificados no navegador (inclusive os três cenários de Org_Branding) | | aberto |
 | Test_Suite e todas as varreduras passando | | aberto |
 | Provenance_Check passando | | aberto |
@@ -542,3 +542,23 @@ Meta de zero erros segue aberta. Neste lote o `svelte-check` passou de 2283 erro
 Sem mudança de comportamento e sem relaxar o `tsconfig` (`strict` continua ligado). O `any` explícito é dívida de tipagem a apertar nos próximos lotes.
 
 Restante (809): `Property does not exist` 214 (tipos `never`, `{}` e props de objetos de API), `possibly null/undefined` 153 (`$config` 21, elementos `bind:this`, `event.target`), `is of type unknown` 70, atribuição de tipos 82, argumentos 38, variáveis implícitas 37, indexação 31. Arquivos com mais erros: `chat/Chat.svelte` 95, `chat/MessageInput.svelte` 64, `workspace/Models/ModelEditor.svelte` 48, `utils/index.ts` 41, `chat/Messages/ResponseMessage.svelte` 35, `layout/Sidebar.svelte` 34, `workspace/Knowledge/KnowledgeBase.svelte` 30, `chat/Messages.svelte` 23, `layout/Sidebar/RecursiveFolder.svelte` 22, `common/RichTextInput.svelte` 20. Arquivos `.js` (`AutoCompletion.js`) ainda têm parâmetros sem tipo. Verificação: build sem erros, 39 testes de frontend passaram, neutralidade OK.
+
+## Etapa C, tarefa 7.6: tipagem do svelte-check (lote 2, resultado final)
+`npm run check` (`svelte-check`): 0 erros e 0 avisos em 1887 arquivos (lote 1: 809 erros; linha de base da migração: 3880 erros e 58 avisos). O `tsconfig` continua com `strict` ligado e não foi relaxado.
+| Passo | Erros depois | Mudança |
+|---|---|---|
+| Estados sem tipo | 703 | `$state()`, `$state(null)`, `$state({})`, `$state([])` e `$state.raw(...)` ganharam parâmetro de tipo (`<any>`, `<any[]>`); `$state({...})` e `$state([...])` com literal também. Mudança só de tipo. |
+| Eventos do editor, `| null` e parâmetros | 435 | Callbacks `onkeydown`, `onpaste` e similares do editor rico recebem `(e: any)` (o editor entrega `{ event }`). Cerca de 150 pontos com `X is possibly null/undefined` ganharam `!` (afirmação de não nulo, sem efeito em tempo de execução). Parâmetros e variáveis com `any` implícito ganharam `: any`. |
+| Tipos de API e props | 198 | `[key: string]: any` em formulários da API (`ChatActionForm`, `ChatCompletedForm`, `OpenAIConfigForm`, `RAGConfigForm`), em `BaseModel` e `Document` (stores); stores `chats`, `pinnedChats`, `tags`, `appInfo`, `appData` e `MODEL_DOWNLOAD_POOL` como `Writable<any>`; props de Markdown, Messages, Tags, RecursiveFolder, Banner e Loader alargadas; `AutoCompletion.js` virou `AutoCompletion.ts`. |
+| Resíduo | 0 | Casts pontuais (`as any`, `as string`, `as HTMLElement`) onde o formato é conhecido em tempo de execução. |
+Cinco componentes ainda usavam `<script>` sem TypeScript e passaram a `<script lang="ts">`: `admin/Evaluations`, `admin/Users`, `chat/Messages/Markdown`, `workspace/Knowledge/CreateKnowledgeBase`, `routes/+error`, além de `chat/Overview/Flow` e `routes/watch/+page`.
+Correções de nome ou importação que o `svelte-check` apontou como código quebrado (referências a nomes inexistentes):
+- `admin/Settings/Connections.svelte`: `onsubmit={preventDefault(submitHandler)}` (função inexistente, resto do modificador `|preventDefault` do Svelte 4) virou um handler que chama `e.preventDefault()` e `submitHandler()`.
+- `admin/Settings/General.svelte`: `i18n.t(...)` virou `$i18n.t(...)`.
+- `chat/Chat.svelte`: importados `uploadFile` e `WEBUI_API_BASE_URL`; `token` virou `localStorage.token` na mensagem de log do Google Drive.
+- `routes/+layout.svelte`: importado `appData` das stores.
+- `routes/s/[id]/+page.svelte`: contexto i18n passou a usar `getI18n()`, como os demais componentes (com `getContext` o `$i18n` não era um store).
+Props passadas e ignoradas pelo componente de destino (sem efeito antes e agora) foram removidas: `className` em `SensitiveInput` (`AddConnectionModal`), `class` em `Tooltip` (`chat/Overview/Node`), `dir` em `Collapsible` (`MarkdownTokens`), `id` em `Image` (`Collapsible`), `{processing}` e `bind:messages` em `Messages` (`s/[id]`) e `{file}` em `FileItem` (`workspace/Models/Knowledge`). `Tags` (`common/Tags.svelte`) passou a aceitar `bind:tags`.
+Comportamento preservado de propósito, mesmo parecendo defeito herdado: `Documents.svelte` (reset do vetor) e `ConfigureModelsModal.svelte` (apagar modelos) testam uma Promise sem `await`, então o toast de sucesso aparece sempre; `onMount(async ...)` com função de limpeza em `admin/Settings/Models`, `workspace/Models`, `CallOverlay` e `routes/+layout` segue sem registrar a limpeza (apenas ajuste de tipo com `as any`). Ficam como dívida do código herdado.
+Exceções de tipagem: um único `@ts-expect-error`, em `src/lib/utils/_template_old.ts` (importa `vitest`, que não está instalado; o arquivo é um modelo antigo que nenhuma suíte executa). O `any` explícito segue como dívida de tipagem a apertar depois.
+Verificação: `npm run check` 0 erros e 0 avisos; `npm run build` sem erros; `npm run test:frontend` 39 passaram; `python -m pytest tests/unit -q` 807 passaram; `scripts/svelte-inventory.mjs --check` sem Legacy_Syntax; neutralidade OK. Navegador (Playwright em `scripts/dev.ps1`, `.audit-reports/svelte5/stageC6/smoke.py`, fora do Git): login pelo SSO, chat (campo de entrada, digitação, abrir uma conversa existente), Configurações (modal abre e fecha), Administração (Configurações, Usuários, Avaliações) e Workspace (Modelos, Conhecimento, Prompts) carregam sem erro de console. Único aviso: `console_log_state` do Svelte em `/admin/settings` (um `console.log` de objeto `$state`, já existente). Contêiner `rocket-web-app-1` parado durante o teste e reiniciado depois; processos nas portas 17100 e 17101 encerrados.
