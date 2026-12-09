@@ -669,21 +669,55 @@ o-extra-boolean-cast, preserve-caught-error,
 o-unused-expressions (curto-circuito e ternário permitidos) | poucos | Estilo do código herdado |
 
 Desligada só em arquivos específicos: 
-o-control-regex em src/lib/utils/index.ts, ocketRender.ts, ocketSanitize.ts e 	ests/frontend/**, porque os sanitizadores removem caracteres de controle de propósito.
+o-control-regex em src/lib/utils/index.ts, 
+ocketRender.ts, 
+ocketSanitize.ts e 	ests/frontend/**, porque os sanitizadores removem caracteres de controle de propósito.
 
-svelte/no-at-html-tags continua como erro. Os 9 usos de {@html} ganharam <!-- eslint-disable-next-line svelte/no-at-html-tags -- motivo -->, todos alimentados por sanitizeHtml, enderMarkdownHtml ou KaTeX com 	rust: false, de acordo com 	ests/frontend/html-sinks.test.mjs.
+svelte/no-at-html-tags continua como erro. Os 9 usos de {@html} ganharam <!-- eslint-disable-next-line svelte/no-at-html-tags -- motivo -->, todos alimentados por sanitizeHtml, 
+enderMarkdownHtml ou KaTeX com 	rust: false, de acordo com 	ests/frontend/html-sinks.test.mjs.
 
-Correções de código (sem mudança de comportamento): config.DEFAULT_MODELS.split sem parênteses com ?. em ConfigureModelsModal.svelte; classe isible fixa no botão de mesclar em MultiResponseMessages.svelte (a condição era 	rue); let pane: any = undefined em KnowledgeBase.svelte; \.role ?? '' no lugar de ! em outes/(app)/+layout.svelte; 
-o-async-promise-executor suprimido em google-drive-picker.ts com motivo (erros vão para eject no 	ry/catch).
+Correções de código (sem mudança de comportamento): config.DEFAULT_MODELS.split sem parênteses com ?. em ConfigureModelsModal.svelte; classe isible fixa no botão de mesclar em MultiResponseMessages.svelte (a condição era 	rue); let pane: any = undefined em KnowledgeBase.svelte; \.role ?? '' no lugar de ! em 
+outes/(app)/+layout.svelte; 
+o-async-promise-executor suprimido em google-drive-picker.ts com motivo (erros vão para 
+eject no 	ry/catch).
 
 ## Etapa D, tarefa 9.4: build e servidor (2026-12-10)
-- **Estrutura do uild/:** index.html, _app/ (inclui ersion.json), ssets/, static/, udio/, 	hemes/, mais manifest.json, opensearch.xml, obots.txt, favicons e logos SVG na raiz, nos mesmos caminhos da linha de base. Tamanhos na seção 10 (o total subiu 7,7%, sobretudo nos mapas de código; o JavaScript caiu 1,7%).
-- **Servidor:** imagem ocket-web:svelte5-94 construída com docker build (estágio 
+- **Estrutura do uild/:** index.html, _app/ (inclui ersion.json), ssets/, static/, udio/, 	hemes/, mais manifest.json, opensearch.xml, 
+obots.txt, favicons e logos SVG na raiz, nos mesmos caminhos da linha de base. Tamanhos na seção 10 (o total subiu 7,7%, sobretudo nos mapas de código; o JavaScript caiu 1,7%).
+- **Servidor:** imagem 
+ocket-web:svelte5-94 construída com docker build (estágio 
 ode:24-alpine, 
-pm ci && npm run build, sem --legacy-peer-deps). Contêiner temporário em 127.0.0.1:18894 com Postgres pgvector temporário na mesma rede: /health 200 {"status":true}; /, /auth e /c/xyz 200 com o index.html (9118 bytes); /_app/version.json 200 ({"version":"..."}, pollInterval: 0 no cliente); /static/favicon.png 200 image/png; /manifest.json 200 pplication/json; /opensearch.xml 200 pplication/xml; /robots.txt 200; /api/v1/tools 404. Contêineres e rede removidos; ocket-web-app-1 não foi tocado.
+pm ci && npm run build, sem --legacy-peer-deps). Contêiner temporário em 127.0.0.1:18894 com Postgres pgvector temporário na mesma rede: /health 200 {"status":true}; /, /auth e /c/xyz 200 com o index.html (9118 bytes); /_app/version.json 200 ({"version":"..."}, pollInterval: 0 no cliente); /static/favicon.png 200 image/png; /manifest.json 200 pplication/json; /opensearch.xml 200 pplication/xml; /robots.txt 200; /api/v1/tools 404. Contêineres e rede removidos; 
+ocket-web-app-1 não foi tocado.
 - **Rede no build:** package.json só tem "build": "vite build", sem prepare, postinstall nem script de pré-build. ite.config.ts e scripts/ não fazem etch nem baixam fontes. A única URL é o proxy do servidor de desenvolvimento (ROCKET_WEB_BACKEND_URL). Fontes e index.html não apontam para URLs externas. Só o 
 pm ci precisa do registro npm. Não houve execução com --network none: o 
 ode_modules do Windows não serve num contêiner Linux, então a conclusão vem da revisão.
 - **Web Workers:** src/lib/workers não existe mais e não há 
 ew Worker( nem ?worker em src/ (Kokoro e Pyodide saíram na spec de hardening). Nada a verificar no navegador. A CSP mantém worker-src 'self' blob:, o que a tarefa 11 reavalia.
 - **Dockerfile:** sem flags de npm fixadas. Dois avisos do BuildKit (SecretsUsedInArgOrEnv para OPENAI_API_KEY e WEBUI_SECRET_KEY, linha 71) são valores vazios de ambiente e já existiam.
+
+## Checkpoint da Etapa D (tarefa 10, 2026-12-10)
+
+Portões sobre SvelteKit 3.5.2, Vite 8.4.2, TypeScript 6.0.3 e ESLint 10:
+| Portão | Resultado |
+| --- | --- |
+| `npm run build` | sem erros |
+| `npm run check` (`svelte-check`) | 0 erros e 0 avisos |
+| `npx eslint .` | 0 erros, 3170 avisos (os rebaixados descritos na 9.3) |
+| `node scripts/svelte-inventory.mjs --check` | zero Legacy_Syntax |
+| `npm run test:frontend` | 39 passaram, 0 falharam |
+| `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q` | 959 passaram, 0 falharam (12 min 41 s) |
+| `npm ls` | sai com 0 |
+| E2E contra `scripts/dev.ps1`: `test_e2e_editor_i18n.py` e `test_e2e_preservation.py` (sem o teste de cabeçalhos) | 128 passaram, 1 pulado |
+| Streaming com o stub (`.audit-reports/svelte5/stageC8/stub.py` e `stream.py`, `dev-stub.ps1`) | 12 verificações OK: Parar durante o streaming, texto em 12 estados e igual ao enviado, Gerar novamente, Parar mantém o texto parcial, chat gravado. `FAILED: []` |
+
+Nenhuma regressão encontrada, nenhuma correção de código necessária. O único `console.error` é o aviso já conhecido de `history.replaceState` em `Chat.svelte` (modo de desenvolvimento, herdado).
+
+`npm audit`: 6 achados (4 baixos, 2 moderados), sem altos nem críticos. Para a tarefa 13.3:
+| Pacote | Achado | Correção |
+| --- | --- | --- |
+| `katex` 0.11.0 a 0.18.1 dentro de `mermaid/node_modules` (GHSA-238p-pmpm-9mq7), e `mermaid` que depende dele | contaminação de protótipo que contorna as restrições de confiança | só com `npm audit fix --force`, que instalaria `mermaid@12.4.1` (mudança incompatível) |
+| `minimatch` 11.0.6 a 11.0.9 dentro de `i18next-cli` (GHSA-3924-r96c-gp9w), e `i18next-cli` | contornos de chave no cache compartilhado do matcher | só com `--force` (`i18next-cli@1.91.0`, incompatível); ferramenta de desenvolvimento |
+| `postcss-selector-parser` <6.1.5 (GHSA-rj75-hqrm-r3gf), e `@tailwindcss/typography` | complexidade quadrática no parser de seletores | só com `--force` (`@tailwindcss/typography@0.5.4`, incompatível); só no build |
+
+Procedimento: `rocket-web-app-1` parado, `dev.ps1` (e depois a cópia com o stub) em execução, processos nas portas 17100, 17101 e 17999 encerrados e o contêiner reiniciado (healthy). `.env` não foi tocado.
