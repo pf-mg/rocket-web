@@ -179,7 +179,7 @@ intro = true;
 {#if orgSlides.length}
 <!-- Rocket: organization slides play once, then the dark sign-in screen fades in
      over the last image, which stays faintly visible in the background. -->
-<SlideShow imageUrls={orgSlides} once duration={1000} />
+<SlideShow imageUrls={orgSlides.map((s) => s.url)} once duration={1000} />
 <div
 class="w-full h-full absolute top-0 left-0 bg-black transition-opacity duration-700"
 style="opacity: {intro ? 0.25 : 0.86};"

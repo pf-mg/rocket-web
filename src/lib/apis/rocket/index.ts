@@ -34,12 +34,15 @@ export const getAllowedDomains = async (token: string): Promise<string[]> =>
 	(await request(token, 'GET')).domains;
 
 // Optional organization branding (public, no token). Empty list when not configured.
-export const getOrgSlides = async (): Promise<string[]> => {
+export type OrgSlide = { url: string; alt: string };
+
+export const getOrgSlides = async (): Promise<OrgSlide[]> => {
 try {
 const res = await fetch(`${WEBUI_API_BASE_URL}/rocket/branding`);
 if (!res.ok) return [];
 const data = await res.json();
-return Array.isArray(data?.slides) ? data.slides : [];
+if (!Array.isArray(data?.slides)) return [];
+return data.slides.filter((s: any) => typeof s?.url === 'string' && s.url.startsWith('/')).map((s: any) => ({ url: s.url, alt: typeof s.alt === 'string' ? s.alt : '' }));
 } catch {
 return [];
 }

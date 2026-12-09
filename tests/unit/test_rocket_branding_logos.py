@@ -274,6 +274,7 @@ def _client(monkeypatch, tmp_path):
     monkeypatch.setattr(router_mod, "SLIDES_CACHE", tmp_path / "slides")
     monkeypatch.setattr(rb, "_logos", None)
     monkeypatch.setattr(rb, "_slides", None)
+    monkeypatch.setattr(rb, "_manifest", None)
     app = FastAPI()
     app.include_router(router_mod.router, prefix="/api/v1/rocket")
     return TestClient(app)

@@ -177,6 +177,8 @@ def test_login_screen_intro_slides_language_and_sso_button(browser, stack_url):
         slides = branding.json().get("slides")
         assert isinstance(slides, list)
         for slide in slides:
+            assert isinstance(slide, dict) and slide.get("alt"), f"slide without alt: {slide!r}"
+            slide = slide["url"]
             url = slide if slide.startswith("http") else f"{stack_url}{slide}"
             assert ctx.request.get(url).status == 200, f"slide not served: {slide}"
 

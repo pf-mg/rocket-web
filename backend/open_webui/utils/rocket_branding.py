@@ -115,8 +115,14 @@ def process_image(
 
 def build_cache(src: Path, cache: Path) -> List[str]:
     """Process every candidate in ``src`` into ``cache``; return served names in order."""
+    return [name for name, _ in build_cache_entries(src, cache)]
+
+
+def build_cache_entries(src: Path, cache: Path) -> List[tuple]:
+    """Like ``build_cache`` but returns ``(served_name, original_file_name)`` pairs."""
     cache.mkdir(parents=True, exist_ok=True)
     names: List[str] = []
+    origins: dict = {}
     for f in candidate_files(src):
         try:
             data = f.read_bytes() if f.stat().st_size <= MAX_INPUT_BYTES else b""
@@ -132,10 +138,11 @@ def build_cache(src: Path, cache: Path) -> List[str]:
             target.write_bytes(webp)
         if name not in names:
             names.append(name)
+            origins[name] = f.name
     for old in cache.glob("*.webp"):
         if old.name not in names:
             old.unlink(missing_ok=True)
-    return names
+    return [(n, origins[n]) for n in names]
 
 
 # ---------------------------------------------------------------- SVG logos
@@ -387,20 +394,190 @@ def build_logo_cache(root: Path, cache: Path) -> dict:
     return result
 
 
+# ---------------------------------------------------------------- manifest
+
+MANIFEST_NAME = "branding.json"
+MAX_MANIFEST_BYTES = 64 * 1024
+MAX_DISPLAY_NAME = 60
+MAX_ALT = 200
+DEFAULT_SLIDE_ALT = "Imagem institucional"
+ACCENT_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+_CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]")
+_MARKUP = re.compile(r"[<>]|&[#A-Za-z0-9]+;")
+MIN_CONTRAST = 4.5
+
+# Reference text colors per theme, from src/rocket-tokens.css (kept in sync by
+# tests/unit/test_rocket_branding_manifest.py): ink-on-light for the light theme
+# and warm-white for the dark theme. An accent is accepted only when it keeps
+# at least MIN_CONTRAST against that text color, so text can sit on it.
+THEME_TEXT = {"light": "#1A1B1E", "dark": "#F5F1E8"}
+
+
+class Manifest(NamedTuple):
+    display_name: Optional[str] = None
+    accent_light: Optional[str] = None
+    accent_dark: Optional[str] = None
+    alt: dict = {}
+
+
+def _linear(channel: int) -> float:
+    c = channel / 255
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _luminance(color: str) -> float:
+    r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * _linear(r) + 0.7152 * _linear(g) + 0.0722 * _linear(b)
+
+
+def contrast_ratio(hex_a: str, hex_b: str) -> float:
+    """WCAG 2.1 contrast ratio between two ``#rrggbb`` colors (1.0 to 21.0)."""
+    la, lb = _luminance(hex_a), _luminance(hex_b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def accent_ok(color, theme: str) -> bool:
+    """True when ``color`` is a ``#rrggbb`` string with enough contrast for ``theme``."""
+    if theme not in THEME_TEXT or not isinstance(color, str) or not ACCENT_COLOR.match(color):
+        return False
+    return contrast_ratio(color, THEME_TEXT[theme]) >= MIN_CONTRAST
+
+
+def _clean_text(value, limit: int) -> Optional[str]:
+    """Trimmed plain text, or None when empty, too long, or holding control chars or markup."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text or len(text) > limit or _CONTROL_CHARS.search(text) or _MARKUP.search(text):
+        return None
+    return text
+
+
+def parse_manifest(raw, known_files=None) -> Manifest:
+    """Validate ``branding.json`` field by field; never raises.
+
+    Invalid fields fall back to their default and are logged (English). A missing,
+    oversized or malformed manifest yields all defaults. ``known_files`` limits the
+    keys of ``alt`` to existing slide and logo file names (None keeps every key).
+    """
+    import json
+
+    if raw is None:
+        return Manifest()
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8", "replace")
+    if not isinstance(raw, (bytes, bytearray)):
+        log.warning("org-branding: %s ignored (not text)", MANIFEST_NAME)
+        return Manifest()
+    if len(raw) > MAX_MANIFEST_BYTES:
+        log.warning("org-branding: %s ignored (larger than %d bytes)", MANIFEST_NAME, MAX_MANIFEST_BYTES)
+        return Manifest()
+    try:
+        data = json.loads(bytes(raw).decode("utf-8-sig"))
+    except (ValueError, RecursionError):
+        log.warning("org-branding: %s ignored (malformed JSON)", MANIFEST_NAME)
+        return Manifest()
+    if not isinstance(data, dict):
+        log.warning("org-branding: %s ignored (top level is not an object)", MANIFEST_NAME)
+        return Manifest()
+
+    display_name = None
+    if "display_name" in data:
+        display_name = _clean_text(data["display_name"], MAX_DISPLAY_NAME)
+        if display_name is None:
+            log.warning("org-branding: %s field display_name ignored (invalid text)", MANIFEST_NAME)
+
+    accents = {}
+    for theme in ("light", "dark"):
+        field = f"accent_{theme}"
+        accents[theme] = None
+        if field not in data:
+            continue
+        value = data[field]
+        if not isinstance(value, str) or not ACCENT_COLOR.match(value):
+            log.warning("org-branding: %s field %s ignored (not #rrggbb)", MANIFEST_NAME, field)
+        elif not accent_ok(value, theme):
+            log.warning("org-branding: %s field %s ignored (contrast below %.1f:1)", MANIFEST_NAME, field, MIN_CONTRAST)
+        else:
+            accents[theme] = value.lower()
+
+    alt: dict = {}
+    if "alt" in data:
+        if not isinstance(data["alt"], dict):
+            log.warning("org-branding: %s field alt ignored (not an object)", MANIFEST_NAME)
+        else:
+            for key, text in data["alt"].items():
+                if known_files is not None and key not in known_files:
+                    log.warning("org-branding: %s alt entry ignored (unknown file)", MANIFEST_NAME)
+                    continue
+                clean = _clean_text(text, MAX_ALT)
+                if clean is None:
+                    log.warning("org-branding: %s alt for %s ignored (invalid text)", MANIFEST_NAME, key[:80])
+                    continue
+                alt[key] = clean
+    return Manifest(display_name, accents["light"], accents["dark"], alt)
+
+
+def read_manifest(root: Optional[Path], known_files=None) -> Manifest:
+    """Read ``branding.json`` from the Org_Branding root (defaults when absent)."""
+    if root is None:
+        return Manifest()
+    path = root / MANIFEST_NAME
+    try:
+        if path.is_symlink() or not path.is_file():
+            return Manifest()
+        if path.stat().st_size > MAX_MANIFEST_BYTES:
+            log.warning("org-branding: %s ignored (larger than %d bytes)", MANIFEST_NAME, MAX_MANIFEST_BYTES)
+            return Manifest()
+        raw = path.read_bytes()
+    except OSError:
+        log.warning("org-branding: %s ignored (unreadable)", MANIFEST_NAME)
+        return Manifest()
+    return parse_manifest(raw, known_files)
+
+
 _lock = threading.Lock()
 _slides: Optional[List[str]] = None
+_slide_origins: dict = {}
 _logos: Optional[dict] = None
+_manifest: Optional[Manifest] = None
 
 
 def slides(cache: Path) -> List[str]:
     """Served slide names, processed once per process (restart to pick up changes)."""
-    global _slides
+    global _slides, _slide_origins
     with _lock:
         if _slides is None:
             src = source_dir()
-            _slides = build_cache(src, cache) if src else []
-            log.info("org-branding: %d slide(s) available", len(_slides))
+            entries = build_cache_entries(src, cache) if src else []
+            _slides = [n for n, _ in entries]
+            _slide_origins = {n: o for n, o in entries}
+            log.info(
+                "org-branding: %d slide(s) available (read at start; restart to apply changes)",
+                len(_slides),
+            )
         return list(_slides)
+
+
+def manifest(slide_cache: Path, logo_cache: Path) -> Manifest:
+    """Manifest read once per process, after slides so ``alt`` keys can be checked."""
+    global _manifest
+    slides(slide_cache)
+    logos(logo_cache)
+    with _lock:
+        if _manifest is None:
+            root = root_dir()
+            known = set(_slide_origins.values())
+            if root is not None:
+                known |= {p.name for p in root.iterdir() if p.name.lower().startswith("logo-")}
+            _manifest = read_manifest(root, known)
+        return _manifest
+
+
+def slide_alt(name: str, man: Manifest) -> str:
+    """Alt text of a served slide: manifest text for its original file, else generic pt-BR."""
+    return man.alt.get(_slide_origins.get(name, ""), DEFAULT_SLIDE_ALT)
 
 
 def logos(cache: Path) -> dict:

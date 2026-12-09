@@ -23,8 +23,17 @@ SVG_HEADERS = {
 async def get_branding():
     names = rocket_branding.slides(SLIDES_CACHE)
     served = rocket_branding.logos(LOGOS_CACHE)
+    man = rocket_branding.manifest(SLIDES_CACHE, LOGOS_CACHE)
     return {
-        "slides": [f"/api/v1/rocket/branding/slides/{n}" for n in names],
+        "display_name": man.display_name,
+        "accent": {"light": man.accent_light, "dark": man.accent_dark},
+        "slides": [
+            {
+                "url": f"/api/v1/rocket/branding/slides/{n}",
+                "alt": rocket_branding.slide_alt(n, man),
+            }
+            for n in names
+        ],
         "logos": {
             variant: (f"/api/v1/rocket/branding/logos/{n}" if n else None)
             for variant, n in served.items()
