@@ -1,16 +1,20 @@
 <script lang="ts">
+
 	import { toast } from 'svelte-sonner';
 
-	import { createEventDispatcher, onMount, getContext } from 'svelte';
+	import { onMount, getContext, untrack } from 'svelte';
 	import { config, models } from '$lib/stores';
 	import Tags from '$lib/components/common/Tags.svelte';
 
 	const i18n = getContext('i18n');
 
-	const dispatch = createEventDispatcher();
+	interface Props {
+		message: any;
+		show?: boolean;
+		onsave?: (detail: any) => void;
+	}
 
-	export let message;
-	export let show = false;
+	let { message, show = $bindable(false), onsave = () => {} }: Props = $props();
 
 	let LIKE_REASONS = [
 		'accurate_information',
@@ -32,24 +36,15 @@
 		'other'
 	];
 
-	let tags = [];
+	let tags = $state([]);
 
-	let reasons = [];
-	let selectedReason = null;
-	let comment = '';
+	let selectedReason = $state(null);
+	let comment = $state('');
 
-	let detailedRating = null;
-	let selectedModel = null;
+	let detailedRating = $state(null);
+	let selectedModel = $state(null);
 
-	$: if (message?.annotation?.rating === 1) {
-		reasons = LIKE_REASONS;
-	} else if (message?.annotation?.rating === -1) {
-		reasons = DISLIKE_REASONS;
-	}
 
-	$: if (message) {
-		init();
-	}
 
 	const init = () => {
 		if (!selectedReason) {
@@ -87,7 +82,7 @@
 		// 	return;
 		// }
 
-		dispatch('save', {
+		onsave({
 			reason: selectedReason,
 			comment: comment,
 			tags: tags.map((tag) => tag.name),
@@ -99,6 +94,21 @@
 		toast.success($i18n.t('Thanks for your feedback!'));
 		show = false;
 	};
+	// Svelte 4: `reasons` kept its previous value when the rating was neither 1 nor -1.
+	let reasons = $state([]);
+	$effect.pre(() => {
+		const rating = message?.annotation?.rating;
+		if (rating === 1) {
+			reasons = LIKE_REASONS;
+		} else if (rating === -1) {
+			reasons = DISLIKE_REASONS;
+		}
+	});
+	$effect.pre(() => {
+		if (message) {
+			untrack(() => init());
+		}
+	});
 </script>
 
 {#if message?.arena}
@@ -119,7 +129,7 @@
 		<!-- <div class=" text-sm">{$i18n.t('Tell us more:')}</div> -->
 
 		<button
-			on:click={() => {
+			onclick={() => {
 				show = false;
 			}}
 		>
@@ -146,7 +156,7 @@
 						rating
 							? 'bg-gray-100 dark:bg-gray-800'
 							: ''} transition rounded-full disabled:cursor-not-allowed disabled:text-gray-500 disabled:bg-white dark:disabled:bg-gray-900"
-						on:click={() => {
+						onclick={() => {
 							detailedRating = rating;
 						}}
 						disabled={message?.annotation?.rating === -1 ? rating > 5 : rating < 6}
@@ -179,7 +189,7 @@
 						reason
 							? 'bg-gray-100 dark:bg-gray-800'
 							: ''} transition rounded-xl"
-						on:click={() => {
+						onclick={() => {
 							selectedReason = reason;
 						}}
 					>
@@ -226,7 +236,7 @@
 			class="w-full text-sm px-1 py-2 bg-transparent outline-hidden resize-none rounded-xl"
 			placeholder={$i18n.t('Feel free to add specific details')}
 			rows="3"
-		/>
+		></textarea>
 	</div>
 
 	<div class="mt-2 gap-1.5 flex justify-between">
@@ -248,7 +258,7 @@
 
 		<button
 			class="px-3.5 py-1.5 text-sm font-medium bg-black hover:bg-gray-900 text-white dark:bg-white dark:text-black dark:hover:bg-gray-100 transition rounded-full"
-			on:click={() => {
+			onclick={() => {
 				saveHandler();
 			}}
 		>

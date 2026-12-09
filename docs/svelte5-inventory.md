@@ -2,17 +2,17 @@
 
 Gerado por `node scripts/svelte-inventory.mjs --record` em 2026-12-09. Lista os arquivos pendentes, migrados e os que usam bibliotecas Svelte de terceiros. Arquivos sem sintaxe legada e sem biblioteca de terceiros ficam fora da tabela, mas estão no JSON.
 
-Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 131 pendentes, 140 migrados, 59 sem sintaxe legada.
+Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 115 pendentes, 156 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 384 | 100 |
+| `export let` | 321 | 85 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 87 | 56 |
-| `on:` | 493 | 104 |
-| `<slot` | 19 | 18 |
-| `slot=` | 16 | 14 |
-| `createEventDispatcher` | 99 | 50 |
+| `$:` | 77 | 50 |
+| `on:` | 470 | 95 |
+| `<slot` | 17 | 16 |
+| `slot=` | 13 | 11 |
+| `createEventDispatcher` | 91 | 46 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -28,7 +28,7 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 131 pendentes, 140 mig
 | `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
 | `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
 | `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
-| `src/lib/components/chat` | 62 | 58 | 4 | 0 | 658 |
+| `src/lib/components/chat` | 62 | 42 | 20 | 0 | 549 |
 | `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
 | `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
 | `src/lib/components/layout` | 15 | 0 | 15 | 0 | 0 |
@@ -113,25 +113,25 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 | `src/lib/components/chat/MessageInput/InputMenu.svelte` | pendente | 10 |  |
 | `src/lib/components/chat/MessageInput/VoiceRecording.svelte` | pendente | 8 | svelte-sonner |
 | `src/lib/components/chat/Messages.svelte` | pendente | 22 | svelte-sonner |
-| `src/lib/components/chat/Messages/Citations.svelte` | pendente | 8 |  |
-| `src/lib/components/chat/Messages/CitationsModal.svelte` | pendente | 6 |  |
-| `src/lib/components/chat/Messages/CodeBlock.svelte` | pendente | 19 | svelte-sonner |
-| `src/lib/components/chat/Messages/ContentRenderer.svelte` | pendente | 14 |  |
-| `src/lib/components/chat/Messages/Error.svelte` | pendente | 1 |  |
-| `src/lib/components/chat/Messages/Markdown.svelte` | pendente | 12 |  |
-| `src/lib/components/chat/Messages/Markdown/AlertRenderer.svelte` | pendente | 6 |  |
-| `src/lib/components/chat/Messages/Markdown/KatexRenderer.svelte` | pendente | 2 |  |
-| `src/lib/components/chat/Messages/Markdown/MarkdownInlineTokens.svelte` | pendente | 4 | svelte-sonner |
-| `src/lib/components/chat/Messages/Markdown/MarkdownTokens.svelte` | pendente | 13 |  |
-| `src/lib/components/chat/Messages/Markdown/Source.svelte` | pendente | 5 |  |
+| `src/lib/components/chat/Messages/Citations.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/CitationsModal.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/CodeBlock.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Messages/ContentRenderer.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/Error.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/Markdown.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/Markdown/AlertRenderer.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/Markdown/KatexRenderer.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/Markdown/MarkdownInlineTokens.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Messages/Markdown/MarkdownTokens.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/Markdown/Source.svelte` | migrado | 0 |  |
 | `src/lib/components/chat/Messages/Message.svelte` | pendente | 23 | svelte-sonner |
 | `src/lib/components/chat/Messages/MultiResponseMessages.svelte` | pendente | 22 |  |
-| `src/lib/components/chat/Messages/Name.svelte` | pendente | 1 |  |
-| `src/lib/components/chat/Messages/ProfileImage.svelte` | pendente | 2 |  |
-| `src/lib/components/chat/Messages/RateComment.svelte` | pendente | 10 | svelte-sonner |
-| `src/lib/components/chat/Messages/ResponseMessage.svelte` | pendente | 49 | svelte-sonner |
-| `src/lib/components/chat/Messages/ResponseMessage/WebSearchResults.svelte` | pendente | 3 |  |
-| `src/lib/components/chat/Messages/Skeleton.svelte` | pendente | 1 |  |
+| `src/lib/components/chat/Messages/Name.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/ProfileImage.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/RateComment.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/chat/Messages/ResponseMessage.svelte` | pendente | 47 | svelte-sonner |
+| `src/lib/components/chat/Messages/ResponseMessage/WebSearchResults.svelte` | migrado | 0 |  |
+| `src/lib/components/chat/Messages/Skeleton.svelte` | migrado | 0 |  |
 | `src/lib/components/chat/Messages/UserMessage.svelte` | pendente | 32 | svelte-sonner |
 | `src/lib/components/chat/ModelSelector.svelte` | pendente | 7 | svelte-sonner |
 | `src/lib/components/chat/ModelSelector/Selector.svelte` | pendente | 21 | svelte-sonner |

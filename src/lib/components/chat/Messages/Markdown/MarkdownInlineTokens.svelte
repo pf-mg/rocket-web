@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MarkdownInlineTokens from './MarkdownInlineTokens.svelte';
 	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 	import { renderHtmlToken, safeLinkHref, embedSandbox } from '$lib/utils/rocketRender';
 	import { toast } from 'svelte-sonner';
@@ -15,9 +16,13 @@
 	import KatexRenderer from './KatexRenderer.svelte';
 	import Source from './Source.svelte';
 
-	export let id: string;
-	export let tokens: Token[];
-	export let onSourceClick: Function = () => {};
+	interface Props {
+		id: string;
+		tokens: Token[];
+		onSourceClick?: Function;
+	}
+
+	let { id, tokens, onSourceClick = () => {} }: Props = $props();
 </script>
 
 {#each tokens as token}
@@ -34,13 +39,13 @@
 		{@const href = safeLinkHref(token.href)}
 		{#if !href}
 			{#if token.tokens}
-				<svelte:self id={`${id}-a`} tokens={token.tokens} {onSourceClick} />
+				<MarkdownInlineTokens id={`${id}-a`} tokens={token.tokens} {onSourceClick} />
 			{:else}
 				{token.text}
 			{/if}
 		{:else if token.tokens}
 			<a {href} target="_blank" rel="nofollow noopener noreferrer" title={token.title}>
-				<svelte:self id={`${id}-a`} tokens={token.tokens} {onSourceClick} />
+				<MarkdownInlineTokens id={`${id}-a`} tokens={token.tokens} {onSourceClick} />
 			</a>
 		{:else}
 			<a {href} target="_blank" rel="nofollow noopener noreferrer" title={token.title}
@@ -55,15 +60,15 @@
 			{token.text}
 		{/if}
 	{:else if token.type === 'strong'}
-		<strong><svelte:self id={`${id}-strong`} tokens={token.tokens} {onSourceClick} /></strong>
+		<strong><MarkdownInlineTokens id={`${id}-strong`} tokens={token.tokens} {onSourceClick} /></strong>
 	{:else if token.type === 'em'}
-		<em><svelte:self id={`${id}-em`} tokens={token.tokens} {onSourceClick} /></em>
+		<em><MarkdownInlineTokens id={`${id}-em`} tokens={token.tokens} {onSourceClick} /></em>
 	{:else if token.type === 'codespan'}
-		<!-- svelte-ignore a11y-click-events-have-key-events -->
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<code
 			class="codespan cursor-pointer"
-			on:click={() => {
+			onclick={() => {
 				copyToClipboard(unescapeHtml(token.text));
 				toast.success($i18n.t('Copied to clipboard'));
 			}}>{unescapeHtml(token.text)}</code
@@ -71,7 +76,7 @@
 	{:else if token.type === 'br'}
 		<br />
 	{:else if token.type === 'del'}
-		<del><svelte:self id={`${id}-del`} tokens={token.tokens} {onSourceClick} /></del>
+		<del><MarkdownInlineTokens id={`${id}-del`} tokens={token.tokens} {onSourceClick} /></del>
 	{:else if token.type === 'inlineKatex'}
 		{#if token.text}
 			<KatexRenderer content={token.text} displayMode={false} />

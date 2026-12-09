@@ -1,4 +1,5 @@
 <script lang="ts">
+
 	import { getContext, onMount, tick } from 'svelte';
 	import Modal from '$lib/components/common/Modal.svelte';
 	import Tooltip from '$lib/components/common/Tooltip.svelte';
@@ -8,12 +9,20 @@
 
 	const i18n = getContext('i18n');
 
-	export let show = false;
-	export let citation;
-	export let showPercentage = false;
-	export let showRelevance = true;
+	interface Props {
+		show?: boolean;
+		citation: any;
+		showPercentage?: boolean;
+		showRelevance?: boolean;
+	}
 
-	let mergedDocuments = [];
+	let {
+		show = $bindable(false),
+		citation,
+		showPercentage = false,
+		showRelevance = true
+	}: Props = $props();
+
 
 	function calculatePercentage(distance: number) {
 		if (typeof distance !== 'number') return null;
@@ -32,8 +41,9 @@
 		return 'bg-red-200 dark:bg-red-800 text-red-800 dark:text-red-200';
 	}
 
-	$: if (citation) {
-		mergedDocuments = citation.document?.map((c, i) => {
+	const mergedDocuments = $derived.by(() => {
+		if (!citation) return [];
+		let docs = citation.document?.map((c, i) => {
 			return {
 				source: citation.source,
 				document: c,
@@ -41,12 +51,11 @@
 				distance: citation.distances?.[i]
 			};
 		});
-		if (mergedDocuments.every((doc) => doc.distance !== undefined)) {
-			mergedDocuments = mergedDocuments.sort(
-				(a, b) => (b.distance ?? Infinity) - (a.distance ?? Infinity)
-			);
+		if (docs.every((doc) => doc.distance !== undefined)) {
+			docs = docs.sort((a, b) => (b.distance ?? Infinity) - (a.distance ?? Infinity));
 		}
-	}
+		return docs;
+	});
 
 	const decodeString = (str: string) => {
 		try {
@@ -65,7 +74,7 @@
 			</div>
 			<button
 				class="self-center"
-				on:click={() => {
+				onclick={() => {
 					show = false;
 				}}
 			>

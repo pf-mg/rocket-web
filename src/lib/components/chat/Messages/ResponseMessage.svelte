@@ -785,8 +785,7 @@
 										onAddMessages={({ modelId, parentId, messages }) => {
 											addMessages({ modelId, parentId, messages });
 										}}
-										on:update={(e) => {
-											const { raw, oldContent, newContent } = e.detail;
+										onupdate={({ raw, oldContent, newContent }) => {
 
 											history.messages[message.id].content = history.messages[
 												message.id
@@ -1383,9 +1382,9 @@
 						<RateComment
 							bind:message
 							bind:show={showRateComment}
-							on:save={async (e) => {
+							onsave={async (detail) => {
 								await feedbackHandler(null, {
-									...e.detail
+									...detail
 								});
 							}}
 						/>

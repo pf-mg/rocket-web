@@ -1,7 +1,8 @@
 <script lang="ts">
+	import MarkdownTokens from './MarkdownTokens.svelte';
 	import { sanitizeHtml } from '$lib/utils/rocketSanitize';
 	import { renderHtmlToken, embedSandbox } from '$lib/utils/rocketRender';
-	import { createEventDispatcher, onMount, getContext } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	const i18n = getContext('i18n');
 
 	import fileSaver from 'file-saver';
@@ -23,17 +24,31 @@
 	import Source from './Source.svelte';
 	import { settings } from '$lib/stores';
 
-	const dispatch = createEventDispatcher();
 
-	export let id: string;
-	export let tokens: Token[];
-	export let top = true;
-	export let attributes = {};
 
-	export let save = false;
+	interface Props {
+		id: string;
+		tokens: Token[];
+		top?: boolean;
+		attributes?: any;
+		save?: boolean;
+		onTaskClick?: Function;
+		onSourceClick?: Function;
+		oncode?: (value: any) => void;
+		onupdate?: (detail: { raw: string; oldContent: string; newContent: string }) => void;
+	}
 
-	export let onTaskClick: Function = () => {};
-	export let onSourceClick: Function = () => {};
+	let {
+		id,
+		tokens,
+		top = true,
+		attributes = {},
+		save = false,
+		onTaskClick = () => {},
+		onSourceClick = () => {},
+		oncode = () => {},
+		onupdate = () => {}
+	}: Props = $props();
 
 	const headerComponent = (depth: number) => {
 		return 'h' + depth;
@@ -95,10 +110,10 @@
 				{attributes}
 				{save}
 				onCode={(value) => {
-					dispatch('code', value);
+					oncode(value);
 				}}
 				onSave={(value) => {
-					dispatch('update', {
+					onupdate({
 						raw: token.raw,
 						oldContent: token.text,
 						newContent: value
@@ -164,7 +179,7 @@
 				<Tooltip content={$i18n.t('Export to CSV')}>
 					<button
 						class="p-1 rounded-lg bg-transparent transition"
-						on:click={(e) => {
+						onclick={(e) => {
 							e.stopPropagation();
 							exportTableToCSVHandler(token, tokenIdx);
 						}}
@@ -180,7 +195,7 @@
 			<AlertRenderer {token} {alert} />
 		{:else}
 			<blockquote dir="auto">
-				<svelte:self id={`${id}-${tokenIdx}`} tokens={token.tokens} {onTaskClick} {onSourceClick} />
+				<MarkdownTokens id={`${id}-${tokenIdx}`} tokens={token.tokens} {onTaskClick} {onSourceClick} />
 			</blockquote>
 		{/if}
 	{:else if token.type === 'list'}
@@ -193,7 +208,7 @@
 								class=" translate-y-[1px] -translate-x-1"
 								type="checkbox"
 								checked={item.checked}
-								on:change={(e) => {
+								onchange={(e) => {
 									onTaskClick({
 										id: id,
 										token: token,
@@ -206,7 +221,7 @@
 							/>
 						{/if}
 
-						<svelte:self
+						<MarkdownTokens
 							id={`${id}-${tokenIdx}-${itemIdx}`}
 							tokens={item.tokens}
 							top={token.loose}
@@ -225,7 +240,7 @@
 								class=" translate-y-[1px] -translate-x-1"
 								type="checkbox"
 								checked={item.checked}
-								on:change={(e) => {
+								onchange={(e) => {
 									onTaskClick({
 										id: id,
 										token: token,
@@ -238,7 +253,7 @@
 							/>
 						{/if}
 
-						<svelte:self
+						<MarkdownTokens
 							id={`${id}-${tokenIdx}-${itemIdx}`}
 							tokens={item.tokens}
 							top={token.loose}
@@ -257,15 +272,17 @@
 			className="w-full space-y-1"
 			dir="auto"
 		>
-			<div class=" mb-1.5" slot="content">
-				<svelte:self
-					id={`${id}-${tokenIdx}-d`}
-					tokens={marked.lexer(token.text)}
-					attributes={token?.attributes}
-					{onTaskClick}
-					{onSourceClick}
-				/>
-			</div>
+			{#snippet content()}
+																		<div class=" mb-1.5" >
+					<MarkdownTokens
+						id={`${id}-${tokenIdx}-d`}
+						tokens={marked.lexer(token.text)}
+						attributes={token?.attributes}
+						{onTaskClick}
+						{onSourceClick}
+					/>
+				</div>
+																	{/snippet}
 		</Collapsible>
 	{:else if token.type === 'html'}
 		{@const rendered = renderHtmlToken(token.text, false)}
@@ -320,7 +337,7 @@
 			<KatexRenderer content={token.text} displayMode={token?.displayMode ?? false} />
 		{/if}
 	{:else if token.type === 'space'}
-		<div class="my-2" />
+		<div class="my-2"></div>
 	{:else}
 		{console.log('Unknown token', token)}
 	{/if}

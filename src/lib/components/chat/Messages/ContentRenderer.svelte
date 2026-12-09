@@ -1,30 +1,47 @@
 <script>
-	import { onDestroy, onMount, tick, getContext, createEventDispatcher } from 'svelte';
+	import { onDestroy, onMount, tick, getContext } from 'svelte';
 	const i18n = getContext('i18n');
-	const dispatch = createEventDispatcher();
-
 	import Markdown from './Markdown.svelte';
 	import { chatId, mobile, settings, showArtifacts, showControls, showOverview } from '$lib/stores';
 	import FloatingButtons from '../ContentRenderer/FloatingButtons.svelte';
 	import { createMessagesList } from '$lib/utils';
 
-	export let id;
-	export let content;
-	export let history;
-	export let model = null;
-	export let sources = null;
 
-	export let save = false;
-	export let floatingButtons = true;
 
-	export let onSourceClick = () => {};
-	export let onTaskClick = () => {};
 
-	export let onAddMessages = () => {};
+	/**
+	 * @typedef {Object} Props
+	 * @property {any} id
+	 * @property {any} content
+	 * @property {any} history
+	 * @property {any} [model]
+	 * @property {any} [sources]
+	 * @property {boolean} [save]
+	 * @property {boolean} [floatingButtons]
+	 * @property {any} [onSourceClick]
+	 * @property {any} [onTaskClick]
+	 * @property {any} [onAddMessages]
+	 * @property {(detail: any) => void} [onupdate]
+	 */
 
-	let contentContainerElement;
+	/** @type {Props} */
+	let {
+		id,
+		content,
+		history,
+		model = null,
+		sources = null,
+		save = false,
+		floatingButtons = true,
+		onSourceClick = () => {},
+		onTaskClick = () => {},
+		onAddMessages = () => {},
+		onupdate = () => {}
+	} = $props();
 
-	let floatingButtonsElement;
+	let contentContainerElement = $state();
+
+	let floatingButtonsElement = $state();
 
 	const updateButtonPosition = (event) => {
 		const buttonsContainerElement = document.getElementById(`floating-buttons-${id}`);
@@ -154,11 +171,8 @@
 		}, [])}
 		{onSourceClick}
 		{onTaskClick}
-		on:update={(e) => {
-			dispatch('update', e.detail);
-		}}
-		on:code={(e) => {
-			const { lang, code } = e.detail;
+		{onupdate}
+		oncode={({ lang, code }) => {
 
 			if (
 				($settings?.detectArtifacts ?? true) &&

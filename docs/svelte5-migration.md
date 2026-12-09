@@ -63,17 +63,17 @@ Os números do design (335 componentes `.svelte`, 267 com `export let`, 90 com `
 <!-- inventory:start -->
 Inventário gerado por `scripts/svelte-inventory.mjs` em 2026-12-09. A tabela por arquivo está em `docs/svelte5-inventory.md`.
 
-Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 131 pendentes, 140 migrados, 59 sem sintaxe legada.
+Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 115 pendentes, 156 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 384 | 100 |
+| `export let` | 321 | 85 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 87 | 56 |
-| `on:` | 493 | 104 |
-| `<slot` | 19 | 18 |
-| `slot=` | 16 | 14 |
-| `createEventDispatcher` | 99 | 50 |
+| `$:` | 77 | 50 |
+| `on:` | 470 | 95 |
+| `<slot` | 17 | 16 |
+| `slot=` | 13 | 11 |
+| `createEventDispatcher` | 91 | 46 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -89,7 +89,7 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 131 pendentes, 140 mig
 | `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
 | `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
 | `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
-| `src/lib/components/chat` | 62 | 58 | 4 | 0 | 658 |
+| `src/lib/components/chat` | 62 | 42 | 20 | 0 | 549 |
 | `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
 | `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
 | `src/lib/components/layout` | 15 | 0 | 15 | 0 | 0 |
@@ -463,3 +463,19 @@ Escolhas e armadilhas:
 - Sem mudança de texto em `Overlay/AccountPending.svelte` (só `$state` e `onclick`).
 
 Verificação: `npm run build` sem erros; `npm run test:frontend` 37 passaram; `svelte-check` 3830 erros e 190 avisos (7.1: 3844; linha de base 3844 no pedido), sem erro novo em `layout/`. Navegador (Playwright em `scripts/dev.ps1`, `.audit-reports/svelte5/stageC2/smoke.py`, fora do Git): abrir e fechar a barra lateral, novo chat, menu do chat (renomear, fixar, arquivar, excluir com cancelar e confirmar), modal de arquivados (listar, Escape e `overflow` restaurado), pasta (criar, renomear pelo menu, arrastar um chat para dentro, excluir com confirmação), busca (`tag:` e texto), menu do usuário (Configurações, Painel do Admin, Sair). Todos passaram; zero avisos `ownership_invalid_mutation` depois do `bind:folders`. A mesma verificação do menu de chat na linha de base (commit anterior) tem o mesmo comportamento: o conteúdo do menu fica dentro do bloco `invisible group-hover:visible`, então o teste usa `dispatch_event("click")` nos itens. E2E `test_e2e_editor_i18n.py` e `test_e2e_preservation.py`: 128 passaram, 1 pulado, `test_security_headers_and_cors_on_running_stack` fora (só vale no contêiner). Contêiner `rocket-web-app-1` reiniciado depois.
+
+## Etapa C, tarefa 7.3: chat/ para runes (em andamento, por blocos)
+Mesmo método da 7.1 e 7.2 (`migrate()` de `svelte/compiler` por arquivo, revisão manual). Cada bloco é um commit que constrói e passa em `npm run test:frontend`. O valor do callback é o antigo `e.detail`.
+
+Contratos que mudaram:
+| Componente | Antes | Depois |
+| --- | --- | --- |
+| `Messages/Markdown`, `Markdown/MarkdownTokens` | `on:update`, `on:code` | `onupdate({ raw, oldContent, newContent })`, `oncode({ lang, code })` |
+| `Messages/ContentRenderer` | `on:update` | `onupdate(detail)`; o tratamento de `code` (detecção de artefatos) continua dentro dele |
+| `Messages/RateComment` | `on:save` | `onsave(detail)` |
+
+Escolhas e armadilhas (bloco 1: Messages/Markdown/*, Citations, CodeBlock, RateComment e folhas):
+- `$:` com valor virou `$derived` (`Citations`: `citations`, `showRelevance`, `showPercentage`; `CitationsModal`: `mergedDocuments`; `Source`: `attributes`). `$:` com chamada virou `$effect.pre` com a chamada em `untrack` (`CodeBlock`, `RateComment`), para manter a ordem de execução do Svelte 4 (antes da primeira renderização) e a dependência só no gatilho. `Markdown` usa `$effect.pre` para calcular os tokens antes da primeira renderização.
+- `CodeBlock`: `_token` usa `$state.raw` (o token do marked é grande e só é substituído, nunca alterado por dentro), para não criar proxies profundos durante o streaming. `securityLevel: 'strict'` do mermaid e `trust: false` do KaTeX seguem iguais.
+- `MarkdownTokens` e `MarkdownInlineTokens` chamam a si mesmos por import em vez de `<svelte:self>`. As chamadas recursivas não repassavam `code`/`update` no Svelte 4 e continuam sem repassar.
+- `WebSearchResults`: a variável `state` virou `open` (o migrador não aceita o nome `state`).

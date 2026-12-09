@@ -7,21 +7,36 @@
 	import markedKatexExtension from '$lib/utils/marked/katex-extension';
 
 	import MarkdownTokens from './Markdown/MarkdownTokens.svelte';
-	import { createEventDispatcher } from 'svelte';
 
-	const dispatch = createEventDispatcher();
 
-	export let id = '';
-	export let content;
-	export let model = null;
-	export let save = false;
 
-	export let sourceIds = [];
+	/**
+	 * @typedef {Object} Props
+	 * @property {string} [id]
+	 * @property {any} content
+	 * @property {any} [model]
+	 * @property {boolean} [save]
+	 * @property {any} [sourceIds]
+	 * @property {any} [onSourceClick]
+	 * @property {any} [onTaskClick]
+	 * @property {(value: any) => void} [oncode]
+	 * @property {(detail: any) => void} [onupdate]
+	 */
 
-	export let onSourceClick = () => {};
-	export let onTaskClick = () => {};
+	/** @type {Props} */
+	let {
+		id = '',
+		content,
+		model = null,
+		save = false,
+		sourceIds = [],
+		onSourceClick = () => {},
+		onTaskClick = () => {},
+		oncode = () => {},
+		onupdate = () => {}
+	} = $props();
 
-	let tokens = [];
+	let tokens = $state([]);
 
 	const options = {
 		throwOnError: false
@@ -30,13 +45,15 @@
 	marked.use(markedKatexExtension(options));
 	marked.use(markedExtension(options));
 
-	$: (async () => {
-		if (content) {
-			tokens = marked.lexer(
-				replaceTokens(processResponseContent(content), sourceIds, model?.name, $user?.name)
-			);
-		}
-	})();
+	$effect.pre(() => {
+		(async () => {
+			if (content) {
+				tokens = marked.lexer(
+					replaceTokens(processResponseContent(content), sourceIds, model?.name, $user?.name)
+				);
+			}
+		})();
+	});
 </script>
 
 {#key id}
@@ -46,11 +63,7 @@
 		{save}
 		{onTaskClick}
 		{onSourceClick}
-		on:update={(e) => {
-			dispatch('update', e.detail);
-		}}
-		on:code={(e) => {
-			dispatch('code', e.detail);
-		}}
+		{onupdate}
+		{oncode}
 	/>
 {/key}

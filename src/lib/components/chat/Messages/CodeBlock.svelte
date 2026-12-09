@@ -3,7 +3,7 @@
 
 	import { v4 as uuidv4 } from 'uuid';
 
-	import { getContext, onMount, tick, onDestroy } from 'svelte';
+	import { getContext, onMount, tick, onDestroy, untrack } from 'svelte';
 	import { copyToClipboard } from '$lib/utils';
 
 	import 'highlight.js/styles/github-dark.min.css';
@@ -16,39 +16,53 @@
 
 	const i18n = getContext('i18n');
 
-	export let id = '';
 
-	export let onSave = (e) => {};
-	export let onCode = (e) => {};
 
-	export let save = false;
-	export let collapsed = false;
 
-	export let token;
-	export let lang = '';
-	export let code = '';
-	export let attributes = {};
 
-	export let className = 'my-2';
-	export let editorClassName = '';
-	export let stickyButtonsClassName = 'top-8';
-
-	let _code = '';
-	$: if (code) {
-		updateCode();
+	interface Props {
+		id?: string;
+		onSave?: any;
+		onCode?: any;
+		save?: boolean;
+		collapsed?: boolean;
+		token: any;
+		lang?: string;
+		code?: string;
+		attributes?: any;
+		className?: string;
+		editorClassName?: string;
+		stickyButtonsClassName?: string;
 	}
+
+	let {
+		id = '',
+		onSave = (e) => {},
+		onCode = (e) => {},
+		save = false,
+		collapsed = $bindable(false),
+		token,
+		lang = '',
+		code = $bindable(''),
+		attributes = {},
+		className = 'my-2',
+		editorClassName = '',
+		stickyButtonsClassName = 'top-8'
+	}: Props = $props();
+
+	let _code = $state('');
 
 	const updateCode = () => {
 		_code = code;
 	};
 
-	let _token = null;
+	let _token = $state.raw(null);
 
-	let mermaidHtml = null;
+	let mermaidHtml = $state(null);
 
 	let highlightedCode = null;
-	let copied = false;
-	let saved = false;
+	let copied = $state(false);
+	let saved = $state(false);
 
 	const collapseCodeBlock = () => {
 		collapsed = !collapsed;
@@ -95,17 +109,8 @@
 		}
 	};
 
-	$: if (token) {
-		if (JSON.stringify(token) !== JSON.stringify(_token)) {
-			_token = token;
-		}
-	}
 
-	$: if (_token) {
-		render();
-	}
 
-	$: onCode({ lang, code });
 
 	onMount(async () => {
 		console.log('codeblock', lang, code);
@@ -126,6 +131,27 @@
 				securityLevel: 'strict'
 			});
 		}
+	});
+	$effect.pre(() => {
+		if (code) {
+			untrack(() => updateCode());
+		}
+	});
+	$effect.pre(() => {
+		if (token) {
+			if (JSON.stringify(token) !== JSON.stringify(untrack(() => _token))) {
+				_token = token;
+			}
+		}
+	});
+	$effect.pre(() => {
+		if (_token) {
+			untrack(() => render());
+		}
+	});
+	$effect.pre(() => {
+		const detail = { lang, code };
+		untrack(() => onCode(detail));
 	});
 </script>
 
@@ -152,7 +178,7 @@
 				<div class="flex items-center gap-0.5 translate-y-[1px]">
 					<button
 						class="flex gap-1 items-center bg-none border-none bg-gray-50 hover:bg-gray-100 dark:bg-gray-850 dark:hover:bg-gray-800 transition rounded-md px-1.5 py-0.5"
-						on:click={collapseCodeBlock}
+						onclick={collapseCodeBlock}
 					>
 						<div>
 							<ChevronUpDown className="size-3" />
@@ -166,7 +192,7 @@
 					{#if save}
 						<button
 							class="save-code-button bg-none border-none bg-gray-50 hover:bg-gray-100 dark:bg-gray-850 dark:hover:bg-gray-800 transition rounded-md px-1.5 py-0.5"
-							on:click={saveCode}
+							onclick={saveCode}
 						>
 							{saved ? $i18n.t('Saved') : $i18n.t('Save')}
 						</button>
@@ -174,7 +200,7 @@
 
 					<button
 						class="copy-code-button bg-none border-none bg-gray-50 hover:bg-gray-100 dark:bg-gray-850 dark:hover:bg-gray-800 transition rounded-md px-1.5 py-0.5"
-						on:click={copyCode}>{copied ? $i18n.t('Copied') : $i18n.t('Copy')}</button
+						onclick={copyCode}>{copied ? $i18n.t('Copied') : $i18n.t('Copy')}</button
 					>
 				</div>
 			</div>
@@ -215,7 +241,7 @@
 				<div
 					id="plt-canvas-{id}"
 					class="bg-gray-50 dark:bg-[#202123] dark:text-white max-w-full overflow-x-auto scrollbar-hidden"
-				/>
+				></div>
 			{/if}
 		{/if}
 	</div>

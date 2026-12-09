@@ -97,3 +97,4 @@ registrada aqui, com data, área afetada e motivo.
 | 2026-12-09 | `docs/svelte5-migration.md` | Checkpoint da Etapa B (tarefa 6): build, testes, `npm ls`, `npm audit` e E2E registrados; sem alteração de código. |
 | 2026-12-09 | src/lib/components/common/, src/lib/components/icons/ e chamadores | Migração para runes (Svelte 5): props, createEventDispatcher para callbacks, <slot> para snippets. Contratos em docs/svelte5-migration.md. |
 | 2026-12-09 | src/lib/components/layout/, chat/Tags.svelte, chat/Navbar.svelte, chat/Settings/Chats.svelte, routes/(app)/+layout.svelte | Migração para runes (Svelte 5) de layout/: props, createEventDispatcher para callbacks, bind:folders. Contratos em docs/svelte5-migration.md. |
+| 2026-12-09 | src/lib/components/chat/Messages/ (bloco 1: Markdown, CodeBlock, Citations, RateComment e folhas) | Migração para runes (Svelte 5): props, dispatch para callbacks, `$:` para `$derived`/`$effect.pre`. Contratos em docs/svelte5-migration.md. |
