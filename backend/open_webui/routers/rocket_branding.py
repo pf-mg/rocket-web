@@ -8,12 +8,28 @@ from open_webui.utils import rocket_branding
 
 router = APIRouter()
 SLIDES_CACHE = CACHE_DIR / "org-branding" / "slides"
+LOGOS_CACHE = CACHE_DIR / "org-branding" / "logos"
+IMMUTABLE = "public, max-age=31536000, immutable"
+# An SVG opened directly must not run anything; the UI only shows it through <img>.
+SVG_HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Disposition": "inline",
+    "Cache-Control": IMMUTABLE,
+}
 
 
 @router.get("/branding")
 async def get_branding():
     names = rocket_branding.slides(SLIDES_CACHE)
-    return {"slides": [f"/api/v1/rocket/branding/slides/{n}" for n in names]}
+    served = rocket_branding.logos(LOGOS_CACHE)
+    return {
+        "slides": [f"/api/v1/rocket/branding/slides/{n}" for n in names],
+        "logos": {
+            variant: (f"/api/v1/rocket/branding/logos/{n}" if n else None)
+            for variant, n in served.items()
+        },
+    }
 
 
 @router.get("/branding/slides/{name}")
@@ -23,5 +39,18 @@ async def get_slide(name: str):
     return FileResponse(
         SLIDES_CACHE / name,
         media_type="image/webp",
-        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        headers={"Cache-Control": IMMUTABLE},
+    )
+
+
+@router.get("/branding/logos/{name}")
+async def get_logo(name: str):
+    if not rocket_branding.LOGO_NAME.match(name) or name not in rocket_branding.logos(LOGOS_CACHE).values():
+        raise HTTPException(status_code=404, detail="Not found")
+    if name.endswith(".svg"):
+        return FileResponse(LOGOS_CACHE / name, media_type="image/svg+xml", headers=SVG_HEADERS)
+    return FileResponse(
+        LOGOS_CACHE / name,
+        media_type="image/webp",
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": IMMUTABLE},
     )

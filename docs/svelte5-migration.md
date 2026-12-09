@@ -762,4 +762,26 @@ Testes: `tests/unit/test_csp_hashes.py` (hashes acrescentados, arquivo ausente, 
 
 ## Etapa E, tarefa 11.3: teste de violações de CSP (2026-12-10)
 
-O teste 	ests/e2e/test_e2e_csp.py roda contra a imagem do compose (ocket-web-app-1). Um ouvinte de `securitypolicyviolation` (`add_init_script`) grava os eventos em `window.__csp`, e as mensagens de console com "Content Security Policy" ou "Refused to" também são coletadas. Telas: login, chat inicial, chat salvo com Markdown, código, KaTeX, Mermaid e tabela (criado pela API e apagado depois), todas as abas de Configurações e do painel de administração, workspace (modelos, conhecimento, prompts), usuários e avaliações. Resultado: zero eventos e zero mensagens. O teste também confere que o cabeçalho de `/` não tem `'unsafe-eval'` nem `'unsafe-inline'` no `script-src` e contém os hashes do `csp-hashes.json` lido do contêiner, e inclui um controle negativo (`<script>` inline criado na página deve ser bloqueado e reportado). 13 testes passando.
+O teste 	ests/e2e/test_e2e_csp.py roda contra a imagem do compose (
+ocket-web-app-1). Um ouvinte de `securitypolicyviolation` (`add_init_script`) grava os eventos em `window.__csp`, e as mensagens de console com "Content Security Policy" ou "Refused to" também são coletadas. Telas: login, chat inicial, chat salvo com Markdown, código, KaTeX, Mermaid e tabela (criado pela API e apagado depois), todas as abas de Configurações e do painel de administração, workspace (modelos, conhecimento, prompts), usuários e avaliações. Resultado: zero eventos e zero mensagens. O teste também confere que o cabeçalho de `/` não tem `'unsafe-eval'` nem `'unsafe-inline'` no `script-src` e contém os hashes do `csp-hashes.json` lido do contêiner, e inclui um controle negativo (`<script>` inline criado na página deve ser bloqueado e reportado). 13 testes passando.
+
+## Org_Branding, tarefa 12.1: logos e SVG (2026-12-10)
+O carregador (`backend/open_webui/utils/rocket_branding.py`) lê, na raiz do diretório da organização, `logo-light` e `logo-dark` com extensão `.svg`, `.png` ou `.webp` (nesta ordem de preferência, vale o primeiro arquivo válido). Os logos são processados uma vez na primeira consulta depois do início do contêiner, para um cache com nome por hash do conteúdo. Arquivo inválido é ignorado, com log em inglês (nome e motivo), e os demais continuam valendo. A extensão precisa bater com o conteúdo.
+
+**Limites dos logos (para o guia `docs/org-branding.md`).**
+
+| Item | Limite |
+| --- | --- |
+| Tamanho de PNG ou WebP | 5 MiB |
+| Dimensão de PNG ou WebP | de 32 x 32 até 4096 pixels no maior lado, no máximo 16 milhões de pixels |
+| Saída de PNG ou WebP | WebP com transparência, reduzido para caber em 1024 x 512 |
+| Tamanho do SVG | 256 KiB |
+| Elementos do SVG | até 5000 |
+| Dimensões do SVG | `width`, `height` e `viewBox` até 10000, `viewBox` com largura e altura positivas |
+| Slides (inalterado) | até 10 arquivos, 25 MiB cada, 60 milhões de pixels, saída em até 1920 x 1200 |
+
+**Política do SVG (`sanitize_svg`).** O XML é lido com `defusedxml`: qualquer DOCTYPE ou entidade rejeita o arquivo (inclusive bomba de entidades e entidade externa). A raiz precisa ser `<svg>` no espaço de nomes SVG. O resultado é reconstruído a partir de uma lista de permitidos, e o que não está nela some: só ficam `svg`, `g`, `defs`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, `tspan`, `title`, `desc`, `linearGradient`, `radialGradient`, `stop`, `clipPath`, `mask`, `symbol`, `use` e `style`. Ficam de fora `script`, `foreignObject`, `image`, `a`, animações e filtros. Atributos `on*` e qualquer atributo fora da lista são removidos. `href` e `xlink:href` só valem como fragmento do próprio documento (`#id`); um `use` sem referência local é removido. Em `style` e nos atributos de apresentação, `@import`, `expression(`, `javascript:` e qualquer `url()` que não seja `url(#id)` descartam o atributo ou o elemento. Comentários e instruções de processamento não chegam à saída. A função é idempotente.
+
+**Entrega.** `GET /api/v1/rocket/branding` passa a trazer `logos: {light, dark}` (URL relativa da própria origem ou `null`). As rotas `/api/v1/rocket/branding/logos/{name}` só servem nomes do cache (`logo-(light|dark)-<16 hex>.(svg|webp)`). O SVG sai com `Content-Type: image/svg+xml`, `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`, `X-Content-Type-Options: nosniff` e `Content-Disposition: inline`, e o frontend sempre o mostra por `<img>`. Como as imagens vêm da mesma origem, `img-src 'self'` da CSP final basta e `script-src` não muda (Requisito 13.19). Dependência nova: `defusedxml==0.7.1`.
+
+Testes: `tests/unit/test_rocket_branding_logos.py` (PNG, WebP e SVG válidos e inválidos, extensão diferente do conteúdo, dimensões, arquivos grandes, ataques de SVG com script, `onload`, `foreignObject`, `href` externo, `xlink:href` com `javascript:`, DOCTYPE com bomba de entidade e XXE, `@import`, `use` externo, cabeçalhos da resposta e URLs da mesma origem).
