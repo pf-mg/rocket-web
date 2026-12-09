@@ -145,11 +145,13 @@ Medido em 2026-12-09 no commit `278a07c` (npm 11.13.0). Relatórios: `.audit-rep
 
 | Severidade | Antes: produção (`--omit=dev`) | Antes: completo | Depois: produção | Depois: completo |
 | --- | --- | --- | --- | --- |
-| Crítica | 0 | 0 | pendente | pendente |
-| Alta | 2 | 2 | pendente | pendente |
-| Média | 12 | 23 | pendente | pendente |
-| Baixa | 3 | 7 | pendente | pendente |
-| Total | 17 | 32 | pendente | pendente |
+| Crítica | 0 | 0 | 0 | 0 |
+| Alta | 2 | 2 | 0 | 0 |
+| Média | 12 | 23 | 0 | 0 |
+| Baixa | 3 | 7 | 0 | 0 |
+| Total | 17 | 32 | 0 | 0 |
+
+Depois: medido em 2026-12-10 na tarefa 13.3 (npm 11.13.0, Node 24.16.0), relatórios em `.audit-reports/svelte5/task13.3/npm-audit.json` e `npm-audit-prod.json`. Detalhes na seção "Dependências, tarefa 13.3".
 
 Os números são iguais aos da tarefa 16.2 da spec `rocket-web-hardening` (`docs/security-scan.md`). Os dois achados altos motivam a migração: `vite` 5.4.21 (CVE-2026-112942, corrigido em 6.4.4, 7.3.7, 8.1.6, 8.2.4 e 8.3.3) e `@sveltejs/kit` 2.70.4 (CVE-2026-128120, corrigido em 3.1.1), ambos presos ao Svelte 4.
 
@@ -167,10 +169,10 @@ Linha de base de 2026-12-09, no commit `278a07c`. A pilha local roda a imagem co
 | `svelte-check` (`npm run check`) | 3880 erros e 58 avisos em 181 arquivos (sai com código 1) | Etapa A: 3862 erros e 212 avisos em 182 arquivos (sai com código 1); meta de zero erros segue aberta (ver seção Etapa A, tarefa 3.2). Tarefa 7.6, lote 2: 0 erros e 0 avisos (atendida) |
 | ESLint (`npx eslint .`, sem `--fix`) | 3684 problemas (3684 erros, 0 avisos), 19 corrigíveis com `--fix` (sai com código 1) | pendente (meta: 0 erros) |
 | Semgrep 1.187.0 (`p/python`, `p/javascript`, `p/secrets`, tarefa 16.2) | 0 achados | pendente |
-| Trivy fs 0.77.0, `package-lock.json` | 0 críticos, 2 altos (`vite` e `@sveltejs/kit`, os mesmos do `npm audit`), 16 médios, 5 baixos | pendente |
-| Trivy fs 0.77.0, `backend/requirements.txt` | 0 achados | pendente |
+| Trivy fs 0.77.0, `package-lock.json` | 0 críticos, 2 altos (`vite` e `@sveltejs/kit`, os mesmos do `npm audit`), 16 médios, 5 baixos | Tarefa 13.3 (Trivy 0.77.0): 0 achados de qualquer severidade |
+| Trivy fs 0.77.0, `backend/requirements.txt` | 0 achados | Tarefa 13.3: 0 achados |
 | Trivy imagem 0.77.0 (`--ignore-unfixed`, CRITICAL/HIGH/MEDIUM, tarefa 16.2) | 0 | pendente |
-| pip-audit (tarefa 16.2) | 0 | pendente |
+| pip-audit (tarefa 16.2) | 0 | Tarefa 13.3: pip-audit 2.10.1 nos 323 pacotes da imagem reconstruída, 0 achados, nenhum pulado |
 | ZAP baseline (passivo, sem login, tarefa 16.3) | 0 FAIL, 63 PASS, 5 WARN | pendente |
 
 Observações sobre a linha de base:
@@ -255,7 +257,7 @@ Regras:
 
 | Condição | Evidência | Estado |
 | --- | --- | --- |
-| Zero achados críticos e altos no `npm audit`, salvo No_Fix_Findings documentados | | aberto |
+| Zero achados críticos e altos no `npm audit`, salvo No_Fix_Findings documentados | Tarefa 13.3: `npm audit` e `npm audit --omit=dev` com 0 achados de qualquer severidade; nenhum No_Fix_Finding; `scripts/dependency_audit.py` sai com 0 | atendido |
 | Static_Build gerado pelo Toolchain Latest_Stable | | aberto |
 | `svelte-check` com zero erros | `npm run check`: 0 erros e 0 avisos em 1887 arquivos (tarefa 7.6, lote 2) | atendido |
 | Todos os Rocket_Behaviors verificados no navegador (inclusive os três cenários de Org_Branding) | | aberto |
@@ -829,3 +831,34 @@ Resultado final: 4 testes passando em 3 min. Contêineres, redes e diretórios t
 ## Dependências, tarefa 13.1: função evaluate (2026-12-10)
 
 Em `scripts/dependency_audit.py`, `evaluate(audit_json, exceptions, pip_report=None)` devolve `(código, [(ecossistema:pacote, motivo)])`. Falha com 1 quando há achado high/critical sem exceção e quando há exceção para achado com correção publicada (npm: `fixAvailable` verdadeiro ou objeto; pip: `fix_versions` não vazio). A tabela de `docs/dependency-exceptions.md` ganhou a coluna de controle compensatório. Relatórios em `.audit-reports/` (ignorado pelo Git).
+
+## Dependências, tarefa 13.3: achados restantes do `npm audit` (2026-12-10)
+
+Antes desta tarefa (checkpoint da Etapa D): 6 achados, 4 baixos e 2 moderados, sem altos nem críticos. Os três achados de origem tinham correção publicada, mas só em versões transitivas que os pacotes pais ainda não declaram. O `npm audit fix --force` propunha rebaixar ou trocar pacotes de forma incompatível. A correção foi feita com três `overrides` no `package.json`, cada um restrito à menor faixa necessária:
+
+| Achado | Pacote pai | Override | Resultado |
+| --- | --- | --- | --- |
+| `katex` 0.16.47 aninhado em `mermaid/node_modules` (GHSA-238p-pmpm-9mq7, corrigido a partir da 0.18.2) | `mermaid` 11.17.2, que declara `katex ^0.16.47` | `"mermaid": { "katex": "$katex" }`: o `mermaid` usa o mesmo `katex` declarado pelo projeto (0.19.1) | Uma única cópia do `katex` (0.19.1, deduplicada). A cópia aninhada e o `commander` que só ela usava saíram do lockfile |
+| `minimatch` 11.0.9 em `i18next-cli` 1.97.0 (GHSA-3924-r96c-gp9w, corrigido na 11.0.10) | `i18next-cli` (desenvolvimento, só para `npm run i18n:parse`), que fixa `minimatch` 11.0.9 | `"minimatch": "^11.0.12"` | Todas as cópias em 11.0.12, a mesma versão que o `eslint` e o `typescript-eslint` já usavam |
+| `postcss-selector-parser` 6.0.10 (GHSA-rj75-hqrm-r3gf, corrigido na 6.1.5) | `@tailwindcss/typography` 0.5.20 (a mais recente), que fixa a 6.0.10 | `"@tailwindcss/typography": { "postcss-selector-parser": "^6.1.5" }` | 6.1.6, mesma linha 6.x (sem troca de versão maior). O `svelte-eslint-parser` continua com a 7.2.1 |
+
+Por que não atualizar os pais: o `mermaid` 12.x (12.4.1 é a `latest`) é versão maior nova, com mudanças de API e de renderização que ficam fora do escopo desta tarefa; a linha 11.x não tem versão que declare `katex` corrigido. O `i18next-cli` 1.97.0 e o `@tailwindcss/typography` 0.5.20 já são as versões mais recentes. Os `overrides` podem sair quando os pais declararem as versões corrigidas; basta remover a entrada e conferir o `npm audit`.
+
+Para o `katex`, o lockfile guardava a entrada aninhada mesmo depois do override. Ela foi removida do `package-lock.json` (junto com o `commander` que só ela usava) e o `npm install` regenerou a árvore. `npm ls katex` mostra `mermaid@11.17.2 └── katex@0.19.1 deduped`, e `npm ls --all` não acusa pacote inválido nem ausente (só dependências opcionais de outras plataformas).
+
+Resultado:
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm audit` (completo) | 0 achados |
+| `npm audit --omit=dev` | 0 achados |
+| `npm ls sharp @huggingface/transformers kokoro-js pyodide --all` | vazio (nenhum dos quatro está na árvore) |
+| `scripts/dependency_audit.py` com o `npm audit --json` e o pip-audit da imagem | código de saída 0 |
+| pip-audit 2.10.1 (`uvx`), 323 pacotes instalados na imagem reconstruída, sufixo local `+cpu` removido de `torch`, `torchaudio` e `torchvision` para a consulta | 0 achados, nenhum pacote pulado |
+| Trivy fs 0.77.0 (`aquasec/trivy:latest`) nos manifestos copiados para um diretório temporário (`package.json`, `package-lock.json`, `pyproject.toml`, `backend/requirements*.txt`) | 0 achados de qualquer severidade em `package-lock.json` e em `backend/requirements.txt` |
+| `uv.lock` | não existe mais no repositório (apagado na tarefa 5.3); `git ls-files` não o lista |
+| `docs/dependency-exceptions.md` | nenhuma exceção ativa, e a tabela ganhou a coluna de controle compensatório que faltava. O texto da regra de 13.1 tinha caracteres de controle (form feed) no lugar do "f" de `fixAvailable` e `fix_versions`; foi corrigido |
+
+Verificação do build e dos testes: `npm install` sem erro de peer dependency; `npm run build` sem erros (3 hashes de script inline); `npm run check` 0 erros e 0 avisos; `npx eslint .` 0 erros (3172 avisos); `npm run test:frontend` 51 passaram; `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q` 1070 passaram (13 min 8 s); neutralidade OK.
+
+Navegador, porque o `katex` do `mermaid` mudou de 0.16 para 0.19: imagem reconstruída com `docker compose --profile app up -d --build app` (contêiner `rocket-web-app-1` recriado, volumes mantidos, healthy em 20 s). `tests/e2e/test_e2e_csp.py`: 13 passaram, inclusive o chat com Markdown, código, KaTeX, Mermaid e tabela sem violação de CSP. Uma verificação extra fora do Git (`.audit-reports/svelte5/task13.3/test_mermaid_katex_check.py`, captura `mermaid-katex.png`) usa um diagrama com rótulo matemático (`A["$$x^2$$"]-->B`), que é o caminho em que o `mermaid` chama o `katex`: a imagem do diagrama carrega (largura natural maior que zero), o SVG gerado contém a marcação do KaTeX, o KaTeX do Markdown renderiza a fórmula em linha e a de bloco, e não há evento de violação de CSP.

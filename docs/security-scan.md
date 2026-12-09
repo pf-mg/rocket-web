@@ -1,6 +1,6 @@
 # Varredura de segurança
 
-Última execução: 2026-12-08 (tarefa 16.2 da spec `rocket-web-hardening`), na imagem `rocket-web:0.1.0-owui0.6.5` e no código da branch `main`. Os relatórios completos ficam em `.audit-reports/`, fora do Git.
+Última execução de dependências: 2026-12-10 (tarefa 13.3 da spec `rocket-web-svelte5`). Última execução completa: 2026-12-08 (tarefa 16.2 da spec `rocket-web-hardening`), na imagem `rocket-web:0.1.0-owui0.6.5` e no código da branch `main`. Os relatórios completos ficam em `.audit-reports/`, fora do Git.
 
 ## Como rodar
 
@@ -14,6 +14,20 @@
 | Imagem, só vulnerabilidades com correção (2026-12-08) | Trivy 0.77.0 (`aquasec/trivy:latest`) | `docker run --rm -v //var/run/docker.sock:/var/run/docker.sock -v rw-trivy-cache:/root/.cache aquasec/trivy:latest image --scanners vuln --severity CRITICAL,HIGH,MEDIUM --ignore-unfixed --format json --output /root/.cache/trivy-image.json rocket-web:<tag>` e depois `cat` do arquivo pelo mesmo volume |
 | SAST (2026-12-08) | Semgrep 1.187.0 (`semgrep/semgrep:latest`), mesmas regras | `docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:latest semgrep scan --config p/python --config p/javascript --config p/secrets --metrics=off --json --output /src/.audit-reports/semgrep.json backend src scripts` |
 | Pacotes Python instalados na imagem (2026-12-08) | pip-audit 2.10.1 (`uvx pip-audit`) | lista congelada de `importlib.metadata` dentro da imagem, depois `uvx pip-audit -r image-frozen.txt --no-deps --disable-pip`. Resolver `backend/requirements.txt` inteiro (torch e o resto) passou de 30 minutos e foi abandonado |
+
+## Resultado de 2026-12-10 (tarefa 13.3 da spec `rocket-web-svelte5`): dependências
+
+Código da branch `main` depois da migração para Svelte 5, SvelteKit 3 e Vite 8, com imagem `rocket-web:0.1.0-owui0.6.5` reconstruída (`docker compose --profile app up -d --build app`). Relatórios em `.audit-reports/svelte5/task13.3/`.
+
+| Ferramenta | Versão | Escopo | Resultado |
+| --- | --- | --- | --- |
+| `npm audit` | npm 11.13.0, Node 24.16.0 | árvore completa | 0 achados (antes da tarefa: 4 baixos e 2 moderados) |
+| `npm audit --omit=dev` | npm 11.13.0 | só produção | 0 achados |
+| pip-audit (`uvx pip-audit -r image-frozen.txt --no-deps --disable-pip`) | 2.10.1 | 323 pacotes instalados na imagem, `+cpu` removido das versões de `torch`, `torchaudio` e `torchvision` | 0 achados, nenhum pulado |
+| `scripts/dependency_audit.py` (portão com `docs/dependency-exceptions.md`) | | relatórios acima | código de saída 0, nenhuma exceção ativa |
+| Trivy fs (`aquasec/trivy:latest`) | 0.77.0 | `package.json`, `package-lock.json`, `pyproject.toml` e `backend/requirements*.txt` copiados para um diretório temporário | 0 achados de qualquer severidade |
+
+Os três achados que restavam (`katex` aninhado em `mermaid`, `minimatch` em `i18next-cli` e `postcss-selector-parser` em `@tailwindcss/typography`) tinham correção publicada e foram resolvidos com `overrides` no `package.json`, descritos em `docs/svelte5-migration.md` (tarefa 13.3). O `uv.lock` da Base_Version, que concentrava os achados de Python do Trivy fs, foi apagado na tarefa 5.3. Os pacotes `sharp`, `@huggingface/transformers`, `kokoro-js` e `pyodide` não aparecem em `npm ls --all`.
 
 ## Resultado de 2026-12-08 (tarefa 16.3): E2E e ZAP na pilha local
 Pilha local do projeto `rocket-web` com a imagem `rocket-web:0.1.0-owui0.6.5`. O contêiner antigo `rocket-web-rocket-web-1` foi trocado pelo serviço `app` com `docker compose up -d --no-build --remove-orphans`. Os volumes do Postgres e do Keycloak foram mantidos.
@@ -87,7 +101,7 @@ FastAPI 0.165.1, Starlette 1.10.0, uvicorn 0.55.0, authlib 1.9.11, PyJWT 2.15.1,
 
 ## Próximos passos
 
-1. Migrar o frontend para Svelte 5, o que libera Vite e SvelteKit atuais.
+1. Migrar o frontend para Svelte 5, o que libera Vite e SvelteKit atuais (feito na spec `rocket-web-svelte5`; dependências zeradas em 2026-12-10).
 2. Decidir se os recursos de áudio são necessários; sem eles, o ffmpeg sai da imagem.
 5. Rodar o ZAP em modo ativo com sessão autenticada no ambiente local.
 6. Planejar a ida para Python 3.12 ou 3.13 (o 3.11 perde suporte de algumas bibliotecas em 2027).

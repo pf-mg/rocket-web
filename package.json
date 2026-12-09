@@ -126,6 +126,13 @@
 		"tar": "^8.0.2",
 		"runed": {
 			"@sveltejs/kit": "$@sveltejs/kit"
+		},
+		"mermaid": {
+			"katex": "$katex"
+		},
+		"minimatch": "^11.0.12",
+		"@tailwindcss/typography": {
+			"postcss-selector-parser": "^6.1.5"
 		}
 	}
 }
