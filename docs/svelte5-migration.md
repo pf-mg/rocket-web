@@ -935,3 +935,25 @@ Execução (imagem `rocket-web:0.1.0-owui0.6.5` reconstruída do HEAD com a corr
 | `pytest tests/unit tests/property -q` | 1072 passam |
 | `npm run test:frontend` | 51 passam |
 | Neutralidade | OK |
+
+## Etapa 15.2: imagem e pilha com o Keycloak de desenvolvimento (2026-12-10)
+
+Imagem construída do `main` (`docker compose --profile app build app`) com `COMPOSE_PROFILES=keycloak,app` e volumes mantidos: `rocket-web:0.1.0-owui0.6.5`, ID `sha256:bbe66fbd44e6…`, 6,84 GB. Referências de tamanho ainda no Docker local: `svelte5-94` 6,97 GB (antes da remoção de pacotes) e `svelte5-orgbranding` 6,84 GB. A imagem Svelte 4 da linha de base (`sha256:81e1433a7045…`) não existe mais no Docker local, então não há tamanho anterior para comparar.
+
+| Verificação | Resultado |
+| --- | --- |
+| `/health` 200 contado de `docker compose up -d` do contêiner `app` | 32,8 s (limite: 120 s) |
+| Usuário do processo (`docker exec rocket-web-app-1 id`) | uid 1000 (`app`), não root |
+| Porta interna | 8080 (publicada em `127.0.0.1:17100`) |
+| Volume de dados | `rocket-web_rocket-web-data` em `/app/backend/data`, mantido |
+| Login SSO real (administrador e usuario1) até o chat, com sessão do e-mail do usuário | `test_e2e_preservation.py` passa nas duas contas |
+| `test_e2e_preservation`, `test_e2e_editor_i18n`, `test_e2e_csp` | 142 passam, 1 pulado (sem usuário do realm fora da Allowed_Domains; coberto por `test_e2e_domains`) |
+| `test_e2e_org_branding`, `test_e2e_rocket_behaviors`, `test_e2e_domains`, `test_e2e_keys` | 32 passam |
+| Execução | `ROCKET_E2E_BASE_URL=http://localhost:17100`, `ROCKET_WEB_IMAGE` e `ROCKET_WEB_E2E_IMAGE` com a imagem nova, `ROCKET_WEB_E2E_STRICT=1` |
+
+**Interface de variáveis de ambiente (Requisito 10.7).** Comparação com a tag `svelte4-final` (`25b0587`):
+- `docker-compose.yaml`: nenhuma variável adicionada, removida ou renomeada. Só mudou o padrão de `CONTENT_SECURITY_POLICY` (saem `'unsafe-inline'` e `'unsafe-eval'` do `script-src`; entram `manifest-src 'self'` e `frame-src 'self' blob:`), documentado na seção 9. Quem define `CONTENT_SECURITY_POLICY` no `.env` mantém o próprio valor.
+- `.env.example`: só um comentário/valor de exemplo da mesma variável mudou; nenhum nome novo ou removido.
+- `backend/open_webui/` (todos os `.py`): 326 nomes lidos de `os.environ`/`getenv` na linha de base e 326 agora; adicionados: nenhum; removidos: nenhum. `config.py` mudou 3 linhas (padrão de `DEFAULT_LOCALE` na base nova), sem renomear variável. As remoções de variáveis da hardening vieram antes de `svelte4-final` e estão em `docs/env-verification.md`.
+
+**`scripts/dev.ps1`.** Com `rocket-web-app-1` parado: o Vite 8.4.2 escutou em 127.0.0.1:17100 (processo `node`) e o uvicorn em 17101 (`python`). `/health` respondeu 200 nas duas portas (a 17100 pelo proxy, depois da subida do backend; frio levou 113 s, por causa do bundling inicial do Vite e da carga do backend) e `/auth` respondeu 200 por 17100. `test_e2e_editor_i18n.py` passou na pilha de desenvolvimento (121 testes). O dev.ps1 foi encerrado, os processos das portas morreram e o contêiner voltou `healthy` (`/health` 200).
