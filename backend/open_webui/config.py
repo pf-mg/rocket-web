@@ -110,7 +110,8 @@ if os.path.exists(f"{DATA_DIR}/config.json"):
 DEFAULT_CONFIG = {
     "version": 0,
     "ui": {
-        "default_locale": "",
+        # Rocket: no "default_locale" here. An empty default counts as a persisted
+        # value, so on a fresh database DEFAULT_LOCALE from the environment was ignored.
         "prompt_suggestions": [
             {
                 "title": [
