@@ -18,9 +18,34 @@ O Postgres guarda tudo: o banco principal do Rocket Web (usuários, conversas, c
 3. `pwsh scripts/dev.ps1`
 4. Abra http://localhost:17100. `Ctrl+C` encerra frontend e backend.
 
-Requisitos: Node 22 ou 24 e `uv`. Na primeira execução o script cria o ambiente Python 3.14 em `.venv` (na raiz do repositório, fora do Git) e instala as dependências. Use `pwsh scripts/dev.ps1 -Install` para reinstalar depois de mudar `backend/requirements.txt` ou `package.json`.
+Requisitos: Node 22.17 ou superior (recomendado o Node 24, o mesmo da imagem) e `uv`. Na primeira execução o script cria o ambiente Python 3.14 em `.venv` (na raiz do repositório, fora do Git) e instala as dependências. Use `pwsh scripts/dev.ps1 -Install` para reinstalar depois de mudar `backend/requirements.txt` ou `package.json`.
 
 A voz (conversão de áudio) usa o `ffmpeg`. Na imagem ele já vem instalado; para testar voz no desenvolvimento, instale o `ffmpeg` na máquina e deixe-o no `PATH`.
+
+## Pré-requisitos de build e verificações
+
+O frontend usa Svelte 5, SvelteKit 3 e Vite 8. O SvelteKit 3 exige Node 22.17 ou superior (`engines.node` é `>=22.17.0 <25`). A imagem constrói com `node:24-alpine`, então o Node 24 é o recomendado.
+
+| Passo | Comando |
+| --- | --- |
+| Instalar as dependências do frontend (usa o `package-lock.json`) | `npm ci` |
+| Gerar o build estático em `build/` (também grava `build/csp-hashes.json`) | `npm run build` |
+| Tipos e compilador do Svelte (`svelte-check`, meta: 0 erros) | `npm run check` |
+| Lint do frontend (ESLint, meta: 0 erros) | `npm run lint:frontend` |
+| Testes do frontend | `npm run test:frontend` |
+| Nenhuma sintaxe legada do Svelte 4 | `npm run inventory:svelte:check` |
+| Neutralidade e segredos | `node scripts/check-neutrality.mjs` |
+
+Testes Python: crie o ambiente com `uv` e instale `backend/requirements.txt` e `backend/requirements-dev.txt` na `.venv` (o `dev.ps1` faz o primeiro; o segundo é à parte). Depois rode `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q`. O `python` do sistema não tem as dependências do backend.
+
+Testes de ponta a ponta (`tests/e2e/`, Playwright):
+
+1. Instale o Playwright e o Chromium na `.venv`: `.venv\Scripts\python.exe -m playwright install chromium`. Sem o Playwright, os testes são pulados com uma mensagem.
+2. Contra a pilha em execução, defina `ROCKET_E2E_BASE_URL=http://localhost:17100`. Use sempre `localhost`, e não `127.0.0.1`: o cookie de sessão e o redirecionamento do SSO do Keycloak usam esse nome.
+3. Os testes `test_e2e_org_branding.py`, `test_e2e_rocket_behaviors.py` e `test_e2e_keys.py` sobem os próprios contêineres isolados e precisam da imagem construída (`ROCKET_WEB_IMAGE` e `ROCKET_WEB_E2E_IMAGE`). `ROCKET_WEB_E2E_STRICT=1` transforma um pulo em falha.
+4. Execute, por exemplo: `.venv\Scripts\python.exe -m pytest tests/e2e/test_e2e_csp.py -q`.
+
+Recarga a quente ou imagem reconstruída: com `scripts/dev.ps1`, o Vite recarrega o frontend e o `uvicorn --reload` recarrega o backend, sem imagem. Os testes de CSP e de cabeçalhos só valem contra a imagem, porque o Vite de desenvolvimento não envia a CSP final nem os hashes do `build/`. Depois de mudar o frontend, o backend ou o `Dockerfile`, reconstrua com `docker compose --profile app build app` antes de rodar esses testes.
 
 ## Quando construir a imagem
 

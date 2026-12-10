@@ -1,18 +1,18 @@
 # Inventário de componentes Svelte (tabela completa)
 
-Gerado por `node scripts/svelte-inventory.mjs --record` em 2026-12-09. Lista os arquivos pendentes, migrados e os que usam bibliotecas Svelte de terceiros. Arquivos sem sintaxe legada e sem biblioteca de terceiros ficam fora da tabela, mas estão no JSON.
+Gerado por `node scripts/svelte-inventory.mjs --record` em 2026-12-10. Lista os arquivos pendentes, migrados e os que usam bibliotecas Svelte de terceiros. Arquivos sem sintaxe legada e sem biblioteca de terceiros ficam fora da tabela, mas estão no JSON.
 
-Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 73 pendentes, 198 migrados, 59 sem sintaxe legada.
+Arquivos varridos em `src/`: 336 (295 `.svelte`). Estado: 0 pendentes, 277 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 115 | 45 |
+| `export let` | 0 | 0 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 32 | 24 |
-| `on:` | 223 | 58 |
-| `<slot` | 14 | 13 |
-| `slot=` | 8 | 8 |
-| `createEventDispatcher` | 43 | 22 |
+| `$:` | 0 | 0 |
+| `on:` | 0 | 0 |
+| `<slot` | 0 | 0 |
+| `slot=` | 0 | 0 |
+| `createEventDispatcher` | 0 | 0 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -22,27 +22,27 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 73 pendentes, 198 migr
 
 | Diretório | Arquivos | Pendentes | Migrados | Sem sintaxe legada | Ocorrências de sintaxe legada |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `src` | 1 | 0 | 0 | 1 | 0 |
+| `src` | 2 | 0 | 0 | 2 | 0 |
 | `src/lib` | 2 | 0 | 0 | 2 | 0 |
 | `src/lib/apis` | 20 | 0 | 0 | 20 | 0 |
-| `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
-| `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
-| `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
+| `src/lib/components` | 5 | 0 | 5 | 0 | 0 |
+| `src/lib/components/admin` | 34 | 0 | 34 | 0 | 0 |
+| `src/lib/components/app` | 1 | 0 | 1 | 0 | 0 |
 | `src/lib/components/chat` | 62 | 0 | 62 | 0 | 0 |
-| `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
+| `src/lib/components/common` | 40 | 0 | 38 | 2 | 0 |
 | `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
-| `src/lib/components/layout` | 15 | 0 | 15 | 0 | 0 |
-| `src/lib/components/playground` | 5 | 5 | 0 | 0 | 21 |
-| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 128 |
-| `src/lib/i18n` | 1 | 0 | 0 | 1 | 0 |
+| `src/lib/components/layout` | 16 | 0 | 16 | 0 | 0 |
+| `src/lib/components/playground` | 5 | 0 | 5 | 0 | 0 |
+| `src/lib/components/workspace` | 19 | 0 | 19 | 0 | 0 |
+| `src/lib/i18n` | 2 | 0 | 0 | 2 | 0 |
 | `src/lib/stores` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/types` | 1 | 0 | 0 | 1 | 0 |
-| `src/lib/utils` | 10 | 0 | 0 | 10 | 0 |
-| `src/routes` | 2 | 1 | 0 | 1 | 2 |
-| `src/routes/(app)` | 25 | 5 | 0 | 20 | 11 |
-| `src/routes/auth` | 1 | 1 | 0 | 0 | 8 |
-| `src/routes/error` | 1 | 1 | 0 | 0 | 1 |
-| `src/routes/s` | 1 | 1 | 0 | 0 | 3 |
+| `src/lib/utils` | 11 | 0 | 0 | 11 | 0 |
+| `src/routes` | 2 | 0 | 1 | 1 | 0 |
+| `src/routes/(app)` | 25 | 0 | 9 | 16 | 0 |
+| `src/routes/auth` | 1 | 0 | 1 | 0 | 0 |
+| `src/routes/error` | 1 | 0 | 1 | 0 | 0 |
+| `src/routes/s` | 1 | 0 | 1 | 0 | 0 |
 | `src/routes/watch` | 1 | 0 | 0 | 1 | 0 |
 
 Bibliotecas Svelte de terceiros (arquivos que importam):
@@ -58,44 +58,44 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 
 | Arquivo | Estado | Legado | Bibliotecas |
 | --- | --- | ---: | --- |
-| `src/lib/components/AddConnectionModal.svelte` | pendente | 12 | svelte-sonner |
-| `src/lib/components/AddFilesPlaceholder.svelte` | pendente | 3 |  |
-| `src/lib/components/admin/Evaluations.svelte` | pendente | 2 | svelte-sonner |
-| `src/lib/components/admin/Evaluations/FeedbackMenu.svelte` | pendente | 4 |  |
-| `src/lib/components/admin/Evaluations/Feedbacks.svelte` | pendente | 5 | svelte-sonner |
-| `src/lib/components/admin/Evaluations/Leaderboard.svelte` | pendente | 1 |  |
-| `src/lib/components/admin/Settings.svelte` | pendente | 15 | svelte-sonner |
-| `src/lib/components/admin/Settings/Audio.svelte` | pendente | 6 | svelte-sonner |
-| `src/lib/components/admin/Settings/Connections.svelte` | pendente | 4 | svelte-sonner |
-| `src/lib/components/admin/Settings/Connections/OpenAIConnection.svelte` | pendente | 7 |  |
-| `src/lib/components/admin/Settings/Database.svelte` | pendente | 7 | svelte-sonner |
-| `src/lib/components/admin/Settings/Documents.svelte` | pendente | 9 | svelte-sonner |
-| `src/lib/components/admin/Settings/Evaluations.svelte` | pendente | 7 | svelte-sonner |
-| `src/lib/components/admin/Settings/Evaluations/ArenaModelModal.svelte` | pendente | 15 | svelte-sonner |
-| `src/lib/components/admin/Settings/Evaluations/Model.svelte` | pendente | 6 |  |
-| `src/lib/components/admin/Settings/General.svelte` | pendente | 4 | svelte-sonner |
-| `src/lib/components/admin/Settings/Images.svelte` | pendente | 8 | svelte-sonner |
-| `src/lib/components/admin/Settings/Interface.svelte` | pendente | 7 | svelte-sonner |
-| `src/lib/components/admin/Settings/Models.svelte` | pendente | 8 | svelte-sonner |
-| `src/lib/components/admin/Settings/Models/ConfigureModelsModal.svelte` | pendente | 11 | svelte-sonner |
-| `src/lib/components/admin/Settings/Models/ModelList.svelte` | pendente | 3 |  |
-| `src/lib/components/admin/Settings/Models/ModelMenu.svelte` | pendente | 7 |  |
-| `src/lib/components/admin/Settings/Pipelines.svelte` | pendente | 9 | svelte-sonner |
-| `src/lib/components/admin/Settings/WebSearch.svelte` | pendente | 2 | svelte-sonner |
-| `src/lib/components/admin/Users.svelte` | pendente | 3 | svelte-sonner |
-| `src/lib/components/admin/Users/Groups.svelte` | pendente | 5 | svelte-sonner |
-| `src/lib/components/admin/Users/Groups/AddGroupModal.svelte` | pendente | 4 | svelte-sonner |
-| `src/lib/components/admin/Users/Groups/Display.svelte` | pendente | 3 |  |
-| `src/lib/components/admin/Users/Groups/EditGroupModal.svelte` | pendente | 19 | svelte-sonner |
-| `src/lib/components/admin/Users/Groups/GroupItem.svelte` | pendente | 4 | svelte-sonner |
-| `src/lib/components/admin/Users/Groups/Permissions.svelte` | pendente | 2 |  |
-| `src/lib/components/admin/Users/Groups/Users.svelte` | pendente | 3 |  |
-| `src/lib/components/admin/Users/UserList.svelte` | pendente | 15 | svelte-sonner |
-| `src/lib/components/admin/Users/UserList/AddUserModal.svelte` | pendente | 9 | svelte-sonner |
-| `src/lib/components/admin/Users/UserList/EditUserModal.svelte` | pendente | 7 | svelte-sonner |
-| `src/lib/components/admin/Users/UserList/UserChatsModal.svelte` | pendente | 9 | svelte-sonner |
-| `src/lib/components/app/AppSidebar.svelte` | pendente | 2 |  |
-| `src/lib/components/ChangelogModal.svelte` | pendente | 3 |  |
+| `src/lib/components/AddConnectionModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/AddFilesPlaceholder.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Evaluations.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Evaluations/FeedbackMenu.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Evaluations/Feedbacks.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Evaluations/Leaderboard.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Settings.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Audio.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Connections.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Connections/OpenAIConnection.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Settings/Database.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Documents.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Evaluations.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Evaluations/ArenaModelModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Evaluations/Model.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Settings/General.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Images.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Interface.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Models.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Models/ConfigureModelsModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/Models/ModelList.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Settings/Models/ModelMenu.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Settings/Pipelines.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Settings/WebSearch.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/Groups.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/Groups/AddGroupModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/Groups/Display.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Users/Groups/EditGroupModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/Groups/GroupItem.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/Groups/Permissions.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Users/Groups/Users.svelte` | migrado | 0 |  |
+| `src/lib/components/admin/Users/UserList.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/UserList/AddUserModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/UserList/EditUserModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/admin/Users/UserList/UserChatsModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/app/AppSidebar.svelte` | migrado | 0 |  |
+| `src/lib/components/ChangelogModal.svelte` | migrado | 0 |  |
 | `src/lib/components/chat/Artifacts.svelte` | migrado | 0 | svelte-sonner |
 | `src/lib/components/chat/Chat.svelte` | migrado | 0 | paneforge, svelte-sonner |
 | `src/lib/components/chat/ChatControls.svelte` | migrado | 0 | @xyflow/svelte, paneforge |
@@ -179,6 +179,7 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 | `src/lib/components/common/Loader.svelte` | migrado | 0 |  |
 | `src/lib/components/common/Marquee.svelte` | migrado | 0 |  |
 | `src/lib/components/common/Modal.svelte` | migrado | 0 |  |
+| `src/lib/components/common/OrgLogo.svelte` | migrado | 0 |  |
 | `src/lib/components/common/Overlay.svelte` | migrado | 0 |  |
 | `src/lib/components/common/Pagination.svelte` | migrado | 0 |  |
 | `src/lib/components/common/RichTextInput.svelte` | migrado | 0 |  |
@@ -284,6 +285,7 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 | `src/lib/components/layout/Help/HelpMenu.svelte` | migrado | 0 |  |
 | `src/lib/components/layout/Navbar.svelte` | migrado | 0 | svelte-sonner |
 | `src/lib/components/layout/Navbar/Menu.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/layout/OrgBrandBar.svelte` | migrado | 0 |  |
 | `src/lib/components/layout/Overlay/AccountPending.svelte` | migrado | 0 |  |
 | `src/lib/components/layout/Sidebar.svelte` | migrado | 0 | svelte-sonner |
 | `src/lib/components/layout/Sidebar/ArchivedChatsModal.svelte` | migrado | 0 | svelte-sonner |
@@ -295,42 +297,42 @@ Bibliotecas Svelte de terceiros (arquivos que importam):
 | `src/lib/components/layout/Sidebar/SearchInput.svelte` | migrado | 0 |  |
 | `src/lib/components/layout/Sidebar/UserMenu.svelte` | migrado | 0 |  |
 | `src/lib/components/layout/UpdateInfoToast.svelte` | migrado | 0 |  |
-| `src/lib/components/NotificationToast.svelte` | pendente | 6 |  |
-| `src/lib/components/OnBoarding.svelte` | pendente | 5 |  |
-| `src/lib/components/playground/Chat.svelte` | pendente | 11 | svelte-sonner |
-| `src/lib/components/playground/Chat/Message.svelte` | pendente | 6 |  |
-| `src/lib/components/playground/Chat/Messages.svelte` | pendente | 1 |  |
-| `src/lib/components/playground/Completions.svelte` | pendente | 2 | svelte-sonner |
-| `src/lib/components/playground/Notes.svelte` | pendente | 1 | svelte-sonner |
-| `src/lib/components/workspace/common/AccessControl.svelte` | pendente | 10 |  |
-| `src/lib/components/workspace/common/AccessControlModal.svelte` | pendente | 6 |  |
-| `src/lib/components/workspace/common/ManifestModal.svelte` | pendente | 6 | svelte-sonner |
-| `src/lib/components/workspace/Knowledge.svelte` | pendente | 5 | svelte-sonner |
-| `src/lib/components/workspace/Knowledge/CreateKnowledgeBase.svelte` | pendente | 2 | svelte-sonner |
-| `src/lib/components/workspace/Knowledge/ItemMenu.svelte` | pendente | 6 |  |
-| `src/lib/components/workspace/Knowledge/KnowledgeBase.svelte` | pendente | 17 | paneforge, svelte-sonner |
-| `src/lib/components/workspace/Knowledge/KnowledgeBase/AddContentMenu.svelte` | pendente | 5 |  |
-| `src/lib/components/workspace/Knowledge/KnowledgeBase/AddTextContentModal.svelte` | pendente | 6 | svelte-sonner |
-| `src/lib/components/workspace/Knowledge/KnowledgeBase/Files.svelte` | pendente | 5 |  |
-| `src/lib/components/workspace/Models.svelte` | pendente | 5 | svelte-sonner |
-| `src/lib/components/workspace/Models/Capabilities.svelte` | pendente | 1 |  |
-| `src/lib/components/workspace/Models/Knowledge.svelte` | pendente | 3 |  |
-| `src/lib/components/workspace/Models/Knowledge/Selector.svelte` | pendente | 6 |  |
-| `src/lib/components/workspace/Models/ModelEditor.svelte` | pendente | 18 | svelte-sonner |
-| `src/lib/components/workspace/Models/ModelMenu.svelte` | pendente | 10 |  |
-| `src/lib/components/workspace/Prompts.svelte` | pendente | 4 | svelte-sonner |
-| `src/lib/components/workspace/Prompts/PromptEditor.svelte` | pendente | 6 | svelte-sonner |
-| `src/lib/components/workspace/Prompts/PromptMenu.svelte` | pendente | 7 |  |
-| `src/routes/(app)/+layout.svelte` | pendente | 3 | svelte-sonner |
-| `src/routes/(app)/admin/+layout.svelte` | pendente | 2 |  |
-| `src/routes/(app)/home/+layout.svelte` | pendente | 2 |  |
-| `src/routes/(app)/playground/+layout.svelte` | pendente | 2 |  |
-| `src/routes/(app)/workspace/+layout.svelte` | pendente | 2 |  |
-| `src/routes/(app)/workspace/models/create/+page.svelte` | sem sintaxe legada | 0 | svelte-sonner |
-| `src/routes/(app)/workspace/models/edit/+page.svelte` | sem sintaxe legada | 0 | svelte-sonner |
-| `src/routes/(app)/workspace/prompts/create/+page.svelte` | sem sintaxe legada | 0 | svelte-sonner |
-| `src/routes/(app)/workspace/prompts/edit/+page.svelte` | sem sintaxe legada | 0 | svelte-sonner |
-| `src/routes/+layout.svelte` | pendente | 2 | svelte-sonner |
-| `src/routes/auth/+page.svelte` | pendente | 8 | svelte-sonner |
-| `src/routes/error/+page.svelte` | pendente | 1 |  |
-| `src/routes/s/[id]/+page.svelte` | pendente | 3 | svelte-sonner |
+| `src/lib/components/NotificationToast.svelte` | migrado | 0 |  |
+| `src/lib/components/OnBoarding.svelte` | migrado | 0 |  |
+| `src/lib/components/playground/Chat.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/playground/Chat/Message.svelte` | migrado | 0 |  |
+| `src/lib/components/playground/Chat/Messages.svelte` | migrado | 0 |  |
+| `src/lib/components/playground/Completions.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/playground/Notes.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/common/AccessControl.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/common/AccessControlModal.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/common/ManifestModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Knowledge.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Knowledge/CreateKnowledgeBase.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Knowledge/ItemMenu.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/Knowledge/KnowledgeBase.svelte` | migrado | 0 | paneforge, svelte-sonner |
+| `src/lib/components/workspace/Knowledge/KnowledgeBase/AddContentMenu.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/Knowledge/KnowledgeBase/AddTextContentModal.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Knowledge/KnowledgeBase/Files.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/Models.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Models/Capabilities.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/Models/Knowledge.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/Models/Knowledge/Selector.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/Models/ModelEditor.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Models/ModelMenu.svelte` | migrado | 0 |  |
+| `src/lib/components/workspace/Prompts.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Prompts/PromptEditor.svelte` | migrado | 0 | svelte-sonner |
+| `src/lib/components/workspace/Prompts/PromptMenu.svelte` | migrado | 0 |  |
+| `src/routes/(app)/+layout.svelte` | migrado | 0 | svelte-sonner |
+| `src/routes/(app)/admin/+layout.svelte` | migrado | 0 |  |
+| `src/routes/(app)/home/+layout.svelte` | migrado | 0 |  |
+| `src/routes/(app)/playground/+layout.svelte` | migrado | 0 |  |
+| `src/routes/(app)/workspace/+layout.svelte` | migrado | 0 |  |
+| `src/routes/(app)/workspace/models/create/+page.svelte` | migrado | 0 | svelte-sonner |
+| `src/routes/(app)/workspace/models/edit/+page.svelte` | migrado | 0 | svelte-sonner |
+| `src/routes/(app)/workspace/prompts/create/+page.svelte` | migrado | 0 | svelte-sonner |
+| `src/routes/(app)/workspace/prompts/edit/+page.svelte` | migrado | 0 | svelte-sonner |
+| `src/routes/+layout.svelte` | migrado | 0 | svelte-sonner |
+| `src/routes/auth/+page.svelte` | migrado | 0 | svelte-sonner |
+| `src/routes/error/+page.svelte` | migrado | 0 |  |
+| `src/routes/s/[id]/+page.svelte` | migrado | 0 | svelte-sonner |

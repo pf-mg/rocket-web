@@ -1,12 +1,12 @@
 # Registro da migração para Svelte 5 (Migration_Record)
 
-Este documento registra a migração do Frontend do Rocket Web do Svelte 4, SvelteKit 2 e Vite 5 para Svelte 5, SvelteKit 3 e Vite 8. Ele é atualizado a cada etapa. As seções ainda não executadas estão marcadas como "pendente".
+Este documento registra a migração do Frontend do Rocket Web do Svelte 4, SvelteKit 2 e Vite 5 para Svelte 5, SvelteKit 3 e Vite 8. Ele é atualizado a cada etapa. Estado final em 2026-12-10 (tarefa 15.4). O checklist do Requisito 12.3 está na seção 14 e a procedência e a licença na seção 15.
 
 ## 1. Proveniência e licença
 
 - A migração é feita só a partir do código da Base_Version (Open WebUI v0.6.5) presente neste repositório e dos guias oficiais listados na seção 3.
 - Nenhum código do Open WebUI v0.6.6 ou posterior (inclusive a migração dele para Svelte 5) é consultado, copiado ou portado.
-- `web/LICENSE`, o arquivo de avisos (`NOTICE`) e o crédito "Powered by Open WebUI" (Web_Credit) não são alterados por esta migração. Confirmação final: pendente (tarefa 15.4).
+- `web/LICENSE`, o arquivo de avisos (`NOTICE`) e o crédito "Powered by Open WebUI" (Web_Credit) não são alterados por esta migração. Confirmação final na seção 15 (tarefa 15.4): git diff svelte4-final -- LICENSE NOTICE vazio e o componente WebCredit.svelte presente no login e em Sobre.
 - A migração acontece no mesmo repositório, direto na branch `main`.
 
 ## 2. Ponto de partida e versões
@@ -16,64 +16,70 @@ Estado em 2026-12-08, no commit marcado pela tag `svelte4-final`. "Declarado" ve
 | Pacote | Declarado | Instalado | Depois |
 | --- | --- | --- | --- |
 | `svelte` | ^4.2.18 | 4.2.20 | ^5.60.2 (5.60.2, etapa A) |
-| `@sveltejs/kit` | ^2.5.20 | 2.70.4 | ^2.70.4 (2.70.4, última 2.x; etapa A) |
+| `@sveltejs/kit` | ^2.5.20 | 2.70.4 | 3.5.2 (etapa D; 2.70.4 na etapa A) |
 | `vite` | ^5.4.14 | 5.4.21 | ^8.4.2 (8.4.2; etapa A, ver seção 5) |
 | `@sveltejs/vite-plugin-svelte` | ^3.1.1 | 3.1.2 | ^7.3.3 (7.3.3; etapa A) |
-| `@sveltejs/adapter-static` | ^3.0.2 | 3.0.11 | pendente |
-| `@sveltejs/adapter-auto` | 3.2.2 | 3.2.2 | pendente (remover se sem uso) |
-| `@sveltejs/adapter-node` | ^2.0.0 | 2.1.2 | pendente (remover se sem uso) |
-| `typescript` | ^5.5.4 | 5.9.3 | pendente |
+| `@sveltejs/adapter-static` | ^3.0.2 | 3.0.11 | 4.0.1 (etapa D) |
+| `@sveltejs/adapter-auto` | 3.2.2 | 3.2.2 | removido (sem import em `src/`, tarefa 5.3) |
+| `@sveltejs/adapter-node` | ^2.0.0 | 2.1.2 | removido (sem import em `src/`, tarefa 5.3) |
+| `typescript` | ^5.5.4 | 5.9.3 | 6.0.3 (etapa D; ver seção 14, a 7.0.2 não atende ao peer do Kit 3) |
 | `svelte-check` | ^3.8.5 | 3.8.6 | ^4.7.9 (4.7.9; etapa A) |
-| `eslint` | ^8.56.0 | 8.57.1 | pendente |
-| `eslint-plugin-svelte` | ^2.43.0 | 2.46.1 | pendente |
-| `tailwindcss` | ^4.0.0 | 4.3.5 | pendente |
-| `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit` | ^2.10 / ^2.11.7 | 2.27.3 | pendente (3.x) |
+| `eslint` | ^8.56.0 | 8.57.1 | 10.16.0 (tarefa 9.3, configuração flat) |
+| `eslint-plugin-svelte` | ^2.43.0 | 2.46.1 | 3.24.1 (tarefa 9.3) |
+| `tailwindcss` | ^4.0.0 | 4.3.5 | 4.3.5 (sem mudança, já na Latest_Stable) |
+| `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit` | ^2.10 / ^2.11.7 | 2.27.3 | 3.35.2 (tarefa 5.4) |
 | `i18next` | ^23.10.0 | 23.16.8 | ^27.2.2 (27.2.11; etapa B, tarefa 5.5) |
 | `i18next-browser-languagedetector` | ^7.2.0 | 7.2.2 | ^8.3.1 (8.3.1; etapa B, tarefa 5.5) |
 | `i18next-resources-to-backend` | ^1.2.0 | 1.3.0 | ^1.3.0 (1.3.0; etapa B, tarefa 5.5) |
 | `i18next-cli` | ^1.97.0 | 1.97.0 | ^1.97.0 (sem mudança; compatível, ver tarefa 5.5) |
-| `bits-ui` | ^0.19.7 | 0.19.7 | ^0.22.0 (0.22.0, adiantado na etapa A por peer; revisar na tarefa 5.1) |
+| `bits-ui` | ^0.19.7 | 0.19.7 | 2.24.0 (tarefa 5.1) |
 | `svelte-sonner` | ^0.3.19 | 0.3.28 | ^1.2.3 (1.2.3; tarefa 5.2) |
 | `paneforge` | ^0.0.6 | 0.0.6 | ^1.0.2 (1.0.2; tarefa 5.2) |
 | `@xyflow/svelte` | ^0.1.19 | 0.1.39 | ^2.0.3 (2.0.3; tarefa 5.2) |
-| `@sveltejs/svelte-virtual-list` | ^3.0.1 | 3.0.1 | pendente (substituir) |
-| `svelte-confetti` | ^1.3.2 | 1.4.0 | ^2.3.2 (adiantado na etapa A por peer; remover na tarefa 5.3) |
-| `mermaid` | ^11.6.0 | 11.17.2 | pendente |
-| `katex` | ^0.19.1 | 0.19.1 | pendente |
-| `vite-plugin-static-copy` | não declarado | não instalado | verificar na tarefa 9.1 |
+| `@sveltejs/svelte-virtual-list` | ^3.0.1 | 3.0.1 | removido (sem uso, tarefa 5.3) |
+| `svelte-confetti` | ^1.3.2 | 1.4.0 | removido (tarefa 5.3) |
+| `mermaid` | ^11.6.0 | 11.17.2 | 11.17.2 (sem mudança) |
+| `katex` | ^0.19.1 | 0.19.1 | 0.19.1 (sem mudança) |
+| `vite-plugin-static-copy` | não declarado | não instalado | continua fora do projeto (decisão da tarefa 9.1) |
 
 Observações:
 
 - O `package.json` atual não declara `vite-plugin-static-copy`. A spec o trata como dependência a atualizar; a tarefa 9.1 confirma se ele ainda é necessário e registra a decisão aqui.
-- Ambiente de build: Node.js v24.16.0 na máquina de desenvolvimento; `engines` exige `>=22.12.0 <=24.x.x`. O SvelteKit 3 exige no mínimo Node 22.17 (a confirmar no guia na tarefa 9.1).
+- Ambiente de build: Node.js v24.16.0 na máquina de desenvolvimento; `engines` exige `>=22.12.0 <=24.x.x`. O SvelteKit 3 exige no mínimo Node 22.17, e o `engines` final é `>=22.17.0 <25` (seção 14).
 
 ## 3. Guias oficiais consultados por etapa
 
-| Etapa | Guias | Estado |
+| Etapa | Guias oficiais consultados | Estado |
 | --- | --- | --- |
-| A: Svelte 5 no SvelteKit 2 | Guia de migração para Svelte 5 (svelte.dev/docs/svelte/v5-migration-guide) | pendente |
-| B: bibliotecas | Guias de atualização do Tiptap 3, do i18next e de cada biblioteca Svelte | pendente |
-| C: runes | Guia de migração para Svelte 5 e `npx sv migrate svelte-5` | pendente |
-| D: SvelteKit 3 e Vite 8 | Guia svelte.dev/docs/kit/migrating-to-sveltekit-3, guia de migração do Vite | pendente |
+| A: Svelte 5 no SvelteKit 2 (3.1, 3.2) | Guia de migração para Svelte 5 (https://svelte.dev/docs/svelte/v5-migration-guide); peer dependencies publicadas no registro npm de cada pacote | feito |
+| B: bits-ui (5.1) | Guia de migração do bits-ui v0 para v1 e documentação do bits-ui 2 (https://bits-ui.com/docs/migration-guide) | feito |
+| B: svelte-sonner, paneforge, @xyflow/svelte (5.2) | README do svelte-sonner (https://github.com/wobsoriano/svelte-sonner); documentação do Paneforge (https://paneforge.com); guia "Migrate to Svelte Flow 1.0" (https://svelteflow.dev/learn/troubleshooting/migrate-to-v1) | feito |
+| B: Tiptap (5.4) | Guia de atualização do Tiptap 2 para 3 (https://tiptap.dev/docs/guides/upgrade-tiptap-v2) | feito |
+| B: i18next (5.5) | Guia de migração do i18next, versões 23 a 27 (https://www.i18next.com/misc/migration-guide) | feito |
+| C: runes (7.1 a 7.6) | Guia de migração para Svelte 5 (https://svelte.dev/docs/svelte/v5-migration-guide), ferramenta `npx sv migrate svelte-5` (https://svelte.dev/docs/cli/sv-migrate), documentação de `$props`, `$state`, `$derived`, `$effect`, snippets e `mount()` (https://svelte.dev/docs/svelte) | feito |
+| D: SvelteKit 3 e Vite 8 (9.1, 9.2, 9.4) | Guia de migração do SvelteKit 3 (https://svelte.dev/docs/kit/migrating-to-sveltekit-3), `npx sv migrate sveltekit-3`, guia de migração do Vite 8 (https://vite.dev/guide/migration) e notas de versão do TypeScript 6 (https://devblogs.microsoft.com/typescript) | feito |
+| D: ESLint (9.3) | Guia de configuração flat do ESLint (https://eslint.org/docs/latest/use/configure/configuration-files) e documentação do eslint-plugin-svelte (https://sveltejs.github.io/eslint-plugin-svelte) | feito |
+| E: CSP (11.1, 11.2) | MDN, Content-Security-Policy e `script-src` com hashes (https://developer.mozilla.org/docs/Web/HTTP/CSP); documentação do SvelteKit sobre CSP (https://svelte.dev/docs/kit/configuration#csp) | feito |
 
+Nenhum código do Open WebUI v0.6.6 ou posterior consta entre as fontes. As URLs acima são as raízes das páginas consultadas; as seções por tarefa deste documento descrevem o que foi aplicado de cada guia.
 ## 4. Component_Inventory
 
 Os números do design (335 componentes `.svelte`, 267 com `export let`, 90 com `createEventDispatcher`, 142 linhas com `$:`, 48 usos de `<slot>`) foram medidos antes das remoções da spec `rocket-web-hardening` e já não valem. Contagem aproximada após a hardening (2026-12-08): 290 arquivos `.svelte`, 232 com `export let`, 81 com `createEventDispatcher`, 35 com `<slot`. O inventário oficial é gerado pelo `scripts/svelte-inventory.mjs` (tarefa 2) e a tabela entra aqui antes de qualquer componente ser alterado.
 
 <!-- inventory:start -->
-Inventário gerado por `scripts/svelte-inventory.mjs` em 2026-12-09. A tabela por arquivo está em `docs/svelte5-inventory.md`.
+Inventário gerado por `scripts/svelte-inventory.mjs` em 2026-12-10. A tabela por arquivo está em `docs/svelte5-inventory.md`.
 
-Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 73 pendentes, 198 migrados, 59 sem sintaxe legada.
+Arquivos varridos em `src/`: 336 (295 `.svelte`). Estado: 0 pendentes, 277 migrados, 59 sem sintaxe legada.
 
 | Sintaxe legada | Ocorrências | Arquivos |
 | --- | ---: | ---: |
-| `export let` | 115 | 45 |
+| `export let` | 0 | 0 |
 | `export let (module)` | 0 | 0 |
-| `$:` | 32 | 24 |
-| `on:` | 223 | 58 |
-| `<slot` | 14 | 13 |
-| `slot=` | 8 | 8 |
-| `createEventDispatcher` | 43 | 22 |
+| `$:` | 0 | 0 |
+| `on:` | 0 | 0 |
+| `<slot` | 0 | 0 |
+| `slot=` | 0 | 0 |
+| `createEventDispatcher` | 0 | 0 |
 | `beforeUpdate` | 0 | 0 |
 | `afterUpdate` | 0 | 0 |
 | `new Component()` | 0 | 0 |
@@ -83,27 +89,27 @@ Arquivos varridos em `src/`: 330 (293 `.svelte`). Estado: 73 pendentes, 198 migr
 
 | Diretório | Arquivos | Pendentes | Migrados | Sem sintaxe legada | Ocorrências de sintaxe legada |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `src` | 1 | 0 | 0 | 1 | 0 |
+| `src` | 2 | 0 | 0 | 2 | 0 |
 | `src/lib` | 2 | 0 | 0 | 2 | 0 |
 | `src/lib/apis` | 20 | 0 | 0 | 20 | 0 |
-| `src/lib/components` | 5 | 5 | 0 | 0 | 29 |
-| `src/lib/components/admin` | 34 | 34 | 0 | 0 | 230 |
-| `src/lib/components/app` | 1 | 1 | 0 | 0 | 2 |
+| `src/lib/components` | 5 | 0 | 5 | 0 | 0 |
+| `src/lib/components/admin` | 34 | 0 | 34 | 0 | 0 |
+| `src/lib/components/app` | 1 | 0 | 1 | 0 | 0 |
 | `src/lib/components/chat` | 62 | 0 | 62 | 0 | 0 |
-| `src/lib/components/common` | 38 | 0 | 37 | 1 | 0 |
+| `src/lib/components/common` | 40 | 0 | 38 | 2 | 0 |
 | `src/lib/components/icons` | 84 | 0 | 84 | 0 | 0 |
-| `src/lib/components/layout` | 15 | 0 | 15 | 0 | 0 |
-| `src/lib/components/playground` | 5 | 5 | 0 | 0 | 21 |
-| `src/lib/components/workspace` | 19 | 19 | 0 | 0 | 128 |
-| `src/lib/i18n` | 1 | 0 | 0 | 1 | 0 |
+| `src/lib/components/layout` | 16 | 0 | 16 | 0 | 0 |
+| `src/lib/components/playground` | 5 | 0 | 5 | 0 | 0 |
+| `src/lib/components/workspace` | 19 | 0 | 19 | 0 | 0 |
+| `src/lib/i18n` | 2 | 0 | 0 | 2 | 0 |
 | `src/lib/stores` | 1 | 0 | 0 | 1 | 0 |
 | `src/lib/types` | 1 | 0 | 0 | 1 | 0 |
-| `src/lib/utils` | 10 | 0 | 0 | 10 | 0 |
-| `src/routes` | 2 | 1 | 0 | 1 | 2 |
-| `src/routes/(app)` | 25 | 5 | 0 | 20 | 11 |
-| `src/routes/auth` | 1 | 1 | 0 | 0 | 8 |
-| `src/routes/error` | 1 | 1 | 0 | 0 | 1 |
-| `src/routes/s` | 1 | 1 | 0 | 0 | 3 |
+| `src/lib/utils` | 11 | 0 | 0 | 11 | 0 |
+| `src/routes` | 2 | 0 | 1 | 1 | 0 |
+| `src/routes/(app)` | 25 | 0 | 9 | 16 | 0 |
+| `src/routes/auth` | 1 | 0 | 1 | 0 | 0 |
+| `src/routes/error` | 1 | 0 | 1 | 0 | 0 |
+| `src/routes/s` | 1 | 0 | 1 | 0 | 0 |
 | `src/routes/watch` | 1 | 0 | 0 | 1 | 0 |
 
 Bibliotecas Svelte de terceiros (arquivos que importam):
@@ -161,19 +167,19 @@ Linha de base de 2026-12-09, no commit `278a07c`. A pilha local roda a imagem co
 
 | Portão | Antes | Depois |
 | --- | --- | --- |
-| `pytest tests/unit tests/property -q` (Python da `.venv`) | 959 passaram, 0 falharam (13 min 17 s) | pendente |
-| Suíte de frontend (`npm run test:frontend`) | 37 passaram, 0 falharam | pendente |
-| E2E (`tests/e2e`, pilha local, tarefa 16.3) | 35 passaram, 1 pulado (sem usuário fora do domínio no realm) | pendente |
-| `node scripts/check-neutrality.mjs` | OK (4632 arquivos, 62 binários pulados) | pendente |
-| Provenance_Check (`scripts/provenance-check.py`) | OK (Base_Version 0.6.5) | pendente |
+| `pytest tests/unit tests/property -q` (Python da `.venv`) | 959 passaram, 0 falharam (13 min 17 s) | 1072 passaram (tarefa 15.1, seção "Verificação final, tarefa 15.3") |
+| Suíte de frontend (`npm run test:frontend`) | 37 passaram, 0 falharam | 51 passaram (tarefa 15.3) |
+| E2E (`tests/e2e`, pilha local, tarefa 16.3) | 35 passaram, 1 pulado (sem usuário fora do domínio no realm) | 184 passaram, 1 pulado (mesmo motivo; coberto por `test_e2e_domains`), tarefa 15.3 |
+| `node scripts/check-neutrality.mjs` | OK (4632 arquivos, 62 binários pulados) | OK (4658 arquivos, 64 binários pulados, tarefa 15.4) |
+| Provenance_Check (`scripts/provenance-check.py`) | OK (Base_Version 0.6.5) | OK (Base_Version 0.6.5, tarefa 15.4) |
 | `svelte-check` (`npm run check`) | 3880 erros e 58 avisos em 181 arquivos (sai com código 1) | Etapa A: 3862 erros e 212 avisos em 182 arquivos (sai com código 1); meta de zero erros segue aberta (ver seção Etapa A, tarefa 3.2). Tarefa 7.6, lote 2: 0 erros e 0 avisos (atendida) |
-| ESLint (`npx eslint .`, sem `--fix`) | 3684 problemas (3684 erros, 0 avisos), 19 corrigíveis com `--fix` (sai com código 1) | pendente (meta: 0 erros) |
-| Semgrep 1.187.0 (`p/python`, `p/javascript`, `p/secrets`, tarefa 16.2) | 0 achados | pendente |
+| ESLint (`npx eslint .`, sem `--fix`) | 3684 problemas (3684 erros, 0 avisos), 19 corrigíveis com `--fix` (sai com código 1) | 0 erros e 3172 avisos de estilo (`npm run lint:frontend`, tarefa 15.4) |
+| Semgrep 1.187.0 (`p/python`, `p/javascript`, `p/secrets`, tarefa 16.2) | 0 achados | 0 achados (tarefa 15.3, `.audit-reports/svelte5/after/semgrep.json`) |
 | Trivy fs 0.77.0, `package-lock.json` | 0 críticos, 2 altos (`vite` e `@sveltejs/kit`, os mesmos do `npm audit`), 16 médios, 5 baixos | Tarefa 13.3 (Trivy 0.77.0): 0 achados de qualquer severidade |
 | Trivy fs 0.77.0, `backend/requirements.txt` | 0 achados | Tarefa 13.3: 0 achados |
-| Trivy imagem 0.77.0 (`--ignore-unfixed`, CRITICAL/HIGH/MEDIUM, tarefa 16.2) | 0 | pendente |
+| Trivy imagem 0.77.0 (`--ignore-unfixed`, CRITICAL/HIGH/MEDIUM, tarefa 16.2) | 0 | 0 (tarefa 15.3, `.audit-reports/svelte5/after/trivy-image.json`) |
 | pip-audit (tarefa 16.2) | 0 | Tarefa 13.3: pip-audit 2.10.1 nos 323 pacotes da imagem reconstruída, 0 achados, nenhum pulado |
-| ZAP baseline (passivo, sem login, tarefa 16.3) | 0 FAIL, 63 PASS, 5 WARN | pendente |
+| ZAP baseline (passivo, sem login, tarefa 16.3) | 0 FAIL, 63 PASS, 5 WARN | 0 FAIL, 63 PASS, 5 WARN (nenhum FAIL novo; avisos na tarefa 15.3) |
 
 Observações sobre a linha de base:
 
@@ -185,7 +191,7 @@ Observações sobre a linha de base:
 
 ## 9. CSP
 
-CSP antes da migração e CSP final, com as diferenças: pendente (tarefa 11.2).
+A CSP antes da migração, a CSP final e as diferenças estão na seção "Etapa E, tarefa 11.2: CSP montada no backend". Resumo: saem `'unsafe-inline'` e `'unsafe-eval'` do `script-src`; os 3 scripts inline são cobertos por hash gerado no build; `style-src 'unsafe-inline'` permanece, com plano documentado; nenhuma exceção de CSP. Zero violações em `tests/e2e/test_e2e_csp.py` (tarefa 11.3).
 
 ### Tarefa 11.1: hashes dos scripts inline (2026-12-10)
 
@@ -198,16 +204,16 @@ CSP antes da migração e CSP final, com as diferenças: pendente (tarefa 11.2).
 
 | Medida | Antes | Depois |
 | --- | --- | --- |
-| Tamanho do Static_Build (`build/`, total) | 60.553.271 bytes em 4678 arquivos | pendente |
-| Sem os mapas de código (`*.map`) | 28.097.408 bytes em 4321 arquivos | pendente |
-| Mapas de código (`*.map`) | 32.455.863 bytes em 357 arquivos | pendente |
-| JavaScript (`*.js`) | 14.717.006 bytes em 358 arquivos | pendente |
-| CSS (`*.css`) | 229.469 bytes em 13 arquivos | pendente |
-| Tempo do `npm run build` | 82 s | pendente |
-| Login: `domContentLoaded` (mediana de 5 cargas frias) | 142,4 ms | pendente |
-| Login: `load` (mediana de 5) | 319,1 ms | pendente |
-| Login: seta Continuar da introdução visível (mediana de 5) | 520,3 ms | pendente |
-| Login: botão SSO visível depois de passar a introdução (mediana de 5) | 614,7 ms | pendente |
+| Tamanho do Static_Build (`build/`, total) | 60.553.271 bytes em 4678 arquivos | 63.987.640 bytes em 4736 arquivos |
+| Sem os mapas de código (`*.map`) | 28.097.408 bytes em 4321 arquivos | 27.592.179 bytes em 4361 arquivos |
+| Mapas de código (`*.map`) | 32.455.863 bytes em 357 arquivos | 36.395.461 bytes em 375 arquivos |
+| JavaScript (`*.js`) | 14.717.006 bytes em 358 arquivos | 14.212.630 bytes em 396 arquivos |
+| CSS (`*.css`) | 229.469 bytes em 14 arquivos: 228.216 bytes |
+| Tempo do `npm run build` | 82 s | 38 s |
+| Login: `domContentLoaded` (mediana de 5 cargas frias) | 142,4 ms | 134,9 ms |
+| Login: `load` (mediana de 5) | 319,1 ms | 272,9 ms |
+| Login: seta Continuar da introdução visível (mediana de 5) | 520,3 ms | 660,9 ms (piorou, ver tarefa 15.3) |
+| Login: botão SSO visível depois de passar a introdução (mediana de 5) | 614,7 ms | 769,9 ms (piorou, ver tarefa 15.3) |
 
 Detalhes da linha de base (2026-12-09, commit `278a07c`):
 
@@ -223,7 +229,16 @@ Mapa de cada item para o teste que o verifica e resultado contra a imagem constr
 
 ## 12. Org_Branding
 
-Limites (tamanhos, número de slides, dimensões) e resultado dos três cenários E2E (diretório ausente, com logo e slides, com arquivo inválido): pendente (tarefas 12.10 e 12.11).
+Limites, por tipo de arquivo (detalhes e mensagens de log em `docs/org-branding.md`):
+
+| Item | Limite |
+| --- | --- |
+| Logotipo PNG ou WebP | até 5 MiB; de 32 a 4096 px por lado; até 16 milhões de pixels; saída em até 1024 x 512 |
+| Logotipo SVG | até 256 KiB; até 5000 elementos; `width`, `height` e `viewBox` até 10000; sanitizado por lista de permitidos |
+| Slides (JPEG, PNG, WebP) | até 10 arquivos; 25 MiB cada; até 60 milhões de pixels; saída em até 1920 x 1200 |
+| Manifesto `branding.json` | até 64 KiB; campos validados um a um |
+
+Resultado dos três cenários E2E (`tests/e2e/test_e2e_org_branding.py`, seção "Org_Branding, tarefa 12.11"): diretório ausente (13.26) passou; logo, slides e manifesto (13.27) passou; arquivos inválidos misturados com válidos (13.28) passou. Reexecutados na tarefa 15.2 contra a imagem final.
 
 ## 13. Procedimento de reversão
 
@@ -255,15 +270,40 @@ Regras:
 
 ## 14. Checklist final (Requisito 12.3)
 
+Estado em 2026-12-10, tarefa 15.4, `main` no commit `e0685db` mais as mudanças de documentação desta tarefa. Todas as condições estão atendidas. Nenhuma está aberta (Requisito 12.5). A declaração de conclusão fica com o mantenedor no checkpoint final (tarefa 16).
+
 | Condição | Evidência | Estado |
 | --- | --- | --- |
-| Zero achados críticos e altos no `npm audit`, salvo No_Fix_Findings documentados | Tarefa 13.3: `npm audit` e `npm audit --omit=dev` com 0 achados de qualquer severidade; nenhum No_Fix_Finding; `scripts/dependency_audit.py` sai com 0 | atendido |
-| Static_Build gerado pelo Toolchain Latest_Stable | | aberto |
-| `svelte-check` com zero erros | `npm run check`: 0 erros e 0 avisos em 1887 arquivos (tarefa 7.6, lote 2) | atendido |
-| Todos os Rocket_Behaviors verificados no navegador (inclusive os três cenários de Org_Branding) | | aberto |
-| Test_Suite e todas as varreduras passando | | aberto |
-| Provenance_Check passando | | aberto |
+| Zero achados críticos e altos no `npm audit`, salvo No_Fix_Findings documentados | `npm audit` e `npm audit --omit=dev`: 0 achados de qualquer severidade (seção 7; tarefas 13.3 e 15.3). Nenhum No_Fix_Finding, `docs/dependency-exceptions.md` sem exceção. `scripts/dependency_audit.py` sai com 0. Trivy fs e imagem sem achado alto ou crítico (seção 8) | atendido |
+| Static_Build gerado pelo Toolchain Latest_Stable | Tabela "Toolchain" abaixo, com a saída de `npm outdated`. Todos os pacotes do Toolchain estão na Latest_Stable, exceto `typescript` (6.0.3 em vez de 7.0.2), com justificativa do Requisito 2.3. Build de 2026-12-10: `npm run build` sai com 0, 38 s, 3 hashes de CSP | atendido |
+| `svelte-check` com zero erros | `npm run check`: 0 erros e 0 avisos (tarefa 7.6, repetido nas tarefas 9.1 e 15.3). Lint: `npm run lint:frontend` com 0 erros e 3172 avisos de estilo. Inventário: `npm run inventory:svelte:check` sem Legacy_Syntax | atendido |
+| Todos os Rocket_Behaviors verificados no navegador (inclusive os três cenários de Org_Branding) | `tests/e2e/test_e2e_rocket_behaviors.py` (19 testes), `test_e2e_org_branding.py` (cenários 1, 2 e 3: diretório ausente, com logo e slides, com arquivo inválido), `test_e2e_csp.py`, `test_e2e_editor_i18n.py`, `test_e2e_domains.py` e `test_e2e_keys.py`. Resultado contra a imagem final: 184 passam e 1 pulado (seção 11 e tarefas 15.1 a 15.3). Ressalva registrada: a transcrição real de fala depende de um motor configurado na implantação e foi verificada com a resposta do servidor simulada (seção da tarefa 15.1) | atendido (com ressalva) |
+| Test_Suite e todas as varreduras passando | pytest 1072, frontend 51, E2E 184 e 1 pulado, neutralidade OK (4658 arquivos), Semgrep 0, Trivy fs e imagem 0, pip-audit 0, ZAP 0 FAIL (seção 8 e tarefa 15.3) | atendido |
+| Provenance_Check passando | `.venv\Scripts\python.exe scripts/provenance-check.py`: OK (Base_Version 0.6.5), tarefa 15.4. Ver seção 15 | atendido |
 
+### Toolchain: versões e `npm outdated` (Requisitos 2.1, 2.2, 2.4 e 2.8)
+
+Saída de `npm outdated` em 2026-12-10 (Node 24.16.0, npm 11.13.0), só as linhas relevantes:
+
+| Pacote | Instalado | Latest | Situação |
+| --- | --- | --- | --- |
+| `svelte` | 5.60.2 | 5.60.2 | Latest_Stable (não aparece em `npm outdated`) |
+| `@sveltejs/kit` | 3.5.2 | 3.5.2 | Latest_Stable |
+| `@sveltejs/adapter-static` | 4.0.1 | 4.0.1 | Latest_Stable |
+| `@sveltejs/vite-plugin-svelte` | 7.3.3 | 7.3.3 | Latest_Stable |
+| `vite` | 8.4.2 | 8.4.2 | Latest_Stable |
+| `svelte-check` | 4.7.9 | 4.7.9 | Latest_Stable |
+| `tailwindcss` e `@tailwindcss/postcss` | 4.3.5 | 4.3.5 | Latest_Stable |
+| `eslint` e `eslint-plugin-svelte` | 10.16.0 e 3.24.1 | iguais | Latest_Stable |
+| `typescript` | 6.0.3 | 7.0.2 | Exceção do Requisito 2.3 (abaixo) |
+
+`npm ls` da árvore de Toolchain sai com 0 e sem pacote inválido. `npm install` e `npm ci` não geram erro de peer dependency.
+
+**Exceção do Requisito 2.3 (`typescript`).** O `@sveltejs/kit` 3.5.2 declara o peer `typescript ^6 || ^7.1`. A versão 7.0.2 não atende a esse peer, então fica a 6.0.3, a última 6.x. Reavaliar quando houver a 7.1 ou posterior.
+
+Outras linhas do `npm outdated`, fora do Toolchain (não são Vite plugins, SvelteKit, Svelte, Tailwind nem verificadores) e sem achado de segurança no `npm audit`: `@azure/msal-browser`, `@types/node` (24.x acompanha o Node 24 da imagem), `codemirror-lang-hcl`, `eventsource-parser`, `html2canvas-pro`, `idb`, `js-sha256`, `marked`, `mermaid`, `prosemirror-view` (correção 1.44.3 dentro da faixa declarada), `undici` e `prettier-plugin-svelte` (4.2.0 aceita `svelte ^5` e `prettier ^3`, então é compatível; é só formatação e não foi atualizado). Atualizá-los não é exigido por esta spec.
+
+**Node.js (Requisito 2.8).** `engines.node` é `>=22.17.0 <25` (mínimo do SvelteKit 3). O Dockerfile constrói o Static_Build em `node:24-alpine`. A máquina de desenvolvimento usa o Node 24.16.0.
 ## Etapa A, tarefa 3.2: correções do compilador e svelte-check
 
 Correções exigidas pelo Svelte 5 e pelo Vite 8 (Rolldown):
@@ -996,3 +1036,23 @@ Todos os portões rodaram no `main` (HEAD `3792d6c`) contra a imagem `rocket-web
 - Administração > Geral: a linha de base mostrava as imagens quebradas "Discord", "X (formerly Twitter) Follow" e "Github Repo". Agora aparecem como três links de texto (Discord, X, GitHub), sem imagem externa. O restante da tela é igual.
 
 O Trivy fs varreu só os manifestos copiados (`package.json`, `package-lock.json`, `pyproject.toml`, `backend/requirements*.txt`), como na linha de base.
+
+## 15. Procedência, licença e documentação final (tarefa 15.4, 2026-12-10)
+
+**Licença e crédito (Requisito 1.5).**
+
+- `git diff svelte4-final -- LICENSE NOTICE web/LICENSE`: saída vazia (nenhuma alteração). O repositório não tem pasta `web/`; os avisos de licença do projeto base estão em `LICENSE` e `NOTICE` na raiz.
+- O Web_Credit "Powered by Open WebUI" vem do componente `src/lib/components/common/WebCredit.svelte`, usado no login (`src/routes/auth/+page.svelte`) e em Sobre (`src/lib/components/chat/Settings/About.svelte`). Os testes `test_web_credit_on_login_and_about` (`tests/e2e/test_e2e_rocket_behaviors.py`) e `tests/e2e/test_e2e_sso_brand_network.py` conferem o texto no navegador, e os cenários de Org_Branding conferem que ele continua visível com a identidade da organização ativa.
+
+**Procedência (Requisitos 1.1, 1.2 e 1.4).**
+
+- `scripts/provenance-check.py`: OK, Base_Version 0.6.5, nenhuma declaração de versão do Open WebUI maior ou igual a v0.6.6.
+- Método: os componentes foram migrados a partir do código da Base_Version deste repositório, com a ferramenta oficial `sv migrate` (`migrate()` de `svelte/compiler`) e revisão manual de cada arquivo, e com as páginas de guia oficiais listadas na seção 3. O Open WebUI v0.6.6 e posteriores, incluindo a migração do upstream para Svelte 5, não foi consultado, copiado nem portado. O `package.json` e o histórico Git mostram só dependências de pacotes publicados, nunca código do upstream.
+
+**Guias oficiais (Requisito 1.3).** Seção 3, por etapa.
+
+**Documentação de build (Requisito 11.5).** `docs/desenvolvimento-local.md` descreve Node 22.17 ou superior (recomendado o Node 24, o mesmo do Dockerfile), `npm ci`, `npm run build`, as verificações (`npm run check`, `npm run lint:frontend`, `npm run test:frontend`, `npm run inventory:svelte:check`), o ambiente Python, a URL base dos E2E em `localhost` e a diferença entre recarga a quente e imagem reconstruída.
+
+## 16. Procedimento de reversão: estado final
+
+A seção 13 continua válida. Estado em 2026-12-10: a tag `svelte4-final` aponta para `25b0587` e existe localmente e em `origin`. O intervalo `svelte4-final..HEAD` contém toda a migração (etapas A a E, Org_Branding, dependências e verificação final) e só commits lineares na `main`, sem merges, então o `git revert --no-commit svelte4-final..HEAD` da seção 13 se aplica. Depois de uma reversão, rode `npm ci`, `npm run build`, as suítes e `node scripts/check-neutrality.mjs`. Antes dela, observe que a reversão também desfaz as correções de segurança desta spec (Vite, SvelteKit e CSP) e que o Svelte 4 volta a ter 2 achados altos no `npm audit` (seção 7).
