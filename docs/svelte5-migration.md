@@ -862,3 +862,25 @@ Resultado:
 Verificação do build e dos testes: `npm install` sem erro de peer dependency; `npm run build` sem erros (3 hashes de script inline); `npm run check` 0 erros e 0 avisos; `npx eslint .` 0 erros (3172 avisos); `npm run test:frontend` 51 passaram; `.venv\Scripts\python.exe -m pytest tests/unit tests/property -q` 1070 passaram (13 min 8 s); neutralidade OK.
 
 Navegador, porque o `katex` do `mermaid` mudou de 0.16 para 0.19: imagem reconstruída com `docker compose --profile app up -d --build app` (contêiner `rocket-web-app-1` recriado, volumes mantidos, healthy em 20 s). `tests/e2e/test_e2e_csp.py`: 13 passaram, inclusive o chat com Markdown, código, KaTeX, Mermaid e tabela sem violação de CSP. Uma verificação extra fora do Git (`.audit-reports/svelte5/task13.3/test_mermaid_katex_check.py`, captura `mermaid-katex.png`) usa um diagrama com rótulo matemático (`A["$$x^2$$"]-->B`), que é o caminho em que o `mermaid` chama o `katex`: a imagem do diagrama carrega (largura natural maior que zero), o SVG gerado contém a marcação do KaTeX, o KaTeX do Markdown renderiza a fórmula em linha e a de bloco, e não há evento de violação de CSP.
+
+## Checkpoint 14: CSP, Org_Branding e dependências (2026-12-10)
+
+Verificado no commit `45a75f71` (nenhuma correção de código foi necessária).
+
+| Verificação | Resultado |
+| --- | --- |
+| `npm run build` | passou (3 hashes de script inline em 1 HTML) |
+| `npm run check` | 0 erros, 0 avisos |
+| `npx eslint .` | 0 erros (3172 avisos, nenhum bloqueante) |
+| `node scripts/svelte-inventory.mjs --check` | zero Legacy_Syntax |
+| `npm run test:frontend` | 51 passam, 0 falham |
+| `pytest tests/unit tests/property -q` | 1070 passam |
+| `scripts/dependency_audit.py` | saída 0 (`npm audit`: 0 vulnerabilidades; pip-audit sobre os 323 pacotes instalados na imagem: nenhuma vulnerabilidade conhecida) |
+| Neutralidade, procedência, licenças | OK (4656 arquivos varridos; Base_Version 0.6.5) |
+| E2E contra o contêiner `rocket-web-app-1` (`http://localhost:17100`, imagem reconstruída do HEAD) | `test_e2e_csp`, `test_e2e_preservation` (incluindo cabeçalhos), `test_e2e_editor_i18n` e `test_e2e_domains`: 146 passam, 1 pulado (sem usuário do realm fora de `OAUTH_ALLOWED_DOMAINS`; coberto por `test_e2e_domains`) |
+| E2E isoladas (`ROCKET_WEB_E2E_IMAGE` e `ROCKET_WEB_IMAGE` com a imagem atual) | `test_e2e_keys` e `test_e2e_org_branding`: 9 passam |
+
+Observações:
+- A imagem do contêiner era anterior ao HEAD e foi reconstruída com `docker compose --profile app up -d --build app`.
+- Os E2E com SSO precisam de `localhost` (não `127.0.0.1`) porque o issuer do Keycloak usa esse nome.
+- O `pip-audit` não resolve o `backend/requirements.txt` (dependências sem versão fixa); a auditoria usou as versões instaladas na imagem.
