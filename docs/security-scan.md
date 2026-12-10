@@ -1,6 +1,6 @@
 # Varredura de segurança
 
-Última execução de dependências: 2026-12-10 (tarefa 13.3 da spec `rocket-web-svelte5`). Última execução completa: 2026-12-08 (tarefa 16.2 da spec `rocket-web-hardening`), na imagem `rocket-web:0.1.0-owui0.6.5` e no código da branch `main`. Os relatórios completos ficam em `.audit-reports/`, fora do Git.
+Última execução completa: 2026-12-10 (tarefa 15.3 da spec `rocket-web-svelte5`). Última execução de dependências: 2026-12-10 (tarefa 13.3 da spec `rocket-web-svelte5`). Última execução completa: 2026-12-08 (tarefa 16.2 da spec `rocket-web-hardening`), na imagem `rocket-web:0.1.0-owui0.6.5` e no código da branch `main`. Os relatórios completos ficam em `.audit-reports/`, fora do Git.
 
 ## Como rodar
 
@@ -15,6 +15,20 @@
 | SAST (2026-12-08) | Semgrep 1.187.0 (`semgrep/semgrep:latest`), mesmas regras | `docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:latest semgrep scan --config p/python --config p/javascript --config p/secrets --metrics=off --json --output /src/.audit-reports/semgrep.json backend src scripts` |
 | Pacotes Python instalados na imagem (2026-12-08) | pip-audit 2.10.1 (`uvx pip-audit`) | lista congelada de `importlib.metadata` dentro da imagem, depois `uvx pip-audit -r image-frozen.txt --no-deps --disable-pip`. Resolver `backend/requirements.txt` inteiro (torch e o resto) passou de 30 minutos e foi abandonado |
 
+## Resultado de 2026-12-10 (tarefa 15.3 da spec `rocket-web-svelte5`): execução completa
+
+Código do `main` depois da migração e imagem `rocket-web:0.1.0-owui0.6.5` reconstruída dele. Relatórios em `.audit-reports/svelte5/after/`. Comparação completa em `docs/svelte5-migration.md` (seção 8 e "Verificação final, tarefa 15.3").
+
+| Ferramenta | Versão | Resultado |
+| --- | --- | --- |
+| Semgrep (`p/python`, `p/javascript`, `p/secrets`; `backend`, `src`, `scripts`, copiados para um diretório temporário porque o volume do repositório é lento no Windows) | 1.187.0 | 0 achados, 598 arquivos |
+| Trivy imagem (`--ignore-unfixed`, CRITICAL/HIGH/MEDIUM) | 0.77.0 | 0 (sistema, Node e Python) |
+| Trivy fs (manifestos copiados) | 0.77.0 | 0 |
+| pip-audit nos 323 pacotes da imagem | 2.10.1 | 0, nenhum pulado |
+| `npm audit` (completo e `--omit=dev`) | npm 11.13.0 | 0 e 0 |
+| ZAP baseline (passivo, 49 URLs) | 2.17.1 | 0 FAIL, 63 PASS, 5 WARN |
+
+ZAP: os avisos de `script-src` com `unsafe-eval` e `unsafe-inline` da regra 10055 sumiram (12 instâncias antes, 6 agora, só `connect-src` não definido e `style-src 'unsafe-inline'`). Apareceu um aviso novo, 10027 (Suspicious Comments, 1 instância), falso positivo num chunk minificado; o 10096 (Timestamp Disclosure) sumiu. Nenhum FAIL novo.
 ## Resultado de 2026-12-10 (tarefa 13.3 da spec `rocket-web-svelte5`): dependências
 
 Código da branch `main` depois da migração para Svelte 5, SvelteKit 3 e Vite 8, com imagem `rocket-web:0.1.0-owui0.6.5` reconstruída (`docker compose --profile app up -d --build app`). Relatórios em `.audit-reports/svelte5/task13.3/`.

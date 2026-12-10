@@ -151,7 +151,7 @@ Medido em 2026-12-09 no commit `278a07c` (npm 11.13.0). Relatórios: `.audit-rep
 | Baixa | 3 | 7 | 0 | 0 |
 | Total | 17 | 32 | 0 | 0 |
 
-Depois: medido em 2026-12-10 na tarefa 13.3 (npm 11.13.0, Node 24.16.0), relatórios em `.audit-reports/svelte5/task13.3/npm-audit.json` e `npm-audit-prod.json`. Detalhes na seção "Dependências, tarefa 13.3".
+Depois: medido em 2026-12-10 na tarefa 13.3 e repetido na 15.3 (0 achados em `npm audit` e `npm audit --omit=dev`) (npm 11.13.0, Node 24.16.0), relatórios em `.audit-reports/svelte5/task13.3/npm-audit.json` e `npm-audit-prod.json`. Detalhes na seção "Dependências, tarefa 13.3".
 
 Os números são iguais aos da tarefa 16.2 da spec `rocket-web-hardening` (`docs/security-scan.md`). Os dois achados altos motivam a migração: `vite` 5.4.21 (CVE-2026-112942, corrigido em 6.4.4, 7.3.7, 8.1.6, 8.2.4 e 8.3.3) e `@sveltejs/kit` 2.70.4 (CVE-2026-128120, corrigido em 3.1.1), ambos presos ao Svelte 4.
 
@@ -957,3 +957,42 @@ Imagem construída do `main` (`docker compose --profile app build app`) com `COM
 - `backend/open_webui/` (todos os `.py`): 326 nomes lidos de `os.environ`/`getenv` na linha de base e 326 agora; adicionados: nenhum; removidos: nenhum. `config.py` mudou 3 linhas (padrão de `DEFAULT_LOCALE` na base nova), sem renomear variável. As remoções de variáveis da hardening vieram antes de `svelte4-final` e estão em `docs/env-verification.md`.
 
 **`scripts/dev.ps1`.** Com `rocket-web-app-1` parado: o Vite 8.4.2 escutou em 127.0.0.1:17100 (processo `node`) e o uvicorn em 17101 (`python`). `/health` respondeu 200 nas duas portas (a 17100 pelo proxy, depois da subida do backend; frio levou 113 s, por causa do bundling inicial do Vite e da carga do backend) e `/auth` respondeu 200 por 17100. `test_e2e_editor_i18n.py` passou na pilha de desenvolvimento (121 testes). O dev.ps1 foi encerrado, os processos das portas morreram e o contêiner voltou `healthy` (`/health` 200).
+
+## Verificação final, tarefa 15.3: portões de qualidade (2026-12-10)
+
+Todos os portões rodaram no `main` (HEAD `3792d6c`) contra a imagem `rocket-web:0.1.0-owui0.6.5` reconstruída dele (contêiner `rocket-web-app-1`, saudável). Relatórios em `.audit-reports/svelte5/after/`. Nenhum portão ficou pior que a linha de base, e nenhuma correção de código foi necessária. A tabela completa está na seção 8.
+
+| Portão | Antes | Depois |
+| --- | --- | --- |
+| pytest unit + property | 959 | 1072 |
+| Frontend (`test:frontend`) | 37 | 51 |
+| E2E | 35 + 1 pulado | 184 + 1 pulado |
+| `svelte-check` | 3880 erros | 0 erros, 0 avisos |
+| ESLint | 3684 erros | 0 erros (3172 avisos de estilo) |
+| Semgrep | 0 | 0 |
+| Trivy fs | 2 altos, 16 médios, 5 baixos | 0 |
+| Trivy imagem (com correção) | 0 | 0 |
+| pip-audit | 0 | 0 |
+| `npm audit` produção | 0 crít., 2 altas, 12 médias, 3 baixas | 0 |
+| ZAP baseline | 0 FAIL, 63 PASS, 5 WARN | 0 FAIL, 63 PASS, 5 WARN |
+
+**ZAP (Requisito 8.5).** `ghcr.io/zaproxy/zaproxy:stable` 2.17.1, passivo, 49 URLs, contra `http://host.docker.internal:17100`. Nenhum FAIL. Os cinco avisos:
+
+| Regra | Instâncias | Antes (16.3) | Situação |
+| --- | --- | --- | --- |
+| 10055 CSP | 6 (eram 12) | `unsafe-eval` e `unsafe-inline` em `script-src`, `connect-src` ausente, `unsafe-inline` em `style-src` | Os avisos de `script-src` sumiram. Restam `connect-src` não definido (cai em `default-src 'self'`) e `style-src 'unsafe-inline'`, ambos documentados na seção 9 |
+| 10049 Storable and Cacheable Content | 4 | 5 | Arquivos com hash no nome, esperado |
+| 10109 Modern Web Application | 3 | 3 | Informativo |
+| 90004 Cross-Origin-Resource-Policy | 5 | 11 (rótulo COEP) | Cabeçalho não enviado, como antes |
+| 10027 Suspicious Comments | 1 | ausente | Novo aviso (WARN, não FAIL): o padrão `\bUSER\b` casou com texto dentro do chunk minificado do realce de código (lista de seletores CSS). Falso positivo, sem dado do servidor |
+| 10096 Timestamp Disclosure | 0 | 5 | Sumiu |
+
+**Desempenho do login (Requisito 9.10).** Chromium do Playwright, mediana de 5 cargas frias, duas rodadas. `domContentLoaded` e `load` melhoraram (cerca de 5% e 13%). O tempo até a seta Continuar visível piorou cerca de 140 ms (520 para 660 ms) e o do botão SSO cerca de 150 ms, nas duas rodadas. Uma sondagem com `performance.getEntriesByType('resource')` mostra que o módulo da rota `/auth` (`nodes/27.*.js`) começa a carregar só depois de uns 400 ms, quando o layout raiz termina, e a introdução monta logo depois. A janela entre o `load` e a seta cresceu, mas o `load` da página caiu. Não foi corrigido nesta tarefa: o ganho exigiria pré-carregar a rota de login (`data-sveltekit-preload` ou `modulepreload`) e fica como melhoria opcional. O tempo do `npm run build` caiu de 82 s para 35 s.
+
+**Capturas (Requisito 9.6)**, 1440x900, em `.audit-reports/svelte5/after/` (`login.png`, `chat.png`, `admin.png`). Comparação com `before/`:
+
+- Login: idêntico (fundo escuro com a foto, logotipo, "Faça login em Rocket", botão "Continuar com SSO", seletor de idioma e Web_Credit).
+- Chat: idêntico, exceto a ordem sorteada das três sugestões.
+- Administração > Geral: a linha de base mostrava as imagens quebradas "Discord", "X (formerly Twitter) Follow" e "Github Repo". Agora aparecem como três links de texto (Discord, X, GitHub), sem imagem externa. O restante da tela é igual.
+
+O Trivy fs varreu só os manifestos copiados (`package.json`, `package-lock.json`, `pyproject.toml`, `backend/requirements*.txt`), como na linha de base.
