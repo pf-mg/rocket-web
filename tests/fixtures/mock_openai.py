@@ -16,10 +16,12 @@ REPLY_TEXT = "Resposta simulada."
 
 
 class MockOpenAI:
-    def __init__(self, api_key: str | None = None, model: str = MODEL_ID, reply: str = REPLY_TEXT):
+    def __init__(self, api_key: str | None = None, model: str = MODEL_ID, reply: str = REPLY_TEXT,
+                 chunk_delay: float = 0.0):
         self.api_key = api_key
         self.model = model
         self.reply = reply
+        self.chunk_delay = chunk_delay  # seconds between streamed chunks (0 = no pause)
         self.requests: list[dict] = []
         self._server: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
@@ -104,6 +106,9 @@ class MockOpenAI:
             payload = {"id": "chatcmpl-mock", "object": "chat.completion.chunk", "created": now,
                        "model": model, "choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}
             h.wfile.write(f"data: {json.dumps(payload)}\n\n".encode())
+            if self.chunk_delay:
+                h.wfile.flush()
+                time.sleep(self.chunk_delay)
 
         chunk({"role": "assistant"})
         for word in self.reply.split(" "):

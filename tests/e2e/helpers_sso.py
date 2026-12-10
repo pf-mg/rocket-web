@@ -123,6 +123,7 @@ class Stack:
         self.port = _free_port()
         self.base_url = f"http://127.0.0.1:{self.port}"
         self.docker = shutil.which("docker")
+        self.extra_env: dict[str, str] = {}  # extra container variables (set before start())
 
     @property
     def allowed_hosts(self) -> set[str]:
@@ -169,6 +170,7 @@ class Stack:
             self.stop()
             pytest.fail(str(exc))
         env.update(self.pg.env())
+        env.update(self.extra_env)
         cmd = [self.docker, "run", "-d", "--name", self.name,
                "--network", self.pg.network,
                "--add-host", f"{MOCK_HOST}:host-gateway",

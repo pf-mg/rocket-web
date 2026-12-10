@@ -219,7 +219,7 @@ Detalhes da linha de base (2026-12-09, commit `278a07c`):
 
 ## 11. Rocket_Behaviors verificados no navegador
 
-Resultado de cada item contra a imagem construída: pendente (tarefa 15.1 a 15.3).
+Mapa de cada item para o teste que o verifica e resultado contra a imagem construída: ver "Verificação final, tarefa 15.1" no fim deste documento. Resultado na pilha completa: tarefa 15.2.
 
 ## 12. Org_Branding
 
@@ -884,3 +884,54 @@ Observações:
 - A imagem do contêiner era anterior ao HEAD e foi reconstruída com `docker compose --profile app up -d --build app`.
 - Os E2E com SSO precisam de `localhost` (não `127.0.0.1`) porque o issuer do Keycloak usa esse nome.
 - O `pip-audit` não resolve o `backend/requirements.txt` (dependências sem versão fixa); a auditoria usou as versões instaladas na imagem.
+
+## Verificação final, tarefa 15.1: E2E dos Rocket_Behaviors (2026-12-10)
+
+Arquivo novo: `tests/e2e/test_e2e_rocket_behaviors.py`. Roda num contêiner isolado (pgvector próprio, rede própria, porta livre em 127.0.0.1, Mock_OIDC como provedor e backend OpenAI simulado que transmite uma resposta em Markdown aos poucos). A pilha local não é tocada. O primeiro usuário que entra vira administrador, então a mesma sessão cobre chat, Configurações e administração. Sem Docker, imagem ou Playwright, os testes são pulados com o motivo (Requisito 9.8). Uma checagem que falha reprova o teste e o pytest sai com código diferente de zero, mostrando a checagem (Requisito 9.9).
+
+Ajustes de apoio: `tests/fixtures/mock_openai.py` ganhou `chunk_delay` (pausa entre os pedaços do streaming) e `tests/e2e/helpers_sso.py` ganhou `Stack.extra_env` (variáveis extras do contêiner).
+
+| Rocket_Behavior | Teste | Resultado |
+| --- | --- | --- |
+| Nome "Rocket" na interface e no título, nunca "Rocket web" (login, chat, todas as abas de Configurações, Sobre, todas as abas da administração) | `test_name_is_rocket_and_never_rocket_web` | passou |
+| Marca, paletas `rocket-tokens.css`/`rocket-theme.css`, fontes Fraunces, Hanken Grotesk e JetBrains Mono de arquivos locais (`document.fonts` e requisições a `/assets/fonts/`) | `test_brand_palette_and_local_fonts` | passou |
+| Contraste de pelo menos 4,5:1 do texto do chat (parágrafo, item de lista, título) nos modos claro e escuro | `test_body_text_contrast_light_and_dark[light]`, `[dark]` | passou |
+| Web_Credit no login e em Sobre, com a versão do Rocket e "Open WebUI v0.6.5" | `test_web_credit_on_login_and_about` | passou |
+| Só o botão SSO no login (sem campo, sem cadastro; `/api/v1/auths/signin` e `/signup` recusados) | `test_login_offers_only_the_sso_button` | passou |
+| Falha do SSO: mensagem em pt-BR "Não foi possível entrar. Tente novamente." e nenhuma sessão | `test_sso_failure_shows_ptbr_message_without_session` | passou |
+| Domínio fora da Allowed_Domains | `tests/e2e/test_e2e_domains.py` | coberto (Checkpoint 14) |
+| Campo Allowed_Domains: lê, altera, salva com confirmação e restaura | `test_allowed_domains_field_saves_with_confirmation` | passou |
+| Novo valor vale no próximo login sem reiniciar | `tests/e2e/test_e2e_domains.py` | coberto (Checkpoint 14) |
+| Chave de API pessoal gerada em Configurações > Conta e aceita por `/api/v1/rocket/key-status` | `test_personal_api_key_is_generated_and_works` | passou |
+| Sem popup de changelog no primeiro login e sem requisição ao GitHub (inclusive ao clicar em "Verificar atualizações" em Sobre e ao abrir Administração > Geral) | `test_no_changelog_popup_and_no_github_request` | passou |
+| Frase de abertura numa única linha (mesmo topo das três partes), seta Continuar | `test_intro_phrase_single_line_and_continue_arrow` | passou |
+| Login escuro com logotipo vertical, seletor de idioma e botão SSO | `test_dark_login_after_continue` | passou |
+| Gradiente sem slides; slides uma vez com transição | `tests/e2e/test_e2e_org_branding.py` (cenários 1, 2 e 3) | coberto (tarefa 12.11) |
+| Idioma inicial pelo `DEFAULT_LOCALE` (pt-BR), nada gravado no navegador | `test_default_language_is_ptbr_and_not_saved` | passou depois da correção abaixo |
+| Troca de idioma no login e em Configurações, gravada no navegador | `test_language_switch_on_login_and_in_settings_is_saved` | passou |
+| Fala para texto no campo do chat | `test_speech_to_text_inserts_transcribed_text` | passou (ver limite abaixo) |
+| Streaming com Markdown (título, negrito, lista, tabela), bloco de código e cópia para a área de transferência | `test_chat_streams_markdown_with_code_block_and_copy` | passou |
+| Console sem erro e sem resposta HTTP >= 400 em chat, Configurações (todas as abas) e administração | `test_no_console_errors_on_chat_settings_and_admin` | passou |
+| Nenhuma requisição a host externo em login, chat, Configurações e administração, e em todo o módulo | `test_no_external_requests_across_pages`, `test_zz_no_external_request_in_the_whole_run` | passou |
+| Violações de CSP em todas as telas | `tests/e2e/test_e2e_csp.py` | coberto (tarefa 11.3) |
+| Editor rico e catálogos de idioma | `tests/e2e/test_e2e_editor_i18n.py` | coberto (tarefa 5.6) |
+
+Correção encontrada pelo teste (Requisito 7.12): numa base de dados nova, o `DEFAULT_LOCALE` do ambiente era ignorado e a interface abria no idioma do navegador. Causa: o `DEFAULT_CONFIG` de `backend/open_webui/config.py` trazia `ui.default_locale = ""`, e o `PersistentConfig` trata o texto vazio como valor gravado. A chave saiu do `DEFAULT_CONFIG`; um valor realmente gravado na tabela `config` continua tendo prioridade. Teste: `tests/unit/test_default_locale_config.py` (falha sem a correção). A pilha local não mostrava o problema porque a base dela já tinha o valor gravado.
+
+Botão "Verificar atualizações" e links do upstream em Administração > Geral: continuam na tela, mas são inertes. A verificação é respondida pelo próprio servidor (`/api/version/updates` devolve `current` igual a `latest`, sem chamar o GitHub) e os links (GitHub, Discord, X, documentação) só abrem se o usuário clicar. O teste confirma que nenhuma requisição sai para esses hosts.
+
+Limites (verificação manual necessária):
+
+- Fala para texto: o teste usa o microfone simulado do Chromium e intercepta `POST /api/v1/audio/transcriptions` para devolver um texto fixo, porque a imagem de teste não tem motor de transcrição configurado (o Whisper local exige o download do modelo, sem rede no teste). Ficam verificados o botão, a permissão do microfone, a gravação, o envio do áudio ao servidor e a inserção do texto no campo. A transcrição real por um motor configurado (Whisper local ou OpenAI) precisa de verificação manual na implantação.
+- Contraste: medido nos textos do chat (parágrafo, item de lista e título) sobre o fundo efetivo calculado pelos estilos. O fundo de página do `body` não entra porque o texto do chat fica sobre as superfícies do layout, não sobre o `body`.
+
+Execução (imagem `rocket-web:0.1.0-owui0.6.5` reconstruída do HEAD com a correção; contêiner `rocket-web-app-1` recriado com `docker compose --profile app up -d app`, volumes mantidos):
+
+| Verificação | Resultado |
+| --- | --- |
+| `test_e2e_rocket_behaviors.py` | 19 passam |
+| `test_e2e_csp.py`, `test_e2e_preservation.py` e `test_e2e_rocket_behaviors.py` juntos | 40 passam, 1 pulado (sem usuário do realm fora da Allowed_Domains; coberto por `test_e2e_domains`) |
+| `test_e2e_org_branding.py` e `test_e2e_sso_brand_network.py` (usam o `helpers_sso` alterado) | 11 passam |
+| `pytest tests/unit tests/property -q` | 1072 passam |
+| `npm run test:frontend` | 51 passam |
+| Neutralidade | OK |
