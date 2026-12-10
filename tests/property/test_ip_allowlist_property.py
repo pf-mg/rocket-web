@@ -11,7 +11,7 @@ import importlib.util
 import ipaddress
 from pathlib import Path
 
-from hypothesis import given, settings, strategies as st
+from hypothesis import assume, given, settings, strategies as st
 
 _SRC = (
     Path(__file__).resolve().parents[2]
@@ -59,6 +59,9 @@ def test_ip_inside_range_allowed_outside_denied(net, data):
             lambda i: ipaddress.ip_address(i) if net.version == 4 else ipaddress.IPv6Address(i)
         )
     )
+    # IPv4-mapped IPv6 addresses are deliberately treated as IPv4 (see
+    # test_ipv4_mapped_ipv6_treated_as_ipv4), so they are not "inside" an IPv6 range.
+    assume(not (inside.version == 6 and inside.ipv4_mapped is not None))
     assert mod.is_ip_allowed(str(inside), [net]) is True
     outside_pool = ipv4_addr if net.version == 4 else ipv6_addr
     outside = data.draw(outside_pool.filter(lambda a: a not in net))
