@@ -135,5 +135,5 @@ opentelemetry-instrumentation-redis==0.66b3
 opentelemetry-instrumentation-requests==0.66b3
 opentelemetry-instrumentation-logging==0.66b3
 opentelemetry-instrumentation-httpx==0.66b3
-opentelemetry-instrumentation-aiohttp-client==0.66b3
+opentelemetry-instrumentation-aiohttp-client==0.67b1
 defusedxml==0.7.1
