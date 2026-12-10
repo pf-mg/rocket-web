@@ -30,10 +30,12 @@
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "redirectUris": [
-        "http://localhost:${ROCKET_WEB_PORT}/oauth/oidc/callback"
+        "http://localhost:${ROCKET_WEB_PORT}/oauth/oidc/callback",
+        "${ROCKET_WEB_PUBLIC_URL:http://localhost:17100}/oauth/oidc/callback"
       ],
       "webOrigins": [
-        "http://localhost:${ROCKET_WEB_PORT}"
+        "http://localhost:${ROCKET_WEB_PORT}",
+        "${ROCKET_WEB_PUBLIC_URL:http://localhost:17100}"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256"

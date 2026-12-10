@@ -117,8 +117,8 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-17102}:5432"
 
   keycloak:
-    # Keycloak de desenvolvimento (imagem oficial do projeto Keycloak, quay.io).
-    image: quay.io/keycloak/keycloak:26.0
+    # Keycloak de desenvolvimento: Docker Hardened Image oficial (dhi.io, gratuita).
+    image: dhi.io/keycloak:26
     container_name: rocket-web-keycloak
     profiles: ["keycloak"]
     command: ["start-dev", "--import-realm"]
@@ -133,6 +133,8 @@ services:
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Lidos pelo arquivo de realm importado (${NOME}).
       ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
+      # URL publica do Rocket Web em producao (redirecionamento do SSO).
+      ROCKET_WEB_PUBLIC_URL: ${ROCKET_WEB_PUBLIC_URL:-http://localhost:17100}
       ROCKET_OIDC_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
       ROCKET_PASSWORD_ADMIN: ${ROCKET_PASSWORD_ADMIN:-}
       ROCKET_PASSWORD_USUARIO1: ${ROCKET_PASSWORD_USUARIO1:-}
@@ -141,7 +143,7 @@ services:
       ROCKET_PASSWORD_USUARIO4: ${ROCKET_PASSWORD_USUARIO4:-}
     volumes:
       - ./local/keycloak/rocket-realm.json:/opt/keycloak/data/import/rocket-realm.json:ro
-      - keycloak-data:/opt/keycloak/data
+      - keycloak-dhi-data:/opt/keycloak/data
     ports:
       - "${KEYCLOAK_BIND:-127.0.0.1}:${KEYCLOAK_PORT:-17103}:8080"
 
@@ -167,5 +169,5 @@ services:
 volumes:
   rocket-web-data:
   postgres-data:
-  keycloak-data:
+  keycloak-dhi-data:
   caddy-data:
