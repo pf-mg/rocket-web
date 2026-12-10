@@ -93,7 +93,7 @@ dependencies = [
 
     "onnxruntime==1.32.0",
 
-    "faster-whisper==1.1.1",
+    "faster-whisper==1.2.1",
 
     "PyJWT[crypto]==2.15.1",
     "authlib==1.9.11",
