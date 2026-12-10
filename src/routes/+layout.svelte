@@ -60,8 +60,7 @@
 	import 'tippy.js/dist/tippy.css';
 
 	import { WEBUI_BASE_URL, WEBUI_HOSTNAME } from '#lib/constants.ts';
-	import i18n, { initI18n, getLanguages, changeLanguage } from '#lib/i18n/index.ts';
-	import { bestMatchingLanguage } from '#lib/utils/index.ts';
+	import i18n, { initI18n, changeLanguage } from '#lib/i18n/index.ts';
 	import { getAllTags, getChatList } from '#lib/apis/chats/index.ts';
 	import NotificationToast from '#lib/components/NotificationToast.svelte';
 	import AppSidebar from '#lib/components/app/AppSidebar.svelte';
@@ -266,14 +265,9 @@
 
 		initI18n(localStorage?.locale);
 		if (!localStorage.locale) {
-			const languages = await getLanguages();
-			const browserLanguages = navigator.languages
-				? navigator.languages
-				: [navigator.language || (navigator as any).userLanguage];
-			const lang = backendConfig.default_locale
-				? backendConfig.default_locale
-				: bestMatchingLanguage(languages, browserLanguages, 'en-US');
-			changeLanguage(lang);
+			// Rocket: pt-BR unless the server sets another default. Only an explicit user
+			// choice (login screen or Settings) is saved to localStorage.
+			changeLanguage(backendConfig?.default_locale || 'pt-BR');
 		}
 
 		if (backendConfig) {

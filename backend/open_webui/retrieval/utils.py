@@ -7,6 +7,7 @@ import hashlib
 from concurrent.futures import ThreadPoolExecutor
 
 from huggingface_hub import snapshot_download
+from huggingface_hub.errors import LocalEntryNotFoundError
 from langchain_classic.retrievers import (
     ContextualCompressionRetriever,
     EnsembleRetriever,
@@ -610,6 +611,13 @@ def get_model_path(model: str, update_model: bool = False):
         model_repo_path = snapshot_download(**snapshot_kwargs)
         log.debug(f"model_repo_path: {model_repo_path}")
         return model_repo_path
+    except LocalEntryNotFoundError:
+        # Rocket: models are installed only by the administrator (docs/modelos-offline.md).
+        log.warning(
+            f"Model {model!r} is not installed locally and automatic downloads are disabled; "
+            "the administrator must install it by hand (docs/modelos-offline.md)."
+        )
+        return model
     except Exception as e:
         log.exception(f"Cannot determine model snapshot path: {e}")
         return model

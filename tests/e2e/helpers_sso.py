@@ -6,7 +6,7 @@ is missing, ``unavailable`` calls ``pytest.skip`` with the exact reason (or
 fails, if ROCKET_WEB_E2E_STRICT=1), so a skip is never a silent pass.
 
 Environment:
-  ROCKET_WEB_IMAGE         image to run (default: newest local ``rocket-web:*-owui0.6.5``)
+  ROCKET_WEB_IMAGE         image to run (default: newest local ``rocket-web:<semver>``)
   ROCKET_WEB_E2E_STRICT=1  missing prerequisites fail instead of skipping
 
 Networking: the mocks listen on 0.0.0.0 on the test machine. The container
@@ -42,7 +42,7 @@ MOCK_HOST = "e2e-mock"
 HEALTH_TIMEOUT_S = 120
 SCREENSHOT_DIR = Path(__file__).resolve().parent / "screenshots"  # git-ignored
 FAVICON_SOURCE = REPO / "brand" / "assets" / "favicon-light.svg"
-IMAGE_TAG_GLOB = re.compile(r"^rocket-web:.+-owui0\.6\.5$")
+IMAGE_TAG_GLOB = re.compile(r"^rocket-web:\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 MOCK_API_KEY = "mock-backend-key"  # placeholder, not a secret
 
 
@@ -77,7 +77,7 @@ def require_docker_image() -> str:
     )
     tags = [t for t in r.stdout.split() if IMAGE_TAG_GLOB.match(t)]
     if not tags:
-        unavailable("no local image rocket-web:<version>-owui0.6.5 (build with scripts/build-image.sh)")
+        unavailable("no local image rocket-web:<version> (build with scripts/build-image.sh)")
     return sorted(tags)[-1]
 
 

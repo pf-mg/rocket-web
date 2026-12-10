@@ -31,7 +31,7 @@ def valid_versions(draw):
 @settings(max_examples=100, deadline=None)
 @given(valid_versions())
 def test_valid_semver_gives_exact_format(version):
-    assert image_tag.compute_tag(version) == f"rocket-web:{version}-owui0.6.5"
+    assert image_tag.compute_tag(version) == f"rocket-web:{version}"
 
 
 @settings(max_examples=100, deadline=None)

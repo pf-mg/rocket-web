@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Computa a tag da Rocket_Web_Image (requisito 8.1).
 
-Formato: rocket-web:<rocket-web-version>-owui<base-version>, com a
-base-version fixa em 0.6.5. Funcao pura, sem I/O, para ser testada (tarefa 8.5).
+Formato: rocket-web:<rocket-web-version>. A Base_Version (0.6.5) nao entra na
+tag; ela fica no label rocket.base-version da imagem e no Version_Record.
+Funcao pura, sem I/O, para ser testada (tarefa 8.5).
 
 Uso: image_tag.py <rocket-web-version>   (imprime a tag; sai com 2 se invalida)
 """
@@ -19,15 +20,14 @@ _VERSION = re.compile(
 
 
 def compute_tag(version, base_version=BASE_VERSION):
-    """Retorna 'rocket-web:<version>-owui<base_version>'. ValueError se invalida."""
+    """Retorna 'rocket-web:<version>'. ValueError se a versao ou a base forem invalidas."""
     if not isinstance(version, str) or not _VERSION.match(version):
         raise ValueError(f"versao do Rocket Web invalida: {version!r}")
     if base_version != BASE_VERSION:
         raise ValueError(f"base-version deve ser {BASE_VERSION}, recebido {base_version!r}")
-    tag = f"{version}-owui{base_version}"
-    if len(tag) > 128:
+    if len(version) > 128:
         raise ValueError("tag excede 128 caracteres")
-    return f"{REPOSITORY}:{tag}"
+    return f"{REPOSITORY}:{version}"
 
 
 def main(argv=None):

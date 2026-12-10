@@ -3,7 +3,7 @@
 #
 # Passos:
 #   1. provenance-check.py, license-check.py e neutrality-scan.sh; aborta se algum falhar.
-#   2. Calcula a tag rocket-web:<versao>-owui0.6.5 (image_tag.py).
+#   2. Calcula a tag rocket-web:<versao> (image_tag.py); a Base_Version fica no label.
 #   3. docker build local. NUNCA faz push para registry.
 #   4. Varre a imagem (trivy, se instalado) e grava tag, digest e resultado em docs/version-record.md.
 #

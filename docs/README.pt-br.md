@@ -73,7 +73,7 @@ scripts/build-image.sh
 O script, em ordem:
 
 1. roda `provenance-check.py`, `license-check.py` e `neutrality-scan.sh`; qualquer falha aborta o build;
-2. calcula a tag `rocket-web:<versão>-owui0.6.5` (versão de `ROCKET_WEB_VERSION` ou de `VERSION`);
+2. calcula a tag `rocket-web:<versão>` (versão de `ROCKET_WEB_VERSION` ou de `VERSION`);
 3. executa `docker build` com `ROCKET_WEB_VERSION` e `BASE_VERSION` como únicos `--build-arg` (nenhum segredo);
 4. varre a imagem em busca de vulnerabilidades (`trivy`, quando instalado);
 5. registra tag, digest e resultado em [`version-record.md`](version-record.md).

@@ -5,7 +5,7 @@
 ## Passos
 
 1. `provenance-check.py`, `license-check.py` e `neutrality-scan.sh`. Se um falhar, o build aborta.
-2. Tag `rocket-web:<versão>-owui0.6.5`, calculada por `scripts/image_tag.py` (`compute_tag`). A versão vem de `ROCKET_WEB_VERSION` ou do arquivo `VERSION`.
+2. Tag `rocket-web:<versão>`, calculada por `scripts/image_tag.py` (`compute_tag`). A versão vem de `ROCKET_WEB_VERSION` ou do arquivo `VERSION`.
 3. `docker build` local, com `ROCKET_WEB_VERSION` e `BASE_VERSION` como únicos `--build-arg` (nenhum segredo).
 4. Varredura de vulnerabilidades da imagem.
 5. Linha nova em `docs/version-record.md` com tag, digest e resultado da varredura.
