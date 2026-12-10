@@ -8,7 +8,32 @@
 2. Tag `rocket-web:<versão>`, calculada por `scripts/image_tag.py` (`compute_tag`). A versão vem de `ROCKET_WEB_VERSION` ou do arquivo `VERSION`.
 3. `docker build` local, com `ROCKET_WEB_VERSION` e `BASE_VERSION` como únicos `--build-arg` (nenhum segredo).
 4. Varredura de vulnerabilidades da imagem.
-5. Linha nova em `docs/version-record.md` com tag, digest e resultado da varredura.
+5. Tag, digest e resultado da varredura impressos no fim do build.
+
+## Imagens base
+
+Só imagens oficiais:
+
+| Imagem | Origem | Uso |
+| --- | --- | --- |
+| `node:24-alpine` | Docker Official Image | build do frontend (não vai para a imagem final) |
+| `dhi.io/python:3.14-dev` | Docker Hardened Images (Docker, gratuita) | instalação das dependências Python e do pandoc |
+| `dhi.io/python:3.14` | Docker Hardened Images | imagem final: sem shell, sem gerenciador de pacotes, sem compiladores e sem o programa ffmpeg (o áudio usa PyAV) |
+| `postgres:19-trixie` | Docker Official Image | base de `rocket-web-postgres` (`deploy/postgres/Dockerfile`), com o pgvector do repositório oficial do PostgreSQL, rodando como `postgres` |
+| `caddy:2.11.9` | Docker Official Image | proxy |
+
+Antes do primeiro build, entre no registro da DHI com o seu Docker ID (conta gratuita): `docker login dhi.io`.
+
+## Levar a imagem para o servidor
+
+O servidor não precisa de login na DHI nem de compilar nada. Exporte e carregue as imagens:
+
+```bash
+docker save rocket-web:1.0.0 rocket-web-postgres:1.0.0 | gzip -1 > imagens.tar.gz
+# copie para o servidor e, lá:
+gunzip -c imagens.tar.gz | docker load
+docker compose up -d --no-build
+```
 
 ## Digest
 
@@ -16,7 +41,7 @@ Sem push, a imagem não tem `RepoDigest`. O registro usa o ID da imagem local (`
 
 ## Varredura de vulnerabilidades da imagem (requisito 9.12)
 
-Ferramenta: `trivy image --severity HIGH,CRITICAL --scanners vuln`, quando instalada. O relatório vai para `.audit-reports/image-scan-<versão>.txt` (fora do Git). O resultado entra na coluna "Varredura da imagem" do Version_Record: "sem vulnerabilidades HIGH/CRITICAL", "achados HIGH/CRITICAL" ou "não executada". Achados HIGH/CRITICAL não abortam o build; devem ser tratados pelo Security_Maintenance_Process ou registrados em `dependency-exceptions.md`. `SKIP_IMAGE_SCAN=1` pula a etapa e registra "não executada".
+Ferramenta: `trivy image --severity HIGH,CRITICAL --scanners vuln`, quando instalada. O relatório vai para `.audit-reports/image-scan-<versão>.txt` (fora do Git). O resultado é impresso no fim do build: "sem vulnerabilidades HIGH/CRITICAL", "achados HIGH/CRITICAL" ou "não executada". Achados HIGH/CRITICAL não abortam o build; devem ser tratados pelo Security_Maintenance_Process ou registrados em `dependency-exceptions.md`. `SKIP_IMAGE_SCAN=1` pula a etapa e registra "não executada".
 
 ## Neutrality_Scan no build
 

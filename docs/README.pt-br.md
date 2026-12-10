@@ -54,7 +54,6 @@ Documentos relacionados em `docs/`:
 |---|---|
 | [`key-contract.md`](key-contract.md) | contrato de validação de chave usado pelo Pleiades |
 | [`build-image.md`](build-image.md) | build local da imagem |
-| [`version-record.md`](version-record.md) | versões testadas em conjunto e resultado das varreduras |
 | [`dependency-exceptions.md`](dependency-exceptions.md) | exceções do Dependency_Audit |
 | [`ip-allowlist.md`](ip-allowlist.md) | restrição opcional por IP |
 | [`env-verification.md`](env-verification.md) | verificação das variáveis no código da Base_Version |
@@ -76,7 +75,7 @@ O script, em ordem:
 2. calcula a tag `rocket-web:<versão>` (versão de `ROCKET_WEB_VERSION` ou de `VERSION`);
 3. executa `docker build` com `ROCKET_WEB_VERSION` e `BASE_VERSION` como únicos `--build-arg` (nenhum segredo);
 4. varre a imagem em busca de vulnerabilidades (`trivy`, quando instalado);
-5. registra tag, digest e resultado em [`version-record.md`](version-record.md).
+5. imprime tag e digest; o relatório da varredura fica em `.audit-reports/` (fora do Git).
 
 Detalhes: [`build-image.md`](build-image.md). A imagem expõe a porta 8080, mantém o volume de dados do upstream, roda como usuário não-root e vem com a telemetria desligada.
 
@@ -147,9 +146,8 @@ Processo (Security_Maintenance_Process):
 - **Levantamento:** `security-advisory-review.md` lista os advisories posteriores à Base_Version, com severidade, componente, aplicabilidade e status. Deve estar completo antes da primeira implantação para usuários.
 - **Correção:** item aplicável exige Own_Fix, escrito sem copiar código de versão proibida, ou controle compensatório com responsável e prazo. Cada Own_Fix registra identificador do advisory, descrição, abordagem e o teste que o comprova.
 - **Dependências:** `scripts/dependency-audit.sh` periodicamente e a cada build.
-- **Imagem:** varredura da imagem no build, resultado no Version_Record.
+- **Imagem:** varredura da imagem no build, relatório em `.audit-reports/`.
 - **Frequência, responsável e prazo por severidade:** definidos em `security-advisory-review.md`; o responsável e a frequência ainda são pergunta em aberto (seção 10).
-- **Registro:** cada imagem construída entra em [`version-record.md`](version-record.md).
 
 ## 9. Lista local de termos institucionais
 

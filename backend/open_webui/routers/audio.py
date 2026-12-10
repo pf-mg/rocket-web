@@ -5,8 +5,9 @@ import os
 import uuid
 from functools import lru_cache
 from pathlib import Path
-from pydub import AudioSegment
-from pydub.silence import split_on_silence
+
+# Rocket: PyAV instead of pydub, so no ffmpeg/ffprobe program is needed.
+from open_webui.utils.rocket_audio import probe_format, to_compressed_opus, to_wav
 
 import aiohttp
 import aiofiles
@@ -67,34 +68,17 @@ SPEECH_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 #
 ##########################################
 
-from pydub import AudioSegment
-from pydub.utils import mediainfo
-
-
 def get_audio_format(file_path):
     """Check if the given file needs to be converted to a different format."""
     if not os.path.isfile(file_path):
         log.error(f"File not found: {file_path}")
         return False
-
-    info = mediainfo(file_path)
-    if (
-        info.get("codec_name") == "aac"
-        and info.get("codec_type") == "audio"
-        and info.get("codec_tag_string") == "mp4a"
-    ):
-        return "mp4"
-    elif info.get("format_name") == "ogg":
-        return "ogg"
-    elif info.get("format_name") == "matroska,webm":
-        return "webm"
-    return None
+    return probe_format(file_path)
 
 
 def convert_audio_to_wav(file_path, output_path, conversion_type):
-    """Convert MP4/OGG audio file to WAV format."""
-    audio = AudioSegment.from_file(file_path, format=conversion_type)
-    audio.export(output_path, format="wav")
+    """Convert MP4/OGG/WebM audio file to WAV format."""
+    to_wav(file_path, output_path)
     log.info(f"Converted {file_path} to {output_path}")
 
 
@@ -764,11 +748,9 @@ AUDIO_EXTENSIONS = {
 def compress_audio(file_path):
     if os.path.getsize(file_path) > MAX_FILE_SIZE:
         file_dir = os.path.dirname(file_path)
-        audio = AudioSegment.from_file(file_path)
-        audio = audio.set_frame_rate(16000).set_channels(1)  # Compress audio
         stem = os.path.splitext(os.path.basename(file_path))[0]
         compressed_path = f"{file_dir}/{stem}_compressed.opus"
-        audio.export(compressed_path, format="opus", bitrate="32k")
+        to_compressed_opus(file_path, compressed_path)  # mono, 16 kHz, 32 kbit/s
         log.debug(f"Compressed audio to {compressed_path}")
 
         if (

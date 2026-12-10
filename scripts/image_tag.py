@@ -2,7 +2,7 @@
 """Computa a tag da Rocket_Web_Image (requisito 8.1).
 
 Formato: rocket-web:<rocket-web-version>. A Base_Version (0.6.5) nao entra na
-tag; ela fica no label rocket.base-version da imagem e no Version_Record.
+tag; ela fica no label rocket.base-version da imagem.
 Funcao pura, sem I/O, para ser testada (tarefa 8.5).
 
 Uso: image_tag.py <rocket-web-version>   (imprime a tag; sai com 2 se invalida)

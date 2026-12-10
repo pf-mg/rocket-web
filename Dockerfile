@@ -1,16 +1,16 @@
 # syntax=docker/dockerfile:1
 # Rocket Web image.
 #
-# Rocket: runtime on Wolfi (cgr.dev/chainguard/wolfi-base), a minimal glibc
-# distribution rebuilt continuously, instead of Debian. Only the packages the
-# application uses at runtime are installed (python, bash, ffmpeg); compilers,
-# git, curl, perl and X11 libraries stay out of the final image.
+# Rocket: base images are official only.
+#   - build stage:   node:24-alpine (Docker Official Image)
+#   - python stages: dhi.io/python (Docker Hardened Images, published by Docker,
+#     free, Apache-2.0). Pull requires `docker login dhi.io` with a Docker ID.
+# The runtime image has no shell, no package manager, no compilers and no
+# ffmpeg program: audio is handled by PyAV (see utils/rocket_audio.py).
 #
 # Rocket: no AI model is downloaded at build or at start. The image runs with
 # OFFLINE_MODE=true; models (embedding, reranking, Whisper) are installed only by
 # the administrator, by hand. See docs/modelos-offline.md.
-#
-# use build args in the docker build command with --build-arg="BUILDARG=true"
 ARG USE_CUDA=false
 # Tested with cu117 for CUDA 11 and cu121 for CUDA 12 (default)
 ARG USE_CUDA_VER=cu121
@@ -27,17 +27,18 @@ ARG BUILD_HASH=dev-build
 # Rocket: version metadata only. Never pass secrets through build args.
 ARG ROCKET_WEB_VERSION=dev
 ARG BASE_VERSION=0.6.5
-# Rocket: the image runs as a non-root user by default (upstream default was 0).
+# Rocket: the image runs as a non-root user (uid/gid 1000, matching the data volume).
 ARG UID=1000
 ARG GID=1000
 
-# Rocket: pandoc is not packaged by Wolfi. The official static release is pinned
-# and verified by SHA-256 (https://github.com/jgm/pandoc/releases).
+# Rocket: pandoc (document conversion) is not in the base image. The official
+# static release is pinned and verified by SHA-256 (https://github.com/jgm/pandoc/releases).
 ARG PANDOC_VERSION=3.14
 ARG PANDOC_SHA256_AMD64=c5f4720cdefb3f7bdc5d07202ef579feef0d1370773c873804dd8fdaa8c4f1b8
 ARG PANDOC_SHA256_ARM64=c692f3d78a415741bbbac4cdbbbe26fa7edca1f43d2301b982fbf4009cc8cf7f
 
-ARG WOLFI_BASE=cgr.dev/chainguard/wolfi-base:latest
+ARG PYTHON_DEV=dhi.io/python:3.14-dev
+ARG PYTHON_RUNTIME=dhi.io/python:3.14
 
 ######## WebUI frontend ########
 FROM --platform=$BUILDPLATFORM node:24-alpine AS build
@@ -54,45 +55,36 @@ COPY . .
 ENV APP_BUILD_HASH=${BUILD_HASH}
 RUN npm run build
 
-######## pandoc (static binary, checksum verified) ########
-FROM ${WOLFI_BASE} AS pandoc
-ARG TARGETARCH
-ARG PANDOC_VERSION
-ARG PANDOC_SHA256_AMD64
-ARG PANDOC_SHA256_ARM64
-RUN apk add --no-cache curl && \
-    case "${TARGETARCH:-amd64}" in \
-      amd64) sum="$PANDOC_SHA256_AMD64" ;; \
-      arm64) sum="$PANDOC_SHA256_ARM64" ;; \
-      *) echo "unsupported arch: $TARGETARCH" >&2; exit 1 ;; \
-    esac && \
-    curl -fsSL -o /tmp/pandoc.tgz \
-      "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-linux-${TARGETARCH:-amd64}.tar.gz" && \
-    echo "$sum  /tmp/pandoc.tgz" | sha256sum -c - && \
-    tar -xzf /tmp/pandoc.tgz -C /tmp && \
-    mkdir -p /usr/local/bin && \
-    install -m 0755 "/tmp/pandoc-${PANDOC_VERSION}/bin/pandoc" /usr/local/bin/pandoc
+######## Runtime base, referenced by name (COPY --from cannot expand ARGs) ########
+FROM ${PYTHON_RUNTIME} AS runtime-base
 
-######## Python dependencies (build only) ########
-FROM ${WOLFI_BASE} AS pydeps
+######## Python dependencies, pandoc and runtime files (build only) ########
+FROM ${PYTHON_DEV} AS pydeps
+ARG TARGETARCH
 ARG USE_CUDA
 ARG USE_CUDA_VER
 ARG USE_TIKTOKEN_ENCODING_NAME
+ARG PANDOC_VERSION
+ARG PANDOC_SHA256_AMD64
+ARG PANDOC_SHA256_ARM64
+ARG UID
+ARG GID
+ARG PYTHON_RUNTIME
 
-RUN apk add --no-cache python-3.14 python-3.14-dev build-base glibc-dev
+# Compilers only for wheels built from source; they never reach the runtime image.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends build-essential && \
+    rm -rf /var/lib/apt/lists/*
 
-ENV VIRTUAL_ENV=/opt/venv \
-    PATH=/opt/venv/bin:$PATH
 COPY ./backend/requirements.txt /tmp/requirements.txt
-
-RUN python3.14 -m venv /opt/venv && \
+RUN python3 -m venv /opt/venv && \
     /opt/venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel uv && \
     if [ "$USE_CUDA" = "true" ]; then \
-      uv pip install --python /opt/venv/bin/python --no-cache torch torchvision torchaudio --index-url "https://download.pytorch.org/whl/$USE_CUDA_VER"; \
+      /opt/venv/bin/uv pip install --python /opt/venv/bin/python --no-cache torch torchvision torchaudio --index-url "https://download.pytorch.org/whl/$USE_CUDA_VER"; \
     else \
-      uv pip install --python /opt/venv/bin/python --no-cache torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu; \
+      /opt/venv/bin/uv pip install --python /opt/venv/bin/python --no-cache torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu; \
     fi && \
-    uv pip install --python /opt/venv/bin/python --no-cache -r /tmp/requirements.txt && \
+    /opt/venv/bin/uv pip install --python /opt/venv/bin/python --no-cache -r /tmp/requirements.txt && \
     # Tokenizer file for the optional token text splitter (no AI model).
     mkdir -p /opt/tiktoken && \
     TIKTOKEN_CACHE_DIR=/opt/tiktoken /opt/venv/bin/python -c "import tiktoken; tiktoken.get_encoding('${USE_TIKTOKEN_ENCODING_NAME}')" && \
@@ -101,10 +93,36 @@ RUN python3.14 -m venv /opt/venv && \
     rm -f /opt/venv/bin/uv /opt/venv/bin/uvx && \
     find /opt/venv -name '__pycache__' -type d -prune -exec rm -rf {} +
 
-######## WebUI backend (runtime) ########
-FROM ${WOLFI_BASE} AS base
+# pandoc: official static binary, checksum verified (no curl needed).
+RUN arch="${TARGETARCH:-amd64}" && \
+    case "$arch" in amd64) sum="$PANDOC_SHA256_AMD64" ;; arm64) sum="$PANDOC_SHA256_ARM64" ;; *) echo "unsupported arch: $arch" >&2; exit 1 ;; esac && \
+    python3 - "$PANDOC_VERSION" "$arch" "$sum" <<'PY'
+import hashlib, sys, tarfile, urllib.request
+ver, arch, want = sys.argv[1:4]
+url = f"https://github.com/jgm/pandoc/releases/download/{ver}/pandoc-{ver}-linux-{arch}.tar.gz"
+data = urllib.request.urlopen(url, timeout=120).read()
+got = hashlib.sha256(data).hexdigest()
+if got != want:
+    sys.exit(f"pandoc checksum mismatch: {got} != {want}")
+open("/tmp/pandoc.tgz", "wb").write(data)
+with tarfile.open("/tmp/pandoc.tgz") as t:
+    m = t.getmember(f"pandoc-{ver}/bin/pandoc")
+    m.name = "pandoc"
+    t.extract(m, "/opt/pandoc", filter="data")
+PY
 
-# Use args
+# Runtime user (uid/gid 1000) and the writable /app tree, prepared here because
+# the runtime image has no shell.
+COPY --from=runtime-base /etc/passwd /tmp/rt/passwd
+COPY --from=runtime-base /etc/group /tmp/rt/group
+RUN echo "app:x:${UID}:${GID}:app:/app:/sbin/nologin" >> /tmp/rt/passwd && \
+    echo "app:x:${GID}:" >> /tmp/rt/group && \
+    mkdir -p /tmp/rt/app/backend/data && chown -R ${UID}:${GID} /tmp/rt/app && \
+    chmod 0755 /opt/pandoc/pandoc
+
+######## WebUI backend (runtime) ########
+FROM runtime-base AS base
+
 ARG USE_CUDA
 ARG USE_CUDA_VER
 ARG USE_EMBEDDING_MODEL
@@ -119,18 +137,12 @@ ARG BASE_VERSION
 LABEL rocket.version="${ROCKET_WEB_VERSION}" \
     rocket.base-version="${BASE_VERSION}"
 
-# Runtime packages only: python, bash (start.sh) and ffmpeg (audio conversion).
-RUN apk add --no-cache python-3.14 bash ffmpeg libstdc++ libgomp && \
-    if [ "$UID" -ne 0 ]; then \
-      if [ "$GID" -ne 0 ]; then addgroup -g "$GID" app; fi; \
-      adduser -u "$UID" -G app -h /app -D -H app; \
-    fi
-
 ## Basis ##
 ENV ENV=prod \
     PORT=8080 \
+    HOME=/app \
     VIRTUAL_ENV=/opt/venv \
-    PATH=/opt/venv/bin:$PATH \
+    PATH=/opt/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     # pass build args to the build
     USE_CUDA_DOCKER=${USE_CUDA} \
     USE_CUDA_DOCKER_VER=${USE_CUDA_VER} \
@@ -156,7 +168,6 @@ ENV OFFLINE_MODE=true \
     RAG_RERANKING_MODEL_AUTO_UPDATE=false \
     WHISPER_MODEL_AUTO_UPDATE=false
 
-#### Other models #########################################################
 ## whisper STT model settings (installed by hand; see docs/modelos-offline.md) ##
 ENV WHISPER_MODEL="base" \
     WHISPER_MODEL_DIR="/app/backend/data/cache/whisper/models"
@@ -173,38 +184,36 @@ ENV TIKTOKEN_ENCODING_NAME="${USE_TIKTOKEN_ENCODING_NAME}" \
 ## Hugging Face cache (only what the administrator installs) ##
 ENV HF_HOME="/app/backend/data/cache/embedding/models"
 
-#### Other models ##########################################################
+COPY --from=pydeps /tmp/rt/passwd /etc/passwd
+COPY --from=pydeps /tmp/rt/group /etc/group
+COPY --from=pydeps --chown=${UID}:${GID} /tmp/rt/app /app
+COPY --from=pydeps /opt/venv /opt/venv
+COPY --from=pydeps /opt/tiktoken /opt/tiktoken
+COPY --from=pydeps /opt/pandoc/pandoc /usr/local/bin/pandoc
 
 WORKDIR /app/backend
 
-COPY --from=pydeps /opt/venv /opt/venv
-COPY --from=pydeps /opt/tiktoken /opt/tiktoken
-COPY --from=pandoc /usr/local/bin/pandoc /usr/local/bin/pandoc
-
 # copy built frontend files
-COPY --chown=$UID:$GID --from=build /app/build /app/build
-COPY --chown=$UID:$GID --from=build /app/CHANGELOG.md /app/CHANGELOG.md
-COPY --chown=$UID:$GID --from=build /app/package.json /app/package.json
+COPY --chown=${UID}:${GID} --from=build /app/build /app/build
+COPY --chown=${UID}:${GID} --from=build /app/CHANGELOG.md /app/CHANGELOG.md
+COPY --chown=${UID}:${GID} --from=build /app/package.json /app/package.json
 
 # Rocket: license and notice (BSD-3-Clause attribution) at a documented path
-COPY --chown=$UID:$GID --from=build /app/LICENSE /usr/share/doc/rocket-web/LICENSE
-COPY --chown=$UID:$GID --from=build /app/NOTICE /usr/share/doc/rocket-web/NOTICE
+COPY --from=build /app/LICENSE /usr/share/doc/rocket-web/LICENSE
+COPY --from=build /app/NOTICE /usr/share/doc/rocket-web/NOTICE
 
 # copy backend files
-COPY --chown=$UID:$GID ./backend .
-
-ENV HOME=/app
-RUN mkdir -p /app/backend/data && chown $UID:$GID /app && chown -R $UID:$GID /app/backend/data
+COPY --chown=${UID}:${GID} ./backend .
 
 EXPOSE 8080
 
-# Rocket: healthcheck with the bundled Python (no curl/jq in the image).
-HEALTHCHECK CMD python -c "import json,os,sys,urllib.request as u; r=u.urlopen('http://localhost:%s/health' % os.environ.get('PORT','8080'), timeout=5); sys.exit(0 if json.load(r).get('status') is True else 1)" || exit 1
+# Rocket: healthcheck with the bundled Python (no shell, curl or jq in the image).
+HEALTHCHECK CMD ["python3", "-c", "import json,os,sys,urllib.request as u; r=u.urlopen('http://localhost:%s/health' % os.environ.get('PORT','8080'), timeout=5); sys.exit(0 if json.load(r).get('status') is True else 1)"]
 
-USER $UID:$GID
+USER ${UID}:${GID}
 
 ARG BUILD_HASH
 ENV WEBUI_BUILD_VERSION=${BUILD_HASH}
 ENV DOCKER=true
 
-CMD [ "bash", "start.sh"]
+CMD ["python3", "start.py"]

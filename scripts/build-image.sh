@@ -5,7 +5,7 @@
 #   1. provenance-check.py, license-check.py e neutrality-scan.sh; aborta se algum falhar.
 #   2. Calcula a tag rocket-web:<versao> (image_tag.py); a Base_Version fica no label.
 #   3. docker build local. NUNCA faz push para registry.
-#   4. Varre a imagem (trivy, se instalado) e grava tag, digest e resultado em docs/version-record.md.
+#   4. Varre a imagem (trivy, se instalado); relatorio em .audit-reports/.
 #
 # Variaveis:
 #   ROCKET_WEB_VERSION        versao do Rocket Web (padrao: conteudo de VERSION)
@@ -18,7 +18,6 @@ set -euo pipefail
 WEB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_ROOT="$WEB_ROOT"
 SCRIPTS="$WEB_ROOT/scripts"
-RECORD="$WEB_ROOT/docs/version-record.md"
 REPORT_DIR="$WEB_ROOT/.audit-reports"
 PY="${PYTHON:-python3}"
 command -v "$PY" >/dev/null 2>&1 || PY=python
@@ -97,20 +96,4 @@ if [ "${SKIP_IMAGE_SCAN:-0}" != "1" ] && command -v trivy >/dev/null 2>&1; then
 fi
 echo "build-image: varredura da imagem: $SCAN_RESULT"
 
-# --- 5. Version_Record --------------------------------------------------------
-if [ ! -f "$RECORD" ]; then
-  mkdir -p "$(dirname "$RECORD")"
-  cat >"$RECORD" <<'EOF'
-# Version_Record
-
-Relaciona as versões da Rocket_Web_Image, da Base_Version e do Pleiades/LiteLLM
-testadas em conjunto, com o resultado das varreduras. As linhas da tabela de
-imagens são acrescentadas por `scripts/build-image.sh`.
-
-| Data (UTC) | Tag local | Digest (ID da imagem) | Base_Version | Pleiades/LiteLLM | Dependency_Audit | Varredura da imagem |
-| --- | --- | --- | --- | --- | --- | --- |
-EOF
-fi
-printf '| %s | `%s` | `%s` | %s | a preencher | a preencher | %s |\n' \
-  "$(date -u +%Y-%m-%d)" "$TAG" "$DIGEST" "$BASE_VERSION" "$SCAN_RESULT" >>"$RECORD"
-echo "build-image: registrado em $RECORD (sem push para registry)"
+echo "build-image: imagem $TAG pronta (sem push para registry)"

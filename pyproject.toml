@@ -104,8 +104,7 @@ dependencies = [
     "pytube==15.0.0",
 
     "extract_msg",
-    "pydub",
-    "audioop-lts==0.2.2",
+    "av==19.0.2",
     "duckduckgo-search~=8.0.0",
 
     "google-api-python-client",

@@ -322,7 +322,7 @@ Itens críticos ou altos já aplicáveis hoje (seção 3) têm prazo contado a p
 2. Classificar a aplicabilidade à v0.6.5 pelo intervalo e pela existência do componente em ``.
 3. Para item aplicável, abrir Own_Fix: escrever o teste que reproduz o problema, corrigir de forma independente a partir da descrição do problema, e registrar identificador, problema, abordagem e teste em `CHANGELOG.rocket.md`.
 4. Rodar o Provenance_Check e o Neutrality_Scan para garantir que nenhum código de Forbidden_Version entrou.
-5. Registrar a data da revisão, a versão da imagem e o resultado do Dependency_Audit e da varredura da imagem em `docs/version-record.md`.
+5. Guardar os relatórios do Dependency_Audit e da varredura da imagem em `.audit-reports/` (fora do Git); a versão da imagem fica nos labels.
 6. Regra de revisão de código do fork: não adicionar endpoint que troque token emitido por provedor externo por sessão sem verificar para qual cliente o token foi emitido (seção 2.1).
 
 ## 8. Estado atual
@@ -348,4 +348,4 @@ Itens críticos ou altos já aplicáveis hoje (seção 3) têm prazo contado a p
 - [GHSA-4qg5-cxx4-g927](https://github.com/open-webui/open-webui/security/advisories/GHSA-4qg5-cxx4-g927)
 - [API de advisories do repositório open-webui](https://api.github.com/repos/open-webui/open-webui/security-advisories)
 - [Licença e marca do Open WebUI](https://docs.openwebui.com/license/)
-- `docs/base-version.md`, `docs/version-record.md`, `docs/dependency-exceptions.md`
+- `docs/base-version.md`, `docs/dependency-exceptions.md`

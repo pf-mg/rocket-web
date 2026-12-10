@@ -1,17 +1,19 @@
 """Postgres + pgvector sidecar for the E2E stacks (the image needs a vector store).
 
-Creates a private Docker network, starts ``pgvector/pgvector`` on it and gives the
+Creates a private Docker network, starts the ``rocket-web-postgres`` image on it and gives the
 Rocket Web container the network name and the ``PGVECTOR_DB_URL``. Nothing is
 published on the host. ``stop()`` removes the container and the network.
 """
 
 from __future__ import annotations
 
+import os
 import subprocess
 import time
 import uuid
 
-PGVECTOR_IMAGE = "pgvector/pgvector:0.8.7-pg19-trixie"
+# Official postgres:19 + pgvector, built by `docker compose build postgres`.
+PGVECTOR_IMAGE = os.environ.get("ROCKET_WEB_POSTGRES_IMAGE", "rocket-web-postgres:1.0.0")
 
 
 class PgvectorSidecar:

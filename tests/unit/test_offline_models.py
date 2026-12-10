@@ -11,7 +11,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 DOCKERFILE = (ROOT / "Dockerfile").read_text(encoding="utf-8")
 COMPOSE = (ROOT / "docker-compose.yaml").read_text(encoding="utf-8")
-START_SH = (ROOT / "backend" / "start.sh").read_text(encoding="utf-8")
+START_SH = (ROOT / "backend" / "start.sh").read_text(encoding="utf-8") + (
+    ROOT / "backend" / "start.py"
+).read_text(encoding="utf-8")
 
 
 def _code_lines(text):

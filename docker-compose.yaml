@@ -94,7 +94,9 @@ services:
       - "127.0.0.1:${ROCKET_WEB_PORT:-17100}:8080"
 
   postgres:
-    image: pgvector/pgvector:0.8.7-pg19-trixie
+    # Imagem oficial do PostgreSQL 19 com a extensao pgvector (deploy/postgres/Dockerfile).
+    build: ./deploy/postgres
+    image: rocket-web-postgres:${ROCKET_WEB_VERSION:-1.0.0}
     container_name: rocket-web-postgres
     restart: unless-stopped
     environment:
@@ -115,6 +117,7 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-17102}:5432"
 
   keycloak:
+    # Keycloak de desenvolvimento (imagem oficial do projeto Keycloak, quay.io).
     image: quay.io/keycloak/keycloak:26.0
     container_name: rocket-web-keycloak
     profiles: ["keycloak"]

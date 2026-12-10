@@ -98,8 +98,7 @@ youtube-transcript-api==1.0.3
 pytube==15.0.0
 
 extract_msg
-pydub
-audioop-lts==0.2.2
+av==19.0.2 # Rocket: audio probing/conversion without the ffmpeg program (routers/audio.py)
 duckduckgo-search~=8.0.0
 
 ## Google Drive
