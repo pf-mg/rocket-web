@@ -121,6 +121,8 @@ services:
     image: dhi.io/keycloak:26
     container_name: rocket-web-keycloak
     profiles: ["keycloak"]
+    # Serves the SSO of the production Rocket Web too: must come back with Docker.
+    restart: unless-stopped
     command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-keycloak-admin}
