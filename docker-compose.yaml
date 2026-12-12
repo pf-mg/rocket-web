@@ -71,6 +71,9 @@ services:
       # selects the default model (auto). Off by default.
       ENABLE_FORWARD_USER_INFO_HEADERS: ${ENABLE_FORWARD_USER_INFO_HEADERS:-false}
       DEFAULT_MODELS: ${DEFAULT_MODELS:-}
+      # true: every signed-in user sees the models the Pleiades gateway lists (model
+      # governance lives in Pleiades). false: publish each model in Admin > Models.
+      BYPASS_MODEL_ACCESS_CONTROL: ${BYPASS_MODEL_ACCESS_CONTROL:-false}
       # Cabecalhos de seguranca HTTP (sobrescreva no .env se precisar)
       XFRAME_OPTIONS: "${XFRAME_OPTIONS:-DENY}"
       XCONTENT_TYPE: nosniff
