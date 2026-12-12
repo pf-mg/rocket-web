@@ -67,6 +67,10 @@ services:
       # Backend de modelos (Pleiades, compativel com OpenAI)
       OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # Pleiades gateway: forwards the signed-in user's e-mail (service key auth) and
+      # selects the default model (auto). Off by default.
+      ENABLE_FORWARD_USER_INFO_HEADERS: ${ENABLE_FORWARD_USER_INFO_HEADERS:-false}
+      DEFAULT_MODELS: ${DEFAULT_MODELS:-}
       # Cabecalhos de seguranca HTTP (sobrescreva no .env se precisar)
       XFRAME_OPTIONS: "${XFRAME_OPTIONS:-DENY}"
       XCONTENT_TYPE: nosniff
