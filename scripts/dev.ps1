@@ -28,6 +28,8 @@ function Get-Env($name, $default) { $v = [Environment]::GetEnvironmentVariable($
 $webPort     = Get-Env 'ROCKET_WEB_PORT' '17100'
 $backendPort = Get-Env 'ROCKET_WEB_BACKEND_PORT' '17101'
 $kcPort      = Get-Env 'KEYCLOAK_PORT' '17103'
+# Keycloak may run elsewhere (e.g. the shared server); KEYCLOAK_PUBLIC_URL wins.
+$kcUrl       = Get-Env 'KEYCLOAK_PUBLIC_URL' "http://localhost:$kcPort"
 $pgPort      = Get-Env 'POSTGRES_PORT' '17102'
 $pgUser      = Get-Env 'POSTGRES_USER' 'rocket'
 $pgDb        = Get-Env 'POSTGRES_DB' 'rocket'
@@ -39,7 +41,7 @@ $overrides = @{
     WEBUI_NAME = 'Rocket'; WEBUI_URL = $origin; CORS_ALLOW_ORIGIN = $origin
     ENABLE_SIGNUP = 'false'; ENABLE_LOGIN_FORM = 'false'; ENABLE_OAUTH_SIGNUP = 'true'; ENABLE_API_KEY = 'true'
     OAUTH_CODE_CHALLENGE_METHOD = 'S256'
-    OPENID_PROVIDER_URL = "http://localhost:$kcPort/realms/rocket/.well-known/openid-configuration"
+    OPENID_PROVIDER_URL = "$kcUrl/realms/rocket/.well-known/openid-configuration"
     OPENID_REDIRECT_URI = "$origin/oauth/oidc/callback"
     DATABASE_URL = "postgresql://${pgUser}:${pgPass}@127.0.0.1:$pgPort/$pgDb"
     VECTOR_DB = 'pgvector'
