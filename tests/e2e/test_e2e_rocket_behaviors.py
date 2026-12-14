@@ -67,10 +67,10 @@ from helpers_sso import (  # noqa: E402
 from fixtures import MockOpenAI  # noqa: E402
 
 REPLY = (
-    "# Título da resposta\n\nTexto com **negrito** e uma lista:\n\n- item um\n- item dois\n\n"
-    "| a | b |\n|---|---|\n| 1 | 2 |\n\n```python\nprint('olá')\n```\n\nFim da resposta."
+    "# Response title\n\nText with **bold** and a list:\n\n- item one\n- item two\n\n"
+    "| a | b |\n|---|---|\n| 1 | 2 |\n\n```python\nprint('hello')\n```\n\nEnd of response."
 )
-CODE = "print('olá')"
+CODE = "print('hello')"
 TRANSCRIPT = "texto transcrito pelo servidor"
 FONTS = ("Fraunces", "Hanken Grotesk", "JetBrains Mono")
 ROCKET_WEB = re.compile(r"rocket[\s_-]*web", re.I)
@@ -416,6 +416,7 @@ def test_login_offers_only_the_sso_button(anon, stack):
 def test_sso_failure_shows_ptbr_message_without_session(anon, stack):
     page, _, ctx = anon
     page.goto(f"{stack.base_url}/auth#token=invalid-token-for-the-test")
+    # pt-BR (default interface language) of "Could not sign in. Please try again."
     toast = page.locator("[data-sonner-toast]").filter(has_text="Não foi possível entrar. Tente novamente.")
     toast.first.wait_for(state="visible", timeout=20000)
     assert page.evaluate("localStorage.getItem('token')") is None
@@ -432,14 +433,14 @@ def test_allowed_domains_field_saves_with_confirmation(session, stack):
     original = ctx.request.get(url, headers=headers).json()["domains"]
     try:
         _goto(page, stack, "/admin/settings")
-        field = page.get_by_placeholder("exemplo.com, outro.com")
+        field = page.get_by_placeholder("example.com, example.org")
         field.wait_for(state="visible", timeout=15000)
         assert field.input_value() == ", ".join(original)
-        field.fill("exemplo.com, outro.com")
+        field.fill("example.com, example.org")
         page.get_by_role("button", name=re.compile(r"^(Salvar|Save)")).first.click()
         page.locator("[data-sonner-toast]").filter(has_text=re.compile(r"salvas com sucesso|saved successfully", re.I)) \
             .first.wait_for(state="visible", timeout=15000)
-        assert ctx.request.get(url, headers=headers).json()["domains"] == ["exemplo.com", "outro.com"]
+        assert ctx.request.get(url, headers=headers).json()["domains"] == ["example.com", "example.org"]
     finally:
         ctx.request.fetch(url, method="PUT", headers=headers, data={"domains": original})
     assert ctx.request.get(url, headers=headers).json()["domains"] == original
@@ -552,7 +553,7 @@ def test_intro_phrase_single_line_and_continue_arrow(anon, stack):
         "() => document.querySelector('.rocket-phrase')?.innerText.includes('Potencial humano')", timeout=15000
     )
     text = phrase.inner_text()
-    for part in ("Potencial humano.", "Inteligência artificial.", "Propósito institucional."):
+    for part in ("Potencial humano.", "Inteligência artificial.", "Propósito institucional."):  # pt-BR UI
         assert part in text, f"{part!r} not in {text!r}"
     tops = page.evaluate(
         "() => [...document.querySelectorAll('.rocket-phrase .part')].map(p => Math.round(p.getBoundingClientRect().top))"
@@ -632,12 +633,12 @@ def test_chat_streams_markdown_with_code_block_and_copy(session, stack):
         n = len(container.inner_text())
         if not sizes or n != sizes[-1]:
             sizes.append(n)
-        if page.locator("button.copy-code-button").count() and "Fim da resposta" in container.inner_text():
+        if page.locator("button.copy-code-button").count() and "End of response" in container.inner_text():
             break
         page.wait_for_timeout(150)
     growing = [s for s in sizes if s > 0]
     assert len(growing) >= 4 and growing == sorted(growing), f"text did not stream progressively: {sizes}"
-    assert container.locator("h1").inner_text().strip() == "Título da resposta"
+    assert container.locator("h1").inner_text().strip() == "Response title"
     assert container.locator("strong").first.inner_text() == "negrito"
     assert container.locator("ul li").count() == 2
     assert container.locator("table").count() == 1 and container.locator("td").count() == 2

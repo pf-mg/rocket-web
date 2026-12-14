@@ -1,5 +1,4 @@
-// Testes unitários do inventário de componentes (scripts/svelte-inventory.mjs).
-// Requisitos 3.1 e 3.4.
+// Unit tests of the component inventory (scripts/svelte-inventory.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,9 +15,9 @@ function analyze(name) {
 	return analyzeFile(`tests/fixtures/svelte/${name}`, text, THIRD_PARTY);
 }
 
-test('componente legado: conta cada tipo de Legacy_Syntax e fica pendente', () => {
+test('legacy component: counts each kind of legacy syntax and stays pending', () => {
 	const r = analyze('Legacy.svelte');
-	assert.equal(r.state, 'pendente');
+	assert.equal(r.state, 'pending');
 	assert.deepEqual(r.counts, {
 		exportLet: 2,
 		exportLetModule: 1,
@@ -38,17 +37,17 @@ test('componente legado: conta cada tipo de Legacy_Syntax e fica pendente', () =
 	assert.deepEqual(r.third_party, ['svelte-sonner']);
 });
 
-test('componente com runes: zero Legacy_Syntax e estado migrado', () => {
+test('runes component: zero legacy syntax and state migrated', () => {
 	const r = analyze('Runes.svelte');
-	assert.equal(r.state, 'migrado');
+	assert.equal(r.state, 'migrated');
 	assert.equal(r.legacy_total, 0);
 	assert.ok(r.runes >= 4);
 	assert.deepEqual(r.third_party, []);
 });
 
-test('componente misto: runes com sintaxe legada restante continua pendente', () => {
+test('mixed component: runes with remaining legacy syntax stays pending', () => {
 	const r = analyze('Mixed.svelte');
-	assert.equal(r.state, 'pendente');
+	assert.equal(r.state, 'pending');
 	assert.equal(r.counts.exportLet, 1);
 	assert.equal(r.counts.slot, 1);
 	assert.equal(r.counts.onDirective, 0);
@@ -57,13 +56,13 @@ test('componente misto: runes com sintaxe legada restante continua pendente', ()
 	assert.deepEqual(r.third_party, ['svelte-sonner']);
 });
 
-test('arquivo sem runes e sem sintaxe legada fica "sem sintaxe legada"', () => {
+test('file without runes or legacy syntax is "no legacy syntax"', () => {
 	const r = analyzeFile('src/x.svelte', '<script>\n\tconst a = 1;\n</script>\n<p>{a}</p>\n', THIRD_PARTY);
-	assert.equal(r.state, 'sem sintaxe legada');
+	assert.equal(r.state, 'no legacy syntax');
 	assert.equal(r.legacy_total, 0);
 });
 
-test('arquivo .ts: conta createEventDispatcher e identifica biblioteca de terceiros', () => {
+test('.ts file: counts createEventDispatcher and finds the third-party library', () => {
 	const r = analyzeFile(
 		'src/lib/x.ts',
 		"import { createEventDispatcher } from 'svelte';\nimport { x } from 'bits-ui/internal';\n",
@@ -71,10 +70,10 @@ test('arquivo .ts: conta createEventDispatcher e identifica biblioteca de tercei
 	);
 	assert.equal(r.counts.createEventDispatcher, 1);
 	assert.deepEqual(r.third_party, ['bits-ui']);
-	assert.equal(r.state, 'pendente');
+	assert.equal(r.state, 'pending');
 });
 
-test('strip remove comentários e preserva o número de linhas', () => {
+test('strip removes comments and keeps the line count', () => {
 	const src = "a // x\n/* b\nc */ 'd'\n";
 	const out = strip(src, { strings: false });
 	assert.equal(out.split('\n').length, src.split('\n').length);

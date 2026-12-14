@@ -12,7 +12,7 @@
 
 	const dispatch = createEventDispatcher();
 	// export let comentado = 1;
-	const texto = '$: nao conta e export let nao conta';
+	const text = '$: does not count and export let does not count';
 
 	$: doubled = count * 2;
 

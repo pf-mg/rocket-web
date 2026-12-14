@@ -68,4 +68,4 @@ def test_env_cannot_enable_ldap_and_warns_once():
         [sys.executable, "-c", code], env=env, capture_output=True, text=True, cwd=BACKEND
     )
     assert p.returncode == 0, p.stderr[-2000:]
-    assert (p.stdout + p.stderr).count("ENABLE_LDAP ignorado") == 1
+    assert (p.stdout + p.stderr).count("ENABLE_LDAP ignored") == 1

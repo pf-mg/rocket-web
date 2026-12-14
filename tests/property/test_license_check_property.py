@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 2: Verificação de licença detecta ausência ou corrupção
+"""Feature: rocket-web, Property 2: the license check detects a missing or corrupt file
 
 **Validates: Requirements 3.6**
 """

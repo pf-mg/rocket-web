@@ -187,7 +187,7 @@ class SearchForm(BaseModel):
 @router.get("/")
 async def get_status(request: Request, user=Depends(get_verified_user)):
     if user.role != "admin":
-        # GHSA-65pg: configuração do RAG só para administrador.
+        # GHSA-65pg: RAG configuration is admin-only.
         return {"status": True}
     return {
         "status": True,
@@ -202,8 +202,8 @@ async def get_status(request: Request, user=Depends(get_verified_user)):
 
 
 def _require_collection(user, name: str, permission: str, allow_new: bool = False):
-    """404 se o usuário não alcança a coleção (design 4, GHSA-jjp7 e afins).
-    ``allow_new``: nome livre ainda inexistente no banco vetorial pode ser criado.
+    """404 if the user cannot reach the collection (GHSA-jjp7 and related).
+    ``allow_new``: a free name not yet in the vector database may be created.
     """
     if collection_accessible(user, name, permission):
         return
@@ -216,7 +216,7 @@ def _require_collection(user, name: str, permission: str, allow_new: bool = Fals
         and not VECTOR_DB_CLIENT.has_collection(collection_name=name)
     ):
         return
-    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Não encontrado")
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
 
 
 @router.get("/embedding")
@@ -261,10 +261,10 @@ async def update_embedding_config(
         f"Updating embedding model: {request.app.state.config.RAG_EMBEDDING_MODEL} to {form_data.embedding_model}"
     )
     if form_data.embedding_engine not in ("", "openai"):
-        # O motor "ollama" foi removido; so o local e o compativel com OpenAI ficam.
+        # The "ollama" engine was removed; only the local and the OpenAI-compatible ones remain.
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Motor de embeddings nao suportado",
+            detail="Embedding engine not supported",
         )
     try:
         request.app.state.config.RAG_EMBEDDING_ENGINE = form_data.embedding_engine
@@ -952,7 +952,7 @@ def process_file(
     form_data: ProcessFileForm,
     user=Depends(get_verified_user),
 ):
-    # Autorização antes do try: HTTPException não pode virar 400.
+    # Authorization before the try: the HTTPException must not become a 400.
     file = Files.get_file_by_id(form_data.file_id)
     require_write(user, "file", file)
     if form_data.collection_name:
@@ -1171,12 +1171,12 @@ def process_text(
 
 
 def _require_public_url(url: str) -> None:
-    """400 genérico para URL recusada (o motivo vai para o log, sem a URL)."""
+    """Generic 400 for a refused URL (the reason goes to the log, without the URL)."""
     try:
         validate_url(url)
     except ValueError:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="URL não permitida"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="URL not allowed"
         )
 
 
@@ -1184,7 +1184,7 @@ def _require_public_url(url: str) -> None:
 def process_youtube_video(
     request: Request, form_data: ProcessUrlForm, user=Depends(get_verified_user)
 ):
-    # Own_Fix GHSA-4v7r, GHSA-c6xv: destino validado antes de qualquer conexão.
+    # Own_Fix GHSA-4v7r, GHSA-c6xv: destination validated before any connection.
     _require_public_url(form_data.url)
     try:
         collection_name = form_data.collection_name
@@ -1230,7 +1230,7 @@ def process_youtube_video(
 def process_web(
     request: Request, form_data: ProcessUrlForm, user=Depends(get_verified_user)
 ):
-    # Own_Fix GHSA-4v7r, GHSA-c6xv: destino validado antes de qualquer conexão.
+    # Own_Fix GHSA-4v7r, GHSA-c6xv: destination validated before any connection.
     _require_public_url(form_data.url)
     try:
         collection_name = form_data.collection_name
@@ -1774,7 +1774,7 @@ def process_files_batch(
     collection_name = form_data.collection_name
 
     _require_collection(user, collection_name, "write")
-    # O corpo do cliente nunca é confiável: cada arquivo vem do banco e exige escrita.
+    # The client body is never trusted: each file comes from the database and needs write access.
     db_files: List[FileModel] = []
     for client_file in form_data.files:
         db_file = Files.get_file_by_id(client_file.id)

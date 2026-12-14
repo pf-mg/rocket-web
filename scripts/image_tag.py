@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Computa a tag da Rocket_Web_Image (requisito 8.1).
+"""Computes the Rocket Web image tag.
 
-Formato: rocket-web:<rocket-web-version>. A Base_Version (0.6.5) nao entra na
-tag; ela fica no label rocket.base-version da imagem.
-Funcao pura, sem I/O, para ser testada (tarefa 8.5).
+Format: rocket-web:<rocket-web-version>. The base version (0.6.5) is not part of
+the tag; it is in the rocket.base-version image label.
+Pure function without I/O, so it can be tested.
 
-Uso: image_tag.py <rocket-web-version>   (imprime a tag; sai com 2 se invalida)
+Usage: image_tag.py <rocket-web-version>   (prints the tag; exits 2 if invalid)
 """
 import re
 import sys
 
 REPOSITORY = "rocket-web"
 BASE_VERSION = "0.6.5"
-# semver sem build metadata; pre-release aceita [0-9A-Za-z.-] (valido em tag Docker).
+# semver without build metadata; pre-release accepts [0-9A-Za-z.-] (valid in a Docker tag).
 _VERSION = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$"
@@ -20,13 +20,13 @@ _VERSION = re.compile(
 
 
 def compute_tag(version, base_version=BASE_VERSION):
-    """Retorna 'rocket-web:<version>'. ValueError se a versao ou a base forem invalidas."""
+    """Returns 'rocket-web:<version>'. ValueError if the version or the base is invalid."""
     if not isinstance(version, str) or not _VERSION.match(version):
-        raise ValueError(f"versao do Rocket Web invalida: {version!r}")
+        raise ValueError(f"invalid Rocket Web version: {version!r}")
     if base_version != BASE_VERSION:
-        raise ValueError(f"base-version deve ser {BASE_VERSION}, recebido {base_version!r}")
+        raise ValueError(f"base-version must be {BASE_VERSION}, got {base_version!r}")
     if len(version) > 128:
-        raise ValueError("tag excede 128 caracteres")
+        raise ValueError("tag exceeds 128 characters")
     return f"{REPOSITORY}:{version}"
 
 

@@ -305,12 +305,12 @@ cypress/videos
 cypress/screenshots
 .vscode/settings.json
 
-# Rocket Web: arquivos .env reais nunca são versionados (só o .env.example)
+# Rocket Web: real .env files are never committed (only .env.example)
 .env
 .env.*
 !.env.example
 
-# Relatórios do Dependency_Audit
+# Dependency audit reports
 .audit-reports/
 # Capturas de tela dos testes E2E
 tests/e2e/screenshots/

@@ -351,7 +351,7 @@ class OAuthManager:
                                 }
                             # Own_Fix GHSA-24c9-2m8q-qhmh, GHSA-226f-f24g-524w,
                             # GHSA-3wgj-c2hg-vm6q: destino validado a cada salto,
-                            # token só na URL original, tipo pelo conteúdo, sem SVG.
+                            # token only on the original URL, type from content, no SVG.
                             resp = await safe_get(
                                 picture_url,
                                 headers=get_kwargs.get("headers"),

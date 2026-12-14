@@ -424,10 +424,10 @@ else:
         AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST = 10
 
 
-# Servidores de ferramentas foram removidos: a variavel e lida e descartada.
+# Tool servers were removed: the variable is read and discarded.
 if os.environ.get("AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER_DATA"):
     log.warning(
-        "AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER_DATA ignorado: servidores de ferramentas foram removidos"
+        "AIOHTTP_CLIENT_TIMEOUT_TOOL_SERVER_DATA ignored: tool servers were removed"
     )
 ####################################
 # OFFLINE_MODE

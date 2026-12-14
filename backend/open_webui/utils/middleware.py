@@ -581,7 +581,7 @@ async def process_chat_payload(request, form_data, user, metadata, model):
                 request, form_data, extra_params, user
             )
 
-    # Ferramentas foram removidas do Rocket Web: tool_ids e tool_servers sao ignorados.
+    # Tools were removed from Rocket Web: tool_ids and tool_servers are ignored.
     form_data.pop("tool_ids", None)
     form_data.pop("tool_servers", None)
     files = form_data.pop("files", None)

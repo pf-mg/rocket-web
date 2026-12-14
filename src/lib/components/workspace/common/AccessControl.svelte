@@ -86,8 +86,8 @@
 		}
 	});
 
-	// Só notifica mudanças feitas depois da montagem. No Svelte 4 o `$:` também rodava na
-	// montagem, e isso salvava a base de conhecimento sem ação do usuário.
+	// Notify only changes made after mounting. In Svelte 4 the `$:` also ran on mount,
+	// which saved the knowledge base without any user action.
 	$effect(() => {
 		$state.snapshot(accessControl);
 		if (initialized) {

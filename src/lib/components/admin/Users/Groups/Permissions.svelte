@@ -57,7 +57,7 @@
 		permissions = fillMissingProperties(permissions, defaultPermissions);
 	});
 	// Reactive statement to ensure all fields are present in `permissions`
-	// (escreve só quando falta alguma propriedade, para não entrar em laço)
+	// (writes only when a property is missing, so it does not loop)
 	$effect.pre(() => {
 		const filled = fillMissingProperties(permissions, defaultPermissions);
 		if (JSON.stringify(filled) !== JSON.stringify($state.snapshot(permissions))) {

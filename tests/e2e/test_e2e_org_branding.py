@@ -50,10 +50,10 @@ from pgvector_sidecar import PgvectorSidecar  # noqa: E402
 from fixtures.mock_oidc import DEFAULT_CLIENT_ID, DEFAULT_CLIENT_SECRET  # noqa: E402
 
 SAMPLE = REPO / "docs" / "org-branding-sample"
-ORG_NAME = "Organização Exemplo"
-ALT_1 = "Formas geométricas em azul e dourado"
-ALT_2 = "Formas geométricas em verde e azul"
-GENERIC_ALT = "Imagem institucional"
+ORG_NAME = "Example Organization"
+ALT_1 = "Geometric shapes in blue and gold"
+ALT_2 = "Geometric shapes in green and blue"
+GENERIC_ALT = "Imagem institucional"  # pt-BR (default UI language) of "Institutional image"
 SLIDE_PATH = "/api/v1/rocket/branding/slides/"
 ABSENT_DIR = "/app/org-branding-absent"
 MOUNT = "/app/org-branding-e2e"

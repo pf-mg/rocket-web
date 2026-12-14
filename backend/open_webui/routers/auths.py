@@ -529,7 +529,7 @@ class AdminConfig(BaseModel):
     JWT_EXPIRES_IN: str
     ENABLE_COMMUNITY_SHARING: bool
     ENABLE_MESSAGE_RATING: bool
-    ENABLE_CHANNELS: Optional[bool] = None  # ignorado: canais removidos
+    ENABLE_CHANNELS: Optional[bool] = None  # ignored: channels were removed
     ENABLE_USER_WEBHOOKS: bool
 
 

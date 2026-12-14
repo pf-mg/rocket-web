@@ -453,7 +453,7 @@ async def get_html_file_content_by_id(id: str, user=Depends(get_verified_user)):
 
             # Check if the file already exists in the cache
             if file_path.is_file():
-                # GHSA-8gh5: nunca servir HTML ou SVG ativo no origin do app.
+                # GHSA-8gh5: never serve active HTML or SVG on the app origin.
                 filename = (file.meta or {}).get("name", file.filename)
                 return FileResponse(
                     file_path,

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Imports the Open WebUI Base_Version (tag v0.6.5) into  with provenance.
+# Imports the Open WebUI base version (tag v0.6.5) into the repository root, with provenance.
 #
 # Usage:
 #   UPSTREAM_REPO_URL=<upstream git url> scripts/import-base-version.sh
 #
 # - Fetches ONLY the pinned tag and verifies it resolves to the pinned commit.
-# - Copies the tree without .git. Files already present in  are never
+# - Copies the tree without .git. Files already present are never
 #   overwritten, so Rocket changes and the scripts in scripts/ are safe.
 # - Writes NOTICE and, if missing, CHANGELOG.rocket.md.
 # - Never merges, cherry-picks or backports commits after the tag.
@@ -52,40 +52,39 @@ cat > "${WEB_DIR}/NOTICE" <<EOF
 Rocket Web
 ==========
 
-Este diretório é um fork modificado do Open WebUI.
+This repository is a modified fork of Open WebUI.
 
-Origem (Base_Version)
-- Projeto: Open WebUI
-- Versão base: 0.6.5
-- Tag upstream: ${BASE_TAG}
-- Commit upstream: ${BASE_COMMIT}
-- Data da importação: ${import_date}
-- Licença da Base_Version: BSD-3-Clause (ver o arquivo LICENSE, mantido sem alterações)
-- Fonte do status da licença: https://docs.openwebui.com/license/
+Origin (base version)
+- Project: Open WebUI
+- Base version: 0.6.5
+- Upstream tag: ${BASE_TAG}
+- Upstream commit: ${BASE_COMMIT}
+- Import date: ${import_date}
+- Base version license: BSD-3-Clause (see LICENSE, kept unchanged)
+- License status source: https://docs.openwebui.com/license/
 
-Aviso de copyright do upstream
+Upstream copyright notice
 ${copyright_line}
 
-Este fork é MODIFICADO em relação ao Open WebUI v0.6.5. As modificações estão
-registradas em CHANGELOG.rocket.md. Nenhum commit posterior à v0.6.5 é
-incorporado (backport proibido); correções posteriores são reimplementadas de
-forma independente.
+This fork is MODIFIED from Open WebUI v0.6.5. The modifications are recorded in
+CHANGELOG.rocket.md. No commit after v0.6.5 is incorporated (no backports);
+later fixes are re-implemented independently.
 
-O nome "Open WebUI" e os nomes dos contribuidores não são usados para endossar
-ou promover o Rocket.
+The name "Open WebUI" and the names of its contributors are not used to endorse
+or promote Rocket.
 EOF
 log "wrote NOTICE"
 
 if [ ! -f "${WEB_DIR}/CHANGELOG.rocket.md" ]; then
   cat > "${WEB_DIR}/CHANGELOG.rocket.md" <<EOF
-# Registro de modificações do Rocket Web
+# Rocket Web changes
 
-Cada modificação feita sobre a Base_Version (Open WebUI ${BASE_TAG}) deve ser
-registrada aqui, com data, área afetada e motivo.
+Every change made on top of the base version (Open WebUI ${BASE_TAG}) is recorded
+here, with date, affected area and reason.
 
-| Data | Área afetada | Motivo |
+| Date | Area | Reason |
 | --- | --- | --- |
-| ${import_date} | Árvore inteira (\`\`) | Importação da Base_Version ${BASE_TAG} (commit ${BASE_COMMIT}) sem alterações de código. |
+| ${import_date} | Whole tree | Import of base version ${BASE_TAG} (commit ${BASE_COMMIT}) without code changes. |
 EOF
   log "wrote CHANGELOG.rocket.md"
 fi

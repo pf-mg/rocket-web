@@ -1,26 +1,19 @@
 #!/usr/bin/env node
-// Inventário de sintaxe legada do Svelte (Component_Inventory).
+// Inventory of legacy Svelte syntax (Component_Inventory).
 //
-// Uso:
-//   node scripts/svelte-inventory.mjs            grava .audit-reports/svelte-inventory.json e imprime o resumo
-//   node scripts/svelte-inventory.mjs --check    sai com código 1 se restar qualquer Legacy_Syntax
-//   node scripts/svelte-inventory.mjs --record   também grava docs/svelte5-inventory.md e atualiza a seção
-//                                                Component_Inventory de docs/svelte5-migration.md
+// Usage:
+//   node scripts/svelte-inventory.mjs            writes .audit-reports/svelte-inventory.json and prints the summary
+//   node scripts/svelte-inventory.mjs --check    exits 1 if any legacy syntax is left
 //
-// O varredor não depende da versão do compilador do Svelte: ele remove comentários e
-// literais de texto e conta padrões, para funcionar igual antes e depois da migração.
-
-import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
+// The scanner does not depend on the Svelte compiler version: it removes comments and
+// string literals and counts patterns, so it behaves the same before and after a migration.
+import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
 const JSON_OUT = join(ROOT, '.audit-reports', 'svelte-inventory.json');
-const DOC_OUT = join(ROOT, 'docs', 'svelte5-inventory.md');
-const RECORD = join(ROOT, 'docs', 'svelte5-migration.md');
-const MARK_START = '<!-- inventory:start -->';
-const MARK_END = '<!-- inventory:end -->';
 
 export const LEGACY_KEYS = [
 	'exportLet',
@@ -40,7 +33,7 @@ export const LEGACY_KEYS = [
 
 const THIRD_PARTY_EXTRA = ['bits-ui', 'paneforge', '@xyflow/svelte', 'svelte-sonner', 'svelte-confetti'];
 
-/** Remove comentários e, opcionalmente, o conteúdo de strings. Preserva quebras de linha. */
+/** Removes comments and, optionally, string contents. Keeps line breaks. */
 export function strip(src, { strings }) {
 	let out = '';
 	let i = 0;
@@ -83,7 +76,7 @@ function emptyCounts() {
 	return Object.fromEntries(LEGACY_KEYS.map((k) => [k, 0]));
 }
 
-/** Analisa o código de um bloco <script> ou de um arquivo .ts. */
+/** Analyzes the code of a <script> block or a .ts file. */
 function analyzeScript(code, { module, isSvelte }) {
 	const noStr = strip(code, { strings: false });
 	const withStr = strip(code, { strings: true });
@@ -118,7 +111,7 @@ function analyzeScript(code, { module, isSvelte }) {
 	return { counts: c, imports, runes };
 }
 
-/** Percorre as tags do markup e devolve o texto de cada uma (respeita aspas e chaves). */
+/** Walks the markup tags and yields each one (respects quotes and braces). */
 function* tags(markup) {
 	const n = markup.length;
 	let i = 0;
@@ -158,12 +151,12 @@ function analyzeMarkup(markup) {
 	const noComments = markup.replace(/<!--[\s\S]*?-->/g, (s) => s.replace(/[^\n]/g, ' '));
 	for (const tag of tags(noComments)) {
 		if (/^<slot[\s/>]/.test(tag)) c.slot++;
-		// remove os valores entre aspas e chaves para não casar texto dentro de valores
+		// blank quoted values so text inside values does not match
 		const attrs = tag.replace(/"[^"]*"|'[^']*'/g, '""');
 		c.onDirective += count(/\son:[A-Za-z][\w-]*/g, attrs);
 		if (!/^<slot[\s/>]/.test(tag)) c.slotAttr += count(/\sslot\s*=/g, tag.replace(/\{[^}]*\}/g, ''));
 	}
-	// $$props etc. podem aparecer em expressões do markup
+	// $$props and friends can appear in markup expressions
 	c.props$$ += count(/\$\$props\b/g, noComments);
 	c.restProps$$ += count(/\$\$restProps\b/g, noComments);
 	c.slots$$ += count(/\$\$slots\b/g, noComments);
@@ -212,7 +205,7 @@ export function analyzeFile(rel, text, thirdParty) {
 	}
 	const libs = [...new Set(imports.map((s) => thirdParty.find((t) => s === t || s.startsWith(t + '/'))).filter(Boolean))].sort();
 	const legacyTotal = LEGACY_KEYS.reduce((t, k) => t + counts[k], 0);
-	const state = legacyTotal > 0 ? 'pendente' : runes > 0 ? 'migrado' : 'sem sintaxe legada';
+	const state = legacyTotal > 0 ? 'pending' : runes > 0 ? 'migrated' : 'no legacy syntax';
 	return { path: rel, counts, runes, third_party: libs, legacy_total: legacyTotal, state };
 }
 
@@ -244,7 +237,7 @@ function groupOf(path) {
 
 function summarize(files) {
 	const total = emptyCounts();
-	const states = { pendente: 0, migrado: 0, 'sem sintaxe legada': 0 };
+	const states = { pending: 0, migrated: 0, 'no legacy syntax': 0 };
 	const groups = {};
 	const libs = {};
 	let svelteFiles = 0;
@@ -252,9 +245,9 @@ function summarize(files) {
 		sum(total, f.counts);
 		states[f.state]++;
 		if (f.path.endsWith('.svelte')) svelteFiles++;
-		const g = (groups[groupOf(f.path)] ??= { files: 0, pendente: 0, migrado: 0, limpo: 0, counts: emptyCounts() });
+		const g = (groups[groupOf(f.path)] ??= { files: 0, pending: 0, migrated: 0, clean: 0, counts: emptyCounts() });
 		g.files++;
-		g[f.state === 'pendente' ? 'pendente' : f.state === 'migrado' ? 'migrado' : 'limpo']++;
+		g[f.state === 'pending' ? 'pending' : f.state === 'migrated' ? 'migrated' : 'clean']++;
 		sum(g.counts, f.counts);
 		for (const l of f.third_party) libs[l] = (libs[l] ?? 0) + 1;
 	}
@@ -266,88 +259,46 @@ const HEAD = ['export let', 'export let (module)', '$:', 'on:', '<slot', 'slot='
 
 function summaryMarkdown(s) {
 	const L = [];
-	L.push(`Arquivos varridos em \`src/\`: ${s.files} (${s.svelteFiles} \`.svelte\`). Estado: ${s.states.pendente} pendentes, ${s.states.migrado} migrados, ${s.states['sem sintaxe legada']} sem sintaxe legada.`);
+	L.push(`Files scanned in \`src/\`: ${s.files} (${s.svelteFiles} \`.svelte\`). State: ${s.states.pending} pending, ${s.states.migrated} migrated, ${s.states['no legacy syntax']} without legacy syntax.`);
 	L.push('');
-	L.push('| Sintaxe legada | Ocorrências | Arquivos |');
+	L.push('| Legacy syntax | Occurrences | Files |');
 	L.push('| --- | ---: | ---: |');
 	LEGACY_KEYS.forEach((k, i) => L.push(`| \`${HEAD[i]}\` | ${s.total[k]} | ${s.filesWith[k]} |`));
 	L.push('');
-	L.push('| Diretório | Arquivos | Pendentes | Migrados | Sem sintaxe legada | Ocorrências de sintaxe legada |');
+	L.push('| Folder | Files | Pending | Migrated | No legacy syntax | Legacy occurrences |');
 	L.push('| --- | ---: | ---: | ---: | ---: | ---: |');
 	for (const [g, v] of Object.entries(s.groups).sort()) {
 		const occ = LEGACY_KEYS.reduce((t, k) => t + v.counts[k], 0);
-		L.push(`| \`${g}\` | ${v.files} | ${v.pendente} | ${v.migrado} | ${v.limpo} | ${occ} |`);
+		L.push(`| \`${g}\` | ${v.files} | ${v.pending} | ${v.migrated} | ${v.clean} | ${occ} |`);
 	}
 	L.push('');
-	L.push('Bibliotecas Svelte de terceiros (arquivos que importam):');
+	L.push('Third-party Svelte libraries (importing files):');
 	L.push('');
-	L.push('| Biblioteca | Arquivos |');
+	L.push('| Library | Files |');
 	L.push('| --- | ---: |');
 	for (const [l, n] of Object.entries(s.libs).sort((a, b) => b[1] - a[1])) L.push(`| \`${l}\` | ${n} |`);
 	return L.join('\n');
 }
-
-function fileTable(files) {
-	const L = ['| Arquivo | Estado | Legado | Bibliotecas |', '| --- | --- | ---: | --- |'];
-	for (const f of files) {
-		if (f.state === 'sem sintaxe legada' && !f.third_party.length) continue;
-		L.push(`| \`${f.path}\` | ${f.state} | ${f.legacy_total} | ${f.third_party.join(', ')} |`);
-	}
-	return L.join('\n');
-}
-
-function today() {
-	return new Date().toISOString().slice(0, 10);
-}
-
 function main() {
 	const args = new Set(process.argv.slice(2));
 	const files = buildInventory();
 	const s = summarize(files);
-
 	mkdirSync(dirname(JSON_OUT), { recursive: true });
 	writeFileSync(JSON_OUT, JSON.stringify({ generated: new Date().toISOString(), summary: s, files }, null, 2) + '\n');
-
-	if (args.has('--record')) {
-		const doc = [
-			'# Inventário de componentes Svelte (tabela completa)',
-			'',
-			`Gerado por \`node scripts/svelte-inventory.mjs --record\` em ${today()}. Lista os arquivos pendentes, migrados e os que usam bibliotecas Svelte de terceiros. Arquivos sem sintaxe legada e sem biblioteca de terceiros ficam fora da tabela, mas estão no JSON.`,
-			'',
-			summaryMarkdown(s),
-			'',
-			'## Por arquivo',
-			'',
-			fileTable(files),
-			''
-		].join('\n');
-		writeFileSync(DOC_OUT, doc);
-		let rec = readFileSync(RECORD, 'utf8');
-		const block = `${MARK_START}\nInventário gerado por \`scripts/svelte-inventory.mjs\` em ${today()}. A tabela por arquivo está em \`docs/svelte5-inventory.md\`.\n\n${summaryMarkdown(s)}\n${MARK_END}`;
-		if (rec.includes(MARK_START)) {
-			rec = rec.replace(new RegExp(`${MARK_START}[\\s\\S]*?${MARK_END}`), () => block);
-		} else {
-			rec = rec.replace(/\nPendente \(tarefa 2\.1\)\.\n/, () => `\n${block}\n`);
-		}
-		writeFileSync(RECORD, rec);
-	}
-
 	if (args.has('--check')) {
 		const bad = files.filter((f) => f.legacy_total > 0);
 		if (bad.length) {
-			console.error(`Legacy_Syntax encontrada em ${bad.length} arquivo(s):`);
+			console.error(`Legacy syntax found in ${bad.length} file(s):`);
 			for (const f of bad) {
 				const detail = LEGACY_KEYS.filter((k) => f.counts[k] > 0).map((k) => `${k}=${f.counts[k]}`).join(' ');
 				console.error(`  ${f.path}: ${detail}`);
 			}
 			process.exit(1);
 		}
-		console.log('Nenhuma Legacy_Syntax encontrada.');
+		console.log('No legacy syntax found.');
 		return;
 	}
-
 	console.log(summaryMarkdown(s));
 	console.log(`\nJSON: ${relative(ROOT, JSON_OUT)}`);
 }
-
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

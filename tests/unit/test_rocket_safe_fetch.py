@@ -124,6 +124,6 @@ def test_host_allowed_examples():
     f = ["example.com", "!bad.example.com"]
     assert rsf.host_allowed("https://u:p@a.example.com:8080/x?y=1", f)
     assert not rsf.host_allowed("https://notexample.com/", f)
-    assert not rsf.host_allowed("https://example.com.mal.net/", f)
+    assert not rsf.host_allowed("https://example.com.evil.net/", f)
     assert not rsf.host_allowed("https://x.bad.example.com/", f)
     assert rsf.host_allowed("https://anything.org/", [])

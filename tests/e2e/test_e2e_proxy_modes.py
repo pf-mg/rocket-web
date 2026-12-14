@@ -1,11 +1,11 @@
-"""Integração dos modos TLS do proxy Caddy (perfil `proxy`).
+"""Integration of the Caddy proxy TLS modes (`proxy` profile).
 
-Usa o docker-compose.yaml real (serviço `proxy` e deploy/Caddyfile) num projeto
-isolado, com portas altas livres em 127.0.0.1. O serviço `app` é trocado por um
-upstream mínimo (a própria imagem do Caddy) que emite os cabeçalhos de segurança
-da aplicação, para verificar que o proxy os repassa sem alteração.
+Uses the real docker-compose.yaml (`proxy` service and deploy/Caddyfile) in an
+isolated project, with free high ports on 127.0.0.1. The `app` service is replaced by a
+minimal upstream (the Caddy image itself) that sends the application security
+headers, to check that the proxy passes them through unchanged.
 
-Requisitos: 2.2, 2.3, 3.6.
+Requirements: 2.2, 2.3, 3.6.
 """
 
 import http.client
@@ -50,7 +50,7 @@ def _docker_available() -> bool:
         return False
 
 
-pytestmark = pytest.mark.skipif(not _docker_available(), reason="docker indisponível")
+pytestmark = pytest.mark.skipif(not _docker_available(), reason="docker unavailable")
 
 
 def _free_port() -> int:
@@ -88,8 +88,8 @@ class Stack:
         env.write_text(
             "\n".join(
                 [
-                    "WEBUI_SECRET_KEY=teste-proxy",
-                    "POSTGRES_PASSWORD=teste-proxy",
+                    "WEBUI_SECRET_KEY=proxy-test",
+                    "POSTGRES_PASSWORD=proxy-test",
                     "ROCKET_WEB_BIND=127.0.0.1",
                     f"ROCKET_WEB_HTTP_PORT={self.http_port}",
                     f"ROCKET_WEB_HTTPS_PORT={self.https_port}",
@@ -125,10 +125,10 @@ class Stack:
         while time.time() < end:
             try:
                 return probe()
-            except Exception as e:  # servidor ainda subindo
+            except Exception as e:  # server still starting
                 last = e
                 time.sleep(1)
-        raise AssertionError(f"proxy não respondeu: {last!r}")
+        raise AssertionError(f"proxy did not answer: {last!r}")
 
     def http_get(self, path="/"):
         c = http.client.HTTPConnection("127.0.0.1", self.http_port, timeout=10)
@@ -165,7 +165,7 @@ def make_stack(tmp_path):
 
 def _assert_upstream_headers(resp):
     for k, v in UPSTREAM_HEADERS.items():
-        assert resp.getheader(k) == v, f"cabeçalho {k} alterado: {resp.getheader(k)!r}"
+        assert resp.getheader(k) == v, f"header {k} changed: {resp.getheader(k)!r}"
 
 
 def test_mode_off_serves_http_200_with_security_headers(make_stack):
@@ -188,7 +188,7 @@ def test_mode_internal_redirects_http_and_serves_https_with_hsts(make_stack):
 
 
 def test_app_port_never_bound_to_all_interfaces():
-    """Configuração real (sem o stub): `app` só em 127.0.0.1; proxy segue ROCKET_WEB_BIND."""
+    """Real configuration (no stub): `app` only on 127.0.0.1; the proxy follows ROCKET_WEB_BIND."""
     import tempfile
 
     with tempfile.TemporaryDirectory() as d:
@@ -203,7 +203,7 @@ def test_app_port_never_bound_to_all_interfaces():
     assert r.returncode == 0, r.stderr
     services = json.loads(r.stdout)["services"]
     app_ports = services["app"]["ports"]
-    assert app_ports, "app deve publicar a porta de diagnóstico"
+    assert app_ports, "app must publish the diagnostics port"
     for p in app_ports:
         assert p.get("host_ip") == "127.0.0.1", p
     for p in services["proxy"]["ports"]:

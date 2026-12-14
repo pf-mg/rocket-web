@@ -24,13 +24,13 @@ def _m(obj, known=None):
 
 def test_valid_manifest_roundtrip():
     m = _m({
-        "display_name": "  Organização Exemplo ",
+        "display_name": "  Example Organization ",
         "accent_light": "#F0C040",
         "accent_dark": "#1A3A6B",
         "alt": {"a.jpg": "Fachada", "logo-light.svg": "Logotipo"},
         "unknown": 1,
     }, {"a.jpg", "logo-light.svg"})
-    assert m.display_name == "Organização Exemplo"
+    assert m.display_name == "Example Organization"
     assert m.accent_light == "#f0c040" and m.accent_dark == "#1a3a6b"
     assert m.alt == {"a.jpg": "Fachada", "logo-light.svg": "Logotipo"}
 
@@ -190,18 +190,18 @@ def _client(monkeypatch, tmp_path, manifest=None, with_slides=True):
 
 def test_endpoint_shape_with_manifest(monkeypatch, tmp_path):
     c = _client(monkeypatch, tmp_path, {
-        "display_name": "Organização Exemplo",
+        "display_name": "Example Organization",
         "accent_light": "#F0C040",
         "accent_dark": "#888888",
-        "alt": {"one.png": "Primeira imagem", "ghost.png": "x"},
+        "alt": {"one.png": "First image", "ghost.png": "x"},
     })
     body = c.get("/api/v1/rocket/branding").json()
     assert set(body) == {"display_name", "accent", "logos", "slides"}
-    assert body["display_name"] == "Organização Exemplo"
+    assert body["display_name"] == "Example Organization"
     assert body["accent"] == {"light": "#f0c040", "dark": None}
     assert body["logos"] == {"light": None, "dark": None}
     alts = {s["alt"] for s in body["slides"]}
-    assert alts == {"Primeira imagem", rb.DEFAULT_SLIDE_ALT}
+    assert alts == {"First image", rb.DEFAULT_SLIDE_ALT}
     for s in body["slides"]:
         assert set(s) == {"url", "alt"} and s["url"].startswith("/api/v1/rocket/branding/slides/")
         assert c.get(s["url"]).status_code == 200

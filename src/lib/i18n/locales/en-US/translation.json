@@ -1051,5 +1051,19 @@
 	"Your entire contribution will go directly to the plugin developer; Open WebUI does not take any percentage. However, the chosen funding platform might have its own fees.": "",
 	"Youtube": "",
 	"Youtube Language": "",
-	"Youtube Proxy URL": ""
+	"Youtube Proxy URL": "",
+	"Allowed e-mail domains": "",
+	"Invalid e-mail domains": "",
+	"Separate domains with commas. Leave empty to accept any domain. The change applies to the next logins, without a restart.": "",
+	"Institutional image": "",
+	"Organization logo": "",
+	"Could not sign in. Please try again.": "",
+	"This e-mail does not match the e-mail of your identity provider. Check it and try again.": "",
+	"This e-mail is already registered. Sign in with the existing account.": "",
+	"Your session expired or the token is invalid. Sign in again.": "",
+	"Could not sign in. Check your credentials and try again. If the problem continues, contact the administrator.": "",
+	"The e-mail format is invalid. Use a valid address (for example, name@example.com).": "",
+	"The password is incorrect. Check it and try again.": "",
+	"Your provider did not send the trusted header. Contact the administrator.": "",
+	"You do not have permission to access this resource. Contact the administrator.": ""
 }

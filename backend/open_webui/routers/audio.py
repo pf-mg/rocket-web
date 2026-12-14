@@ -177,7 +177,7 @@ async def update_audio_config(
     if form_data.tts.ENGINE not in SUPPORTED_TTS_ENGINES:
         raise HTTPException(
             status_code=400,
-            detail="Motor de TTS nao suportado (a voz Kokoro foi removida)",
+            detail="TTS engine not supported (the Kokoro voice was removed)",
         )
     request.app.state.config.TTS_OPENAI_API_BASE_URL = form_data.tts.OPENAI_API_BASE_URL
     request.app.state.config.TTS_OPENAI_API_KEY = form_data.tts.OPENAI_API_KEY

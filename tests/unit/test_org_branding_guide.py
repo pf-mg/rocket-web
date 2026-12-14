@@ -27,7 +27,7 @@ def test_guide_states_every_limit():
         str(rb.MAX_LOGO_RASTER_BYTES),
         str(rb.MIN_LOGO_DIM),
         str(rb.MAX_LOGO_INPUT_DIM),
-        f"{rb.MAX_LOGO_RASTER_PIXELS // 1_000_000} milhões de pixels",
+        f"{rb.MAX_LOGO_RASTER_PIXELS // 1_000_000} million pixels",
         f"{rb.MAX_LOGO_OUT[0]} × {rb.MAX_LOGO_OUT[1]}",
         _kib(rb.MAX_SVG_BYTES),
         str(rb.MAX_SVG_BYTES),
@@ -35,14 +35,14 @@ def test_guide_states_every_limit():
         str(rb.MAX_SVG_DIM),
         _mib(rb.MAX_INPUT_BYTES),
         str(rb.MAX_INPUT_BYTES),
-        f"{rb.MAX_INPUT_PIXELS // 1_000_000} milhões de pixels",
+        f"{rb.MAX_INPUT_PIXELS // 1_000_000} million pixels",
         f"{rb.MAX_WIDTH} × {rb.MAX_HEIGHT}",
-        f"no máximo {rb.MAX_SLIDES}",
+        f"at most {rb.MAX_SLIDES}",
         _kib(rb.MAX_MANIFEST_BYTES),
         str(rb.MAX_MANIFEST_BYTES),
-        f"{rb.MAX_DISPLAY_NAME} caracteres",
-        f"{rb.MAX_ALT} caracteres",
-        "4,5:1",
+        f"{rb.MAX_DISPLAY_NAME} characters",
+        f"{rb.MAX_ALT} characters",
+        "4.5:1",
         rb.THEME_TEXT["light"],
         rb.THEME_TEXT["dark"],
         rb.DEFAULT_SLIDE_ALT,
@@ -63,4 +63,4 @@ def test_guide_mentions_every_required_file_name():
 
 
 def test_guide_has_no_real_organization_names():
-    assert "Organização Exemplo" in GUIDE
+    assert "Example Organization" in GUIDE

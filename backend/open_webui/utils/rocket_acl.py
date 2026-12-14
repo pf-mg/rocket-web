@@ -1,19 +1,18 @@
-"""Autorização centralizada do Rocket Web (design, seção 4).
+"""Central authorization of Rocket Web.
 
-Toda checagem de dono ou permissão sobre arquivo, base de conhecimento,
-pasta, modelo, memória e feedback passa por aqui. Regras:
+Every owner or permission check on files, knowledge bases, folders, models,
+memories and feedback goes through here. Rules:
 
-- Dono sempre lê e escreve.
-- Administrador lê e escreve arquivo, base de conhecimento, modelo e feedback.
-  Pasta e memória são privadas: nem o administrador as acessa por estas funções.
-- ``access_control`` (grupos e usuários) segue a semântica de
-  ``utils.access_control.has_access``. Para modelo e base de conhecimento,
-  ``access_control`` ``None`` significa leitura pública e escrita só do dono.
-  Em arquivo, ``None`` significa privado (só o dono).
-- Objeto desconhecido ou de outro tipo nunca é acessível.
+- The owner always reads and writes.
+- Admins read and write files, knowledge bases, models and feedback.
+  Folders and memories are private: not even admins reach them through these functions.
+- ``access_control`` (groups and users) follows the semantics of
+  ``utils.access_control.has_access``. For models and knowledge bases,
+  ``access_control`` ``None`` means public read and owner-only write.
+  For files, ``None`` means private (owner only).
+- Unknown objects or kinds are never accessible.
 
-Escrito a partir do bugfix.md e do design.md, sem código do Open WebUI v0.6.6
-ou posterior.
+Written from the problem descriptions, without code from Open WebUI v0.6.6 or later.
 """
 
 from __future__ import annotations
@@ -27,14 +26,14 @@ from open_webui.utils.access_control import has_access
 
 log = logging.getLogger(__name__)
 
-# Tipos de objeto conhecidos.
+# Known object kinds.
 KINDS = ("file", "knowledge", "folder", "model", "memory", "feedback")
 
-# Quem tem permissão de administrador sobre o tipo.
+# Kinds on which admins have full access.
 _ADMIN_KINDS = {"file", "knowledge", "model", "feedback"}
-# Tipos cujo ``access_control`` ``None`` é leitura pública.
+# Kinds whose ``access_control`` ``None`` means public read.
 _PUBLIC_WHEN_NONE = {"knowledge", "model"}
-# Tipos que usam ``access_control`` para compartilhar.
+# Kinds shared through ``access_control``.
 _SHAREABLE = {"file", "knowledge", "model"}
 
 KNOWLEDGE_META_COLLECTION = "knowledge-bases"
@@ -91,23 +90,23 @@ def can_write(user: Any, obj_kind: str, obj: Any) -> bool:
 
 
 def require_read(user: Any, obj_kind: str, obj: Any) -> Any:
-    """Devolve o objeto ou levanta 404 (não visível)."""
+    """Returns the object or raises 404 (not visible)."""
     if not can_read(user, obj_kind, obj):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Não encontrado")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
     return obj
 
 
 def require_write(user: Any, obj_kind: str, obj: Any) -> Any:
-    """Devolve o objeto, 403 se só leitura, 404 se não visível."""
+    """Returns the object; 403 if read-only, 404 if not visible."""
     if can_write(user, obj_kind, obj):
         return obj
     if can_read(user, obj_kind, obj):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Acesso negado")
-    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Não encontrado")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Access denied")
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
 
 
 # --------------------------------------------------------------------------
-# Buscas
+# Lookups
 # --------------------------------------------------------------------------
 
 
@@ -130,8 +129,8 @@ def _get_model(model_id: str):
 
 
 def _file_readable(user: Any, file: Any) -> bool:
-    """Arquivo: dono, administrador, ``access_control`` do arquivo, ou
-    pertence a uma base de conhecimento que o usuário lê."""
+    """File: owner, admin, the file ``access_control``, or it belongs to a
+    knowledge base the user can read."""
     if can_read(user, "file", file):
         return True
     meta = getattr(file, "meta", None) or {}
@@ -144,7 +143,7 @@ def _file_readable(user: Any, file: Any) -> bool:
 
 
 def file_ids_accessible(user: Any, ids: Iterable[str]) -> set:
-    """Subconjunto de ``ids`` que o usuário pode ler. Ids inexistentes saem."""
+    """Subset of ``ids`` the user can read. Unknown ids are dropped."""
     accessible: set = set()
     for file_id in ids or []:
         if not isinstance(file_id, str) or file_id in accessible:
@@ -156,12 +155,12 @@ def file_ids_accessible(user: Any, ids: Iterable[str]) -> set:
 
 
 def collection_accessible(user: Any, name: str, permission: str = "read") -> bool:
-    """Mapeia o nome de uma coleção vetorial ao objeto dono.
+    """Maps a vector collection name to the object that owns it.
 
-    - ``file-<id>``: o arquivo.
-    - ``user-memory-<user_id>``: só o próprio usuário.
-    - ``knowledge-bases``: só administrador.
-    - outro nome: id de base de conhecimento. Desconhecido: recusado.
+    - ``file-<id>``: the file.
+    - ``user-memory-<user_id>``: only that user.
+    - ``knowledge-bases``: admins only.
+    - any other name: a knowledge base id. Unknown: refused.
     """
     if user is None or not isinstance(name, str) or not name:
         return False
@@ -193,10 +192,10 @@ def collection_accessible(user: Any, name: str, permission: str = "read") -> boo
 
 
 def model_chain_accessible(user: Any, model_id: str) -> bool:
-    """Exige leitura de cada elo da cadeia ``base_model_id``.
+    """Requires read access to every link of the ``base_model_id`` chain.
 
-    Termina em ciclos (elo repetido encerra a cadeia) e na profundidade máxima.
-    Um id sem registro (modelo de backend) encerra a cadeia sem recusar.
+    Stops on cycles (a repeated link ends the chain) and at the maximum depth.
+    An id without a record (a backend model) ends the chain without refusing.
     """
     if user is None or not model_id:
         return False
@@ -219,16 +218,16 @@ def model_chain_accessible(user: Any, model_id: str) -> bool:
 
 
 # --------------------------------------------------------------------------
-# Modelos: conhecimento anexado, leitura sem escrita e referências a arquivos
+# Models: attached knowledge, read-only viewers and file references
 # --------------------------------------------------------------------------
 
 
 def filter_model_knowledge(user: Any, items: Any) -> list:
-    """Mantém só os itens de ``meta.knowledge`` que ``user`` pode ler.
+    """Keeps only the ``meta.knowledge`` items that ``user`` can read.
 
-    Cada item aponta para uma base (``type: collection``, ``collection_name``
-    ou ``collection_names``) ou para um arquivo (``type: file``). Item sem
-    referência reconhecível, ou ilegível, sai da lista.
+    Each item points to a knowledge base (``type: collection``, ``collection_name``
+    or ``collection_names``) or to a file (``type: file``). Items without a
+    recognizable reference, or unreadable ones, are dropped.
     """
     if not isinstance(items, list):
         return []
@@ -261,14 +260,14 @@ def filter_model_knowledge(user: Any, items: Any) -> list:
 
 
 def sanitize_model_form_references(user: Any, form: Any) -> None:
-    """Remove de um ``ModelForm`` o que ``user`` não pode referenciar.
+    """Removes from a ``ModelForm`` what ``user`` may not reference.
 
-    ``meta.knowledge`` é filtrado por leitura. ``base_model_id`` que aponte
-    para um modelo que o usuário não lê levanta 404.
+    ``meta.knowledge`` is filtered by read access. A ``base_model_id`` that
+    points to a model the user cannot read raises 404.
     """
     base = getattr(form, "base_model_id", None)
     if base and not model_chain_accessible(user, base):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Não encontrado")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
     meta = getattr(form, "meta", None)
     knowledge = getattr(meta, "knowledge", None) if meta is not None else None
     if knowledge is None and meta is not None:
@@ -279,9 +278,9 @@ def sanitize_model_form_references(user: Any, form: Any) -> None:
 
 
 def model_for_viewer(user: Any, model: Any, as_dict: bool = False) -> Any:
-    """Esconde prompt de sistema e ``params`` de quem só lê o modelo.
+    """Hides the system prompt and ``params`` from read-only viewers.
 
-    Dono, administrador e quem tem escrita recebem o modelo inteiro.
+    Owner, admins and writers get the whole model.
     """
     if can_write(user, "model", model):
         return model
@@ -304,8 +303,8 @@ def _file_id_from_url(url: str) -> Optional[str]:
 
 
 def filter_message_file_refs(user: Any, messages: Any) -> Any:
-    """Tira das mensagens as partes ``image_url`` que citam um arquivo do
-    servidor (``/api/v1/files/<id>/...``) que ``user`` não pode ler."""
+    """Drops the ``image_url`` parts of messages that reference a server file
+    (``/api/v1/files/<id>/...``) that ``user`` cannot read."""
     if not isinstance(messages, list):
         return messages
     refs: dict = {}

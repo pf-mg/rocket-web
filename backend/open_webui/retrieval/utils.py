@@ -612,10 +612,10 @@ def get_model_path(model: str, update_model: bool = False):
         log.debug(f"model_repo_path: {model_repo_path}")
         return model_repo_path
     except LocalEntryNotFoundError:
-        # Rocket: models are installed only by the administrator (docs/modelos-offline.md).
+        # Rocket: models are installed only by the administrator (docs/operations.md).
         log.warning(
             f"Model {model!r} is not installed locally and automatic downloads are disabled; "
-            "the administrator must install it by hand (docs/modelos-offline.md)."
+            "the administrator must install it by hand (docs/operations.md)."
         )
         return model
     except Exception as e:

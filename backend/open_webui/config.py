@@ -208,19 +208,19 @@ ENABLE_PERSISTENT_CONFIG = (
 
 
 ####################################
-# Recursos removidos do Rocket Web
+# Features removed from Rocket Web
 ####################################
 def _ignore_removed_env(name: str, feature: str) -> None:
-    """Le e descarta a variavel de ambiente de um recurso removido.
+    """Reads and discards the environment variable of a removed feature.
 
-    Registra um unico aviso quando a variavel tenta ligar o recurso."""
+    Logs one warning when the variable tries to turn the feature on."""
     if os.environ.get(name, "").strip().lower() in ("true", "1", "yes", "on"):
         logging.getLogger(__name__).warning(
-            f"{name} ignorado: {feature} foi removido do Rocket Web"
+            f"{name} ignored: {feature} was removed from Rocket Web"
         )
 
 
-# Permissoes que pertencem a recursos removidos. Ficam sempre em falso.
+# Permissions of removed features. Always false.
 REMOVED_PERMISSION_KEYS = {
     "workspace": ("tools",),
     "sharing": ("public_tools",),
@@ -229,7 +229,7 @@ REMOVED_PERMISSION_KEYS = {
 
 
 def force_removed_permissions_off(permissions):
-    """Devolve uma copia das permissoes com os recursos removidos em falso."""
+    """Returns a copy of the permissions with the removed features set to false."""
     if not isinstance(permissions, dict):
         return permissions
     result = {
@@ -242,7 +242,7 @@ def force_removed_permissions_off(permissions):
     return result
 
 
-# Motores de TTS que o servidor aceita. O Kokoro rodava no navegador e saiu.
+# TTS engines the server accepts. Kokoro ran in the browser and was removed.
 REMOVED_TTS_ENGINES = ("kokoro", "browser-kokoro")
 SUPPORTED_TTS_ENGINES = ("", "openai", "elevenlabs", "azure", "transformers")
 
@@ -250,7 +250,7 @@ SUPPORTED_TTS_ENGINES = ("", "openai", "elevenlabs", "azure", "transformers")
 def sanitize_tts_engine(value, source: str = "TTS_ENGINE") -> str:
     if isinstance(value, str) and value.strip().lower() in REMOVED_TTS_ENGINES:
         logging.getLogger(__name__).warning(
-            f"{source}={value} ignorado: a voz Kokoro foi removida do Rocket Web"
+            f"{source}={value} ignored: the Kokoro voice was removed from Rocket Web"
         )
         return ""
     return value
@@ -831,19 +831,19 @@ CACHE_DIR.mkdir(parents=True, exist_ok=True)
 # DIRECT CONNECTIONS
 ####################################
 
-# As conexoes diretas (o navegador faz as chamadas ao modelo) foram removidas do
-# Rocket Web: a variavel de ambiente e o valor persistido sao lidos e descartados.
+# Direct connections (the browser calls the model) were removed from Rocket Web:
+# the environment variable and the saved value are read and discarded.
 ENABLE_DIRECT_CONNECTIONS = False
 if os.environ.get("ENABLE_DIRECT_CONNECTIONS", "false").lower() == "true":
     logging.getLogger(__name__).warning(
-        "ENABLE_DIRECT_CONNECTIONS ignorado: as conexoes diretas foram removidas do Rocket Web"
+        "ENABLE_DIRECT_CONNECTIONS ignored: direct connections were removed from Rocket Web"
     )
 
 ####################################
-# OLLAMA (removido)
+# OLLAMA (removed)
 ####################################
-# O Ollama foi removido do Rocket Web: as variaveis de ambiente e os valores
-# persistidos sao lidos e descartados. O recurso fica sempre desligado.
+# Ollama was removed from Rocket Web: the environment variables and saved values
+# are read and discarded. The feature is always off.
 ENABLE_OLLAMA_API = False
 OLLAMA_BASE_URLS = []
 OLLAMA_API_CONFIGS = {}
@@ -856,15 +856,15 @@ for _name in (
 ):
     if os.environ.get(_name):
         logging.getLogger(__name__).warning(
-            f"{_name} ignorado: o Ollama foi removido do Rocket Web"
+            f"{_name} ignored: Ollama was removed from Rocket Web"
         )
 if os.environ.get("ENABLE_OLLAMA_API", "false").lower() == "true":
     logging.getLogger(__name__).warning(
-        "ENABLE_OLLAMA_API ignorado: o Ollama foi removido do Rocket Web"
+        "ENABLE_OLLAMA_API ignored: Ollama was removed from Rocket Web"
     )
 if os.environ.get("RAG_EMBEDDING_ENGINE", "") == "ollama":
     logging.getLogger(__name__).warning(
-        "RAG_EMBEDDING_ENGINE=ollama ignorado: o Ollama foi removido do Rocket Web"
+        "RAG_EMBEDDING_ENGINE=ollama ignored: Ollama was removed from Rocket Web"
     )
 
 ####################################
@@ -931,12 +931,12 @@ OPENAI_API_BASE_URL = "https://api.openai.com/v1"
 ####################################
 
 
-# Servidores de ferramentas foram removidos do Rocket Web: o valor de ambiente
-# e o valor persistido sao lidos e descartados.
+# Tool servers were removed from Rocket Web: the environment value and the
+# saved value are read and discarded.
 TOOL_SERVER_CONNECTIONS = []
 if os.environ.get("TOOL_SERVER_CONNECTIONS"):
     logging.getLogger(__name__).warning(
-        "TOOL_SERVER_CONNECTIONS ignorado: servidores de ferramentas foram removidos do Rocket Web"
+        "TOOL_SERVER_CONNECTIONS ignored: tool servers were removed from Rocket Web"
     )
 
 ####################################
@@ -1037,10 +1037,10 @@ USER_PERMISSIONS_WORKSPACE_PROMPTS_ACCESS = (
     == "true"
 )
 
-# Permissoes dos recursos removidos (ferramentas, servidores de ferramentas e
-# interpretador de codigo): valor fixo em falso, ambiente lido e descartado.
+# Permissions of removed features (tools, tool servers and code interpreter):
+# fixed to false, environment read and discarded.
 USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS = False
-_ignore_removed_env("USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS", "ferramentas")
+_ignore_removed_env("USER_PERMISSIONS_WORKSPACE_TOOLS_ACCESS", "tools")
 
 USER_PERMISSIONS_WORKSPACE_MODELS_ALLOW_PUBLIC_SHARING = (
     os.environ.get(
@@ -1064,7 +1064,7 @@ USER_PERMISSIONS_WORKSPACE_PROMPTS_ALLOW_PUBLIC_SHARING = (
 )
 
 USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING = False
-_ignore_removed_env("USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING", "ferramentas")
+_ignore_removed_env("USER_PERMISSIONS_WORKSPACE_TOOLS_ALLOW_PUBLIC_SHARING", "tools")
 
 
 USER_PERMISSIONS_CHAT_CONTROLS = (
@@ -1110,7 +1110,7 @@ USER_PERMISSIONS_CHAT_TEMPORARY_ENFORCED = (
 
 
 USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS = False
-_ignore_removed_env("USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS", "servidores de ferramentas")
+_ignore_removed_env("USER_PERMISSIONS_FEATURES_DIRECT_TOOL_SERVERS", "tool servers")
 
 USER_PERMISSIONS_FEATURES_WEB_SEARCH = (
     os.environ.get("USER_PERMISSIONS_FEATURES_WEB_SEARCH", "True").lower() == "true"
@@ -1122,7 +1122,7 @@ USER_PERMISSIONS_FEATURES_IMAGE_GENERATION = (
 )
 
 USER_PERMISSIONS_FEATURES_CODE_INTERPRETER = False
-_ignore_removed_env("USER_PERMISSIONS_FEATURES_CODE_INTERPRETER", "a execucao de codigo")
+_ignore_removed_env("USER_PERMISSIONS_FEATURES_CODE_INTERPRETER", "code execution")
 
 
 DEFAULT_USER_PERMISSIONS = {
@@ -1163,14 +1163,14 @@ USER_PERMISSIONS = PersistentConfig(
     "user.permissions",
     DEFAULT_USER_PERMISSIONS,
 )
-# O valor salvo no banco pode trazer permissoes dos recursos removidos ligadas.
+# The value saved in the database may still have removed features turned on.
 USER_PERMISSIONS.value = force_removed_permissions_off(USER_PERMISSIONS.value)
 
-# Canais foram removidos do Rocket Web: o valor de ambiente e o valor persistido
-# sao lidos e descartados. O recurso fica sempre desligado.
+# Channels were removed from Rocket Web: the environment value and the saved
+# value are read and discarded. The feature is always off.
 ENABLE_CHANNELS = False
 if os.environ.get("ENABLE_CHANNELS", "false").lower() == "true":
-    logging.getLogger(__name__).warning("ENABLE_CHANNELS ignorado: canais foram removidos do Rocket Web")
+    logging.getLogger(__name__).warning("ENABLE_CHANNELS ignored: channels were removed from Rocket Web")
 
 
 ENABLE_EVALUATION_ARENA_MODELS = PersistentConfig(
@@ -1547,9 +1547,9 @@ Responses from models: {{responses}}"""
 # Code Interpreter / Code Execution
 ####################################
 
-# A execucao de codigo (Pyodide, Jupyter e interpretador de codigo) foi removida
-# do Rocket Web: as flags ficam fixas em falso e os valores de ambiente e os
-# valores persistidos sao lidos e descartados.
+# Code execution (Pyodide, Jupyter and code interpreter) was removed from
+# Rocket Web: the flags are fixed to false and the environment and saved values
+# are read and discarded.
 ENABLE_CODE_EXECUTION = False
 ENABLE_CODE_INTERPRETER = False
 CODE_EXECUTION_ENGINE = ""
@@ -1569,7 +1569,7 @@ CODE_INTERPRETER_JUPYTER_TIMEOUT = 60
 for _name in ("ENABLE_CODE_EXECUTION", "ENABLE_CODE_INTERPRETER"):
     if os.environ.get(_name, "false").lower() == "true":
         logging.getLogger(__name__).warning(
-            f"{_name} ignorado: a execucao de codigo foi removida do Rocket Web"
+            f"{_name} ignored: code execution was removed from Rocket Web"
         )
 
 
@@ -2491,9 +2491,9 @@ AUDIO_TTS_ENGINE = PersistentConfig(
     "audio.tts.engine",
     sanitize_tts_engine(os.getenv("AUDIO_TTS_ENGINE", ""), source="AUDIO_TTS_ENGINE"),
 )
-# A voz Kokoro foi removida: o valor salvo no banco tambem cai para o padrao.
+# The Kokoro voice was removed: a value saved in the database also falls back to the default.
 AUDIO_TTS_ENGINE.value = sanitize_tts_engine(
-    AUDIO_TTS_ENGINE.value, source="AUDIO_TTS_ENGINE (valor salvo)"
+    AUDIO_TTS_ENGINE.value, source="AUDIO_TTS_ENGINE (saved value)"
 )
 
 
@@ -2534,10 +2534,10 @@ AUDIO_TTS_AZURE_SPEECH_OUTPUT_FORMAT = PersistentConfig(
 # LDAP
 ####################################
 
-# O LDAP foi removido do Rocket Web: a variavel de ambiente e o valor persistido
-# sao lidos e descartados.
+# LDAP was removed from Rocket Web: the environment variable and the saved value
+# are read and discarded.
 ENABLE_LDAP = False
 if os.environ.get("ENABLE_LDAP", "false").lower() == "true":
     logging.getLogger(__name__).warning(
-        "ENABLE_LDAP ignorado: o LDAP foi removido do Rocket Web"
+        "ENABLE_LDAP ignored: LDAP was removed from Rocket Web"
     )

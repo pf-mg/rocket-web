@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getContext } from 'svelte';
 	import { orgBranding } from '#lib/stores/index.ts';
 	import { GENERIC_LOGO_ALT, pickOrgLogo } from '#lib/utils/orgBranding.ts';
 
@@ -12,7 +13,8 @@
 	// logo follows the active theme (and the forced-dark login) without JavaScript.
 	const light = $derived(pickOrgLogo($orgBranding.logos, false));
 	const dark = $derived(pickOrgLogo($orgBranding.logos, true));
-	const alt = $derived($orgBranding.displayName ?? GENERIC_LOGO_ALT);
+	const i18n: any = getContext('i18n');
+	const alt = $derived($orgBranding.displayName ?? $i18n.t(GENERIC_LOGO_ALT));
 </script>
 
 {#if light && dark}

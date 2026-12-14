@@ -27,7 +27,8 @@ from helpers_sso import (
 )
 
 SUCCESS_EMAIL = "user@example.com"
-FAILURE_TEXT = re.compile(r"Não foi possível entrar|credenciais|permissão|erro|inválid", re.I)
+# Failure toasts in pt-BR (default interface language) or English.
+FAILURE_TEXT = re.compile(r"Não foi possível entrar|credenciais|permissão|erro|inválid|could not sign in|credentials|permission|error|invalid", re.I)
 
 
 @pytest.fixture(scope="module")

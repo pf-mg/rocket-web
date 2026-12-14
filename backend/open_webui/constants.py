@@ -26,8 +26,8 @@ class ERROR_MESSAGES(str, Enum):
     ENV_VAR_NOT_FOUND = "Required environment variable not found. Terminating now."
     CREATE_USER_ERROR = "Oops! Something went wrong while creating your account. Please try again later. If the issue persists, contact support for assistance."
     DELETE_USER_ERROR = "Oops! Something went wrong. We encountered an issue while trying to delete the user. Please give it another shot."
-    EMAIL_MISMATCH = "Este e-mail não corresponde ao e-mail do seu provedor de identidade. Verifique e tente novamente."
-    EMAIL_TAKEN = "Este e-mail já está cadastrado. Entre com a conta existente."
+    EMAIL_MISMATCH = "This e-mail does not match the e-mail of your identity provider. Check it and try again."
+    EMAIL_TAKEN = "This e-mail is already registered. Sign in with the existing account."
     USERNAME_TAKEN = (
         "Uh-oh! This username is already registered. Please choose another username."
     )
@@ -39,16 +39,16 @@ class ERROR_MESSAGES(str, Enum):
     MODEL_ID_TAKEN = "Uh-oh! This model id is already registered. Please choose another model id string."
     NAME_TAG_TAKEN = "Uh-oh! This name tag is already registered. Please choose another name tag string."
 
-    INVALID_TOKEN = "Sua sessão expirou ou o token é inválido. Entre novamente."
-    INVALID_CRED = "Não foi possível entrar. Verifique suas credenciais e tente novamente. Se o problema continuar, fale com o administrador."
-    INVALID_EMAIL_FORMAT = "O formato do e-mail é inválido. Use um endereço válido (por exemplo, nome@example.com)."
-    INVALID_PASSWORD = "A senha informada está incorreta. Verifique e tente novamente."
-    INVALID_TRUSTED_HEADER = "Seu provedor não enviou o cabeçalho confiável. Fale com o administrador."
+    INVALID_TOKEN = "Your session expired or the token is invalid. Sign in again."
+    INVALID_CRED = "Could not sign in. Check your credentials and try again. If the problem continues, contact the administrator."
+    INVALID_EMAIL_FORMAT = "The e-mail format is invalid. Use a valid address (for example, name@example.com)."
+    INVALID_PASSWORD = "The password is incorrect. Check it and try again."
+    INVALID_TRUSTED_HEADER = "Your provider did not send the trusted header. Contact the administrator."
 
     EXISTING_USERS = "You can't turn off authentication because there are existing users. If you want to disable WEBUI_AUTH, make sure your web interface doesn't have any existing users and is a fresh installation."
 
     UNAUTHORIZED = "401 Unauthorized"
-    ACCESS_PROHIBITED = "Você não tem permissão para acessar este recurso. Fale com o administrador."
+    ACCESS_PROHIBITED = "You do not have permission to access this resource. Contact the administrator."
     ACTION_PROHIBITED = (
         "The requested action has been restricted as a security measure."
     )

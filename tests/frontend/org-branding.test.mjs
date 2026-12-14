@@ -48,12 +48,12 @@ test('slide alt falls back to the generic pt-BR text', () => {
 	assert.equal(m.slideAlt(''), m.GENERIC_SLIDE_ALT);
 	assert.equal(m.slideAlt('   '), m.GENERIC_SLIDE_ALT);
 	assert.equal(m.slideAlt(undefined), m.GENERIC_SLIDE_ALT);
-	assert.equal(m.slideAlt(' Vista aérea '), 'Vista aérea');
+	assert.equal(m.slideAlt(' Aerial view '), 'Aerial view');
 });
 
 test('parseOrgBranding keeps only same-origin URLs, valid colors and a short name', () => {
 	const b = m.parseOrgBranding({
-		display_name: ' Organização Exemplo ',
+		display_name: ' Example Organization ',
 		accent: { light: '#AABBCC', dark: 'red' },
 		logos: { light: '/api/v1/rocket/branding/logo-light', dark: 'https://evil.example/x.svg' },
 		slides: [
@@ -63,7 +63,7 @@ test('parseOrgBranding keeps only same-origin URLs, valid colors and a short nam
 			{ url: '/d.webp', alt: 'Slide D' }
 		]
 	});
-	assert.equal(b.displayName, 'Organização Exemplo');
+	assert.equal(b.displayName, 'Example Organization');
 	assert.deepEqual(b.accent, { light: '#aabbcc', dark: null });
 	assert.deepEqual(b.logos, { light: '/api/v1/rocket/branding/logo-light', dark: null });
 	assert.deepEqual(b.slides, [
@@ -78,7 +78,7 @@ test('parseOrgBranding keeps only same-origin URLs, valid colors and a short nam
 
 test('brandTitle adds to Rocket and never produces "Rocket web"', () => {
 	assert.equal(m.brandTitle(null), 'Rocket');
-	assert.equal(m.brandTitle('Organização Exemplo'), 'Rocket · Organização Exemplo');
+	assert.equal(m.brandTitle('Example Organization'), 'Rocket · Example Organization');
 	assert.ok(!/rocket web/i.test(m.brandTitle('X')));
 });
 

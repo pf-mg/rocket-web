@@ -1,8 +1,8 @@
-"""Testes das Own_Fix da tarefa 9.2 (Requisito 9.3, 9.4).
+"""Tests of the Own_Fix changes (security fixes written by Rocket Web).
 
-Sem dependências do backend: `rocket_security.py` só usa a biblioteca padrão e
-é carregado direto do arquivo. A ligação nos módulos do backend é conferida por
-inspeção da AST (a rota realmente chama a função corrigida, antes do bind etc.).
+No backend dependencies: `rocket_security.py` uses only the standard library and
+is loaded straight from the file. The wiring in the backend modules is checked by
+AST inspection (the route really calls the fixed function, before the bind, and so on).
 """
 
 import ast
@@ -29,7 +29,7 @@ def _func(tree, name):
     for n in ast.walk(tree):
         if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name:
             return n
-    raise AssertionError(f"{name} não encontrada")
+    raise AssertionError(f"{name} not found")
 
 
 def _calls(node):
@@ -48,7 +48,7 @@ def _calls(node):
         "127.0.0.1", "10.0.0.5", "192.168.1.1", "172.16.0.1", "169.254.169.254",
         "100.64.0.1", "0.0.0.0", "168.63.129.16", "::1", "fe80::1", "fc00::1",
         "::ffff:127.0.0.1", "::ffff:10.0.0.1", "64:ff9b::7f00:1", "64:ff9b::a9fe:a9fe",
-        "224.0.0.1", "nao-e-ip",
+        "224.0.0.1", "not-an-ip",
     ],
 )
 def test_non_public_addresses_are_blocked(ip):
@@ -165,7 +165,7 @@ def test_oauth_callback_uses_fixed_picture_pipeline():
     fn = _func(_tree("utils/oauth.py"), "handle_callback")
     calls = _calls(fn)
     assert "safe_get" in calls and "picture_data_uri" in calls
-    assert "guess_type" not in calls  # tipo não vem mais da extensão da URL
+    assert "guess_type" not in calls  # the type no longer comes from the URL extension
     assert "fetch_with_validated_redirects" not in calls
 
 

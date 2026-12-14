@@ -36,7 +36,7 @@ MAX_HEIGHT = 1200
 WEBP_QUALITY = 78
 SLIDE_NAME = re.compile(r"^[0-9a-f]{16}\.webp$")
 
-# Logo limits (documented in docs/org-branding.md and docs/svelte5-migration.md).
+# Logo limits (documented in docs/org-branding.md).
 LOGO_KINDS = ("logo-light", "logo-dark")
 LOGO_SUFFIXES = (".svg", ".png", ".webp")
 MAX_LOGO_RASTER_BYTES = 5 * 1024 * 1024
@@ -400,7 +400,7 @@ MANIFEST_NAME = "branding.json"
 MAX_MANIFEST_BYTES = 64 * 1024
 MAX_DISPLAY_NAME = 60
 MAX_ALT = 200
-DEFAULT_SLIDE_ALT = "Imagem institucional"
+DEFAULT_SLIDE_ALT = "Institutional image"
 ACCENT_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]")
 _MARKUP = re.compile(r"[<>]|&[#A-Za-z0-9]+;")

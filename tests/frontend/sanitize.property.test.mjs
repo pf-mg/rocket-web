@@ -1,4 +1,4 @@
-// Property 2: Sanitização não deixa script.
+// Property 2: sanitization leaves no script.
 // **Validates: Requirements 2.6**
 //
 // Pipelines under test (components insert the result with {@html}); each one calls the same helper

@@ -435,12 +435,12 @@ def load_b64_image_data(b64_str):
 
 
 def load_url_image_data(url, headers=None):
-    """Baixa uma imagem remota indicada pelo provedor de imagens.
+    """Downloads a remote image returned by the image provider.
 
-    Own_Fix GHSA-c6xv-rcvw-v685: o destino passa por ``safe_get`` (IP público
-    validado e fixado, redirecionamentos revalidados, tamanho limitado). O
-    parâmetro ``headers`` é ignorado de propósito: a chave de API do provedor
-    não deve ir para um endereço que veio na resposta dele.
+    Own_Fix GHSA-c6xv-rcvw-v685: the destination goes through ``safe_get``
+    (validated and pinned public IP, re-validated redirects, size limit). The
+    ``headers`` argument is ignored on purpose: the provider API key must not
+    go to an address that came in the provider's own response.
     """
     try:
         r = safe_get_sync(url, max_bytes=MAX_REMOTE_IMAGE_BYTES, timeout=30)

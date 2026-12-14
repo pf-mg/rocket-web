@@ -27,29 +27,9 @@
       "comment": "Upstream recorded search API response (public web result) used as test data. Not institutional."
     },
     {
-      "path": "CODE_OF_CONDUCT.md",
-      "rule": "generic:email",
-      "comment": "Upstream Open WebUI file: contact or author address of the upstream project (third party), kept for attribution. Not institutional."
-    },
-    {
-      "path": "README.md",
-      "rule": "generic:email",
-      "comment": "Upstream Open WebUI file: contact or author address of the upstream project (third party), kept for attribution. Not institutional."
-    },
-    {
       "path": "pyproject.toml",
       "rule": "generic:email",
       "comment": "Upstream Open WebUI file: contact or author address of the upstream project (third party), kept for attribution. Not institutional."
-    },
-    {
-      "path": "docs/apache.md",
-      "rule": "generic:private-ip",
-      "comment": "Upstream Open WebUI documentation with example home-network addresses. Not a real host."
-    },
-    {
-      "path": "TROUBLESHOOTING.md",
-      "rule": "generic:private-ip",
-      "comment": "Upstream Open WebUI documentation with an example router address. Not a real host."
     },
     {
       "path": "static/assets/emojis/1f3dd.svg",

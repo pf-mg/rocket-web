@@ -1,18 +1,18 @@
-"""Validação de profile_image_url (Own_Fix, spec rocket-web-hardening, seção 5).
+"""Validation of profile_image_url (Own_Fix).
 
-Fecha GHSA-6gh2-q7cp-9qf6, GHSA-j6w6-986j-2m2m e GHSA-v2qm-5wxj-qhj7 (lado do
-servidor), escrito a partir da descrição dos advisories.
+Closes GHSA-6gh2-q7cp-9qf6, GHSA-j6w6-986j-2m2m and GHSA-v2qm-5wxj-qhj7 (server
+side), written from the advisory descriptions.
 
-Valores aceitos:
+Accepted values:
 
-- caminho local da própria origem (``/user.png``, ``/static/...``, ``/api/v1/...``);
-- ``data:image/(png|jpeg|webp|gif);base64,...`` que seja mesmo uma imagem raster
-  (verificada com Pillow);
-- URL http(s) externa: baixada com ``safe_get``, verificada como raster pelo
-  conteúdo, limitada em tamanho e convertida em data URI.
+- a local path of the same origin (``/user.png``, ``/static/...``, ``/api/v1/...``);
+- ``data:image/(png|jpeg|webp|gif);base64,...`` that really is a raster image
+  (checked with Pillow);
+- an external http(s) URL: downloaded with ``safe_get``, checked as raster by
+  content, size-limited and converted to a data URI.
 
-Todo o resto (``javascript:``, ``data:text/html``, ``data:image/svg+xml``,
-``//host/x``) é recusado com 400.
+Everything else (``javascript:``, ``data:text/html``, ``data:image/svg+xml``,
+``//host/x``) is refused with 400.
 """
 
 import base64
@@ -38,12 +38,12 @@ _LOCAL_RE = re.compile(r"^/(?![/\\])[^\x00-\x1f\\]*$")
 _EXTERNAL_RE = re.compile(r"^https?://", re.IGNORECASE)
 
 
-def _bad(detail: str = "Imagem de perfil inválida") -> HTTPException:
+def _bad(detail: str = "Invalid profile image") -> HTTPException:
     return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
 
 
 def raster_data_uri(data: bytes) -> Optional[str]:
-    """Data URI se ``data`` é PNG, JPEG, WebP ou GIF decodificável. Senão None."""
+    """Data URI if ``data`` is a decodable PNG, JPEG, WebP or GIF; otherwise None."""
     if not data or len(data) > MAX_PROFILE_IMAGE_BYTES:
         return None
     try:
@@ -60,7 +60,7 @@ def raster_data_uri(data: bytes) -> Optional[str]:
 
 
 async def normalize_profile_image_url(value: Optional[str]) -> Optional[str]:
-    """Devolve o valor a gravar, ou levanta HTTPException 400."""
+    """Returns the value to store, or raises HTTPException 400."""
     if value is None:
         return None
     if not isinstance(value, str):
@@ -89,13 +89,13 @@ async def normalize_profile_image_url(value: Optional[str]) -> Optional[str]:
                 value, timeout=10, max_bytes=MAX_PROFILE_IMAGE_BYTES
             )
         except UnsafeURLError:
-            raise _bad("URL de imagem não permitida")
+            raise _bad("Image URL not allowed")
         except Exception as e:
             log.warning("profile image download failed: %s", type(e).__name__)
-            raise _bad("Não foi possível baixar a imagem")
+            raise _bad("Could not download the image")
         uri = raster_data_uri(resp.content) if 200 <= resp.status < 300 else None
         if uri is None:
-            raise _bad("A URL não é uma imagem válida")
+            raise _bad("The URL is not a valid image")
         return uri
 
     raise _bad()

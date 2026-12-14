@@ -68,6 +68,6 @@ def test_sample_is_small_and_loads_with_real_loader(tmp_path):
     logos = rb.build_logo_cache(SAMPLE, tmp_path / "logos")
     assert logos["light"] and logos["dark"]
     man = rb.read_manifest(SAMPLE, {"slide-1.webp", "slide-2.webp"})
-    assert man.display_name == "Organização Exemplo"
+    assert man.display_name == "Example Organization"
     assert man.accent_light and man.accent_dark
     assert set(man.alt) == {"slide-1.webp", "slide-2.webp"}

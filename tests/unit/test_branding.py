@@ -1,4 +1,4 @@
-"""Unit tests de marca do Rocket Web (checagens estáticas dos fontes).
+"""Rocket Web brand unit tests (static checks of the sources).
 
 **Validates: Requirements 3.4, 4.1, 4.4, 4.5, 10.6**
 """
@@ -59,11 +59,11 @@ def test_login_page_uses_webui_name_and_no_hardcoded_brand():
     assert "Open WebUI" not in page
 
 
-# ---------- Ausência de "Rocket web" ----------
+# ---------- No "Rocket web" ----------
 
 @pytest.mark.parametrize("path", [APP_HTML, ENV_PY, AUTH_PAGE, ABOUT, WEB_CREDIT])
 def test_no_rocket_web_in_user_facing_sources(path):
-    # Texto exibível "Rocket web"; o identificador interno Rocket_Web (comentário) não conta.
+    # Visible text "Rocket web"; the internal identifier Rocket_Web (comment) does not count.
     assert not re.search(r"rocket[ \-]+web\b", read(path), re.I), path.name
 
 

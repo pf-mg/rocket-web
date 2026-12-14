@@ -109,8 +109,8 @@ def test_env_cannot_enable_ollama_and_warns():
     )
     assert p.returncode == 0, p.stderr[-2000:]
     out = p.stdout + p.stderr
-    assert out.count("ENABLE_OLLAMA_API ignorado") == 1
-    assert out.count("OLLAMA_BASE_URL ignorado") == 1
+    assert out.count("ENABLE_OLLAMA_API ignored") == 1
+    assert out.count("OLLAMA_BASE_URL ignored") == 1
 
 
 def test_ollama_embedding_engine_is_rejected(client, admin):

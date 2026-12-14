@@ -54,9 +54,9 @@
 		mounted = true;
 	});
 
-	// Mover o elemento e prender a rolagem. Roda depois da renderização e acompanha
-	// `modalElement`, para funcionar também quando o Modal já nasce com show=true
-	// (por exemplo dentro de um {#key}).
+	// Move the element and lock scrolling. Runs after rendering and tracks
+	// `modalElement`, so it also works when the Modal is created with show=true
+	// (for example inside a {#key}).
 	$effect(() => {
 		if (show && modalElement) {
 			document.body.appendChild(modalElement);
@@ -77,8 +77,8 @@
 	});
 
 	onDestroy(() => {
-		// Não escreve show = false aqui: com bind:show isso fecharia o Modal novo quando um
-		// {#key} recria o componente (a instância antiga é destruída depois de o pai abrir a nova).
+		// Do not write show = false here: with bind:show that would close the new Modal when a
+		// {#key} recreates the component (the old instance is destroyed after the parent opens the new one).
 		window.removeEventListener('keydown', handleKeyDown);
 		if (modalElement && modalElement.parentNode === document.body) {
 			document.body.removeChild(modalElement);

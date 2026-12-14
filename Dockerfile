@@ -10,7 +10,7 @@
 #
 # Rocket: no AI model is downloaded at build or at start. The image runs with
 # OFFLINE_MODE=true; models (embedding, reranking, Whisper) are installed only by
-# the administrator, by hand. See docs/modelos-offline.md.
+# the administrator, by hand. See docs/operations.md.
 ARG USE_CUDA=false
 # Tested with cu117 for CUDA 11 and cu121 for CUDA 12 (default)
 ARG USE_CUDA_VER=cu121
@@ -168,11 +168,11 @@ ENV OFFLINE_MODE=true \
     RAG_RERANKING_MODEL_AUTO_UPDATE=false \
     WHISPER_MODEL_AUTO_UPDATE=false
 
-## whisper STT model settings (installed by hand; see docs/modelos-offline.md) ##
+## whisper STT model settings (installed by hand; see docs/operations.md) ##
 ENV WHISPER_MODEL="base" \
     WHISPER_MODEL_DIR="/app/backend/data/cache/whisper/models"
 
-## RAG Embedding model settings (installed by hand; see docs/modelos-offline.md) ##
+## RAG Embedding model settings (installed by hand; see docs/operations.md) ##
 ENV RAG_EMBEDDING_MODEL="$USE_EMBEDDING_MODEL_DOCKER" \
     RAG_RERANKING_MODEL="$USE_RERANKING_MODEL_DOCKER" \
     SENTENCE_TRANSFORMERS_HOME="/app/backend/data/cache/embedding/models"

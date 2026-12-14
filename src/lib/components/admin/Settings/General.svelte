@@ -56,7 +56,7 @@
 			);
 			allowedDomainsText = saved.join(', ');
 		} catch (error) {
-			toast.error(`Domínios de e-mail inválidos: ${error}`);
+			toast.error(`${$i18n.t('Invalid e-mail domains')}: ${error}`);
 			return;
 		}
 		const res = await updateAdminConfig(localStorage.token, adminConfig);
@@ -208,7 +208,7 @@
 									</a>
 									{#if $config?.license_metadata?.html}
 										<div class="mt-0.5">
-											<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por sanitizeHtml -->
+											<!-- eslint-disable-next-line svelte/no-at-html-tags -- output goes through sanitizeHtml -->
 											{@html sanitizeHtml($config?.license_metadata?.html)}
 										</div>
 									{/if}
@@ -399,19 +399,22 @@
 					</div>
 
 					<div class="mt-2.5 w-full justify-between">
-						<div class=" self-center text-xs font-medium">Domínios de e-mail permitidos</div>
+						<div class=" self-center text-xs font-medium">
+							{$i18n.t('Allowed e-mail domains')}
+						</div>
 
 						<div class="flex mt-2 space-x-2">
 							<input
 								class="w-full rounded-lg py-2 px-4 text-sm bg-gray-50 dark:text-gray-300 dark:bg-gray-850 outline-hidden"
 								type="text"
-								placeholder="exemplo.com, outro.com"
+								placeholder="example.com, example.org"
 								bind:value={allowedDomainsText}
 							/>
 						</div>
 						<div class="mt-1 text-xs text-gray-500">
-							Separe os domínios por vírgula. Deixe vazio para aceitar qualquer domínio. A alteração
-							vale para os próximos logins, sem reiniciar.
+							{$i18n.t(
+								'Separate domains with commas. Leave empty to accept any domain. The change applies to the next logins, without a restart.'
+							)}
 						</div>
 					</div>
 				</div>

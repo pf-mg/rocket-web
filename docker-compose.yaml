@@ -1,13 +1,13 @@
-# Rocket Web - um unico compose para desenvolvimento e producao.
+# Rocket Web - one compose file for development and production.
 #
-# Tudo vem do .env (modelo em .env.example). COMPOSE_PROFILES escolhe os servicos:
-#   app       Rocket Web em conteiner (producao, ou para validar a imagem)
-#   proxy     Caddy nas portas 80 e 443 na frente do Rocket Web (producao; modo em ROCKET_WEB_TLS)
-#   keycloak  provedor OIDC simulado (desenvolvimento local)
+# Everything comes from .env (template: .env.example). COMPOSE_PROFILES selects the services:
+#   app       Rocket Web in a container (production, or to validate the image)
+#   proxy     Caddy on ports 80 and 443 in front of Rocket Web (production; mode in ROCKET_WEB_TLS)
+#   keycloak  temporary OIDC provider (development, pilot server)
 #
-# Producao:       COMPOSE_PROFILES=app,proxy   e  docker compose up -d --build
-# Desenvolvimento: COMPOSE_PROFILES=keycloak  e  scripts/dev.ps1 (recarregamento
-#                  automatico na porta ROCKET_WEB_PORT). Ver docs/desenvolvimento-local.md.
+# Production:  COMPOSE_PROFILES=app,proxy  and  docker compose up -d --build
+# Development: COMPOSE_PROFILES=keycloak   and  scripts/dev.ps1 (hot reload on
+#              ROCKET_WEB_PORT). See docs/development.md and docs/operations.md.
 services:
   app:
     profiles: ["app"]
@@ -17,7 +17,7 @@ services:
         ROCKET_WEB_VERSION: ${ROCKET_WEB_VERSION:-1.0.0}
         BASE_VERSION: "0.6.5"
     image: ${ROCKET_WEB_IMAGE:-rocket-web:1.0.0}
-    # Nome do conteiner igual ao nome da imagem, para saber quem e quem.
+    # Container name matches the image name.
     container_name: rocket-web
     restart: unless-stopped
     depends_on:
@@ -28,22 +28,22 @@ services:
         required: false
     environment:
       WEBUI_URL: ${WEBUI_URL:-}
-      # Origem aceita pelo CORS: a URL do proprio Rocket Web (nunca "*").
+      # Origin accepted by CORS: the Rocket Web URL itself (never "*").
       CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-${WEBUI_URL:-http://localhost:17100}}
       WEBUI_NAME: Rocket
-      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?defina WEBUI_SECRET_KEY no .env}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?set WEBUI_SECRET_KEY in .env}
       ENABLE_PERSISTENT_CONFIG: ${ENABLE_PERSISTENT_CONFIG:-true}
       ENABLE_SIGNUP: "false"
       ENABLE_LOGIN_FORM: "false"
       ENABLE_OAUTH_SIGNUP: "true"
       ENABLE_API_KEY: "true"
       DEFAULT_USER_ROLE: ${DEFAULT_USER_ROLE:-pending}
-      # Idioma inicial da interface; o usuario pode trocar (fica salvo no navegador).
+      # Initial interface language; users can switch (saved in the browser).
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-pt-BR}
-      # Banco principal (usuarios, conversas) e vetorial no mesmo Postgres
-      DATABASE_URL: postgresql://${POSTGRES_USER:-rocket}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/${POSTGRES_DB:-rocket}
+      # Main database (users, chats) and vector store in the same Postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:-rocket}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rocket}
       VECTOR_DB: pgvector
-      # SSO (OIDC generico: Keycloak local, Entra ID ou outro provedor)
+      # SSO (generic OIDC: Keycloak, Entra ID or another provider)
       OAUTH_PROVIDER_NAME: ${OAUTH_PROVIDER_NAME:-SSO}
       OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:-}
       OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
@@ -61,10 +61,10 @@ services:
       MICROSOFT_CLIENT_TENANT_ID: ${MICROSOFT_CLIENT_TENANT_ID:-}
       MICROSOFT_OAUTH_SCOPE: ${MICROSOFT_OAUTH_SCOPE:-openid email profile}
       MICROSOFT_REDIRECT_URI: ${MICROSOFT_REDIRECT_URI:-}
-      # Restricao opcional por IP no callback do SSO
+      # Optional IP restriction on the SSO callback
       ENABLE_IP_ALLOWLIST: ${ENABLE_IP_ALLOWLIST:-false}
       IP_ALLOWLIST_RANGES: ${IP_ALLOWLIST_RANGES:-}
-      # Backend de modelos (Pleiades, compativel com OpenAI)
+      # Model backend (Pleiades, OpenAI-compatible)
       OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       # Pleiades gateway: forwards the signed-in user's e-mail (service key auth) and
@@ -74,41 +74,41 @@ services:
       # true: every signed-in user sees the models the Pleiades gateway lists (model
       # governance lives in Pleiades). false: publish each model in Admin > Models.
       BYPASS_MODEL_ACCESS_CONTROL: ${BYPASS_MODEL_ACCESS_CONTROL:-false}
-      # Cabecalhos de seguranca HTTP (sobrescreva no .env se precisar)
+      # HTTP security headers (override in .env if needed)
       XFRAME_OPTIONS: "${XFRAME_OPTIONS:-DENY}"
       XCONTENT_TYPE: nosniff
       REFERRER_POLICY: "${REFERRER_POLICY:-strict-origin-when-cross-origin}"
       PERMISSIONS_POLICY: "${PERMISSIONS_POLICY:-camera=(),geolocation=(),payment=(),usb=(),midi=(),microphone=(self)}"
       XPERMITTED_CROSS_DOMAIN_POLICIES: none
       CONTENT_SECURITY_POLICY: "${CONTENT_SECURITY_POLICY:-default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'}"
-      # Identidade visual opcional da organizacao (pasta local, fora do Git)
+      # Optional organization branding (local folder, outside Git)
       ROCKET_ORG_BRANDING_DIR: /app/org-branding
-      # Sem downloads automaticos de modelos (HuggingFace, Whisper, tiktoken). So o
-      # administrador baixa modelos, de forma manual: ver docs/modelos-offline.md.
+      # No automatic model downloads (HuggingFace, Whisper, tiktoken). Only the admin
+      # installs models, by hand: see docs/operations.md.
       OFFLINE_MODE: "${OFFLINE_MODE:-true}"
       RAG_EMBEDDING_MODEL_AUTO_UPDATE: "false"
       RAG_RERANKING_MODEL_AUTO_UPDATE: "false"
       WHISPER_MODEL_AUTO_UPDATE: "false"
-      # Telemetria desligada
+      # Telemetry off
       SCARF_NO_ANALYTICS: "true"
       DO_NOT_TRACK: "true"
       ANONYMIZED_TELEMETRY: "false"
     volumes:
       - rocket-web-data:/app/backend/data
       - ${ROCKET_ORG_BRANDING_DIR:-./org-branding}:/app/org-branding:ro
-    # Nunca publicada na rede: em producao a entrada e o proxy (portas 80 e 443).
+    # Never published on the network: in production the entry is the proxy (ports 80 and 443).
     ports:
       - "127.0.0.1:${ROCKET_WEB_PORT:-17100}:8080"
 
   postgres:
-    # Imagem oficial do PostgreSQL 19 com a extensao pgvector (deploy/postgres/Dockerfile).
+    # Official PostgreSQL 19 image with the pgvector extension (deploy/postgres/Dockerfile).
     build: ./deploy/postgres
     image: rocket-web-postgres:${ROCKET_WEB_VERSION:-1.0.0}
     container_name: rocket-web-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rocket}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-rocket}
     volumes:
       - postgres-data:/var/lib/postgresql
@@ -118,13 +118,13 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-    # Publicado so em 127.0.0.1 (acesso local para o desenvolvimento e manutencao);
-    # nunca na rede. O Rocket Web em conteiner usa a rede interna do compose.
+    # Published on 127.0.0.1 only (local access for development and maintenance);
+    # never on the network. The Rocket Web container uses the compose network.
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-17102}:5432"
 
   keycloak:
-    # Keycloak de desenvolvimento: Docker Hardened Image oficial (dhi.io, gratuita).
+    # Temporary Keycloak: official Docker Hardened Image (dhi.io, free).
     image: dhi.io/keycloak:26
     container_name: rocket-web-keycloak
     profiles: ["keycloak"]
@@ -135,23 +135,23 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-keycloak-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-}
       KC_HTTP_ENABLED: "true"
-      # URL que o navegador usa; o Rocket Web alcanca o Keycloak por keycloak:8080.
-      # Para outro servidor usar este Keycloak, defina KEYCLOAK_PUBLIC_URL com o IP
-      # da maquina na rede (e KEYCLOAK_BIND=0.0.0.0).
+      # URL the browser uses; Rocket Web reaches Keycloak at keycloak:8080.
+      # For another server to use this Keycloak, set KEYCLOAK_PUBLIC_URL to this
+      # machine's network address (and KEYCLOAK_BIND=0.0.0.0).
       KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:${KEYCLOAK_PORT:-17103}}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      # Lidos pelo arquivo de realm importado (${NOME}).
+      # Read by the imported realm file (${NAME}).
       ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
-      # URL publica do Rocket Web em producao (redirecionamento do SSO).
+      # Public URL of Rocket Web in production (SSO redirect).
       ROCKET_WEB_PUBLIC_URL: ${ROCKET_WEB_PUBLIC_URL:-http://localhost:17100}
       # Public URL of the Pleiades panel (redirect of its SSO client).
       PLEIADES_PANEL_PUBLIC_URL: ${PLEIADES_PANEL_PUBLIC_URL:-https://localhost:4443}
       ROCKET_OIDC_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
       ROCKET_PASSWORD_ADMIN: ${ROCKET_PASSWORD_ADMIN:-}
-      ROCKET_PASSWORD_USUARIO1: ${ROCKET_PASSWORD_USUARIO1:-}
-      ROCKET_PASSWORD_USUARIO2: ${ROCKET_PASSWORD_USUARIO2:-}
-      ROCKET_PASSWORD_USUARIO3: ${ROCKET_PASSWORD_USUARIO3:-}
-      ROCKET_PASSWORD_USUARIO4: ${ROCKET_PASSWORD_USUARIO4:-}
+      ROCKET_PASSWORD_USER1: ${ROCKET_PASSWORD_USER1:-}
+      ROCKET_PASSWORD_USER2: ${ROCKET_PASSWORD_USER2:-}
+      ROCKET_PASSWORD_USER3: ${ROCKET_PASSWORD_USER3:-}
+      ROCKET_PASSWORD_USER4: ${ROCKET_PASSWORD_USER4:-}
     volumes:
       - ./local/keycloak/rocket-realm.json:/opt/keycloak/data/import/rocket-realm.json:ro
       - keycloak-dhi-data:/opt/keycloak/data
@@ -166,7 +166,7 @@ services:
     depends_on:
       - app
     environment:
-      # off = HTTP puro (ROCKET_WEB_SITE=http://); internal = CA local; acme = certificado publico.
+      # off = plain HTTP (ROCKET_WEB_SITE=http://); internal = local CA; acme = public certificate.
       ROCKET_WEB_SITE: ${ROCKET_WEB_SITE:-http://}
       ROCKET_WEB_TLS: ${ROCKET_WEB_TLS:-off}
       ROCKET_WEB_ACME_EMAIL: ${ROCKET_WEB_ACME_EMAIL:-}

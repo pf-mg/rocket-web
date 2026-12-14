@@ -16,8 +16,8 @@ export const EMPTY_ORG_BRANDING: OrgBranding = {
 	slides: []
 };
 
-export const GENERIC_SLIDE_ALT = 'Imagem institucional';
-export const GENERIC_LOGO_ALT = 'Logotipo da organização';
+export const GENERIC_SLIDE_ALT = 'Institutional image';
+export const GENERIC_LOGO_ALT = 'Organization logo';
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 

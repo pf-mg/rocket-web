@@ -1,6 +1,13 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
-	import { slidePlan, staticSlideIndex, type OrgSlide } from '#lib/utils/orgBranding.ts';
+	import { getContext, onDestroy, onMount } from 'svelte';
+	import {
+		GENERIC_SLIDE_ALT,
+		slidePlan,
+		staticSlideIndex,
+		type OrgSlide
+	} from '#lib/utils/orgBranding.ts';
+
+	const i18n: any = getContext('i18n');
 
 	interface Props {
 		// Rocket: no bundled photos; the images come from the organization branding.
@@ -62,7 +69,7 @@
 	{#if loaded.includes(idx)}
 		<img
 			src={slide.url}
-			alt={slide.alt}
+			alt={slide.alt === GENERIC_SLIDE_ALT ? $i18n.t(GENERIC_SLIDE_ALT) : slide.alt}
 			aria-hidden={selectedImageIdx === idx ? undefined : 'true'}
 			class="image"
 			style="opacity: {selectedImageIdx === idx ? 1 : 0}; transform: scale({selectedImageIdx === idx

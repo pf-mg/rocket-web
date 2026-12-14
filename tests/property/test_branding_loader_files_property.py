@@ -1,10 +1,10 @@
-"""Property 2: o Branding_Loader aceita exatamente os arquivos válidos.
+"""Property 2: the branding loader accepts exactly the valid files.
 
-Modelo de referência (independente do código): um arquivo de logo é aceito se e
-somente se (a) a extensão é .svg, .png ou .webp; (b) o conteúdo corresponde à
-extensão; (c) o tamanho está no limite (SVG 256 KiB, raster 5 MiB); (d) raster
-tem largura e altura entre 32 e 4096 px; (e) SVG tem raiz <svg> no espaço de
-nomes SVG, sem DOCTYPE e com dimensões até 10000.
+Reference model (independent of the code): a logo file is accepted if and
+only if (a) the extension is .svg, .png or .webp; (b) the content matches the
+extension; (c) the size is within the limit (SVG 256 KiB, raster 5 MiB); (d) a raster
+has width and height between 32 and 4096 px; (e) an SVG has an <svg> root in the SVG
+namespace, no DOCTYPE and dimensions up to 10000.
 
 **Validates: Requirements 13.4, 13.14, 13.15**
 """
@@ -101,7 +101,7 @@ def test_svg_accepted_iff_dimensions_within_limit(w, h):
     "data",
     [
         b'<!DOCTYPE svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>',
-        b"<svg viewBox='0 0 10 10'/>",  # sem espaço de nomes
+        b"<svg viewBox='0 0 10 10'/>",  # no namespace
         b'<html xmlns="http://www.w3.org/2000/svg"/>',
         b"<svg xmlns='http://www.w3.org/2000/svg'>",  # malformado
     ],
@@ -113,12 +113,12 @@ def test_invalid_svg_rejected(data):
 def test_svg_size_boundary():
     pad = "<g/>"
     base = len(_svg(10, 10))
-    # Um arquivo dentro do limite de bytes e de nós é aceito; acima do limite, rejeitado.
+    # A file within the byte and node limits is accepted; above the limit, rejected.
     ok = _svg(10, 10, "<!--" + "a" * (SVG_LIMIT - base - 7) + "-->")
     assert len(ok) == SVG_LIMIT and _is_valid(_classify("logo-light.svg", ok))
     big = _svg(10, 10, "<!--" + "a" * (SVG_LIMIT - base - 6) + "-->")
     assert len(big) == SVG_LIMIT + 1 and not _is_valid(_classify("logo-light.svg", big))
-    assert pad  # silencia aviso de variável não usada
+    assert pad  # silences the unused variable warning
 
 
 def test_raster_size_limit_rejected(monkeypatch):

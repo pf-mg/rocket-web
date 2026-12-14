@@ -1,7 +1,7 @@
-"""Property 5: cor de destaque só passa com contraste suficiente.
-Para qualquer cor `#rrggbb`, `accent_ok` aceita a cor para um tema se e somente se
-a razão de contraste WCAG 2.1 com o texto do tema é de pelo menos 4,5:1, segundo um
-modelo de referência independente neste teste. `parse_manifest` segue o mesmo critério.
+"""Property 5: an accent color passes only with enough contrast.
+For any `#rrggbb` color, `accent_ok` accepts it for a theme if and only if the
+WCAG 2.1 contrast ratio with the theme text is at least 4.5:1, according to a
+reference model independent of the code. `parse_manifest` follows the same rule.
 **Validates: Requirements 13.18**
 """
 from __future__ import annotations
@@ -41,8 +41,8 @@ def _ref_ratio(a: str, b: str) -> float:
 
 
 def _near_threshold(ratio: float) -> bool:
-    # Os dois usam constantes de corte sRGB distintas (0.03928 e 0.04045); só
-    # a diferença de arredondamento muito perto de 4,5 pode divergir.
+    # The two use different sRGB cut-off constants (0.03928 and 0.04045); only
+    # the rounding difference very close to 4.5 may diverge.
     return abs(ratio - 4.5) < 1e-3
 
 

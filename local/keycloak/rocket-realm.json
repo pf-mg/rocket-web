@@ -8,11 +8,11 @@
   "roles": {
     "realm": [
       {
-        "description": "Administrador do Rocket Web",
+        "description": "Rocket Web administrator",
         "name": "rocket-admin"
       },
       {
-        "description": "Usuario comum do Rocket Web",
+        "description": "Rocket Web regular user",
         "name": "rocket-user"
       }
     ]
@@ -135,7 +135,7 @@
         {
           "temporary": false,
           "type": "password",
-          "value": "${ROCKET_PASSWORD_USUARIO1}"
+          "value": "${ROCKET_PASSWORD_USER1}"
         }
       ],
       "realmRoles": [
@@ -153,7 +153,7 @@
         {
           "temporary": false,
           "type": "password",
-          "value": "${ROCKET_PASSWORD_USUARIO2}"
+          "value": "${ROCKET_PASSWORD_USER2}"
         }
       ],
       "realmRoles": [
@@ -171,7 +171,7 @@
         {
           "temporary": false,
           "type": "password",
-          "value": "${ROCKET_PASSWORD_USUARIO3}"
+          "value": "${ROCKET_PASSWORD_USER3}"
         }
       ],
       "realmRoles": [
@@ -189,7 +189,7 @@
         {
           "temporary": false,
           "type": "password",
-          "value": "${ROCKET_PASSWORD_USUARIO4}"
+          "value": "${ROCKET_PASSWORD_USER4}"
         }
       ],
       "realmRoles": [

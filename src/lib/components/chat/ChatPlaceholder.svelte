@@ -99,7 +99,7 @@
 						<div
 							class="mt-0.5 text-base font-normal text-gray-500 dark:text-gray-400 line-clamp-3 markdown"
 						>
-							<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por renderMarkdownHtml (sanitizada) -->
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -- output goes through renderMarkdownHtml (sanitized) -->
 							{@html renderMarkdownHtml(models[selectedModelIdx]?.info?.meta?.description, marked.parse)}
 						</div>
 						{#if models[selectedModelIdx]?.info?.meta?.user}

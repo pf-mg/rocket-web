@@ -33,14 +33,25 @@
 	let password = $state('');
 
 
-	// Rocket: login failures are always shown in pt-BR. Backend details are already pt-BR;
-	// anything else (network error, English text) falls back to a generic pt-BR message.
-	const LOGIN_FAILURE_FALLBACK = 'Não foi possível entrar. Tente novamente.';
+	// Rocket: login failures are shown in the interface language. The known backend
+	// messages (backend/open_webui/constants.py) are i18n keys; anything else (network
+	// error, unexpected text) falls back to a generic message.
+	const LOGIN_FAILURE_FALLBACK = 'Could not sign in. Please try again.';
+	const LOGIN_FAILURE_MESSAGES = new Set([
+		'This e-mail does not match the e-mail of your identity provider. Check it and try again.',
+		'This e-mail is already registered. Sign in with the existing account.',
+		'Your session expired or the token is invalid. Sign in again.',
+		'Could not sign in. Check your credentials and try again. If the problem continues, contact the administrator.',
+		'The e-mail format is invalid. Use a valid address (for example, name@example.com).',
+		'The password is incorrect. Check it and try again.',
+		'Your provider did not send the trusted header. Contact the administrator.',
+		'You do not have permission to access this resource. Contact the administrator.'
+	]);
 	const loginFailureMessage = (error: any) => {
 		const text = typeof error === 'string' ? error : (error?.detail ?? error?.message ?? '');
-		return typeof text === 'string' && /[ãõçéíáêôú]|Entre|Fale|Verifique|Use /.test(text)
-			? text
-			: LOGIN_FAILURE_FALLBACK;
+		return $i18n.t(
+			typeof text === 'string' && LOGIN_FAILURE_MESSAGES.has(text) ? text : LOGIN_FAILURE_FALLBACK
+		);
 	};
 
 	const querystringValue = (key: any) => {

@@ -1,10 +1,10 @@
-"""Funções de segurança próprias do Rocket Web (Own_Fix).
+"""Rocket Web security functions (Own_Fix).
 
-Escritas a partir da descrição dos problemas nos advisories, sem consultar nem
-copiar código de versões posteriores à Base_Version (v0.6.5). Só usam a
-biblioteca padrão, para poderem ser testadas sem as dependências do backend.
+Written from the problem descriptions in the advisories, without reading or
+copying code from versions after the base version (v0.6.5). They use only the
+standard library, so they can be tested without the backend dependencies.
 
-Cada função cita o advisory que trata; ver `web/docs/own-fixes.md`.
+Each function names the advisory it handles; the record is in `docs/security.md`.
 """
 
 import base64
@@ -16,16 +16,16 @@ from urllib.parse import urljoin, urlparse
 
 ALLOWED_URL_SCHEMES = ("http", "https")
 
-# Tipos de imagem aceitos para foto de perfil. SVG fica de fora de propósito
-# (pode carregar script).
+# Image types accepted for profile pictures. SVG is left out on purpose
+# (it can carry script).
 ALLOWED_PICTURE_MIME = ("image/png", "image/jpeg", "image/gif", "image/webp")
 MAX_PICTURE_BYTES = 5 * 1024 * 1024
 MAX_REDIRECTS = 3
 
-# A classificação de endereços vive em rocket_safe_fetch (spec rocket-web-hardening).
+# Address classification lives in rocket_safe_fetch.
 try:
     from open_webui.utils.rocket_safe_fetch import is_blocked_ip  # noqa: E402,F401
-except ImportError:  # carregado por caminho de arquivo, fora do pacote (testes)
+except ImportError:  # loaded by file path, outside the package (tests)
     import importlib.util as _ilu
     import pathlib as _pl
 
@@ -48,27 +48,27 @@ def resolve_all(hostname: str) -> list:
 def validate_public_url(
     url: str, resolver: Optional[Callable[[str], Iterable[str]]] = None
 ) -> str:
-    """Valida esquema e destino; levanta ValueError se não for seguro.
+    """Checks scheme and destination; raises ValueError if unsafe.
 
-    Todos os endereços resolvidos precisam ser públicos. Devolve a URL.
+    Every resolved address must be public. Returns the URL.
     """
     if not isinstance(url, str) or not url:
-        raise ValueError("URL inválida")
+        raise ValueError("Invalid URL")
     parsed = urlparse(url)
     if parsed.scheme.lower() not in ALLOWED_URL_SCHEMES:
-        raise ValueError("Esquema de URL não permitido")
+        raise ValueError("URL scheme not allowed")
     host = parsed.hostname
     if not host or parsed.username or parsed.password:
-        raise ValueError("Destino de URL inválido")
+        raise ValueError("Invalid URL destination")
     try:
         addresses = list((resolver or resolve_all)(host))
     except OSError:
-        raise ValueError("Host não resolvido")
+        raise ValueError("Host not resolved")
     if not addresses:
-        raise ValueError("Host não resolvido")
+        raise ValueError("Host not resolved")
     for addr in addresses:
         if is_blocked_ip(addr):
-            raise ValueError("Destino de rede não permitido")
+            raise ValueError("Network destination not allowed")
     return url
 
 
@@ -82,11 +82,11 @@ async def fetch_with_validated_redirects(
     validate: Callable[[str], str] = validate_public_url,
     max_redirects: int = MAX_REDIRECTS,
 ) -> Optional[bytes]:
-    """Segue redirecionamentos manualmente, revalidando cada destino.
+    """Follows redirects by hand, re-validating each destination.
 
-    `fetch` não pode seguir redirecionamentos sozinho. Devolve o corpo da
-    resposta 2xx ou None. Levanta ValueError se um destino for recusado ou se
-    houver redirecionamentos demais.
+    `fetch` must not follow redirects by itself. Returns the body of a 2xx
+    response or None. Raises ValueError if a destination is refused or there
+    are too many redirects.
     """
     current = url
     for _ in range(max_redirects + 1):
@@ -98,14 +98,14 @@ async def fetch_with_validated_redirects(
         if 200 <= status < 300:
             return body
         return None
-    raise ValueError("Redirecionamentos demais")
+    raise ValueError("Too many redirects")
 
 
 # --------------------------------------------------------------------------
-# XSS por imagem de perfil: GHSA-3wgj-c2hg-vm6q
+# XSS through profile pictures: GHSA-3wgj-c2hg-vm6q
 # --------------------------------------------------------------------------
 def sniff_image_mime(data: bytes) -> Optional[str]:
-    """Tipo de imagem pelo conteúdo (assinatura), nunca pela extensão."""
+    """Image type from the content (signature), never from the extension."""
     if not data:
         return None
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -120,7 +120,7 @@ def sniff_image_mime(data: bytes) -> Optional[str]:
 
 
 def picture_data_uri(data: Optional[bytes]) -> Optional[str]:
-    """Data URI de uma imagem raster aceita, ou None (usar a imagem padrão)."""
+    """Data URI of an accepted raster image, or None (use the default image)."""
     if not data or len(data) > MAX_PICTURE_BYTES:
         return None
     mime = sniff_image_mime(data)
@@ -130,10 +130,10 @@ def picture_data_uri(data: Optional[bytes]) -> Optional[str]:
 
 
 # --------------------------------------------------------------------------
-# GHSA-8jjp-r2w2-4v22: parar/listar tarefas de outros usuários
+# GHSA-8jjp-r2w2-4v22: stopping/listing other users' tasks
 # --------------------------------------------------------------------------
 def task_access_allowed(owners: dict, task_id: str, user_id: str, role: str) -> bool:
-    """Dono da tarefa ou administrador. Tarefa sem dono registrado: só admin."""
+    """Task owner or admin. A task without a recorded owner: admins only."""
     if role == "admin":
         return True
     owner = owners.get(task_id)

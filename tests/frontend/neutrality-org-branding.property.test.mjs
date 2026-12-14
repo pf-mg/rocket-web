@@ -1,9 +1,9 @@
-// Property 6: Arquivo de Org_Branding rastreado reprova a neutralidade.
+// Property 6: a tracked organization branding file fails the neutrality check.
 // **Validates: Requirements 13.22, 13.23**
 //
-// Para toda lista gerada de caminhos rastreados, o Neutrality_Scan falha se e somente se algum
-// caminho está dentro de um diretório `org-branding/` e fora de `docs/org-branding-sample/`.
-// Só dados neutros gerados; a pasta local org-branding/ do repositório nunca é lida.
+// For every generated list of tracked paths, the neutrality scan fails if and only if some
+// path is inside an `org-branding/` folder and outside `docs/org-branding-sample/`.
+// Only generated neutral data; the local org-branding/ folder of the repository is never read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -21,11 +21,11 @@ const pathArb = fc
 	.map(([dirs, leaf]) => [...dirs, leaf].join('/'));
 const pathsArb = fc.uniqueArray(pathArb, { maxLength: 8 });
 
-// Oráculo independente: algum diretório (não o nome do arquivo) chamado exatamente `org-branding`.
-// A amostra neutra fica em `org-branding-sample`, nome diferente, e nunca é reprovada.
+// Independent oracle: some folder (not the file name) named exactly `org-branding`.
+// The neutral sample lives in `org-branding-sample`, a different name, and never fails.
 const isViolation = (p) => p.split('/').slice(0, -1).includes('org-branding');
 
-test('tracked_org_branding_violations devolve exatamente os caminhos em org-branding/', () => {
+test('tracked_org_branding_violations returns exactly the paths in org-branding/', () => {
 	fc.assert(
 		fc.property(pathsArb, (paths) => {
 			assert.deepEqual(tracked_org_branding_violations(paths), paths.filter(isViolation));
@@ -34,7 +34,7 @@ test('tracked_org_branding_violations devolve exatamente os caminhos em org-bran
 	);
 });
 
-test('a amostra docs/org-branding-sample/ nunca reprova', () => {
+test('the docs/org-branding-sample/ sample never fails', () => {
 	fc.assert(
 		fc.property(fc.constantFrom(...LEAVES), fc.constantFrom('logo-light.svg', 'slide-1.png'), (a, b) => {
 			assert.deepEqual(
@@ -46,10 +46,10 @@ test('a amostra docs/org-branding-sample/ nunca reprova', () => {
 	);
 });
 
-test('run() sai com 1 se e somente se há arquivo rastreado em org-branding/ (repositório Git temporário)', () => {
+test('run() exits 1 if and only if a file is tracked in org-branding/ (temporary Git repository)', () => {
 	const base = mkdtempSync(path.join(os.tmpdir(), 'orgbrand-prop-'));
-	const termsFile = path.join(base, 'terms.txt'); // lista vazia, fora do repositório temporário
-	writeFileSync(termsFile, '# vazio\n');
+	const termsFile = path.join(base, 'terms.txt'); // empty list, outside the temporary repository
+	writeFileSync(termsFile, '# empty\n');
 	const env = { NEUTRALITY_TERMS_FILE: termsFile };
 	let counter = 0;
 	try {
@@ -65,7 +65,7 @@ test('run() sai com 1 se e somente se há arquivo rastreado em org-branding/ (re
 						mkdirSync(path.dirname(abs), { recursive: true });
 						writeFileSync(abs, 'conteudo neutro\n');
 					} catch {
-						return; // colisão arquivo/diretório gerada: caso inválido para o sistema de arquivos
+						return; // generated file/folder collision: invalid for the file system
 					}
 				}
 				if (paths.length > 0) git('add', '-A');

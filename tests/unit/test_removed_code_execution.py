@@ -87,8 +87,8 @@ def test_env_cannot_enable_code_execution_and_warns_once():
     )
     assert p.returncode == 0, p.stderr[-2000:]
     out = p.stdout + p.stderr
-    assert out.count("ENABLE_CODE_EXECUTION ignorado") == 1
-    assert out.count("ENABLE_CODE_INTERPRETER ignorado") == 1
+    assert out.count("ENABLE_CODE_EXECUTION ignored") == 1
+    assert out.count("ENABLE_CODE_INTERPRETER ignored") == 1
 
 
 def test_app_config_reports_code_features_off(client, user_a):

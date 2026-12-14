@@ -9,7 +9,7 @@ clear reason when the stack, Playwright or the credentials are missing
 
 Environment:
   ROCKET_E2E_BASE_URL  Rocket Web URL (default http://localhost:17100)
-  .env (git-ignored)   ROCKET_PASSWORD_ADMIN, ROCKET_PASSWORD_USUARIO1
+  .env (git-ignored)   ROCKET_PASSWORD_ADMIN, ROCKET_PASSWORD_USER1
 Passwords are read from the environment or ``.env`` and are never printed.
 
 Run: python -m pytest tests/e2e/test_e2e_preservation.py -rs
@@ -31,12 +31,13 @@ from helpers_sso import unavailable  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_URL = os.environ.get("ROCKET_E2E_BASE_URL", "http://localhost:17100").rstrip("/")
+# pt-BR (default interface language) of the intro phrases.
 INTRO_PHRASE = ("Potencial humano.", "Inteligência artificial.", "Propósito institucional.")
 
 # username in the local realm -> (password variable, expected Rocket Web role)
 USERS = {
     "administrador": ("ROCKET_PASSWORD_ADMIN", "admin"),
-    "usuario1": ("ROCKET_PASSWORD_USUARIO1", "user"),
+    "usuario1": ("ROCKET_PASSWORD_USER1", "user"),
 }
 
 
@@ -264,7 +265,7 @@ def test_upload_and_knowledge_base_pgvector(sessions, stack_url):
             "file": {
                 "name": "preservacao.txt",
                 "mimeType": "text/plain",
-                "buffer": f"O codigo secreto de teste e {marker}.\n".encode(),
+                "buffer": f"The secret test code is {marker}.\n".encode(),
             }
         },
     )
@@ -287,7 +288,7 @@ def test_upload_and_knowledge_base_pgvector(sessions, stack_url):
         q = ctx.request.post(
             f"{stack_url}/api/v1/retrieval/query/doc",
             headers=h,
-            data={"collection_name": kid, "query": "codigo secreto de teste", "k": 3},
+            data={"collection_name": kid, "query": "secret test code", "k": 3},
         )
         assert q.status == 200, q.text()
         docs = q.json().get("documents") or [[]]

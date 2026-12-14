@@ -1051,5 +1051,19 @@
 	"Your entire contribution will go directly to the plugin developer; Open WebUI does not take any percentage. However, the chosen funding platform might have its own fees.": "Toda a sua contribuição irá diretamente para o desenvolvedor do plugin; o Open WebUI não retém nenhuma porcentagem. No entanto, a plataforma de financiamento escolhida pode ter suas próprias taxas.",
 	"Youtube": "Youtube",
 	"Youtube Language": "",
-	"Youtube Proxy URL": ""
+	"Youtube Proxy URL": "",
+	"Allowed e-mail domains": "Domínios de e-mail permitidos",
+	"Invalid e-mail domains": "Domínios de e-mail inválidos",
+	"Separate domains with commas. Leave empty to accept any domain. The change applies to the next logins, without a restart.": "Separe os domínios por vírgula. Deixe vazio para aceitar qualquer domínio. A alteração vale para os próximos logins, sem reiniciar.",
+	"Institutional image": "Imagem institucional",
+	"Organization logo": "Logotipo da organização",
+	"Could not sign in. Please try again.": "Não foi possível entrar. Tente novamente.",
+	"This e-mail does not match the e-mail of your identity provider. Check it and try again.": "Este e-mail não corresponde ao e-mail do seu provedor de identidade. Verifique e tente novamente.",
+	"This e-mail is already registered. Sign in with the existing account.": "Este e-mail já está cadastrado. Entre com a conta existente.",
+	"Your session expired or the token is invalid. Sign in again.": "Sua sessão expirou ou o token é inválido. Entre novamente.",
+	"Could not sign in. Check your credentials and try again. If the problem continues, contact the administrator.": "Não foi possível entrar. Verifique suas credenciais e tente novamente. Se o problema continuar, fale com o administrador.",
+	"The e-mail format is invalid. Use a valid address (for example, name@example.com).": "O formato do e-mail é inválido. Use um endereço válido (por exemplo, nome@example.com).",
+	"The password is incorrect. Check it and try again.": "A senha informada está incorreta. Verifique e tente novamente.",
+	"Your provider did not send the trusted header. Contact the administrator.": "Seu provedor não enviou o cabeçalho confiável. Fale com o administrador.",
+	"You do not have permission to access this resource. Contact the administrator.": "Você não tem permissão para acessar este recurso. Fale com o administrador."
 }

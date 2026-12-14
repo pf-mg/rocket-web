@@ -1,7 +1,7 @@
 """No automatic model downloads: only the administrator installs models by hand.
 
 Static checks on the image files and a behavioral check on get_model_path.
-See docs/modelos-offline.md.
+See docs/operations.md (AI models: manual installation only).
 """
 import re
 from pathlib import Path

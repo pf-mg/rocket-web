@@ -57,10 +57,10 @@ def validate_url(url: Union[str, Sequence[str]]):
             raise ValueError(ERROR_MESSAGES.INVALID_URL)
         if not ENABLE_RAG_LOCAL_WEB_FETCH:
             # Own_Fix GHSA-4v7r-f4w8-8972, GHSA-8w7q-q5jp-jvgx, GHSA-34r3-9m95-vq73:
-            # todo endereço resolvido precisa ser público (loopback, link-local,
-            # CGNAT, NAT64, IPv4 mapeado e metadados de nuvem são recusados).
+            # every resolved address must be public (loopback, link-local,
+            # CGNAT, NAT64, IPv4-mapped and cloud metadata are refused).
             # O download em si usa safe_get (IP fixado, redirecionamentos
-            # revalidados); o Playwright valida cada requisição do navegador.
+            # re-validated); Playwright validates every browser request.
             try:
                 validate_destination(url, resolver=lambda h: _resolve_all(h))
             except ValueError as e:
@@ -156,8 +156,8 @@ class URLProcessingMixin:
         return verify_ssl_cert(url)
 
     def _check_destination(self, url: str) -> None:
-        """Recusa destino interno antes de qualquer conexão (inclusive a
-        verificação do certificado). Respeita ENABLE_RAG_LOCAL_WEB_FETCH."""
+        """Refuses internal destinations before any connection (including the
+        certificate check). Honors ENABLE_RAG_LOCAL_WEB_FETCH."""
         if not ENABLE_RAG_LOCAL_WEB_FETCH:
             validate_url(url)
 
@@ -387,9 +387,9 @@ class SafeTavilyLoader(BaseLoader, RateLimitMixin, URLProcessingMixin):
 
 
 def _route_allowed(url: str) -> bool:
-    """Own_Fix GHSA-c6xv-rcvw-v685: navegação e sub-recursos só para destinos
-    públicos. Esquemas locais do navegador (data:, blob:, about:) não saem da
-    máquina e passam."""
+    """Own_Fix GHSA-c6xv-rcvw-v685: navigation and sub-resources only to public
+    destinations. Local browser schemes (data:, blob:, about:) never leave the
+    machine and pass."""
     if ENABLE_RAG_LOCAL_WEB_FETCH:
         return True
     if url.split(":", 1)[0].lower() in ("data", "blob", "about"):
@@ -398,7 +398,7 @@ def _route_allowed(url: str) -> bool:
         validate_destination(url, resolver=lambda h: _resolve_all(h))
         return True
     except ValueError as e:
-        log.warning("Requisição do navegador recusada: %s", e)
+        log.warning("Browser request refused: %s", e)
         return False
 
 

@@ -68,8 +68,8 @@ def test_env_is_discarded_with_one_warning_each(tmp_path):
     out = r.stdout + r.stderr
     for name in REMOVED_ENV:
         if name != "AUDIO_TTS_ENGINE":
-            assert out.count(f"{name} ignorado") == 1, name
-    assert out.count("AUDIO_TTS_ENGINE=kokoro ignorado") == 1
+            assert out.count(f"{name} ignored") == 1, name
+    assert out.count("AUDIO_TTS_ENGINE=kokoro ignored") == 1
 
 
 def test_persisted_values_are_ignored_at_startup(tmp_path):
@@ -117,7 +117,7 @@ def test_persisted_values_are_ignored_at_startup(tmp_path):
     )
     r = _run(code, {}, tmp_path / "d", persisted)
     assert r.returncode == 0, (r.stdout + r.stderr)[-3000:]
-    assert "AUDIO_TTS_ENGINE (valor salvo)=kokoro ignorado" in r.stdout + r.stderr
+    assert "AUDIO_TTS_ENGINE (saved value)=kokoro ignored" in r.stdout + r.stderr
 
 
 def test_default_permissions_endpoint_reports_removed_features_false(client, admin):

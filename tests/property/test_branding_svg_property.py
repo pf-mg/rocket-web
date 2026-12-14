@@ -1,9 +1,9 @@
-"""Property 3: SVG sanitizado não executa nada.
+"""Property 3: a sanitized SVG executes nothing.
 
-Para todos os SVGs gerados (com script, foreignObject, atributos on*, href e
-xlink:href externos ou javascript:, style com url( externo e entidades), a saída
-de sanitize_svg não contém nenhum desses elementos ou atributos, e a função é
-idempotente: sanitize_svg(sanitize_svg(x)) == sanitize_svg(x).
+For every generated SVG (with script, foreignObject, on* attributes, external
+or javascript: href and xlink:href, style with an external url( and entities), the
+output of sanitize_svg contains none of those elements or attributes, and the function is
+idempotent: sanitize_svg(sanitize_svg(x)) == sanitize_svg(x).
 
 **Validates: Requirements 13.16**
 """
@@ -125,7 +125,7 @@ def _assert_css(css: str) -> None:
 def test_sanitized_svg_has_nothing_executable_and_is_idempotent(data: bytes):
     out = rb.sanitize_svg(data)
     if out is None:
-        return  # rejeitar é seguro (ex.: DOCTYPE/entidades)
+        return  # refusing is safe (for example DOCTYPE/entities)
     _assert_harmless(out)
     assert rb.sanitize_svg(out) == out
 

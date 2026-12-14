@@ -568,8 +568,8 @@ app.state.config.CHUNK_OVERLAP = CHUNK_OVERLAP
 
 app.state.config.RAG_EMBEDDING_ENGINE = RAG_EMBEDDING_ENGINE
 if app.state.config.RAG_EMBEDDING_ENGINE == "ollama":
-    # O Ollama foi removido: um valor persistido antigo volta ao motor local.
-    log.warning("RAG_EMBEDDING_ENGINE=ollama ignorado: o Ollama foi removido do Rocket Web")
+    # Ollama was removed: an old saved value falls back to the local engine.
+    log.warning("RAG_EMBEDDING_ENGINE=ollama ignored: Ollama was removed from Rocket Web")
     app.state.config.RAG_EMBEDDING_ENGINE = ""
 app.state.config.RAG_EMBEDDING_MODEL = RAG_EMBEDDING_MODEL
 app.state.config.RAG_EMBEDDING_BATCH_SIZE = RAG_EMBEDDING_BATCH_SIZE
@@ -1019,7 +1019,7 @@ async def chat_completion(
 
     metadata = {}
     try:
-        # `model_item` (conexao direta) e ignorado: o modelo sempre vem do servidor.
+        # `model_item` (direct connection) is ignored: the model always comes from the server.
         model_id = form_data.get("model", None)
         if model_id not in request.app.state.MODELS:
             raise Exception("Model not found")
@@ -1126,7 +1126,7 @@ async def chat_completed(
 
 @app.post("/api/tasks/stop/{task_id}")
 async def stop_task_endpoint(task_id: str, user=Depends(get_verified_user)):
-    # Own_Fix GHSA-8jjp-r2w2-4v22: só o dono da tarefa ou um administrador.
+    # Own_Fix GHSA-8jjp-r2w2-4v22: only the task owner or an admin.
     if not task_access_allowed(task_owners, task_id, user.id, user.role):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -347,7 +347,7 @@ def test_hash_filters_knowledge_base_by_name(editor):
 
 def test_enter_submits_instead_of_inserting_newline(editor):
     page, ed = editor
-    page.keyboard.type("mensagem de teste")
+    page.keyboard.type("test message")
     page.keyboard.press("Enter")
     # Without a model the submit is refused with a toast; with one, the input
     # clears and a message appears. Either way Enter must not add a paragraph.
@@ -356,6 +356,6 @@ def test_enter_submits_instead_of_inserting_newline(editor):
     answered = (
         page.locator("[data-sonner-toast]").count() > 0
         or page.locator("#chat-input").inner_text().strip() == ""
-        or page.get_by_text("mensagem de teste").count() > 1
+        or page.get_by_text("test message").count() > 1
     )
     assert answered, "Enter produced no visible reaction (no toast, no cleared input, no message)"

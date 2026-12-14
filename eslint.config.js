@@ -33,7 +33,7 @@ export default ts.config(
 			globals: { ...globals.browser, ...globals.node }
 		},
 		rules: {
-			// Rebaixadas para aviso: ver a seção "ESLint" em docs/svelte5-migration.md
+			// Downgraded to warnings during the Svelte 5 migration (upstream code still triggers them).
 			'@typescript-eslint/no-explicit-any': 'warn',
 			'@typescript-eslint/no-unused-vars': [
 				'warn',
@@ -59,7 +59,7 @@ export default ts.config(
 		}
 	},
 	{
-		// Sanitizadores removem caracteres de controle de propósito.
+		// Sanitizers remove control characters on purpose.
 		files: [
 			'src/lib/utils/index.ts',
 			'src/lib/utils/rocketRender.ts',

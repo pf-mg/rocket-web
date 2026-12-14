@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 3: Build de marca falha com qualquer asset ausente
+"""Feature: rocket-web, Property 3: the brand build fails when any asset is missing
 
 apply-brand-patches.sh must exit non-zero and name a missing file for any
 non-empty subset of Brand_Assets removed, and succeed with the full set.

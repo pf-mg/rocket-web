@@ -7,7 +7,7 @@ has no support for blocking entries prefixed with ``!``.
 
 Reference model (written here): split the host into labels. An entry covers a
 host when the entry labels are a suffix of the host labels, so ``example.com``
-covers ``example.com`` and ``a.example.com`` but never ``example.com.mal.net``
+covers ``example.com`` and ``a.example.com`` but never ``example.com.evil.net``
 nor ``notexample.com``. Entries prefixed with ``!`` block. A host is allowed
 when no blocking entry covers it and (there is no allow entry, or some allow
 entry covers it). Path, query, port and credentials never change the result.

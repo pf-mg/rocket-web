@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 6: Falha de autenticação nunca cria sessão
+"""Feature: rocket-web, Property 6: an authentication failure never creates a session
 
 **Validates: Requirements 5.9, 5.11**
 
@@ -9,8 +9,9 @@ JWKS/userinfo) and applies a reference callback (``reference_callback``) that mi
 checks of ``OAuthManager.handle_callback`` in ``backend/open_webui/utils/oauth.py``
 (token exchange, signature/issuer/audience/expiry validation, userinfo fallback, e-mail
 required, Allowed_Domains rule, 400 + ERROR_MESSAGES.INVALID_CRED, session only at the end).
-The pt-BR message is read from the real ``constants.py`` source, not hard-coded. The
-Svelte login page fallback (``LOGIN_FAILURE_FALLBACK``) is checked from its source too.
+The message is read from the real ``constants.py`` source, not hard-coded. The Svelte
+login page fallback (``LOGIN_FAILURE_FALLBACK``) is read from its source too; both must
+have a pt-BR translation (the default interface language).
 This validates the fixture-level behaviour and the message contract, not the backend code.
 """
 import base64
@@ -40,7 +41,9 @@ from fixtures.mock_oidc import (  # noqa: E402
 )
 
 REDIRECT_URI = "http://app.example.com/oauth/oidc/callback"
-PT_BR_CHARS = re.compile(r"[ãõçéíáêôú]|Entre|Fale|Verifique|Use ")
+PT_BR = json.loads(
+    (WEB / "src/lib/i18n/locales/pt-BR/translation.json").read_text(encoding="utf-8")
+)
 
 
 def _source_message(name: str) -> str:
@@ -202,10 +205,24 @@ def test_auth_failure_never_creates_session(idp, failure, local, wildcard):
     assert sessions == []  # no session created
     assert exc.value.status == 400
     assert exc.value.detail == INVALID_CRED
-    assert PT_BR_CHARS.search(exc.value.detail)  # pt-BR message
 
 
-def test_failure_messages_are_pt_br():
-    assert PT_BR_CHARS.search(INVALID_CRED)
-    assert PT_BR_CHARS.search(FALLBACK)
-    assert not re.search(r"\b(Oops|Uh-oh|Please|incorrect)\b", INVALID_CRED)
+LOGIN_MESSAGES = (
+    "EMAIL_MISMATCH",
+    "EMAIL_TAKEN",
+    "INVALID_TOKEN",
+    "INVALID_CRED",
+    "INVALID_EMAIL_FORMAT",
+    "INVALID_PASSWORD",
+    "INVALID_TRUSTED_HEADER",
+    "ACCESS_PROHIBITED",
+)
+
+
+def test_failure_messages_are_translated_to_pt_br():
+    page = (WEB / "src/routes/auth/+page.svelte").read_text(encoding="utf-8")
+    for message in [FALLBACK] + [_source_message(n) for n in LOGIN_MESSAGES]:
+        assert PT_BR.get(message, "").strip(), message
+        assert PT_BR[message] != message, message
+        if message != FALLBACK:
+            assert f"'{message}'" in page, f"login page does not translate: {message}"

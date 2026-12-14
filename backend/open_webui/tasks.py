@@ -6,7 +6,7 @@ from uuid import uuid4
 # A dictionary to keep track of active tasks
 tasks: Dict[str, asyncio.Task] = {}
 chat_tasks = {}
-# task_id -> id do usuário dono da tarefa
+# task_id -> id of the user who owns the task
 task_owners: Dict[str, str] = {}
 
 

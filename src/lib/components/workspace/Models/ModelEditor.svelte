@@ -232,7 +232,7 @@
 			};
 
 			console.log(model);
-			// Svelte 5 não aceita bind:value={undefined} em componente com valor padrão
+			// Svelte 5 does not accept bind:value={undefined} on a component with a default value
 			info.meta ??= {};
 			info.params ??= {};
 			if (info.params.system === undefined) info.params.system = '';

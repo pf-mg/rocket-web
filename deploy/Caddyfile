@@ -1,12 +1,12 @@
-# Proxy do Rocket Web (perfil "proxy" do docker-compose.yaml): a entrada de producao.
+# Rocket Web proxy ("proxy" profile of docker-compose.yaml): the production entry.
 #
-# ROCKET_WEB_TLS escolhe o modo:
-#   off       HTTP puro. Use com ROCKET_WEB_SITE=http:// (atende qualquer host na porta 80).
-#   internal  HTTPS com certificado da CA local do Caddy. ROCKET_WEB_SITE=<nome ou IP>.
-#             A porta 80 redireciona para a 443.
-#   acme      HTTPS com certificado publico (ACME). ROCKET_WEB_SITE=<nome DNS>,
-#             ROCKET_WEB_ACME_EMAIL=<e-mail>. A porta 80 redireciona para a 443.
-# Os cabecalhos de seguranca da aplicacao (CSP, X-Frame-Options etc.) passam sem alteracao.
+# ROCKET_WEB_TLS selects the mode:
+#   off       Plain HTTP. Use with ROCKET_WEB_SITE=http:// (serves any host on port 80).
+#   internal  HTTPS with a certificate from the Caddy local CA. ROCKET_WEB_SITE=<name or IP>.
+#             Port 80 redirects to 443.
+#   acme      HTTPS with a public certificate (ACME). ROCKET_WEB_SITE=<DNS name>,
+#             ROCKET_WEB_ACME_EMAIL=<e-mail>. Port 80 redirects to 443.
+# Application security headers (CSP, X-Frame-Options and others) pass through unchanged.
 (tls-off) {
 }
 

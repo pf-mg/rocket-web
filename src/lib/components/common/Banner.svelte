@@ -88,7 +88,7 @@
 				</div>
 
 				<div class="flex-1 text-xs text-gray-700 dark:text-white">
-					<!-- eslint-disable-next-line svelte/no-at-html-tags -- saída passa por renderMarkdownHtml (sanitizada) -->
+					<!-- eslint-disable-next-line svelte/no-at-html-tags -- output goes through renderMarkdownHtml (sanitized) -->
 					{@html renderMarkdownHtml(banner.content, marked.parse)}
 				</div>
 			</div>

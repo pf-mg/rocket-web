@@ -1,7 +1,7 @@
-"""Property 4: manifesto inválido nunca derruba o loader.
-Para qualquer texto usado como `branding.json` (JSON inválido, tipos errados,
-campos extras, textos longos demais), `parse_manifest` não levanta exceção.
-Cada campo válido é preservado e cada campo inválido assume o padrão (None, {}).
+"""Property 4: an invalid manifest never breaks the loader.
+For any text used as `branding.json` (invalid JSON, wrong types, extra fields,
+texts that are too long), `parse_manifest` raises no exception.
+Each valid field is kept and each invalid field takes the default (None, {}).
 **Validates: Requirements 13.17**
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ _spec = importlib.util.spec_from_file_location(
 rb = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rb)
 
-# Cores com contraste conhecido (>= 4,5:1 contra o texto do tema) e abaixo dele.
+# Colors with known contrast (>= 4.5:1 against the theme text) and below it.
 GOOD_LIGHT = ["#f0c040", "#ffffff", "#cccccc", "#9ad0ff"]
 GOOD_DARK = ["#1a3a6b", "#0b5c3a", "#7a1f1f", "#000000"]
 BAD_LIGHT = ["#1a3a6b", "#000000", "#333333"]

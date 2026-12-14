@@ -97,8 +97,8 @@ def _high_findings(pip_report, npm_report):
             yield "npm", name, sev, has_published_fix("npm", info)
 
 
-NO_EXCEPTION = "sem exceção"
-EXCEPTION_WITH_FIX = "exceção para achado com correção publicada"
+NO_EXCEPTION = "no exception"
+EXCEPTION_WITH_FIX = "exception for a finding with a published fix"
 
 
 def evaluate(audit_json, exceptions, pip_report=None):
@@ -133,7 +133,7 @@ def main(argv):
         return 2
     pip_report, npm_report = _load_json(argv[1]), _load_json(argv[2])
     if pip_report is None or npm_report is None:
-        print("dependency-audit: relatório ausente ou inválido", file=sys.stderr)
+        print("dependency-audit: report missing or invalid", file=sys.stderr)
         return 2
     try:
         with open(argv[3], encoding="utf-8") as fh:

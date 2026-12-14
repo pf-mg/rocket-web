@@ -125,7 +125,7 @@ def test_process_url_routes_refuse_internal_destinations_with_generic_message(
         headers=user_a.headers,
     )
     assert r.status_code == 400
-    assert "URL não permitida" in r.text
+    assert "URL not allowed" in r.text
     assert url not in r.text
 
 
@@ -207,16 +207,16 @@ def test_safe_requests_checks_destination_before_ssl_probe(webui_app):
 
 
 def test_filtered_results_compare_whole_labels(webui_app):
-    """GHSA-qg3f: ``exemplo.com`` does not cover look-alike hosts."""
+    """GHSA-qg3f: ``example.com`` does not cover look-alike hosts."""
     from open_webui.retrieval.web.main import get_filtered_results
 
     results = [
-        {"url": "https://exemplo.com/a"},
-        {"url": "https://www.exemplo.com/b"},
-        {"url": "https://naoexemplo.com/c"},
-        {"url": "https://exemplo.com.mal.net/d"},
-        {"url": "https://mal.net/?u=exemplo.com"},
-        {"url": "https://" + "exemplo.com" + "\x40mal.net/e"},
+        {"url": "https://example.com/a"},
+        {"url": "https://www.example.com/b"},
+        {"url": "https://notexample.com/c"},
+        {"url": "https://example.com.evil.net/d"},
+        {"url": "https://evil.net/?u=example.com"},
+        {"url": "https://" + "example.com" + "\x40evil.net/e"},
     ]
-    kept = [r["url"] for r in get_filtered_results(results, ["exemplo.com"])]
-    assert kept == ["https://exemplo.com/a", "https://www.exemplo.com/b"]
+    kept = [r["url"] for r in get_filtered_results(results, ["example.com"])]
+    assert kept == ["https://example.com/a", "https://www.example.com/b"]

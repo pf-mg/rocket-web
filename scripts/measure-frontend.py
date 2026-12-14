@@ -1,7 +1,6 @@
 """Measure login page load time and take login, chat and admin screenshots.
 
-Used for the before/after comparison of the Svelte 5 migration
-(docs/svelte5-migration.md, tasks 1.2 and 15.3). Runs against an already
+Used for the before/after comparison of the Svelte 5 migration. Runs against an already
 running stack (docker compose, profiles keycloak,app) with the local Keycloak.
 
 Usage:

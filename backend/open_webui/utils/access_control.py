@@ -66,7 +66,7 @@ def get_permissions(
     # Ensure all fields from default_permissions are present and filled in
     permissions = fill_missing_permissions(permissions, default_permissions)
 
-    # Recursos removidos nunca aparecem como permitidos (grupos ou valor salvo).
+    # Removed features never show as allowed (groups or saved value).
     return force_removed_permissions_off(permissions)
 
 
