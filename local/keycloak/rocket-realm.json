@@ -76,7 +76,7 @@
       "redirectUris": [
         "https://localhost:4443/pleiades/sso/callback",
         "https://127.0.0.1:4443/pleiades/sso/callback",
-        "https://192.0.2.10:4443/pleiades/sso/callback"
+        "${PLEIADES_PANEL_PUBLIC_URL:https://localhost:4443}/pleiades/sso/callback"
       ],
       "webOrigins": [],
       "attributes": {

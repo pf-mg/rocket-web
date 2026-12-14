@@ -144,6 +144,8 @@ services:
       ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
       # URL publica do Rocket Web em producao (redirecionamento do SSO).
       ROCKET_WEB_PUBLIC_URL: ${ROCKET_WEB_PUBLIC_URL:-http://localhost:17100}
+      # Public URL of the Pleiades panel (redirect of its SSO client).
+      PLEIADES_PANEL_PUBLIC_URL: ${PLEIADES_PANEL_PUBLIC_URL:-https://localhost:4443}
       ROCKET_OIDC_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
       ROCKET_PASSWORD_ADMIN: ${ROCKET_PASSWORD_ADMIN:-}
       ROCKET_PASSWORD_USUARIO1: ${ROCKET_PASSWORD_USUARIO1:-}
