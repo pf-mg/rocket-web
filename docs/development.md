@@ -7,13 +7,13 @@ During development the Rocket Web frontend and backend run directly on the machi
 | Frontend (Vite) | machine | `ROCKET_WEB_PORT` = 17100 |
 | Backend (FastAPI, `--reload`) | machine, 127.0.0.1 only | `ROCKET_WEB_BACKEND_PORT` = 17101 |
 | Postgres 19 + pgvector | container, published on 127.0.0.1 only | `POSTGRES_PORT` = 17102 |
-| Keycloak (test SSO) | container | `KEYCLOAK_PORT` = 17103 |
+| Keycloak (test SSO) | container, published on 127.0.0.1 only | `KEYCLOAK_PORT` = 17103 |
 
 One Postgres database holds everything: users, chats, settings and the document vectors (pgvector). Development and the image use the same schema.
 
 ## Run
 
-1. Copy `.env.example` to `.env` and replace every `change-me` value. `.env` is git-ignored. The template defaults are the development values (`COMPOSE_PROFILES=keycloak`).
+1. Copy `.env.example` to `.env` and replace every `change-me` value. `.env` is git-ignored. The template carries the production values (`ROCKET_WEB_TLS=files`, `https://` URLs); for development set the Development_Mode values below (`COMPOSE_PROFILES=keycloak`).
 2. `docker compose up -d`
 3. `pwsh scripts/dev.ps1`
 4. Open <http://localhost:17100>. `Ctrl+C` stops frontend and backend.
@@ -22,9 +22,25 @@ Requirements: Node 22.17 or later (Node 24, the image version, is recommended) a
 
 Always use `localhost`, not `127.0.0.1`: the session cookie and the Keycloak redirect use that name.
 
+### Development_Mode (clear text on loopback)
+
+Development runs without the proxy and without certificates. Set these values in `.env`:
+
+```
+ROCKET_WEB_TLS=off
+ROCKET_WEB_BIND=127.0.0.1
+WEBUI_URL=http://localhost:17100
+ROCKET_WEB_PUBLIC_URL=http://localhost:17100
+OPENID_REDIRECT_URI=http://localhost:17100/oauth/oidc/callback
+KEYCLOAK_PUBLIC_URL=http://localhost:17103
+OPENID_PROVIDER_URL=http://keycloak:8080/realms/rocket/.well-known/openid-configuration
+```
+
+The start checks of `backend/start.py` (see [operations.md](operations.md)) accept clear text only to `localhost`, loopback addresses and the Docker service names in `ROCKET_WEB_SERVICE_NAMES` (default `keycloak,app,postgres,proxy`), and refuse `ROCKET_WEB_TLS=off` when `ROCKET_WEB_BIND` is not loopback. In this mode there is no platform certificate: cookies are not `Secure` (the public URL is `http://`), `ROCKET_WEB_TRUST_BUNDLE` can stay unset and the sign-in screen shows no certificate download. To talk to a Pleiades behind HTTPS from the development machine, set `ROCKET_WEB_TRUST_BUNDLE` to a `trust-bundle.pem` copy. Everything that leaves the machine must use `https://`.
+
 ## Test SSO with Keycloak
 
-Until the institutional OIDC provider is available, Rocket Web signs in against a Keycloak that behaves like Microsoft Entra ID for the application: same login flow, same e-mail and role claims. Keycloak runs in dev mode over HTTP; it is a temporary provider, not a production identity service.
+Until the institutional OIDC provider is available, Rocket Web signs in against a Keycloak that behaves like Microsoft Entra ID for the application: same login flow, same e-mail and role claims. Keycloak runs in dev mode and serves HTTP only on loopback and inside the compose network; on the server the proxy publishes it over HTTPS on `KEYCLOAK_HTTPS_PORT` (8443) with the platform certificate and Keycloak reads `X-Forwarded-*` (`KC_PROXY_HEADERS=xforwarded`). It is a temporary provider, not a production identity service.
 
 - Console: `http://localhost:<KEYCLOAK_PORT>`, realm `master`, user and password from `KEYCLOAK_ADMIN_*`.
 - The realm `rocket` is imported from `local/keycloak/rocket-realm.json` on the first start only. Passwords come from the `ROCKET_PASSWORD_*` variables.
@@ -42,10 +58,12 @@ To change `ROCKET_WEB_PORT` after the first import, remove the Keycloak volume (
 
 ### Use this Keycloak from another server
 
-1. In the local `.env`: `KEYCLOAK_BIND=0.0.0.0` and `KEYCLOAK_PUBLIC_URL=http://<this-machine>:<KEYCLOAK_PORT>`, then `docker compose up -d keycloak`.
-2. Open `KEYCLOAK_PORT` in the firewall only for the network range that needs it. Every user's browser is redirected to Keycloak, so users must reach this machine.
-3. In the `rocket-web` client of the realm, add `http://<server>:<port>/oauth/oidc/callback` to *Valid redirect URIs* and the origin to *Web origins*.
-4. In the server `.env`: `OPENID_PROVIDER_URL=http://<this-machine>:<KEYCLOAK_PORT>/realms/rocket/.well-known/openid-configuration` and `OPENID_REDIRECT_URI` with the server address.
+Keycloak's own port is always bound to 127.0.0.1. Another server reaches it only through the proxy over HTTPS:
+
+1. On the machine that hosts Keycloak, run the `proxy` profile in `files` mode with a certificate that contains the Keycloak name, and set `KEYCLOAK_PUBLIC_URL=https://<keycloak name>:8443` and `ROCKET_WEB_PUBLIC_URL=https://<server name>`, then `docker compose up -d proxy keycloak`.
+2. Open `KEYCLOAK_HTTPS_PORT` in the firewall only for the network range that needs it. Every user's browser is redirected to Keycloak, so users must reach this machine.
+3. The realm file already lists `${ROCKET_WEB_PUBLIC_URL}/oauth/oidc/callback` as a redirect URI and `${ROCKET_WEB_PUBLIC_URL}` as a web origin for `rocket-web`, and the panel URL for `pleiades-panel`. After changing them, remove the Keycloak volume so the realm is imported again.
+4. In the server `.env`: `OPENID_PROVIDER_URL=<KEYCLOAK_PUBLIC_URL>/realms/rocket/.well-known/openid-configuration` and `OPENID_REDIRECT_URI` with the server address. The server's `ROCKET_WEB_TRUST_BUNDLE` must contain the Platform_CA that signed the Keycloak certificate.
 
 The pilot server now runs its own copy of this Keycloak (see [operations.md](operations.md)).
 
@@ -63,6 +81,7 @@ The frontend uses Svelte 5, SvelteKit 3 and Vite 8.
 | No legacy Svelte 4 syntax | `npm run inventory:svelte:check` |
 | Neutrality and secrets | `bash scripts/neutrality-scan.sh` |
 | Python tests | `.venv\Scripts\python.exe -m pytest tests --ignore=tests/e2e -q` |
+| Platform TLS integration (needs docker, the local images and the Pleiades repository next to this one) | `.venv\Scripts\python.exe -m pytest tests/e2e/test_e2e_platform_tls.py -q` |
 
 Python tests need `backend/requirements.txt` and `backend/requirements-dev.txt` in `.venv` (`dev.ps1` installs the first one). The system `python` does not have the backend dependencies.
 
@@ -83,4 +102,5 @@ Only to publish or validate the final package: stop `dev.ps1` (both use port 171
 
 - Code, comments, file names, logs, commit messages and documentation are in English.
 - The interface is multi-language with pt-BR as the default (`DEFAULT_LOCALE`). New user-facing text goes through `$i18n.t(...)` with the English text as the key, and its pt-BR translation in `src/lib/i18n/locales/pt-BR/translation.json`.
-- Every institutional value (domain, URL, IP, realm, tenant, client ID, secret, institution name) comes from environment variables at run time. The repository holds only reserved placeholders (`example.com`, `idp.example.com`, `rocket.example.com`). See [security.md](security.md#neutrality-scan).
+- Every institutional value (domain, URL, IP, realm, tenant, client ID, secret, institution name) comes from environment variables at run time. The repository holds only reserved placeholders (`example.com`, `example.test`, `idp.example.com`, `rocket.example.com`) and the reserved address ranges `192.0.2.x`, `198.51.100.x` and `203.0.113.x`. See [security.md](security.md#neutrality-scan).
+- Certificates and keys never enter the repository: `.gitignore` covers `*.key`, `*.pem`, `*.crt`, `*.cer`, `*.p12`, `*.pfx`, `*.csr` and `**/tls/`, and the scanner reports `secret:private-key`, `secret:cert-file` and `secret:private-ip` (never allowlisted except fixed test files listed in `scripts/neutrality-allowlist.json`). Institution-specific patterns go in the untracked `.scan-local.txt` (template: `.scan-local.example.txt`). Tests create certificates in a temporary folder.

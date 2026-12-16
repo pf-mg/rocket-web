@@ -1,6 +1,5 @@
-"""E2E: personal API key generation and key-status (task 11.2).
+"""E2E: personal API key generation and key-status.
 
-Validates: Requirements 10.4, 10.5
 
 Needs a built image, Docker and Chromium; otherwise every test is skipped with
 the reason (see helpers_keys.py). Run: pytest tests/e2e/test_e2e_keys.py -rs

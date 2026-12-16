@@ -1,4 +1,4 @@
-"""Property 6: the owner keeps access (preservation).
+"""The owner keeps access (preservation).
 
 For users and objects they own, or that are shared with them with write access
 (``access_control``), the read and write operations of files, knowledge bases,
@@ -12,9 +12,7 @@ recorded from the code before the hardening fixes. To regenerate it::
 
     ROCKET_UPDATE_BASELINE=1 python -m pytest tests/property/test_acl_owner_preservation_property.py
 
-This test passes on the current code and must keep passing after task 10.
-
-**Validates: Requirements 3.3**
+This test passes on the current code and must keep passing.
 """
 
 from __future__ import annotations
@@ -30,7 +28,7 @@ from typing import Any, Callable, Optional
 import pytest
 from hypothesis import given, settings, strategies as st
 
-from test_acl_cross_user_property import (  # shared helpers from task 2.5
+from test_acl_cross_user_property import (  # shared helpers
     NO_SHRINK,
     _fake_embedding,
     _make_world,

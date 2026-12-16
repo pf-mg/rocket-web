@@ -1,6 +1,4 @@
-"""Feature: rocket-web, Property 11: Tag da imagem segue o formato contratado
-
-**Validates: Requirements 8.1**
+"""Tag da imagem segue o formato contratado
 """
 import importlib.util
 from pathlib import Path

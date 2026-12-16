@@ -1,12 +1,25 @@
 # Rocket Web proxy ("proxy" profile of docker-compose.yaml): the production entry.
 #
 # ROCKET_WEB_TLS selects the mode:
+#   files     HTTPS with the platform certificate from the TLS directory
+#             (/etc/rocket-platform/tls/server.crt and server.key, mounted read-only).
+#             ROCKET_WEB_SITE=<name or IP>. TLS 1.2 and 1.3 only. Port 80 answers only
+#             a 308 redirect to https. Keycloak is published over HTTPS on
+#             KEYCLOAK_HTTPS_PORT (default 8443) with the same certificate.
 #   off       Plain HTTP. Use with ROCKET_WEB_SITE=http:// (serves any host on port 80).
+#             Development only.
 #   internal  HTTPS with a certificate from the Caddy local CA. ROCKET_WEB_SITE=<name or IP>.
 #             Port 80 redirects to 443.
 #   acme      HTTPS with a public certificate (ACME). ROCKET_WEB_SITE=<DNS name>,
 #             ROCKET_WEB_ACME_EMAIL=<e-mail>. Port 80 redirects to 443.
 # Application security headers (CSP, X-Frame-Options and others) pass through unchanged.
+(tls-files) {
+	tls /etc/rocket-platform/tls/server.crt /etc/rocket-platform/tls/server.key {
+		protocols tls1.2 tls1.3
+	}
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+}
+
 (tls-off) {
 }
 
@@ -19,6 +32,44 @@
 	tls {$ROCKET_WEB_ACME_EMAIL}
 	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 }
+
+# Port 80 in files mode: nothing is served, every request is redirected.
+(http-files) {
+	http:// {
+		redir https://{host}{uri} 308
+	}
+}
+
+(http-off) {
+}
+
+(http-internal) {
+}
+
+(http-acme) {
+}
+
+# Keycloak over HTTPS with the platform certificate (files mode only).
+(keycloak-files) {
+	:{$KEYCLOAK_HTTPS_PORT:8443} {
+		import tls-files
+		reverse_proxy keycloak:8080 {
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
+
+(keycloak-off) {
+}
+
+(keycloak-internal) {
+}
+
+(keycloak-acme) {
+}
+
+import http-{$ROCKET_WEB_TLS}
+import keycloak-{$ROCKET_WEB_TLS}
 
 {$ROCKET_WEB_SITE} {
 	import tls-{$ROCKET_WEB_TLS}

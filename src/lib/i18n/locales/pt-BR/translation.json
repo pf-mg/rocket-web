@@ -1065,5 +1065,11 @@
 	"The e-mail format is invalid. Use a valid address (for example, name@example.com).": "O formato do e-mail é inválido. Use um endereço válido (por exemplo, nome@example.com).",
 	"The password is incorrect. Check it and try again.": "A senha informada está incorreta. Verifique e tente novamente.",
 	"Your provider did not send the trusted header. Contact the administrator.": "Seu provedor não enviou o cabeçalho confiável. Fale com o administrador.",
-	"You do not have permission to access this resource. Contact the administrator.": "Você não tem permissão para acessar este recurso. Fale com o administrador."
+	"You do not have permission to access this resource. Contact the administrator.": "Você não tem permissão para acessar este recurso. Fale com o administrador.",
+	"Install the platform certificate": "Instalar o certificado da plataforma",
+	"If your browser warns that the connection is not private, install the platform certificate once and restart the browser.": "Se o navegador avisar que a conexão não é particular, instale o certificado da plataforma uma vez e reinicie o navegador.",
+	"Download the platform certificate": "Baixar o certificado da plataforma",
+	"Windows: open the file, choose Install Certificate, select Current User, then place it in Trusted Root Certification Authorities.": "Windows: abra o arquivo, escolha Instalar Certificado, selecione Usuário Atual e coloque-o em Autoridades de Certificação Raiz Confiáveis.",
+	"macOS: open the file with Keychain Access, add it to the login keychain, then set Trust to Always Trust.": "macOS: abra o arquivo com o Acesso às Chaves, adicione-o ao chaveiro de login e defina Confiança como Confiar Sempre.",
+	"Linux: copy the file to /usr/local/share/ca-certificates and run sudo update-ca-certificates. In Firefox, import it under Privacy & Security, Certificates.": "Linux: copie o arquivo para /usr/local/share/ca-certificates e execute sudo update-ca-certificates. No Firefox, importe-o em Privacidade e Segurança, Certificados."
 }

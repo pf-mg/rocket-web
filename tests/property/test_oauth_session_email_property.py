@@ -1,10 +1,9 @@
-"""Property 4: the session created by the OAuth callback belongs to the e-mail
+"""The session created by the OAuth callback belongs to the e-mail
 returned by the provider.
 
-Feature: rocket-web, Property 4: for any valid e-mail returned by Mock_OIDC inside
+For any valid e-mail returned by Mock_OIDC inside
 the allowed domain, the created session belongs exactly to that e-mail.
 
-**Validates: Requirements 5.5**
 
 Environment limitation: the Open WebUI backend (authlib, fastapi, peewee/sqlalchemy,
 ...) is not installed here, so ``open_webui`` cannot be imported. To stay faithful, the

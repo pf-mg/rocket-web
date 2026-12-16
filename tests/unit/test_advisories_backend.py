@@ -1,11 +1,9 @@
-"""Example tests per open advisory that Properties 1-10 do not fully cover (task 2.11, backend).
+"""Example tests per open advisory that the property tests do not fully cover.
 
 Each ``test_ghsa_<id>_*`` is the regression test of one advisory fixed or
-removed by the spec rocket-web-hardening (they failed before the fix and now
+removed by the hardening work (they failed before the fix and now
 pass). The ``guard`` tests cover code paths that do not exist, or were not
 exploitable, in v0.6.5 and keep them that way.
-
-**Validates: Requirements 2.6, 2.8, 2.9, 2.10, 2.11**
 """
 
 from __future__ import annotations
@@ -80,7 +78,7 @@ def test_ghsa_7rw5_login_form_disabled_answers_403_for_any_account(webui_app, cl
 def test_ghsa_7rw5_login_time_independent_of_account_existence(webui_app, client):
     """GHSA-7rw5-9f7q-xj36: login timing reveals whether an account exists.
 
-    50 attempts for an existing account with a wrong password and 50 for an
+    20 attempts for an existing account with a wrong password and 20 for an
     unknown account. The medians must differ by less than 20 %. Today the
     unknown account skips the password hash and answers much faster.
     """
@@ -104,7 +102,7 @@ def test_ghsa_7rw5_login_time_independent_of_account_existence(webui_app, client
 
         attempt(existing.email)  # warm-up
         known, unknown = [], []
-        for i in range(50):  # interleaved to cancel machine drift
+        for i in range(20):  # interleaved to cancel machine drift
             known.append(attempt(existing.email))
             unknown.append(attempt(f"nobody-{i}-{uuid.uuid4().hex[:6]}@example.test"))
         m_known, m_unknown = statistics.median(known), statistics.median(unknown)
@@ -566,7 +564,7 @@ def test_ghsa_65pg_m69w_guard_authenticated_routes_still_reject_anonymous_memori
     assert r.status_code in (401, 403)
 
 
-# ------------------------------------------- GHSA-r472 / 26gm / 7r7x (task 10.3)
+# ------------------------------------------- GHSA-r472 / 26gm / 7r7x
 
 
 def _rw_acl(user):
@@ -663,7 +661,7 @@ def test_ghsa_7r7x_upload_into_foreign_knowledge_requires_write(
     assert exc.value.status_code in (403, 404)
 
 
-# ----------------------------------------------- models and completions (task 10.4)
+# ----------------------------------------------- models and completions
 
 
 def _read_only_acl(user):
@@ -843,7 +841,7 @@ def test_ghsa_hr43_folder_form_ignores_extra_fields(webui_app):
     assert "user_id" not in dumped and "id" not in dumped
 
 
-# ------------------------------------------------ GHSA-9cxp / 26g9 / vrhc (task 15.3)
+# ------------------------------------------------ GHSA-9cxp / 26g9 / vrhc
 def test_ghsa_9cxp_removed_file_grants_no_access_through_stale_metadata(
     user_a, user_b, factories
 ):

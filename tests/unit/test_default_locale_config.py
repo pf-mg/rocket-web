@@ -1,9 +1,8 @@
-"""DEFAULT_LOCALE from the environment applies on a fresh database (spec rocket-web-svelte5, task 15.1).
+"""DEFAULT_LOCALE from the environment applies on a fresh database.
 
 The base project shipped ``ui.default_locale = ""`` in DEFAULT_CONFIG; an empty
 string counts as a persisted value, so DEFAULT_LOCALE was ignored until someone
 saved it. A value really persisted in the config table still wins.
-**Validates: Requirements 7.12**
 """
 import os
 import pathlib

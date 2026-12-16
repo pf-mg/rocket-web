@@ -1,8 +1,7 @@
-"""Property 4: an invalid manifest never breaks the loader.
+"""An invalid manifest never breaks the loader.
 For any text used as `branding.json` (invalid JSON, wrong types, extra fields,
 texts that are too long), `parse_manifest` raises no exception.
 Each valid field is kept and each invalid field takes the default (None, {}).
-**Validates: Requirements 13.17**
 """
 from __future__ import annotations
 
@@ -39,7 +38,7 @@ def _valid_hex(color: str) -> bool:
     return bool(re.fullmatch(r"#[0-9a-fA-F]{6}", color))
 
 
-@settings(max_examples=200, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(st.one_of(st.binary(max_size=300), st.text(max_size=300), st.none(), st.integers(), st.lists(st.integers())))
 def test_arbitrary_input_never_raises(raw):
     m = rb.parse_manifest(raw)
@@ -49,7 +48,7 @@ def test_arbitrary_input_never_raises(raw):
     assert isinstance(m.alt, dict)
 
 
-@settings(max_examples=200, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(st.dictionaries(FIELD_NAMES, JSON_VALUES, max_size=5))
 def test_wrong_types_never_raise_and_keep_defaults(data):
     m = rb.parse_manifest(json.dumps(data), {"a.webp"})

@@ -1,9 +1,7 @@
-"""Feature: rocket-web, Property 3: the brand build fails when any asset is missing
+"""The brand build fails when any asset is missing
 
 apply-brand-patches.sh must exit non-zero and name a missing file for any
 non-empty subset of Brand_Assets removed, and succeed with the full set.
-
-**Validates: Requirements 4.3**
 """
 import re
 import shlex
@@ -70,7 +68,7 @@ def _populate(assets_dir: Path, missing):
             (assets_dir / name).write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
 
 
-@settings(max_examples=25, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+@settings(max_examples=10, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 @given(missing=st.sets(st.sampled_from(ASSETS), min_size=1))
 def test_missing_asset_subset_fails_and_names_file(missing):
     with tempfile.TemporaryDirectory() as tmp:

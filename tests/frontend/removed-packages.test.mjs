@@ -1,5 +1,5 @@
-// Task 7.2 (rocket-web-hardening): browser AI packages and Pyodide must not be
-// present in the dependency tree. Requirement 2.13.
+// Browser AI packages and Pyodide must not be
+// present in the dependency tree.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

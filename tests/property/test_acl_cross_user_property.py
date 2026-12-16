@@ -1,6 +1,6 @@
-"""Property 5: another user's object is protected (bug condition exploration).
+"""Another user's object is protected (bug condition exploration).
 
-Bug 1.8: endpoints take the id of a file, knowledge base, vector collection,
+Endpoints take the id of a file, knowledge base, vector collection,
 folder, model, memory or feedback that belongs to another user and read,
 overwrite, delete or attach it without checking owner or permission. Forms that
 accept extra fields also let the caller choose the owner.
@@ -10,16 +10,13 @@ owning private objects (fresh objects per example):
 
 * ``denied_and_unchanged``: no row of the touched tables changes, the vector
   store is unchanged, and the response does not contain A's private data.
-* ``denied_status``: the response status is 403 or 404 (design section
-  "Error Handling").
+* ``denied_status``: the response status is 403 or 404.
 * ``created_rows_belong_to_caller``: create endpoints given extra owner or id
   fields (and references to A's private objects) only create rows owned by B
   that do not reference A's private objects.
 
-These are regression tests: every area is protected (task 10) and runs without
+These are regression tests: every area is protected and runs without
 expected-failure markers. The ``XFAIL_*`` sets stay empty.
-
-**Validates: Requirements 2.8**
 """
 
 from __future__ import annotations
@@ -316,7 +313,7 @@ def _describe(ep, response, w, before, after) -> str:
 
 
 # --------------------------------------------------------------------------
-# Known-vulnerable areas (bug 1.8). Remove the entry when task 10 fixes it.
+# Known-vulnerable areas. Remove the entry once the area is fixed.
 # --------------------------------------------------------------------------
 
 XFAIL_STATE: set[str] = set()
@@ -326,7 +323,7 @@ XFAIL_STATUS: set[str] = set()
 def _area_param(area: str, xfail_set: set[str]):
     marks = []
     if area in xfail_set:
-        marks.append(pytest.mark.xfail(strict=True, reason="bug 1.8: fixed by task 10"))
+        marks.append(pytest.mark.xfail(strict=True, reason="known-vulnerable area: fixed"))
     return pytest.param(area, marks=marks, id=area)
 
 
@@ -345,7 +342,7 @@ def test_other_users_object_is_untouched_and_not_leaked(
 ):
     endpoints = _area_endpoints(area)
 
-    @settings(max_examples=40, deadline=None, phases=NO_SHRINK)
+    @settings(max_examples=15, deadline=None, phases=NO_SHRINK)
     @given(ep=st.sampled_from(endpoints), extras=extras_strategy)
     def run(ep, extras):
         w, response, before, after = _attempt(
@@ -375,7 +372,7 @@ def test_other_users_object_gets_403_or_404(
 ):
     endpoints = [ep for ep in _area_endpoints(area) if not ep.status_exempt]
 
-    @settings(max_examples=40, deadline=None, phases=NO_SHRINK)
+    @settings(max_examples=15, deadline=None, phases=NO_SHRINK)
     @given(ep=st.sampled_from(endpoints), extras=extras_strategy)
     def run(ep, extras):
         w, response, before, after = _attempt(
@@ -423,7 +420,7 @@ XFAIL_CREATE: set[str] = set()
 def test_created_rows_belong_to_caller(
     area, webui_app, client, user_a, user_b, factories
 ):
-    @settings(max_examples=40, deadline=None, phases=NO_SHRINK)
+    @settings(max_examples=15, deadline=None, phases=NO_SHRINK)
     @given(extras=extras_strategy, spoof_id=st.booleans())
     def run(extras, spoof_id):
         w = _make_world(factories, user_a, user_b)

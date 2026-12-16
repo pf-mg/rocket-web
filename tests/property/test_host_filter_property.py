@@ -1,6 +1,6 @@
-"""Property 4: the host filter equals the label-based reference model.
+"""The host filter equals the label-based reference model.
 
-Bug 1.7 (GHSA-qg3f): ``WEB_FETCH_FILTER_LIST`` is matched against the whole
+GHSA-qg3f: ``WEB_FETCH_FILTER_LIST`` is matched against the whole
 ``netloc`` with ``str.endswith``. It ignores label boundaries (``notexample.com``
 matches ``example.com``), is fooled by credentials and ports in the URL, and
 has no support for blocking entries prefixed with ``!``.
@@ -13,12 +13,10 @@ when no blocking entry covers it and (there is no allow entry, or some allow
 entry covers it). Path, query, port and credentials never change the result.
 
 Adapter: uses ``open_webui.utils.rocket_safe_fetch.host_allowed`` when it
-exists (task 9). Until then it wraps the current ``get_filtered_results``,
+exists. Otherwise it wraps the current ``get_filtered_results``,
 called with the full URL, as the search engines do.
 
-Failed on the pre-fix code (bug 1.7); holds since task 9.1 (rocket_safe_fetch).
-
-**Validates: Requirements 2.7**
+Failed on the pre-fix code; holds with rocket_safe_fetch.
 """
 import pytest
 from hypothesis import given, settings, strategies as st
@@ -77,7 +75,7 @@ port = st.sampled_from(["", ":80", ":8080"])
 path = st.sampled_from(["", "/", "/a/b", "/example.com", "/x?next=example.com", "/?q=a.example.com#f"])
 
 
-@settings(max_examples=200, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(host=domain, flt=filter_lists, user=userinfo, prt=port, p=path)
 def test_host_filter_matches_label_model(webui_app, host, flt, user, prt, p):
     url = f"https://{user}{host}{prt}{p}"

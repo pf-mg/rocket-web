@@ -1,8 +1,7 @@
-"""Task 6.3: code execution was removed (GHSA-482j, GHSA-4r2p, server side).
+"""Code execution was removed (GHSA-482j, GHSA-4r2p, server side).
 `POST /api/v1/utils/code/execute` answers 404, the Jupyter client is gone, the
 code-interpreter prompt and execution loop are gone, the flags are forced off
 and the admin config endpoint accepts and discards the old fields.
-**Validates: Requirements 2.5, 3.3**
 """
 import importlib
 import logging

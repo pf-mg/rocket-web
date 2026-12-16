@@ -1,4 +1,4 @@
-"""Helpers for the SSO, brand and network E2E tests (task 11.1).
+"""Helpers for the SSO, brand and network E2E tests.
 
 Needs a locally built Rocket_Web_Image, Docker and Playwright with Chromium.
 The test suite never builds the image or installs anything. When a prerequisite

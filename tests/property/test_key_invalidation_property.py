@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 9: deleting or replacing a key invalidates the old key
+"""Deleting or replacing a key invalidates the old key
 
 After a key is deleted or replaced by a new one, GET /key-status with the old
 key returns 401 and the error carries no user data; the replacement key (if
@@ -17,8 +17,6 @@ package are not installed here, so the modules cannot be imported. Instead:
     "remove the old key and store create_api_key() for the user". So this test
     proves the endpoint rejects keys that are absent from the store, not that
     the real DB operations actually remove them.
-
-**Validates: Requirements 6.4, 6.5, 7.6**
 """
 import ast
 import asyncio

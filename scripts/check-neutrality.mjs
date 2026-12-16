@@ -18,7 +18,7 @@ export const DEFAULT_REPORT_DIR = ".neutrality-reports";
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const allowlistPath = path.join(repoRoot, "scripts/neutrality-allowlist.json");
 
-export const GENERIC_RULES = ["private-ip", "gov-domain", "email"];
+export const GENERIC_RULES = ["gov-domain", "email"];
 
 // Casefold, then NFKD and drop combining marks. Repeats until stable so the
 // result is idempotent for exotic characters.
@@ -104,15 +104,19 @@ function validOctets(text) {
   return text.split(".").every((part) => Number(part) <= 255);
 }
 
+// True when the line holds a private-network IPv4 address (10/8, 172.16/12, 192.168/16).
+export function hasPrivateIp(line) {
+  for (const match of line.matchAll(privateIpPattern)) {
+    if (validOctets(match[0])) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // Labels of the generic patterns present in a line.
 export function genericChecks(line) {
   const labels = [];
-  for (const match of line.matchAll(privateIpPattern)) {
-    if (validOctets(match[0])) {
-      labels.push("private-ip");
-      break;
-    }
-  }
   if (govDomainPattern.test(line)) {
     labels.push("gov-domain");
   }
@@ -138,12 +142,62 @@ export function isBinary(buffer) {
   }
 }
 
-// Findings for one file's text: term matches and generic patterns per line.
-export function scanFile(filePath, content, terms, generic = true) {
+// Secret rules. Findings use source "secret", which the allowlist never removes.
+// The PEM header pattern is built so this file does not match itself.
+export const PRIVATE_KEY_RULE = "secret:private-key";
+export const CERT_FILE_RULE = "secret:cert-file";
+export const PRIVATE_IP_RULE = "secret:private-ip";
+export const LOCAL_PATTERN_RULE = "secret:local-pattern";
+export const LOCAL_PATTERNS_FILE = ".scan-local.txt";
+const privateKeyPattern = /-{5}BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-{5}/;
+const certFileExtensions = [".key", ".pem", ".crt", ".cer", ".p12", ".pfx", ".csr"];
+
+// Finding for a certificate or key file, by extension.
+export function scanCertFile(relPath) {
+  const lower = String(relPath).replace(/\\/g, "/").toLowerCase();
+  return certFileExtensions.some((ext) => lower.endsWith(ext))
+    ? [{ path: relPath, source: "secret", rule: CERT_FILE_RULE }]
+    : [];
+}
+
+// Institution-specific patterns from the untracked `.scan-local.txt` at the repo
+// root: one regex or literal per line, "#" for comments, case-insensitive. A line
+// that is not a valid regex is matched as a literal. Missing file: no patterns.
+export function loadLocalPatterns(root = repoRoot) {
+  const file = path.join(root, LOCAL_PATTERNS_FILE);
+  if (!existsSync(file)) {
+    return [];
+  }
+  const patterns = [];
+  for (const raw of readFileSync(file, "utf8").split(/\r\n|\r|\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) {
+      continue;
+    }
+    try {
+      patterns.push(new RegExp(line, "i"));
+    } catch {
+      patterns.push(new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+    }
+  }
+  return patterns;
+}
+
+// Findings for one file's text: secrets, term matches and generic patterns per line.
+export function scanFile(filePath, content, terms, generic = true, localPatterns = []) {
   const findings = [];
   const lines = content.split(/\r\n|\r|\n/);
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
+    if (privateKeyPattern.test(line)) {
+      findings.push({ path: filePath, line: index + 1, source: "secret", rule: PRIVATE_KEY_RULE });
+    }
+    if (hasPrivateIp(line)) {
+      findings.push({ path: filePath, line: index + 1, source: "secret", rule: PRIVATE_IP_RULE });
+    }
+    if (localPatterns.some((pattern) => pattern.test(line))) {
+      findings.push({ path: filePath, line: index + 1, source: "secret", rule: LOCAL_PATTERN_RULE });
+    }
     if (terms.length > 0) {
       const normalized = normalize(stripBlobs(line));
       for (const term of terms) {
@@ -169,13 +223,14 @@ export function scanPath(relPath, terms) {
     .map((term) => ({ path: relPath, source: "path", rule: `term:${term.id}` }));
 }
 
-// Removes generic findings listed in the allowlist. Term findings are never
-// removed, whatever the allowlist says.
+// Removes generic findings and secret:private-ip findings listed in the
+// allowlist. Term findings, private keys, certificate files and local patterns
+// are never removed, whatever the allowlist says.
 export function applyAllowlist(findings, allowlist) {
   const entries = Array.isArray(allowlist) ? allowlist : (allowlist?.entries ?? []);
   const allowed = new Set(entries.map((entry) => `${entry.path}\u0000${entry.rule}`));
   return findings.filter((finding) => {
-    if (finding.source !== "generic") {
+    if (finding.source !== "generic" && finding.rule !== PRIVATE_IP_RULE) {
       return true;
     }
     return !allowed.has(`${finding.path}\u0000${finding.rule}`);
@@ -279,6 +334,7 @@ export function run(options = {}, io = { out: console.log, err: console.error })
   }
   const reportRoot = path.resolve(cwd, reportDir);
   const allowlist = options.allowlist ?? loadAllowlist();
+  const localPatterns = options.localPatterns ?? loadLocalPatterns(cwd);
   let findings = [];
   let scanned = 0;
   let binarySkipped = 0;
@@ -289,6 +345,7 @@ export function run(options = {}, io = { out: console.log, err: console.error })
       continue;
     }
     findings.push(...scanPath(relPath, terms));
+    findings.push(...scanCertFile(relPath));
 
     let buffer;
     try {
@@ -304,7 +361,7 @@ export function run(options = {}, io = { out: console.log, err: console.error })
       continue;
     }
     scanned += 1;
-    findings.push(...scanFile(relPath, buffer.toString("utf8"), terms, true));
+    findings.push(...scanFile(relPath, buffer.toString("utf8"), terms, true, localPatterns));
   }
 
   findings = applyAllowlist(findings, allowlist);
@@ -316,7 +373,13 @@ export function run(options = {}, io = { out: console.log, err: console.error })
   if (options.summary) {
     const counts = new Map();
     for (const finding of findings) {
-      const label = finding.source === "path" ? "path-term" : finding.rule.startsWith("term:") ? "term" : finding.rule.slice(8);
+      const label = finding.source === "path"
+        ? "path-term"
+        : finding.rule.startsWith("term:")
+          ? "term"
+          : finding.source === "secret"
+            ? finding.rule
+            : finding.rule.slice(8);
       counts.set(label, (counts.get(label) ?? 0) + 1);
     }
     for (const [label, count] of [...counts].sort()) {

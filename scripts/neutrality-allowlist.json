@@ -33,22 +33,22 @@
     },
     {
       "path": "static/assets/emojis/1f3dd.svg",
-      "rule": "generic:private-ip",
+      "rule": "secret:private-ip",
       "comment": "False positive: SVG path coordinates match the address pattern."
     },
     {
       "path": "tests/property/test_ip_allowlist_property.py",
-      "rule": "generic:private-ip",
+      "rule": "secret:private-ip",
       "comment": "Rocket test: the IP allowlist must be exercised with private ranges."
     },
     {
       "path": "tests/unit/test_own_fixes.py",
-      "rule": "generic:private-ip",
+      "rule": "secret:private-ip",
       "comment": "Rocket test: the SSRF fixes must be exercised with private and internal addresses."
     },
     {
       "path": "tests/property/test_neutrality_scan_property.py",
-      "rule": "generic:private-ip",
+      "rule": "secret:private-ip",
       "comment": "Rocket test: value planted in a temporary repository to prove the scanner reports it."
     },
     {

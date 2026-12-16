@@ -1,8 +1,6 @@
-"""Property 1: Provenance_Check detects forbidden version.
+"""Provenance_Check detects forbidden version.
 
-Feature: rocket-web, Property 1: Provenance_Check fails iff declared version >= 0.6.6.
-
-**Validates: Requirements 1.3, 1.5**
+Provenance_Check fails iff declared version >= 0.6.6.
 """
 import importlib.util
 import json

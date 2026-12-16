@@ -1,4 +1,4 @@
-"""/cache contained route (GHSA-j2c8 hardening). **Validates: Requirements 2.11**"""
+"""/cache contained route (GHSA-j2c8 hardening)."""
 import sys
 from pathlib import Path
 

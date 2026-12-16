@@ -1,4 +1,4 @@
-"""Unit tests for ``open_webui.utils.rocket_acl`` (task 10.1, requirements 2.8, 2.9)."""
+"""Unit tests for ``open_webui.utils.rocket_acl``."""
 
 from types import SimpleNamespace
 

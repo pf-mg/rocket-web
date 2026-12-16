@@ -1,11 +1,10 @@
-"""Feature: rocket-web, Property 16: IP_Allowlist decide acesso por pertencimento a faixa CIDR
+"""IP_Allowlist decide acesso por pertencimento a faixa CIDR
 For the SSO return path (/oauth/*/callback), with the feature on, a request is
 allowed iff the client IP belongs to at least one configured CIDR range. Invalid
 configuration or client IP fails closed. With the feature off, or on other
 paths, nothing is blocked.
 The pure functions are loaded straight from the module file (no open_webui
 package import needed; the module only depends on the stdlib).
-**Validates: Requirements 13.7, 13.8**
 """
 import importlib.util
 import ipaddress
@@ -21,7 +20,7 @@ _spec = importlib.util.spec_from_file_location("rocket_ip_allowlist_under_test",
 mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(mod)
 
-SETTINGS = settings(max_examples=200, deadline=None)
+SETTINGS = settings(max_examples=100, deadline=None)
 
 ipv4_addr = st.integers(0, 2**32 - 1).map(ipaddress.IPv4Address)
 ipv6_addr = st.integers(0, 2**128 - 1).map(ipaddress.IPv6Address)

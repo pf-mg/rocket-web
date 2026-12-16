@@ -1,10 +1,8 @@
-"""Preservation examples (task 3.2): behavior that must not change with the hardening.
+"""Preservation examples: behavior that must not change with the hardening.
 
 These tests pass on the current code and must keep passing after the fixes.
 They cover personal API keys (key-status), the user's own chat, upload and
 memories, security headers, CORS and the development ports of scripts/dev.ps1.
-
-**Validates: Requirements 3.1, 3.3, 3.4, 3.6**
 """
 
 from __future__ import annotations

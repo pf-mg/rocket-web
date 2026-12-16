@@ -1,6 +1,5 @@
-"""E2E: rich text editor and language catalogs (task 5.6, spec rocket-web-svelte5).
+"""E2E: rich text editor and language catalogs.
 
-Validates: Requirements 6.5, 6.6
 
 Runs against a live Rocket Web (dev frontend from scripts/dev.ps1 or a built
 image) with Keycloak SSO. Nothing is built or installed here. When Playwright,

@@ -1,4 +1,4 @@
-"""Unit tests for open_webui.utils.rocket_safe_fetch (hardening task 9.1).
+"""Unit tests for open_webui.utils.rocket_safe_fetch.
 
 Offline: a loopback HTTP server stands in for the remote site, a stub resolver
 makes the fake host look public, and ``_pin_address`` sends the connection to

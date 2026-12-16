@@ -322,5 +322,16 @@ org-branding/
 /.tools/
 /.venv/
 
-# Local Kiro specs and settings (never published)
+# Local tool settings (never published)
 .kiro/
+# Platform TLS: certificates and keys are never committed
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+*.csr
+**/tls/
+# Local scanner patterns (institution data, never committed)
+.scan-local.txt

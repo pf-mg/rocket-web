@@ -1065,5 +1065,11 @@
 	"The e-mail format is invalid. Use a valid address (for example, name@example.com).": "",
 	"The password is incorrect. Check it and try again.": "",
 	"Your provider did not send the trusted header. Contact the administrator.": "",
-	"You do not have permission to access this resource. Contact the administrator.": ""
+	"You do not have permission to access this resource. Contact the administrator.": "",
+	"Install the platform certificate": "",
+	"If your browser warns that the connection is not private, install the platform certificate once and restart the browser.": "",
+	"Download the platform certificate": "",
+	"Windows: open the file, choose Install Certificate, select Current User, then place it in Trusted Root Certification Authorities.": "",
+	"macOS: open the file with Keychain Access, add it to the login keychain, then set Trust to Always Trust.": "",
+	"Linux: copy the file to /usr/local/share/ca-certificates and run sudo update-ca-certificates. In Firefox, import it under Privacy & Security, Certificates.": ""
 }

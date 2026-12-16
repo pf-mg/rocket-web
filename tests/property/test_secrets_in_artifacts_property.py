@@ -1,14 +1,12 @@
-"""Property 7: a planted secret never appears in build artifacts.
+"""A planted secret never appears in build artifacts.
 
-Feature: rocket-web, Property 7. Static checks on Dockerfile and
+Static checks on Dockerfile and
 scripts/build-image.sh (no docker build needed): no secret-bearing
 ARG/ENV/LABEL, labels carry only version values, and build-image.sh passes only
 the two version --build-arg entries. The checker is exercised with planted
 secrets (it must flag them), and the neutrality scan must report a secret
 planted in a tracked file. A layer/history check runs only if docker and a
 local rocket-web image exist.
-
-**Validates: Requirements 5.10, 9.9**
 """
 import json
 import os

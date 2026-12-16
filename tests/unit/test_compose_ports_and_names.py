@@ -1,6 +1,6 @@
 """Compose layout for production: ports, service name and volume names.
 
-Exploration test for bugs 1.1 to 1.4 (requirements 2.1, 2.4, 3.7). It runs
+Test of the resolved compose model. It runs
 `docker compose config` with a synthetic production env file (never the real
 .env) and checks the resolved model.
 """

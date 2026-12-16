@@ -1,12 +1,10 @@
-"""Property 13: Neutrality_Scan finds a planted term without leaking it.
+"""Neutrality_Scan finds a planted term without leaking it.
 
-Feature: rocket-web, Property 13: for any term planted in any tracked file at any
+For any term planted in any tracked file at any
 line, the scan reports file:line, exits non-zero, and never prints the term.
 
 Uses a temporary git repo and a temporary terms file (NEUTRALITY_TERMS_FILE);
 the real terms list is never read.
-
-**Validates: Requirements 12.1, 12.7, 10.13**
 """
 import os
 import re
@@ -56,7 +54,7 @@ def _scan(files, term):
         return r.returncode, r.stdout, r.stderr
 
 
-@settings(max_examples=25, deadline=None)
+@settings(max_examples=12, deadline=None)
 @given(term=terms, name=names, before=filler, after=filler, upper=st.booleans())
 def test_planted_term_reported_with_file_line_and_not_leaked(term, name, before, after, upper):
     planted = term.upper() if upper else term

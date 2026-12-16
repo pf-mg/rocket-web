@@ -1,6 +1,4 @@
-"""Feature: rocket-web, Property 12: the dependency audit decision depends on severity and exceptions
-
-**Validates: Requirements 9.6**
+"""The dependency audit decision depends on severity and exceptions
 """
 import importlib.util
 from pathlib import Path

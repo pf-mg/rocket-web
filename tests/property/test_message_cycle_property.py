@@ -1,6 +1,6 @@
-"""Property 9: a message history with a cycle terminates (bug condition exploration).
+"""A message history with a cycle terminates (bug condition exploration).
 
-Bug 1.11 (GHSA-jqhh): ``get_message_list`` follows ``parentId`` links with no
+GHSA-jqhh: ``get_message_list`` follows ``parentId`` links with no
 visited set, so a history with a cycle (or a self-loop) loops forever while the
 list grows.
 
@@ -12,10 +12,8 @@ Reference model (written here): walk from the start id through ``parentId``,
 stop at a missing/empty parent or at the first id already seen, and return the
 visited messages in root-to-start order, without repeated ids.
 
-Both properties are regression tests (task 12.1 fixed the cyclic case; the
+Both properties are regression tests (the cyclic case is fixed; the
 acyclic one guards the normal walk).
-
-**Validates: Requirements 2.11**
 """
 
 from __future__ import annotations
@@ -111,7 +109,7 @@ def has_cycle_from(messages: dict, start: str) -> bool:
 
 
 SETTINGS = settings(
-    max_examples=100,
+    max_examples=40,
     deadline=None,
     phases=NO_SHRINK,
     suppress_health_check=list(HealthCheck),

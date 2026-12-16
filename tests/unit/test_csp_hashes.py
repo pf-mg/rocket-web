@@ -1,4 +1,4 @@
-"""Tests for the CSP hash handling (task 11.2) and the compose default CSP."""
+"""Tests for the CSP hash handling and the compose default CSP."""
 import importlib.util
 import json
 import re

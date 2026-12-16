@@ -27,7 +27,14 @@ services:
         condition: service_started
         required: false
     environment:
-      WEBUI_URL: ${WEBUI_URL:-}
+      WEBUI_URL: ${WEBUI_URL:-https://localhost}
+      # Platform TLS: read by backend/start.py and rocket_tls.py.
+      ROCKET_WEB_TLS: ${ROCKET_WEB_TLS:-files}
+      ROCKET_WEB_BIND: ${ROCKET_WEB_BIND:-127.0.0.1}
+      ROCKET_WEB_TRUST_BUNDLE: ${ROCKET_WEB_TRUST_BUNDLE:-/etc/rocket-platform/tls/trust-bundle.pem}
+      ROCKET_PLATFORM_CA_FILE: ${ROCKET_PLATFORM_CA_FILE:-/etc/rocket-platform/tls/platform-ca.crt}
+      # Docker service names that may be called in clear text (comma separated).
+      ROCKET_WEB_SERVICE_NAMES: ${ROCKET_WEB_SERVICE_NAMES:-keycloak,app,postgres,proxy}
       # Origin accepted by CORS: the Rocket Web URL itself (never "*").
       CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-${WEBUI_URL:-http://localhost:17100}}
       WEBUI_NAME: Rocket
@@ -47,7 +54,7 @@ services:
       OAUTH_PROVIDER_NAME: ${OAUTH_PROVIDER_NAME:-SSO}
       OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:-}
       OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
-      OPENID_PROVIDER_URL: ${OPENID_PROVIDER_URL:-}
+      OPENID_PROVIDER_URL: ${OPENID_PROVIDER_URL:-https://keycloak.example.test:8443/realms/rocket/.well-known/openid-configuration}
       OPENID_REDIRECT_URI: ${OPENID_REDIRECT_URI:-}
       OAUTH_SCOPES: ${OAUTH_SCOPES:-openid email profile}
       OAUTH_CODE_CHALLENGE_METHOD: S256
@@ -65,7 +72,7 @@ services:
       ENABLE_IP_ALLOWLIST: ${ENABLE_IP_ALLOWLIST:-false}
       IP_ALLOWLIST_RANGES: ${IP_ALLOWLIST_RANGES:-}
       # Model backend (Pleiades, OpenAI-compatible)
-      OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL:-}
+      OPENAI_API_BASE_URL: ${OPENAI_API_BASE_URL:-https://pleiades.example.test:4000/v1}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       # Pleiades gateway: forwards the signed-in user's e-mail (service key auth) and
       # selects the default model (auto). Off by default.
@@ -96,6 +103,8 @@ services:
     volumes:
       - rocket-web-data:/app/backend/data
       - ${ROCKET_ORG_BRANDING_DIR:-./org-branding}:/app/org-branding:ro
+      # TLS_Directory: Trust_Bundle and Platform_CA, read-only.
+      - ${ROCKET_WEB_TLS_DIR:-/etc/rocket-platform/tls}:/etc/rocket-platform/tls:ro
     # Never published on the network: in production the entry is the proxy (ports 80 and 443).
     ports:
       - "127.0.0.1:${ROCKET_WEB_PORT:-17100}:8080"
@@ -134,16 +143,18 @@ services:
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-keycloak-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-}
+      # Clear text stays inside the compose network and on 127.0.0.1; the proxy
+      # terminates TLS on KEYCLOAK_HTTPS_PORT and sends X-Forwarded-* headers.
       KC_HTTP_ENABLED: "true"
-      # URL the browser uses; Rocket Web reaches Keycloak at keycloak:8080.
-      # For another server to use this Keycloak, set KEYCLOAK_PUBLIC_URL to this
-      # machine's network address (and KEYCLOAK_BIND=0.0.0.0).
-      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:${KEYCLOAK_PORT:-17103}}
+      KC_PROXY_HEADERS: xforwarded
+      # URL the browser uses (the proxy, HTTPS). Rocket Web reaches Keycloak through
+      # the same URL, verified against the Trust_Bundle.
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-https://keycloak.example.test:${KEYCLOAK_HTTPS_PORT:-8443}}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Read by the imported realm file (${NAME}).
       ROCKET_WEB_PORT: ${ROCKET_WEB_PORT:-17100}
       # Public URL of Rocket Web in production (SSO redirect).
-      ROCKET_WEB_PUBLIC_URL: ${ROCKET_WEB_PUBLIC_URL:-http://localhost:17100}
+      ROCKET_WEB_PUBLIC_URL: ${ROCKET_WEB_PUBLIC_URL:-https://rocket-web.example.test}
       # Public URL of the Pleiades panel (redirect of its SSO client).
       PLEIADES_PANEL_PUBLIC_URL: ${PLEIADES_PANEL_PUBLIC_URL:-https://localhost:4443}
       ROCKET_OIDC_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-}
@@ -155,8 +166,9 @@ services:
     volumes:
       - ./local/keycloak/rocket-realm.json:/opt/keycloak/data/import/rocket-realm.json:ro
       - keycloak-dhi-data:/opt/keycloak/data
+    # Own port on loopback only; the network entry is the proxy on KEYCLOAK_HTTPS_PORT.
     ports:
-      - "${KEYCLOAK_BIND:-127.0.0.1}:${KEYCLOAK_PORT:-17103}:8080"
+      - "127.0.0.1:${KEYCLOAK_PORT:-17103}:8080"
 
   proxy:
     image: caddy:2.11.9
@@ -166,16 +178,19 @@ services:
     depends_on:
       - app
     environment:
-      # off = plain HTTP (ROCKET_WEB_SITE=http://); internal = local CA; acme = public certificate.
-      ROCKET_WEB_SITE: ${ROCKET_WEB_SITE:-http://}
-      ROCKET_WEB_TLS: ${ROCKET_WEB_TLS:-off}
+      # files = certificate from the TLS_Directory (default); internal = local CA;
+      # acme = public certificate; off = plain HTTP, development only (ROCKET_WEB_SITE=http://).
+      ROCKET_WEB_SITE: ${ROCKET_WEB_SITE:-localhost}
+      ROCKET_WEB_TLS: ${ROCKET_WEB_TLS:-files}
       ROCKET_WEB_ACME_EMAIL: ${ROCKET_WEB_ACME_EMAIL:-}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
+      - ${ROCKET_WEB_TLS_DIR:-/etc/rocket-platform/tls}:/etc/rocket-platform/tls:ro
     ports:
       - "${ROCKET_WEB_BIND:-127.0.0.1}:${ROCKET_WEB_HTTP_PORT:-80}:80"
       - "${ROCKET_WEB_BIND:-127.0.0.1}:${ROCKET_WEB_HTTPS_PORT:-443}:443"
+      - "${ROCKET_WEB_BIND:-127.0.0.1}:${KEYCLOAK_HTTPS_PORT:-8443}:8443"
 
 volumes:
   rocket-web-data:

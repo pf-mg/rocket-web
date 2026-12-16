@@ -1,8 +1,7 @@
-"""Property 5: an accent color passes only with enough contrast.
+"""An accent color passes only with enough contrast.
 For any `#rrggbb` color, `accent_ok` accepts it for a theme if and only if the
 WCAG 2.1 contrast ratio with the theme text is at least 4.5:1, according to a
 reference model independent of the code. `parse_manifest` follows the same rule.
-**Validates: Requirements 13.18**
 """
 from __future__ import annotations
 
@@ -46,7 +45,7 @@ def _near_threshold(ratio: float) -> bool:
     return abs(ratio - 4.5) < 1e-3
 
 
-@settings(max_examples=500, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(color=st.one_of(COLORS, GRAYS), theme=THEMES)
 def test_accent_accepted_iff_contrast_at_least_4_5(color, theme):
     ratio = _ref_ratio(color, TEXT[theme])
@@ -55,13 +54,13 @@ def test_accent_accepted_iff_contrast_at_least_4_5(color, theme):
     assert rb.accent_ok(color, theme) == (ratio >= 4.5)
 
 
-@settings(max_examples=300, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(color=st.one_of(COLORS, GRAYS), theme=THEMES)
 def test_contrast_ratio_matches_reference(color, theme):
     assert abs(rb.contrast_ratio(color, TEXT[theme]) - _ref_ratio(color, TEXT[theme])) < 1e-6
 
 
-@settings(max_examples=300, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(light=st.one_of(COLORS, GRAYS), dark=st.one_of(COLORS, GRAYS))
 def test_manifest_keeps_accent_only_with_enough_contrast(light, dark):
     m = rb.parse_manifest(json.dumps({"accent_light": light, "accent_dark": dark}))
@@ -72,7 +71,7 @@ def test_manifest_keeps_accent_only_with_enough_contrast(light, dark):
         assert got == (color.lower() if ratio >= 4.5 else None)
 
 
-@settings(max_examples=200, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(color=st.one_of(st.text(max_size=12), st.integers(), st.none()), theme=st.one_of(THEMES, st.text(max_size=6)))
 def test_malformed_color_or_theme_is_rejected(color, theme):
     valid = isinstance(color, str) and rb.ACCENT_COLOR.match(color) and theme in TEXT

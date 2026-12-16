@@ -89,7 +89,7 @@ class FeedbackForm(BaseModel):
     data: Optional[RatingData] = None
     meta: Optional[dict] = None
     snapshot: Optional[SnapshotData] = None
-    # Unknown fields (id, user_id, ...) are dropped (rocket-web-hardening 10.5).
+    # Unknown fields (id, user_id, ...) are dropped.
     model_config = ConfigDict(extra="ignore")
 
 

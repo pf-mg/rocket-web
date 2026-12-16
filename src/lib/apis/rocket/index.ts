@@ -45,5 +45,17 @@ export const getOrgBranding = async (): Promise<OrgBranding> => {
 	}
 };
 
+// Public download of the platform certificate.
+export const PLATFORM_CA_URL = `${WEBUI_API_BASE_URL}/rocket/platform-ca.crt`;
+
+// True when the server has a platform certificate to offer (HEAD answers 404 otherwise).
+export const hasPlatformCa = async (): Promise<boolean> => {
+	try {
+		return (await fetch(PLATFORM_CA_URL, { method: 'HEAD' })).ok;
+	} catch {
+		return false;
+	}
+};
+
 export const setAllowedDomains = async (token: string, domains: string[]): Promise<string[]> =>
 	(await request(token, 'PUT', { domains })).domains;

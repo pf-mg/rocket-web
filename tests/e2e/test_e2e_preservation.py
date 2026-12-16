@@ -1,6 +1,5 @@
-"""E2E preservation tests (task 3.2) against an already running local stack.
+"""E2E preservation tests against an already running local stack.
 
-Validates: Requirements 3.2, 3.3, 3.4, 3.5
 
 Uses the stack started by ``docker compose`` (profiles keycloak,app) and the
 real Keycloak realm. No image build, no installs. Everything is skipped with a

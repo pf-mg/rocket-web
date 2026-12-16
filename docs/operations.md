@@ -10,28 +10,69 @@ One `docker-compose.yaml` serves development and production. Everything comes fr
 | --- | --- | --- |
 | always | `postgres` (`rocket-web-postgres`) | Postgres 19 with pgvector; users, chats, settings and vectors. Published on 127.0.0.1 only |
 | `app` | `app` (`rocket-web`) | Backend and frontend in one container (port 8080, published on `127.0.0.1:ROCKET_WEB_PORT`) |
-| `proxy` | `proxy` (`rocket-web-proxy`) | Caddy on `ROCKET_WEB_BIND:80` and `:443`, the only public entry |
+| `proxy` | `proxy` (`rocket-web-proxy`) | Caddy on `ROCKET_WEB_BIND:80`, `:443` and, in `files` mode, `:KEYCLOAK_HTTPS_PORT` (Keycloak), the only public entry |
 | `keycloak` | `keycloak` (`rocket-web-keycloak`) | Temporary OIDC provider until the institutional one is available |
 
 Production uses `COMPOSE_PROFILES=app,proxy`; the pilot server also runs `keycloak` for now. Development uses `keycloak` only (see [development.md](development.md)).
 
 ## Proxy and TLS
 
-`ROCKET_WEB_TLS` selects the Caddy mode:
+`ROCKET_WEB_TLS` selects the Caddy mode. Every network connection of the platform is TLS; clear text exists only in Development_Mode, on loopback.
 
 | `ROCKET_WEB_TLS` | `ROCKET_WEB_SITE` | Result |
 | --- | --- | --- |
-| `off` | `http://` | Plain HTTP on port 80, no HSTS |
+| `files` (default) | name or IP present in the certificate | HTTPS with the platform certificate from the TLS directory, TLS 1.2 and 1.3 only, HSTS for one year. Port 80 answers only a `308` redirect to `https://`. Keycloak is served on `KEYCLOAK_HTTPS_PORT` with the same certificate |
+| `off` | `http://` | Plain HTTP on port 80, no HSTS. Development only: `ROCKET_WEB_BIND` must be loopback |
 | `internal` | name or IP | HTTPS with the Caddy local CA; port 80 redirects |
 | `acme` | DNS name (plus `ROCKET_WEB_ACME_EMAIL`) | HTTPS with a public certificate; port 80 redirects |
 
 `WEBUI_URL` and `OPENID_REDIRECT_URI` must use the same scheme and address as the chosen mode. Application security headers (CSP, `X-Frame-Options` and others) pass through Caddy unchanged.
 
+### Platform certificate (`files` mode)
+
+The certificate comes from the Platform_CA created with `scripts/platform-ca.py` in the Pleiades repository (see its `docs/operations.md`). The same TLS directory serves both stacks on the server.
+
+1. On the administrator machine, issue the server certificate with every name and address users and services use, for example `--dns rocket-web.example.test --dns keycloak.example.test --ip 192.0.2.10`, then `deploy` it. The server ends up with `server.crt`, `server.key`, `trust-bundle.pem` and `platform-ca.crt` in `/etc/rocket-platform/tls`.
+2. In `.env`: `ROCKET_WEB_TLS=files`, `ROCKET_WEB_SITE=<name or IP in the certificate>`, `WEBUI_URL=https://<name>`, `OPENID_REDIRECT_URI=https://<name>/oauth/oidc/callback`, `KEYCLOAK_PUBLIC_URL=https://<keycloak name>:8443` and `OPENID_PROVIDER_URL=<KEYCLOAK_PUBLIC_URL>/realms/rocket/.well-known/openid-configuration`.
+3. Start or recreate the proxy and the app: `docker compose up -d --no-build proxy app keycloak`.
+4. After a certificate swap (renewal, institutional certificate), copy the new files and run `docker compose restart proxy`; the app only needs a restart when `trust-bundle.pem` changed.
+
+The container mounts the TLS directory read-only in `proxy` (certificate and key) and in `app` (Trust_Bundle and platform certificate). The key file must be readable by the proxy user (`root:65532`, mode `0640`).
+
+| Variable | Purpose | Template default |
+| --- | --- | --- |
+| `ROCKET_WEB_TLS` | Proxy mode (`files`, `internal`, `acme`, `off`) | `files` |
+| `ROCKET_WEB_SITE` | Name or IP served by the proxy | `rocket-web.example.test` |
+| `ROCKET_WEB_TLS_DIR` | Host folder mounted read-only at `/etc/rocket-platform/tls` in `proxy` and `app` | `/etc/rocket-platform/tls` |
+| `ROCKET_WEB_TRUST_BUNDLE` | Roots the backend trusts besides the system roots | `/etc/rocket-platform/tls/trust-bundle.pem` |
+| `ROCKET_PLATFORM_CA_FILE` | Public platform certificate offered on the sign-in screen | `/etc/rocket-platform/tls/platform-ca.crt` |
+| `KEYCLOAK_HTTPS_PORT` | Public HTTPS port of Keycloak on the proxy | `8443` |
+| `KEYCLOAK_PUBLIC_URL` | Public Keycloak URL (`KC_HOSTNAME`), HTTPS in production | `https://keycloak.example.test:8443` |
+| `ROCKET_WEB_SERVICE_NAMES` | Docker service names the backend may call in clear text, comma separated | `keycloak,app,postgres,proxy` |
+
+### Start checks and trust
+
+`backend/start.py` runs before the app and refuses to start (exit code 2, one line `Refusing to start: <SETTING>: <reason>`) when:
+
+- `ROCKET_WEB_TLS=off` and `ROCKET_WEB_BIND` is not a loopback address;
+- `WEBUI_URL`, `OPENID_PROVIDER_URL`, `OPENAI_API_BASE_URL` or an entry of `OPENAI_API_BASE_URLS` is `http://` or `ws://` to a host that is not `localhost`, a loopback address or a name in `ROCKET_WEB_SERVICE_NAMES`;
+- `ROCKET_WEB_TRUST_BUNDLE` is set and the file is missing or holds no PEM certificate.
+
+When `WEBUI_URL` is HTTPS it forces `WEBUI_SESSION_COOKIE_SECURE=true` and `WEBUI_AUTH_COOKIE_SECURE=true`. With `ROCKET_WEB_TRUST_BUNDLE` set it writes `rocket-ca-bundle.pem` (system roots plus the Trust_Bundle) in the data volume and exports `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE` and `CURL_CA_BUNDLE` before the app imports its HTTP clients, so Keycloak (OIDC), Pleiades (chat) and every other outgoing call verify against it. Public endpoints keep working because the system roots stay in the bundle.
+
+### Certificate download on the sign-in screen
+
+When `ROCKET_PLATFORM_CA_FILE` points to a readable file, `GET /api/v1/rocket/platform-ca.crt` serves the public certificate (no sign-in needed; only `CERTIFICATE` blocks are sent, never a key) and the sign-in screen shows "Install the platform certificate" with Windows, macOS and Linux steps. The route answers `404` when the setting is unset or the file is missing, larger than 256 KiB or corrupt, and the screen then hides the section.
+
+### Development_Mode limits
+
+Development_Mode is `ROCKET_WEB_TLS=off` with `ROCKET_WEB_BIND=127.0.0.1`, `WEBUI_URL=http://localhost:17100` and Keycloak at `http://localhost:17103`. It is accepted only because every address is loopback or a Docker service name. Do not publish it: any non-loopback bind, or a clear-text URL to another host, stops the start. The production template defaults to `files`.
+
 ## Main variables
 
 | Variable | Purpose | Template default |
 | --- | --- | --- |
-| `WEBUI_URL` | Public URL; also the only CORS origin | `http://localhost:17100` |
+| `WEBUI_URL` | Public URL; also the only CORS origin | `https://rocket-web.example.test` |
 | `WEBUI_SECRET_KEY` | Signs sessions; long and random | `change-me` |
 | `ENABLE_PERSISTENT_CONFIG` | `true`: admin panel edits persist; `false`: `.env` always wins | `false` (`true` in production) |
 | `DEFAULT_USER_ROLE` | Role for users without a provider role | `pending` |
@@ -39,7 +80,7 @@ Production uses `COMPOSE_PROFILES=app,proxy`; the pilot server also runs `keyclo
 | `POSTGRES_*` | Database user, name and password (letters and digits only, it goes into the URL) | `rocket` |
 | `OAUTH_*`, `OPENID_*`, `MICROSOFT_*` | SSO (see [sso.md](sso.md)) | Keycloak values |
 | `ENABLE_IP_ALLOWLIST`, `IP_ALLOWLIST_RANGES` | Optional IP restriction on the SSO callback | `false` |
-| `OPENAI_API_BASE_URL`, `OPENAI_API_KEY` | Pleiades gateway (OpenAI-compatible) | empty |
+| `OPENAI_API_BASE_URL`, `OPENAI_API_KEY` | Pleiades gateway (OpenAI-compatible) | `https://pleiades.example.test:4000/v1`, empty |
 | `ENABLE_FORWARD_USER_INFO_HEADERS`, `DEFAULT_MODELS`, `BYPASS_MODEL_ACCESS_CONTROL` | Pleiades integration | `false`, empty, `false` |
 | `ROCKET_ORG_BRANDING_DIR` | Optional organization branding folder (see [org-branding.md](org-branding.md)) | `./org-branding` |
 | `CONTENT_SECURITY_POLICY`, `PERMISSIONS_POLICY`, `XFRAME_OPTIONS`, `REFERRER_POLICY` | HTTP security headers; safe defaults in the compose file | commented out |
@@ -50,7 +91,7 @@ Sign-up and the e-mail/password form are always off (`ENABLE_SIGNUP=false`, `ENA
 
 ## Connect to Pleiades
 
-Rocket Web calls the Pleiades gateway with one service key and forwards the signed-in user's e-mail. The values for both sides are in the Pleiades repository, `docs/operations.md` ("Connect Rocket Web"). In short: `OPENAI_API_BASE_URL=http://<SERVER_HOST>:4000/v1`, `OPENAI_API_KEY=<service key>`, `ENABLE_FORWARD_USER_INFO_HEADERS=true`, `DEFAULT_MODELS=auto`, `BYPASS_MODEL_ACCESS_CONTROL=true`.
+Rocket Web calls the Pleiades gateway with one service key and forwards the signed-in user's e-mail. The values for both sides are in the Pleiades repository, `docs/operations.md` ("Connect Rocket Web"). In short: `OPENAI_API_BASE_URL=https://<SERVER_NAME>:4000/v1` (verified against the Trust_Bundle; `http://` is accepted only for loopback and Docker services), `OPENAI_API_KEY=<service key>`, `ENABLE_FORWARD_USER_INFO_HEADERS=true`, `DEFAULT_MODELS=auto`, `BYPASS_MODEL_ACCESS_CONTROL=true`.
 
 Pleiades validates the personal keys used by Rocket Desktop through `GET /api/v1/rocket/key-status` ([key-contract.md](key-contract.md)).
 
@@ -95,6 +136,7 @@ Check after each deploy:
 ```bash
 docker compose ps
 curl -s http://127.0.0.1:17100/health          # {"status":true}
+curl -s --cacert platform-ca.crt https://<SERVER_NAME>/health
 docker compose logs app | grep -Ei "error|org-branding:"
 ```
 

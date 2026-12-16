@@ -1,6 +1,5 @@
-"""Feature: rocket-web, Property 6: an authentication failure never creates a session
+"""An authentication failure never creates a session
 
-**Validates: Requirements 5.9, 5.11**
 
 Limitation: the Open WebUI backend (authlib, FastAPI, SQLAlchemy) is not installed in
 this environment, so ``open_webui.utils.oauth.handle_callback`` cannot be imported or run.

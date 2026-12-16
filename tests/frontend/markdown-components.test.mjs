@@ -1,6 +1,5 @@
-// Task 13.2: markdown, rich text and iframe embeds use the sanitizer.
+// Markdown, rich text and iframe embeds use the sanitizer.
 // GHSA-9f4f-jv96-8766, GHSA-wf9m-46cp-c6h6, GHSA-w7xj-8fx7-wfch, GHSA-vjm7-m4xh-7wrc, GHSA-xc8p-9rr6-97r2
-// **Validates: Requirements 2.6**
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

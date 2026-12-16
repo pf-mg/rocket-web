@@ -1,6 +1,5 @@
-"""E2E tests: SSO, brand and network (task 11.1).
+"""E2E tests: SSO, brand and network.
 
-Validates: Requirements 10.1, 10.2, 10.3, 10.6, 10.9, 10.10, 10.11, 10.12.
 
 Run: python -m pytest tests/e2e/test_e2e_sso_brand_network.py
 Without the image, Docker or Playwright every test is skipped with the reason

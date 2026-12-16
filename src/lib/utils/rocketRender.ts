@@ -1,5 +1,5 @@
 // Rocket Web: small pure helpers used by the markdown, rich text and embed components
-// (hardening spec, design section 7). Kept free of Svelte so they can be tested in node.
+//. Kept free of Svelte so they can be tested in node.
 import { sanitizeHtml, safeUrl } from './rocketSanitize';
 
 export type HtmlTokenRender =

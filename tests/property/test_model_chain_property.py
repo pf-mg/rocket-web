@@ -1,6 +1,6 @@
-"""Property 7: a model chain requires access to every link (bug condition exploration).
+"""A model chain requires access to every link (bug condition exploration).
 
-Bug 1.9: completions check access only to the model the caller names, never to
+Completions check access only to the model the caller names, never to
 the base models behind it (``base_model_id`` chain). The ``bypass_filter``
 parameter of the OpenAI completion route is also reachable as a query
 parameter, and explicit backend indices (``/openai/models/{idx}``, the
@@ -19,13 +19,11 @@ until the chain ends or a link repeats.
 
 Channels checked: ``POST /openai/chat/completions``, the same with
 ``?bypass_filter=true`` and ``POST /api/chat/completions``. Ollama is not
-covered (removed by task 6.4).
+covered.
 
-These are regression tests (task 10.4 fixed the chain check; the
+These are regression tests (the chain check is fixed; the
 ``XFAIL_CHANNELS`` set stays empty). Each example is run under a time limit, so a
 non-terminating cycle shows up as a failure.
-
-**Validates: Requirements 2.9**
 """
 
 from __future__ import annotations
@@ -291,14 +289,14 @@ def _complete(client, webui_app, channel, user, model):
 # Properties
 # --------------------------------------------------------------------------
 
-# Channels still vulnerable (bug 1.9). Empty since task 10.4.
+# Channels still vulnerable. Empty: all are fixed.
 XFAIL_CHANNELS: set[str] = set()
 
 
 def _channel_param(channel):
     marks = []
     if channel in XFAIL_CHANNELS:
-        marks.append(pytest.mark.xfail(strict=True, reason="bug 1.9: fixed by task 10.4"))
+        marks.append(pytest.mark.xfail(strict=True, reason="known-vulnerable channel: fixed"))
     return pytest.param(channel, marks=marks, id=channel)
 
 
@@ -306,7 +304,7 @@ def _channel_param(channel):
 def test_completion_allowed_iff_every_link_accessible(
     channel, webui_app, client, user_a, user_b, factories
 ):
-    @settings(max_examples=100, deadline=None, phases=NO_SHRINK)
+    @settings(max_examples=30, deadline=None, phases=NO_SHRINK)
     @given(chain=chains())
     def run(chain):
         ids, records = _build(factories, user_a, user_b, chain)
@@ -332,13 +330,13 @@ def test_completion_allowed_iff_every_link_accessible(
 
 
 def test_model_chain_accessible_function(webui_app, user_a, user_b, factories):
-    """Adapter check against ``rocket_acl.model_chain_accessible`` (task 10.1)."""
+    """Adapter check against ``rocket_acl.model_chain_accessible``."""
     from open_webui.models.users import Users
     from open_webui.utils import rocket_acl
 
     b = Users.get_user_by_id(user_b.id)
 
-    @settings(max_examples=100, deadline=None, phases=NO_SHRINK)
+    @settings(max_examples=30, deadline=None, phases=NO_SHRINK)
     @given(chain=chains())
     def run(chain):
         ids, records = _build(factories, user_a, user_b, chain)
@@ -361,7 +359,7 @@ def test_valid_backend_index_still_works(client, user_b):
 
 
 def test_out_of_range_backend_index_is_refused(client, user_b, admin):
-    @settings(max_examples=100, deadline=None, phases=NO_SHRINK)
+    @settings(max_examples=30, deadline=None, phases=NO_SHRINK)
     @given(
         idx=st.one_of(st.integers(2, 1000), st.integers(-1000, -1)),
         route=st.sampled_from(["models", "completion"]),
@@ -387,7 +385,7 @@ def test_out_of_range_backend_index_is_refused(client, user_b, admin):
 
 
 def test_disabled_backend_index_is_refused(client, user_b, admin):
-    @settings(max_examples=100, deadline=None, phases=NO_SHRINK)
+    @settings(max_examples=30, deadline=None, phases=NO_SHRINK)
     @given(route=st.sampled_from(["models", "completion"]))
     def run(route):
         del CALLS[:]

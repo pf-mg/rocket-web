@@ -1,4 +1,4 @@
-"""Smoke tests for the fixtures. **Validates: Requirements 10.1, 10.12, 12.4**"""
+"""Smoke tests for the fixtures."""
 
 import base64
 import json

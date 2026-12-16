@@ -1,5 +1,4 @@
-// Property 2: sanitization leaves no script.
-// **Validates: Requirements 2.6**
+// Sanitization leaves no script.
 //
 // Pipelines under test (components insert the result with {@html}); each one calls the same helper
 // (renderMarkdownHtml in src/lib/utils/rocketRender.ts) that the component uses:
@@ -86,7 +85,7 @@ const run = (render) =>
 		{ numRuns: 200 }
 	);
 
-test('Property 2 (rocket): sanitizeHtml(marked.parse(x)) has no script, forbidden elements or unsafe URL schemes', () => {
+test('sanitizeHtml(marked.parse(x)) has no script, forbidden elements or unsafe URL schemes', () => {
 	const r = run((x) => sanitizeHtml(marked.parse(x)));
 	assert.equal(r.failed, false, r.errorInstance?.message);
 });
@@ -98,13 +97,13 @@ const pipelines = {
 };
 
 for (const [name, render] of Object.entries(pipelines)) {
-	test(`Property 2 (${name}): no script, forbidden element or unsafe URL scheme`, () => {
+	test(`${name}: no script, forbidden element or unsafe URL scheme`, () => {
 		const r = run(render);
 		assert.equal(r.failed, false, r.errorInstance?.message);
 	});
 }
 
-test('Property 2: sanitizeHtml is idempotent', () => {
+test('sanitizeHtml is idempotent', () => {
 	fc.assert(
 		fc.property(input, (x) => {
 			const once = sanitizeHtml(marked.parse(x));

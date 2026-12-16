@@ -1,9 +1,8 @@
-"""Task 6.5: direct connections were removed (GHSA-cm35).
+"""Direct connections were removed (GHSA-cm35).
 A chat request never gets forwarded to the browser (`request:chat:completion`
 socket event), `model_item` from the body is ignored, the flag is forced off
 (with a one-time warning when the environment tries to enable it) and the
-admin config endpoint accepts and discards the value until task 7.1.
-**Validates: Requirements 2.5, 3.3**
+admin config endpoint accepts and discards the value until the setting is removed.
 """
 import asyncio
 import os

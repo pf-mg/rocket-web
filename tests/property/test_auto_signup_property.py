@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 5: Cadastro automatico e idempotente por e-mail
+"""Cadastro automatico e idempotente por e-mail
 
 With ENABLE_OAUTH_SIGNUP on, the first successful login of an unseen e-mail
 creates exactly one user; later logins for the same e-mail never create a
@@ -12,8 +12,6 @@ reference model of the user-resolution branch of ``handle_callback``
 (backend/open_webui/utils/oauth.py: lowercase e-mail, lookup by oauth sub,
 else ENABLE_OAUTH_SIGNUP insert) backed by an isolated temporary SQLite DB with
 a UNIQUE e-mail constraint. It does not exercise the production code itself.
-
-**Validates: Requirements 5.6**
 """
 import base64
 import json

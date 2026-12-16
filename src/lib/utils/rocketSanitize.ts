@@ -1,4 +1,4 @@
-// Rocket Web: single HTML sanitizer for user-controlled content (hardening spec, design section 7).
+// Rocket Web: single HTML sanitizer for user-controlled content.
 // Rule of order: convert markdown to HTML first, then call sanitizeHtml on the result.
 import createDOMPurify from 'dompurify';
 

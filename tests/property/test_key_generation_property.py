@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 8: key generation yields the expected format and binds to the author
+"""Key generation yields the expected format and binds to the author
 
 A key produced by ``create_api_key`` is ``sk-`` + hex, and GET /key-status with
 that key resolves to the e-mail of the generating user only.
@@ -14,8 +14,6 @@ package are not installed here, so the modules cannot be imported. Instead:
     ``Users`` table (in-memory dict key -> user, one key per user as in
     ``generate_api_key``, which is also a stand-in: the router in auths.py is
     not executed, it is modelled as "store create_api_key() for the user").
-
-**Validates: Requirements 6.1, 6.3, 7.5**
 """
 import ast
 import asyncio

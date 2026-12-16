@@ -1,5 +1,4 @@
-"""Task 8: with a SPA build present, removed API routes still answer 404.
-**Validates: Requirements 2.5**
+"""With a SPA build present, removed API routes still answer 404.
 """
 import pytest
 

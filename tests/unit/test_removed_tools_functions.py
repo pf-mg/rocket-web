@@ -1,8 +1,7 @@
-"""Task 6.2: tools, functions and tool servers were removed (GHSA-7429,
+"""Tools, functions and tool servers were removed (GHSA-7429,
 GHSA-p4fx, GHSA-3r7g). Routes answer 404, the exec-based plugin loader is
 gone, `tool_ids`/`tool_servers` in a completion body are ignored, and plain
 chat keeps working.
-**Validates: Requirements 2.5, 3.3**
 """
 import copy
 import importlib

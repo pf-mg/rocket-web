@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dependency_Audit: pip audit + npm audit (requirements 9.5, 9.6).
+# Dependency_Audit: pip audit + npm audit.
 # Reports go to .audit-reports/ (git-ignored). Exits non-zero, naming the
 # package, when a high/critical finding has no entry in docs/dependency-exceptions.md.
 set -uo pipefail

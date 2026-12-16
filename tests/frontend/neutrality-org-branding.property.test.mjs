@@ -1,5 +1,4 @@
-// Property 6: a tracked organization branding file fails the neutrality check.
-// **Validates: Requirements 13.22, 13.23**
+// A tracked organization branding file fails the neutrality check.
 //
 // For every generated list of tracked paths, the neutrality scan fails if and only if some
 // path is inside an `org-branding/` folder and outside `docs/org-branding-sample/`.

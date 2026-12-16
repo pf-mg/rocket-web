@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 15: Edicao da Allowed_Domains tem efeito imediato
+"""Edicao da Allowed_Domains tem efeito imediato
 
 For any sequence of Allowed_Domains edits followed by a login attempt, the
 login decision reflects exactly the last list saved before the attempt, with no
@@ -17,8 +17,6 @@ Stand-ins: ``HTTPException``, the form object, and a config object that models
 wrap the same PersistentConfig instance). That sharing is verified by reading
 config.py/main.py/oauth.py, not by this test. The Svelte admin field and real
 persistence are not exercised.
-
-**Validates: Requirements 13.3**
 """
 import ast
 import asyncio

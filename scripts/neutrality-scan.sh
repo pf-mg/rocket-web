@@ -24,7 +24,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 if [ ! -f "${SCANNER}" ]; then
-  echo "neutrality-scan: scripts/check-neutrality.mjs not found; wait for the public-neutrality spec instead of reimplementing it." >&2
+  echo "neutrality-scan: scripts/check-neutrality.mjs not found; restore it instead of reimplementing it." >&2
   exit 2
 fi
 

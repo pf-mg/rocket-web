@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decision logic of the Dependency_Audit (requirements 9.5, 9.6).
+"""Decision logic of the Dependency_Audit.
 
 Pure functions (testable) plus a small CLI used by dependency-audit.sh:
 
@@ -107,7 +107,7 @@ def evaluate(audit_json, exceptions, pip_report=None):
     Returns (exit_code, offenders); offenders is a sorted list of
     ("ecosystem:package", reason). exit_code is 1 when a high/critical finding has
     no exception (NO_EXCEPTION) or has an exception although a fix is published
-    (EXCEPTION_WITH_FIX, requirement 5.7); otherwise 0.
+    (EXCEPTION_WITH_FIX); otherwise 0.
     """
     offenders = set()
     for eco, pkg, _sev, fixed in _high_findings(pip_report, audit_json):

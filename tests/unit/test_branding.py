@@ -1,6 +1,4 @@
 """Rocket Web brand unit tests (static checks of the sources).
-
-**Validates: Requirements 3.4, 4.1, 4.4, 4.5, 10.6**
 """
 import re
 from pathlib import Path

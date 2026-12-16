@@ -1,12 +1,10 @@
-"""Property 2: the branding loader accepts exactly the valid files.
+"""The branding loader accepts exactly the valid files.
 
 Reference model (independent of the code): a logo file is accepted if and
 only if (a) the extension is .svg, .png or .webp; (b) the content matches the
 extension; (c) the size is within the limit (SVG 256 KiB, raster 5 MiB); (d) a raster
 has width and height between 32 and 4096 px; (e) an SVG has an <svg> root in the SVG
 namespace, no DOCTYPE and dimensions up to 10000.
-
-**Validates: Requirements 13.4, 13.14, 13.15**
 """
 from __future__ import annotations
 

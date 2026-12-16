@@ -1,6 +1,6 @@
-"""Property 8: ``x-api-key`` and ``Authorization`` are equivalent (exploration).
+"""``x-api-key`` and ``Authorization`` are equivalent (exploration).
 
-Bug 1.10 (GHSA-57q6-fvp4-pqmm): an API key must be handled the same way
+GHSA-57q6-fvp4-pqmm: an API key must be handled the same way
 whether it arrives in ``Authorization: Bearer <key>`` or in ``x-api-key``,
 including the endpoint restrictions (``ENABLE_API_KEY_ENDPOINT_RESTRICTIONS``
 and ``API_KEY_ALLOWED_ENDPOINTS``) and the ``ENABLE_API_KEY`` switch.
@@ -10,7 +10,7 @@ What the current code does (v0.6.5 base): ``get_current_user`` in
 ``token`` cookie). ``x-api-key`` is never read, so a request carrying only
 that header is always unauthenticated (403 "Not authenticated"), while the
 same key in ``Authorization`` is accepted on allowed endpoints. The two
-channels therefore differ. The design fix (task 11.1) reads both headers
+channels therefore differ. The design fix reads both headers
 through one function with the same restrictions.
 
 Per example: random endpoint, random key (valid key of user A, invalid
@@ -20,8 +20,6 @@ calls are made by the chosen endpoints.
 
 Guard test (passes today and after the fix): ``x-api-key`` never grants more
 than ``Authorization`` does.
-
-**Validates: Requirements 2.10**
 """
 
 from __future__ import annotations

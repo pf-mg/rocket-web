@@ -1,9 +1,8 @@
-"""Task 6.7: configuration of removed features is read and discarded.
+"""Configuration of removed features is read and discarded.
 
 Environment variables warn once and never turn a removed feature on, persisted
 values (config table) are ignored at load, default permissions report removed
 features as false and the Kokoro TTS engine is rejected.
-**Validates: Requirements 2.5**
 """
 import json
 import os

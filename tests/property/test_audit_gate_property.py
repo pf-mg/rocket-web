@@ -1,6 +1,4 @@
-"""Feature: rocket-web-svelte5, Property 1: the audit gate matches the reference model
-
-**Validates: Requirements 5.6, 5.7, 5.8**
+"""The audit gate matches the reference model
 """
 import importlib.util
 import re

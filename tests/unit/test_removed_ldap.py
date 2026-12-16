@@ -1,8 +1,7 @@
-"""Task 6.6: LDAP was removed (GHSA-2r4p-jpmg-48f4 is closed by removal).
+"""LDAP was removed (GHSA-2r4p-jpmg-48f4 is closed by removal).
 `POST /api/v1/auths/ldap` and `/api/v1/auths/admin/config/ldap*` answer 404, the
 flag is forced off (with a one-time warning when the environment tries to enable
 it) and the `ldap3` dependency is gone.
-**Validates: Requirements 2.5**
 """
 import os
 import pathlib

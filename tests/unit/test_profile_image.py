@@ -1,4 +1,4 @@
-"""normalize_profile_image_url (GHSA-6gh2, GHSA-j6w6, GHSA-v2qm). **Validates: Requirements 2.6**"""
+"""normalize_profile_image_url (GHSA-6gh2, GHSA-j6w6, GHSA-v2qm)."""
 import asyncio
 import base64
 import io

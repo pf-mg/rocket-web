@@ -1,6 +1,5 @@
-"""E2E: the three Org_Branding scenarios (task 12.11, spec rocket-web-svelte5).
+"""E2E: the three Org_Branding scenarios.
 
-Validates: Requirements 13.26, 13.27, 13.28, 13.29
 
 Each scenario runs in its own ISOLATED container (own pgvector sidecar, own
 network, free 127.0.0.1 port, Mock_OIDC instead of a real identity provider).

@@ -1,7 +1,6 @@
-// Task 13.3: every {@html ...} in src/ is fed by the sanitizer or is on an explicit, justified allowlist.
+// Every {@html ...} in src/ is fed by the sanitizer or is on an explicit, justified allowlist.
 // Also covers the avatar / SVG helpers in rocketRender.ts.
 // GHSA-gf5m, GHSA-cqp4, GHSA-fq3v, GHSA-jwf8, GHSA-hcwp, GHSA-v8qj, GHSA-r29h, GHSA-j6w6, GHSA-v2qm
-// **Validates: Requirements 2.6**
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

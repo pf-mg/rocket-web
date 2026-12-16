@@ -1,9 +1,8 @@
-"""Task 6.4: Ollama was removed (GHSA-rcvp, GHSA-9rpj).
+"""Ollama was removed (GHSA-rcvp, GHSA-9rpj).
 `/ollama/*` answers 404, the model list never has Ollama entries, the
 `ENABLE_OLLAMA_API` flag is forced off (with a one-time warning when the
 environment tries to enable it), the `ollama` embedding engine is rejected
 and the image no longer installs Ollama.
-**Validates: Requirements 2.5, 3.3**
 """
 import asyncio
 import importlib

@@ -1,5 +1,4 @@
-// Task 12.7: pure helpers of the organization identity and a source-level XSS guard.
-// **Validates: Requirements 7.1, 13.6, 13.7, 13.10, 13.11**
+// Pure helpers of the organization identity and a source-level XSS guard.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

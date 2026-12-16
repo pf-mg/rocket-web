@@ -1,17 +1,15 @@
-"""Property 1: removed features do not exist (bug condition exploration).
+"""Removed features do not exist (bug condition exploration).
 
-Bug 1.5: channels, tools/functions, code execution, Ollama, direct
+Channels, tools/functions, code execution, Ollama, direct
 connections and LDAP are still mounted. Every path under their prefixes must
 answer 404, for any HTTP method, with or without authentication, and even when
 the config flags that would enable the features are on.
 
-Tasks 6 and 7 removed the routers, their admin screens and the tolerant config
+The removal of the routers, their admin screens and the tolerant config
 endpoints, so the property holds.
 
 Flags are set per example through ``app.state.config`` (the real runtime
 switch the routers read) and restored afterwards.
-
-**Validates: Requirements 2.5**
 """
 
 from hypothesis import given, settings, strategies as st

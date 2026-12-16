@@ -1,6 +1,5 @@
-"""E2E: the hardened CSP is not violated by the main screens (task 11.3).
+"""E2E: the hardened CSP is not violated by the main screens.
 
-Validates: Requirements 8.4
 
 Against the running local stack (docker compose, profiles keycloak,app). A
 ``securitypolicyviolation`` listener is installed with ``add_init_script`` and

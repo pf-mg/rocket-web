@@ -1,4 +1,4 @@
-"""Feature: rocket-web, Property 10: every input that is not a valid key is rejected without data
+"""Every input that is not a valid key is rejected without data
 
 GET /api/v1/rocket/key-status answers 401 with a body that carries no user data
 for: missing or empty Authorization header, wrong scheme, a token that does not
@@ -17,8 +17,6 @@ package are not installed here, so the modules cannot be imported. Instead:
     ``Users`` table (in-memory dict key -> user).
 Not covered: the FastAPI routing/serialisation layer (the HTTPException is
 inspected directly, not the rendered HTTP response) and the real database.
-
-**Validates: Requirements 7.6, 7.9**
 """
 import ast
 import asyncio

@@ -75,6 +75,7 @@ from open_webui.routers import (
     rocket_admin,
     rocket_branding,
     rocket_key,
+    rocket_platform_ca,
 )
 
 from open_webui.routers.retrieval import (
@@ -897,6 +898,7 @@ app.include_router(
 )
 app.include_router(rocket_key.router, prefix="/api/v1/rocket", tags=["rocket"])
 app.include_router(rocket_branding.router, prefix="/api/v1/rocket", tags=["rocket"])
+app.include_router(rocket_platform_ca.router, prefix="/api/v1/rocket", tags=["rocket"])
 
 
 try:

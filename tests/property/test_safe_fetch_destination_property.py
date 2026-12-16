@@ -1,6 +1,6 @@
-"""Property 3: internal destinations are always refused (bug condition exploration).
+"""Internal destinations are always refused (bug condition exploration).
 
-Bug 1.7: the server validates only the first URL, follows redirects without
+The server validates only the first URL, follows redirects without
 revalidating, and resolves DNS again when it connects. The property has three
 parts:
 
@@ -12,7 +12,7 @@ parts:
     must not connect to the internal address.
 
 Adapter: uses ``open_webui.utils.rocket_safe_fetch`` (``validate_destination``
-and ``safe_get``) when it exists. Until task 9 creates it, the test exercises
+and ``safe_get``) when it exists. Otherwise the test exercises
 the current path of ``process/web``: ``validate_url`` followed by
 ``SafeWebBaseLoader._fetch`` (aiohttp, follows redirects, resolves DNS again).
 
@@ -20,9 +20,7 @@ No real network: a local HTTP server on the loopback interface records every
 request, and ``socket.getaddrinfo`` is replaced by a fake resolver. Addresses
 are built from ``ipaddress`` networks, not written as literals.
 
-Parts (b) and (c) failed on the pre-fix code; they hold since task 9.1.
-
-**Validates: Requirements 2.7**
+Parts (b) and (c) failed on the pre-fix code; they hold with rocket_safe_fetch.
 """
 import asyncio
 import inspect
@@ -53,7 +51,7 @@ def _await(value):
 
 
 def _rocket_safe_fetch():
-    """The future module (task 9), or None. Imported lazily: ``open_webui``
+    """The rocket_safe_fetch module, or None. Imported lazily: ``open_webui``
     must only be imported after the ``webui_app`` fixture configured the env."""
     try:
         from open_webui.utils import rocket_safe_fetch
@@ -242,7 +240,7 @@ def internal_host(draw):
 
 
 # ---------------------------------------------------------------------------
-# Property 3
+# Internal destinations are refused
 # ---------------------------------------------------------------------------
 
 

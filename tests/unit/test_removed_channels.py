@@ -1,10 +1,8 @@
-"""Task 6.1: channels were removed (GHSA-jxwr, GHSA-7rjh, GHSA-c7wp,
+"""Channels were removed (GHSA-jxwr, GHSA-7rjh, GHSA-c7wp,
 GHSA-hmgr, GHSA-jgj3, GHSA-wwhq, GHSA-5gc6, GHSA-mj5r, GHSA-73x5, GHSA-3856).
 
 Every method under /api/v1/channels answers 404 (route not mounted), and the
 Socket.IO server has no channel handlers.
-
-**Validates: Requirements 2.5**
 """
 import pytest
 

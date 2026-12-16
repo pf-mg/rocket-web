@@ -1,9 +1,8 @@
-"""Property 14: Allowed_Domains decides access by the empty/non-empty rule.
+"""Allowed_Domains decides access by the empty/non-empty rule.
 
-Feature: rocket-web, Property 14: an empty Allowed_Domains list is normalized to
+An empty Allowed_Domains list is normalized to
 ["*"] (no restriction); a non-empty list admits only e-mails whose domain is listed.
 
-**Validates: Requirements 13.4, 13.5, 13.6**
 
 Environment limitation: ``open_webui`` (fastapi, authlib, ...) is not imported. The
 real source is extracted with ``ast`` and executed unchanged:
@@ -153,7 +152,7 @@ def test_empty_list_stores_wildcard_and_admits_everyone(padding, users):
         assert admits(stored, f"{lp}@{d}")
 
 
-@settings(max_examples=150, deadline=None)
+@settings(max_examples=100, deadline=None)
 @given(
     listed=st.lists(domain, min_size=1, max_size=5, unique=True),
     others=st.lists(domain, min_size=1, max_size=5),

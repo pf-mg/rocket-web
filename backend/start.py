@@ -3,15 +3,34 @@
 - Downloads nothing (no browsers, NLTK data or models).
 - Uses WEBUI_SECRET_KEY from the environment; without it, keeps a random key in
   .webui_secret_key next to this file, like upstream.
+- Platform TLS : refuses to start when a setting would send clear text off
+  loopback (exit 2, one line naming the setting), forces secure cookies when WEBUI_URL is HTTPS and
+  exports the combined trust bundle (system roots + ROCKET_WEB_TRUST_BUNDLE) before the app imports
+  its HTTP clients.
 - Execs uvicorn with the same arguments as upstream.
 """
 import base64
+import importlib.util
 import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 KEY_FILE = HERE / ".webui_secret_key"
+TLS_MODULE = HERE / "open_webui" / "utils" / "rocket_tls.py"
+
+_tls = None
+
+
+def load_tls():
+    """Load rocket_tls.py by path: importing the open_webui package here would import the app too early."""
+    global _tls
+    if _tls is None:
+        spec = importlib.util.spec_from_file_location("rocket_tls", TLS_MODULE)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _tls = module
+    return _tls
 
 
 def secret_key(env) -> str:
@@ -27,6 +46,10 @@ def secret_key(env) -> str:
 
 def build(env):
     env = dict(env)
+    tls = load_tls()
+    tls.check_policy(env)  # raises TlsConfigError before anything else happens
+    env.update(tls.secure_cookie_env(env))
+    env.update(tls.trust_env(env, env.get("DATA_DIR") or HERE / "data"))
     if env.get("WEB_LOADER_ENGINE", "").lower() == "playwright" and not env.get("PLAYWRIGHT_WS_URL"):
         print("WEB_LOADER_ENGINE=playwright needs PLAYWRIGHT_WS_URL; browsers are not installed in this image.",
               file=sys.stderr)
@@ -47,7 +70,11 @@ def build(env):
 
 def main():
     os.chdir(HERE)
-    argv, env = build(os.environ)
+    try:
+        argv, env = build(os.environ)
+    except load_tls().TlsConfigError as error:
+        print(f"Refusing to start: {error.setting}: {error.reason}", file=sys.stderr)
+        sys.exit(2)
     os.execve(argv[0], argv, env)
 
 

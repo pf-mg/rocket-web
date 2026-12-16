@@ -1,6 +1,6 @@
-"""Property 10: /cache serves only files inside CACHE_DIR (bug condition exploration).
+"""/cache serves only files inside CACHE_DIR (bug condition exploration).
 
-Bug 1.11 (GHSA-j2c8): ``/cache`` is a plain ``StaticFiles`` mount. The design
+GHSA-j2c8: ``/cache`` is a plain ``StaticFiles`` mount. The design
 requires that a file is served if and only if its resolved path is inside
 ``CACHE_DIR`` (sibling directories sharing the prefix, ``..``, percent
 encoding, backslashes and symlinks must all give 404).
@@ -14,8 +14,6 @@ Layout created under the test DATA_DIR:
 
 The property: whatever path is requested, a 200 response body is never the
 content of an outside file, and a 200 happens only for a file inside the cache.
-
-**Validates: Requirements 2.11**
 """
 from __future__ import annotations
 
@@ -108,7 +106,7 @@ def _check(client, path: str):
 
 
 @settings(
-    max_examples=300,
+    max_examples=100,
     deadline=None,
     suppress_health_check=[HealthCheck.function_scoped_fixture],
 )

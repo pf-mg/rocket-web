@@ -1,4 +1,4 @@
-"""Task 9.2: the user-supplied URL paths go through the safe client.
+"""The user-supplied URL paths go through the safe client.
 
 GHSA-c6xv, GHSA-rh5x, GHSA-jrfp, GHSA-82r6, GHSA-h6x2, GHSA-qg3f (new) and
 GHSA-4v7r, GHSA-8w7q, GHSA-34r3 (completed).
@@ -6,8 +6,6 @@ GHSA-4v7r, GHSA-8w7q, GHSA-34r3 (completed).
 No real network: a local HTTP server on loopback records every request, a fake
 resolver makes ``FAKE_HOST`` look public, and ``_pin_address`` sends the pinned
 connection to the local server.
-
-**Validates: Requirements 2.7**
 """
 
 import asyncio

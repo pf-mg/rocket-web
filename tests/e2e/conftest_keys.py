@@ -1,7 +1,7 @@
 """Shared fixtures for test_e2e_keys.py and test_e2e_domains.py.
 
 Imported explicitly by those modules (not a conftest.py, to avoid clashing with
-the files written by task 11.1 in the same directory).
+the other helper files in this directory).
 """
 
 from __future__ import annotations

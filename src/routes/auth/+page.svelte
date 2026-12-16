@@ -21,10 +21,12 @@
 	import OrgLogo from '#lib/components/common/OrgLogo.svelte';
 	import { brandTitle } from '#lib/utils/orgBranding.ts';
 	import { getLanguages, changeLanguage } from '#lib/i18n/index.ts';
+	import { hasPlatformCa, PLATFORM_CA_URL } from '#lib/apis/rocket/index.ts';
 
 	const i18n = getI18n();
 
 	let loaded = $state(false);
+	let platformCa = $state(false);
 
 	let mode = $state('signin');
 
@@ -165,6 +167,7 @@
 		await checkOauthCallback();
 
 		loaded = true;
+		hasPlatformCa().then((found) => (platformCa = found));
 		setLogoImage();
 		getLanguages().then((l) => (languages = l));
 
@@ -496,6 +499,44 @@ style="opacity: {intro ? 0 : 1}; pointer-events: {intro ? 'none' : 'auto'};"
 							</div>
 						{/if}
 
+						{#if platformCa}
+							<details class="mt-6 text-sm text-left text-gray-600 dark:text-gray-300">
+								<summary class="cursor-pointer font-medium">
+									{$i18n.t('Install the platform certificate')}
+								</summary>
+								<div class="mt-2 space-y-2">
+									<p>
+										{$i18n.t(
+											'If your browser warns that the connection is not private, install the platform certificate once and restart the browser.'
+										)}
+									</p>
+									<a
+										class="inline-block underline font-medium"
+										href={PLATFORM_CA_URL}
+										download="platform-ca.crt"
+									>
+										{$i18n.t('Download the platform certificate')}
+									</a>
+									<ul class="list-disc pl-5 space-y-1">
+										<li>
+											{$i18n.t(
+												'Windows: open the file, choose Install Certificate, select Current User, then place it in Trusted Root Certification Authorities.'
+											)}
+										</li>
+										<li>
+											{$i18n.t(
+												'macOS: open the file with Keychain Access, add it to the login keychain, then set Trust to Always Trust.'
+											)}
+										</li>
+										<li>
+											{$i18n.t(
+												'Linux: copy the file to /usr/local/share/ca-certificates and run sudo update-ca-certificates. In Firefox, import it under Privacy & Security, Certificates.'
+											)}
+										</li>
+									</ul>
+								</div>
+							</details>
+						{/if}
 					</div>
 				{/if}
 				<div class="pb-6">

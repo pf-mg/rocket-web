@@ -1,5 +1,4 @@
-// Task 2.11 (frontend): example tests per open advisory that Property 2 does not cover.
-// **Validates: Requirements 2.6, 2.10**
+// Example tests per open advisory that the sanitizer property test does not cover.
 //
 // These are SOURCE-LEVEL checks (static inspection of the Svelte files): the components
 // cannot be mounted under node:test. The pipelines they rely on are exercised for real in

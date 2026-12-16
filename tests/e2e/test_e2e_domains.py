@@ -1,6 +1,5 @@
-"""E2E: Allowed_Domains enforcement and runtime edit (task 11.2).
+"""E2E: Allowed_Domains enforcement and runtime edit.
 
-Validates: Requirements 13.11
 
 The domain list is changed with PUT /api/v1/rocket/allowed-domains, the same
 call the admin panel (General.svelte) makes on save. The panel form itself is

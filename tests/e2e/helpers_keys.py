@@ -1,4 +1,4 @@
-"""Helpers for the key and Allowed_Domains E2E tests (tasks 11.2).
+"""Helpers for the key and Allowed_Domains E2E tests.
 
 These tests need a built Rocket_Web image, Docker and a Playwright browser.
 None of that is built or installed by the test suite. When something is missing,
@@ -41,7 +41,7 @@ from fixtures.mock_oidc import (  # noqa: E402
     MockOIDC,
 )
 
-# Key_Contract: "sk-" followed by 32 hexadecimal characters (design.md, section 5).
+# Key_Contract: "sk-" followed by 32 hexadecimal characters.
 KEY_FORMAT = re.compile(r"^sk-[0-9a-f]{32}$")
 HEALTH_TIMEOUT_S = 120
 ADMIN_EMAIL = f"admin@{ALLOWED_DOMAIN}"
