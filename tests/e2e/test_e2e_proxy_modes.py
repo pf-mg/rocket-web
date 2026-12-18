@@ -74,32 +74,31 @@ def _override_yaml(stub_path: Path) -> str:
 
 
 class Stack:
-    def __init__(self, tmp: Path, mode: str):
+    def __init__(self, tmp: Path, mode: str, site: str | None = None, tls_dir: Path | None = None):
         self.name = f"rocket-web-proxytest-{uuid.uuid4().hex[:8]}"
         self.mode = mode
         self.http_port = _free_port()
         self.https_port = _free_port()
+        self.keycloak_https_port = _free_port()
         stub = tmp / "stub.Caddyfile"
         stub.write_text(STUB_CADDYFILE, encoding="utf-8")
         override = tmp / "override.yaml"
         override.write_text(_override_yaml(stub), encoding="utf-8")
-        site = "http://" if mode == "off" else "localhost"
+        self.site = site or ("http://" if mode == "off" else "localhost")
+        lines = [
+            "WEBUI_SECRET_KEY=proxy-test",
+            "POSTGRES_PASSWORD=proxy-test",
+            "ROCKET_WEB_BIND=127.0.0.1",
+            f"ROCKET_WEB_HTTP_PORT={self.http_port}",
+            f"ROCKET_WEB_HTTPS_PORT={self.https_port}",
+            f"KEYCLOAK_HTTPS_PORT={self.keycloak_https_port}",
+            f"ROCKET_WEB_SITE={self.site}",
+            f"ROCKET_WEB_TLS={mode}",
+        ]
+        if tls_dir is not None:
+            lines.append(f"ROCKET_WEB_TLS_DIR={tls_dir.as_posix()}")
         env = tmp / "test.env"
-        env.write_text(
-            "\n".join(
-                [
-                    "WEBUI_SECRET_KEY=proxy-test",
-                    "POSTGRES_PASSWORD=proxy-test",
-                    "ROCKET_WEB_BIND=127.0.0.1",
-                    f"ROCKET_WEB_HTTP_PORT={self.http_port}",
-                    f"ROCKET_WEB_HTTPS_PORT={self.https_port}",
-                    f"ROCKET_WEB_SITE={site}",
-                    f"ROCKET_WEB_TLS={mode}",
-                ]
-            )
-            + "\n",
-            encoding="utf-8",
-        )
+        env.write_text("\n".join(lines) + "\n", encoding="utf-8")
         self.env = env
         self.override = override
 
@@ -152,8 +151,8 @@ class Stack:
 def make_stack(tmp_path):
     stacks = []
 
-    def _make(mode):
-        s = Stack(tmp_path, mode)
+    def _make(mode, site=None, tls_dir=None):
+        s = Stack(tmp_path, mode, site, tls_dir)
         stacks.append(s)
         s.up()
         return s
@@ -185,6 +184,77 @@ def test_mode_internal_redirects_http_and_serves_https_with_hsts(make_stack):
     redir = s.http_get("/algum/caminho")
     assert redir.status in (301, 302, 307, 308)
     assert (redir.getheader("Location") or "").startswith("https://")
+
+
+def _ip_certificate(folder: Path, ip: str) -> Path:
+    """CA plus a leaf for `ip` (IP SAN only) as server.crt/server.key in `folder`; returns the CA file."""
+    pytest.importorskip("cryptography")
+    import datetime
+    import ipaddress
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    ca_key = ec.generate_private_key(ec.SECP256R1())
+    ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "proxy-test CA")])
+    ca = (
+        x509.CertificateBuilder().subject_name(ca_name).issuer_name(ca_name)
+        .public_key(ca_key.public_key()).serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5)).not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .add_extension(x509.KeyUsage(digital_signature=False, content_commitment=False, key_encipherment=False,
+                                     data_encipherment=False, key_agreement=False, key_cert_sign=True,
+                                     crl_sign=True, encipher_only=False, decipher_only=False), critical=True)
+        .add_extension(x509.SubjectKeyIdentifier.from_public_key(ca_key.public_key()), critical=False)
+        .sign(ca_key, hashes.SHA256())
+    )
+    key = ec.generate_private_key(ec.SECP256R1())
+    leaf = (
+        x509.CertificateBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, ip)]))
+        .issuer_name(ca_name).public_key(key.public_key()).serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5)).not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address(ip))]), critical=False)
+        .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+        .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(ca_key.public_key()), critical=False)
+        .sign(ca_key, hashes.SHA256())
+    )
+    folder.mkdir(parents=True, exist_ok=True)
+    pem = serialization.Encoding.PEM
+    (folder / "server.crt").write_bytes(leaf.public_bytes(pem) + ca.public_bytes(pem))
+    (folder / "server.key").write_bytes(
+        key.private_bytes(pem, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+    )
+    ca_file = folder.parent / "test-ca.crt"
+    ca_file.write_bytes(ca.public_bytes(pem))
+    return ca_file
+
+
+def test_mode_files_with_an_ip_site_serves_clients_that_send_no_sni(make_stack, tmp_path):
+    """ROCKET_WEB_SITE may be an IP address. A browser on https://<IP> sends no SNI; without
+    `default_sni` Caddy found no certificate and ended the handshake with "internal error"."""
+    ip = "127.0.0.1"
+    ca_file = _ip_certificate(tmp_path / "tls", ip)
+    s = make_stack("files", site=ip, tls_dir=tmp_path / "tls")
+
+    ctx = ssl.create_default_context(cafile=str(ca_file))
+    ctx.check_hostname = False  # the chain is still verified; the IP SAN is checked below
+
+    def no_sni_get():
+        with socket.create_connection(("127.0.0.1", s.https_port), timeout=10) as raw:
+            with ctx.wrap_socket(raw, server_hostname=None) as tls:
+                tls.sendall(f"GET / HTTP/1.1\r\nHost: {ip}\r\nConnection: close\r\n\r\n".encode())
+                cert = tls.getpeercert()
+                return tls.recv(4096), cert
+
+    body, cert = s.wait_ready(no_sni_get)
+    assert body.startswith(b"HTTP/1.1 200"), body[:80]
+    assert b"rocket-stub" in body
+    assert ("IP Address", ip) in cert.get("subjectAltName", ())
 
 
 def test_app_port_never_bound_to_all_interfaces():

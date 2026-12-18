@@ -13,6 +13,14 @@
 #   acme      HTTPS with a public certificate (ACME). ROCKET_WEB_SITE=<DNS name>,
 #             ROCKET_WEB_ACME_EMAIL=<e-mail>. Port 80 redirects to 443.
 # Application security headers (CSP, X-Frame-Options and others) pass through unchanged.
+#
+# default_sni: a browser that opens an IP address (https://192.0.2.10) sends no SNI, so Caddy
+# would find no certificate for the site and end the handshake with "internal error". With
+# default_sni a connection without SNI is served as ROCKET_WEB_SITE. A name in ROCKET_WEB_SITE
+# is unaffected (browsers send it as SNI).
+{
+	default_sni {$ROCKET_WEB_SITE}
+}
 (tls-files) {
 	tls /etc/rocket-platform/tls/server.crt /etc/rocket-platform/tls/server.key {
 		protocols tls1.2 tls1.3
