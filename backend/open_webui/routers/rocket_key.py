@@ -5,6 +5,7 @@ GET /api/v1/rocket/key-status validates a personal API key sent as
 cookies and never sets a session cookie. Every failure is a 401 whose body
 carries no user data.
 """
+
 from fastapi import APIRouter, HTTPException, Request, status
 from open_webui.models.users import Users
 

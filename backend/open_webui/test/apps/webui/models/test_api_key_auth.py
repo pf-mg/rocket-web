@@ -69,9 +69,7 @@ def test_valid_key_authenticates_and_sets_last_used(users_table):
     assert _last_used() is not None
 
 
-def test_expired_key_is_rejected_and_does_not_touch_last_used(
-    users_table, monkeypatch
-):
+def test_expired_key_is_rejected_and_does_not_touch_last_used(users_table, monkeypatch):
     _new_user(users_table)
     key = create_api_key()
     users_table.set_api_key("u1", key, expires_at=1000)

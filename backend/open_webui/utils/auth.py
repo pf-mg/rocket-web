@@ -28,7 +28,6 @@ from fastapi import BackgroundTasks, Depends, HTTPException, Request, Response, 
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from passlib.context import CryptContext
 
-
 logging.getLogger("passlib").setLevel(logging.ERROR)
 
 log = logging.getLogger(__name__)
@@ -191,8 +190,7 @@ def is_api_key_expired(expires_at: Optional[int], now: int) -> bool:
 def should_write_last_used(last_used_at: Optional[int], now: int) -> bool:
     """True when the last-used time was never written or is at least 60 s old."""
     return (
-        last_used_at is None
-        or now - last_used_at >= API_KEY_LAST_USED_INTERVAL_SECONDS
+        last_used_at is None or now - last_used_at >= API_KEY_LAST_USED_INTERVAL_SECONDS
     )
 
 

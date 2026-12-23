@@ -377,6 +377,25 @@ API_KEY_ALLOWED_ENDPOINTS = PersistentConfig(
 )
 
 
+API_KEY_MAX_EXPIRY_DAYS = 3650
+
+
+def _api_key_default_expiry_days_from_env() -> int:
+    """Initial value from the environment, 0 (no expiry) when absent or invalid."""
+    try:
+        days = int(os.environ.get("API_KEY_DEFAULT_EXPIRY_DAYS", "0"))
+    except ValueError:
+        return 0
+    return days if 0 <= days <= API_KEY_MAX_EXPIRY_DAYS else 0
+
+
+# Days a new personal API key stays valid, 0 for no expiry (Requirement 8.4).
+API_KEY_DEFAULT_EXPIRY_DAYS = PersistentConfig(
+    "API_KEY_DEFAULT_EXPIRY_DAYS",
+    "auth.api_key.default_expiry_days",
+    _api_key_default_expiry_days_from_env(),
+)
+
 JWT_EXPIRES_IN = PersistentConfig(
     "JWT_EXPIRES_IN", "auth.jwt_expiry", os.environ.get("JWT_EXPIRES_IN", "-1")
 )

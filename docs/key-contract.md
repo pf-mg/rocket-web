@@ -25,18 +25,20 @@ Success: HTTP `200`.
   "id": "<user-id>",
   "name": "<name>",
   "email": "user@example.com",
-  "role": "user"
+  "role": "user",
+  "key": { "created_at": 1767000000, "expires_at": null, "last_used_at": 1767000600 }
 }
 ```
 
 - `email` is the identity Pleiades uses for the quota.
 - `role` is `user` or `admin`.
+- `key` times are Unix seconds. `expires_at` is `null` when the key does not expire. The admin setting `API_KEY_DEFAULT_EXPIRY_DAYS` (0 to 3650, 0 for no expiry) sets the expiry of newly created keys.
 
 Failure: HTTP `401` with a generic body (`{"detail": "invalid key"}`) that never tells the reason. Treat every `401` as an invalid key. It is returned when:
 
 - the `Authorization` header is missing or not `Bearer`;
 - the key does not start with `sk-`;
-- the key was never issued, was deleted or was replaced;
+- the key was never issued, was deleted, was replaced or has expired;
 - the owner was removed or is `pending` (inactive);
 - `ENABLE_API_KEY` is off.
 

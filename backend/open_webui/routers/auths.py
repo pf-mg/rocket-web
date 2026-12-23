@@ -32,12 +32,14 @@ from open_webui.env import (
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse, Response
 from open_webui.config import OPENID_PROVIDER_URL, ENABLE_OAUTH_SIGNUP
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from open_webui.utils.misc import parse_duration, validate_email_format
 from open_webui.utils.rocket_first_user_lock import first_user_lock
 from open_webui.utils.rocket_profile_image import normalize_profile_image_url
 from open_webui.utils.auth import (
+    API_KEY_MAX_EXPIRY_DAYS,
     api_key_hint,
+    compute_expiry,
     create_api_key,
     create_token,
     get_admin_user,
@@ -207,7 +209,9 @@ async def signin(request: Request, response: Response, form_data: SigninForm):
     else:
         if not request.app.state.config.ENABLE_LOGIN_FORM:
             # No lookup, no hashing: same fast answer for any account (GHSA-7rw5).
-            raise HTTPException(status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.ACTION_PROHIBITED)
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN, detail=ERROR_MESSAGES.ACTION_PROHIBITED
+            )
         user = Auths.authenticate_user(form_data.email.lower(), form_data.password)
 
     if user:
@@ -511,6 +515,7 @@ async def get_admin_config(request: Request, user=Depends(get_admin_user)):
         "ENABLE_API_KEY": request.app.state.config.ENABLE_API_KEY,
         "ENABLE_API_KEY_ENDPOINT_RESTRICTIONS": request.app.state.config.ENABLE_API_KEY_ENDPOINT_RESTRICTIONS,
         "API_KEY_ALLOWED_ENDPOINTS": request.app.state.config.API_KEY_ALLOWED_ENDPOINTS,
+        "API_KEY_DEFAULT_EXPIRY_DAYS": request.app.state.config.API_KEY_DEFAULT_EXPIRY_DAYS,
         "DEFAULT_USER_ROLE": request.app.state.config.DEFAULT_USER_ROLE,
         "JWT_EXPIRES_IN": request.app.state.config.JWT_EXPIRES_IN,
         "ENABLE_COMMUNITY_SHARING": request.app.state.config.ENABLE_COMMUNITY_SHARING,
@@ -527,6 +532,10 @@ class AdminConfig(BaseModel):
     ENABLE_API_KEY: bool
     ENABLE_API_KEY_ENDPOINT_RESTRICTIONS: bool
     API_KEY_ALLOWED_ENDPOINTS: str
+    # Optional so that a client that does not know the field leaves it unchanged.
+    API_KEY_DEFAULT_EXPIRY_DAYS: Optional[int] = Field(
+        default=None, ge=0, le=API_KEY_MAX_EXPIRY_DAYS
+    )
     DEFAULT_USER_ROLE: str
     JWT_EXPIRES_IN: str
     ENABLE_COMMUNITY_SHARING: bool
@@ -551,7 +560,10 @@ async def update_admin_config(
         form_data.API_KEY_ALLOWED_ENDPOINTS
     )
 
-
+    if form_data.API_KEY_DEFAULT_EXPIRY_DAYS is not None:
+        request.app.state.config.API_KEY_DEFAULT_EXPIRY_DAYS = (
+            form_data.API_KEY_DEFAULT_EXPIRY_DAYS
+        )
     if form_data.DEFAULT_USER_ROLE in ["pending", "user", "admin"]:
         request.app.state.config.DEFAULT_USER_ROLE = form_data.DEFAULT_USER_ROLE
 
@@ -575,6 +587,7 @@ async def update_admin_config(
         "ENABLE_API_KEY": request.app.state.config.ENABLE_API_KEY,
         "ENABLE_API_KEY_ENDPOINT_RESTRICTIONS": request.app.state.config.ENABLE_API_KEY_ENDPOINT_RESTRICTIONS,
         "API_KEY_ALLOWED_ENDPOINTS": request.app.state.config.API_KEY_ALLOWED_ENDPOINTS,
+        "API_KEY_DEFAULT_EXPIRY_DAYS": request.app.state.config.API_KEY_DEFAULT_EXPIRY_DAYS,
         "ENABLE_CHANNELS": False,
         "DEFAULT_USER_ROLE": request.app.state.config.DEFAULT_USER_ROLE,
         "JWT_EXPIRES_IN": request.app.state.config.JWT_EXPIRES_IN,
@@ -600,8 +613,9 @@ async def generate_api_key(request: Request, user=Depends(get_current_user)):
 
     api_key = create_api_key()
     created_at = int(time.time())
-    # TODO(11.10): expiry from API_KEY_DEFAULT_EXPIRY_DAYS.
-    expires_at = None
+    expires_at = compute_expiry(
+        created_at, request.app.state.config.API_KEY_DEFAULT_EXPIRY_DAYS
+    )
     success = Users.set_api_key(
         user.id, api_key, expires_at=expires_at, created_at=created_at
     )

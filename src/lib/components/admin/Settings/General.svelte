@@ -2,7 +2,12 @@
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { sanitizeHtml } from '#lib/utils/rocketSanitize.ts';
 
-	import { getBackendConfig, getVersionUpdates, getWebhookUrl, updateWebhookUrl } from '#lib/apis/index.ts';
+	import {
+		getBackendConfig,
+		getVersionUpdates,
+		getWebhookUrl,
+		updateWebhookUrl
+	} from '#lib/apis/index.ts';
 	import { getAdminConfig, updateAdminConfig } from '#lib/apis/auths/index.ts';
 	import { getAllowedDomains, setAllowedDomains } from '#lib/apis/rocket/index.ts';
 	import Switch from '#lib/components/common/Switch.svelte';
@@ -46,7 +51,18 @@
 		console.log(updateAvailable);
 	};
 
+	const API_KEY_MAX_EXPIRY_DAYS = 3650;
+
 	const updateHandler = async () => {
+		const expiryDays = adminConfig?.API_KEY_DEFAULT_EXPIRY_DAYS;
+		if (!Number.isInteger(expiryDays) || expiryDays < 0 || expiryDays > API_KEY_MAX_EXPIRY_DAYS) {
+			toast.error(
+				$i18n.t('API key expiry must be a whole number of days from 0 to {{max}}', {
+					max: API_KEY_MAX_EXPIRY_DAYS
+				})
+			);
+			return;
+		}
 		webhookUrl = await updateWebhookUrl(localStorage.token, webhookUrl);
 
 		try {
@@ -173,9 +189,17 @@
 
 						<div class="mt-1">
 							<div class="flex space-x-3 text-xs underline">
-								<a href="https://discord.gg/5rJgQTnV4s" target="_blank" rel="noopener noreferrer">Discord</a>
-								<a href="https://twitter.com/OpenWebUI" target="_blank" rel="noopener noreferrer">X</a>
-								<a href="https://github.com/open-webui/open-webui" target="_blank" rel="noopener noreferrer">GitHub</a>
+								<a href="https://discord.gg/5rJgQTnV4s" target="_blank" rel="noopener noreferrer"
+									>Discord</a
+								>
+								<a href="https://twitter.com/OpenWebUI" target="_blank" rel="noopener noreferrer"
+									>X</a
+								>
+								<a
+									href="https://github.com/open-webui/open-webui"
+									target="_blank"
+									rel="noopener noreferrer">GitHub</a
+								>
 							</div>
 						</div>
 					</div>
@@ -310,6 +334,23 @@
 								</div>
 							</div>
 						{/if}
+						<div class="mb-2.5 flex w-full items-center justify-between pr-2">
+							<div class=" self-center text-xs font-medium">
+								{$i18n.t('API Key Default Expiry (days)')}
+							</div>
+							<input
+								class="w-24 rounded-lg py-1 px-3 text-sm text-right bg-gray-50 dark:text-gray-300 dark:bg-gray-850 outline-hidden"
+								type="number"
+								min="0"
+								max={API_KEY_MAX_EXPIRY_DAYS}
+								step="1"
+								aria-label={$i18n.t('API Key Default Expiry (days)')}
+								bind:value={adminConfig.API_KEY_DEFAULT_EXPIRY_DAYS}
+							/>
+						</div>
+						<div class="mb-2.5 pr-2 text-xs text-gray-400 dark:text-gray-500">
+							{$i18n.t('New keys expire after this many days. Use 0 for no expiry.')}
+						</div>
 					{/if}
 
 					<div class=" mb-2.5 w-full justify-between">

@@ -83,11 +83,12 @@ def _make_client(enable_api_key=True, current_user_id="u1"):
         ENABLE_API_KEY=enable_api_key,
         ENABLE_API_KEY_ENDPOINT_RESTRICTIONS=False,
         API_KEY_ALLOWED_ENDPOINTS="",
+        API_KEY_DEFAULT_EXPIRY_DAYS=0,
     )
     app.include_router(auths.router, prefix="/api/v1/auths")
     app.include_router(rocket_key.router, prefix="/api/v1/rocket")
-    app.dependency_overrides[get_current_user] = lambda: auth_module.Users.get_user_by_id(
-        current_user_id
+    app.dependency_overrides[get_current_user] = (
+        lambda: auth_module.Users.get_user_by_id(current_user_id)
     )
     return TestClient(app)
 
@@ -237,3 +238,100 @@ def test_key_status_401_is_the_same_for_every_failure(db):
     for name, res in cases.items():
         assert res.status_code == 401, name
         assert res.json() == INVALID, name
+
+
+# ---------------------------------------------------------------- Task 11.10
+
+
+def _client_with_days(days, admin=False):
+    c = _make_client()
+    c.app.state.config.API_KEY_DEFAULT_EXPIRY_DAYS = days
+    if admin:
+        c.app.dependency_overrides[auth_module.get_admin_user] = (
+            lambda: auth_module.Users.get_user_by_id("u1")
+        )
+        c.app.state.config.__dict__.update(
+            SHOW_ADMIN_DETAILS=False,
+            WEBUI_URL="http://x",
+            ENABLE_SIGNUP=False,
+            DEFAULT_USER_ROLE="user",
+            JWT_EXPIRES_IN="-1",
+            ENABLE_COMMUNITY_SHARING=False,
+            ENABLE_MESSAGE_RATING=False,
+            ENABLE_USER_WEBHOOKS=False,
+        )
+    return c
+
+
+def test_generate_applies_the_default_expiry_days(db):
+    _add_user()
+    body = _client_with_days(30).post("/api/v1/auths/api_key").json()
+    assert body["expires_at"] == body["created_at"] + 30 * 86400
+    assert _row().api_key_expires_at == body["expires_at"]
+
+
+def test_generate_without_default_expiry_leaves_the_expiry_empty(db):
+    _add_user()
+    body = _client_with_days(0).post("/api/v1/auths/api_key").json()
+    assert body["expires_at"] is None
+
+
+def _admin_form(**extra):
+    return {
+        "SHOW_ADMIN_DETAILS": False,
+        "WEBUI_URL": "http://x",
+        "ENABLE_SIGNUP": False,
+        "ENABLE_API_KEY": True,
+        "ENABLE_API_KEY_ENDPOINT_RESTRICTIONS": False,
+        "API_KEY_ALLOWED_ENDPOINTS": "",
+        "DEFAULT_USER_ROLE": "user",
+        "JWT_EXPIRES_IN": "-1",
+        "ENABLE_COMMUNITY_SHARING": False,
+        "ENABLE_MESSAGE_RATING": False,
+        "ENABLE_USER_WEBHOOKS": False,
+        **extra,
+    }
+
+
+@pytest.mark.parametrize("days", [0, 1, 3650])
+def test_admin_config_accepts_days_from_0_to_3650(db, days):
+    _add_user(role="admin")
+    c = _client_with_days(7, admin=True)
+    res = c.post(
+        "/api/v1/auths/admin/config", json=_admin_form(API_KEY_DEFAULT_EXPIRY_DAYS=days)
+    )
+    assert res.status_code == 200
+    assert res.json()["API_KEY_DEFAULT_EXPIRY_DAYS"] == days
+    assert (
+        c.get("/api/v1/auths/admin/config").json()["API_KEY_DEFAULT_EXPIRY_DAYS"]
+        == days
+    )
+
+
+@pytest.mark.parametrize("days", [-1, 3651])
+def test_admin_config_rejects_days_out_of_range(db, days):
+    _add_user(role="admin")
+    c = _client_with_days(7, admin=True)
+    res = c.post(
+        "/api/v1/auths/admin/config", json=_admin_form(API_KEY_DEFAULT_EXPIRY_DAYS=days)
+    )
+    assert res.status_code == 422
+    assert c.app.state.config.API_KEY_DEFAULT_EXPIRY_DAYS == 7
+
+
+def test_admin_config_without_the_field_keeps_the_value(db):
+    _add_user(role="admin")
+    c = _client_with_days(7, admin=True)
+    assert c.post("/api/v1/auths/admin/config", json=_admin_form()).status_code == 200
+    assert c.app.state.config.API_KEY_DEFAULT_EXPIRY_DAYS == 7
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [("45", 45), ("0", 0), ("3650", 3650), ("3651", 0), ("-1", 0), ("abc", 0)],
+)
+def test_default_days_from_env(monkeypatch, raw, expected):
+    from open_webui import config
+
+    monkeypatch.setenv("API_KEY_DEFAULT_EXPIRY_DAYS", raw)
+    assert config._api_key_default_expiry_days_from_env() == expected
