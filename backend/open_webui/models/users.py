@@ -29,7 +29,14 @@ class User(Base):
     updated_at = Column(BigInteger)
     created_at = Column(BigInteger)
 
-    api_key = Column(String, nullable=True, unique=True)
+    # The legacy clear-text `api_key` column is intentionally not mapped any more.
+    # It stays in the database until the migration of task 15.1 drops it.
+    api_key_hash = Column(String, nullable=True, unique=True)
+    api_key_hint = Column(String, nullable=True)
+    api_key_created_at = Column(BigInteger, nullable=True)
+    api_key_expires_at = Column(BigInteger, nullable=True)
+    api_key_last_used_at = Column(BigInteger, nullable=True)
+
     settings = Column(JSONField, nullable=True)
     info = Column(JSONField, nullable=True)
 
@@ -53,7 +60,6 @@ class UserModel(BaseModel):
     updated_at: int  # timestamp in epoch
     created_at: int  # timestamp in epoch
 
-    api_key: Optional[str] = None
     settings: Optional[UserSettings] = None
     info: Optional[dict] = None
 
@@ -135,10 +141,13 @@ class UsersTable:
         except Exception:
             return None
 
-    def get_user_by_api_key(self, api_key: str) -> Optional[UserModel]:
+    def get_user_by_api_key_hash(self, key_hash: str) -> Optional[UserModel]:
+        """Exact match on the unique `api_key_hash` index (Requirement 7.4)."""
+        if not key_hash:
+            return None
         try:
             with get_db() as db:
-                user = db.query(User).filter_by(api_key=api_key).first()
+                user = db.query(User).filter_by(api_key_hash=key_hash).first()
                 return UserModel.model_validate(user)
         except Exception:
             return None
@@ -308,20 +317,85 @@ class UsersTable:
         except Exception:
             return False
 
-    def update_user_api_key_by_id(self, id: str, api_key: str) -> str:
+    def set_api_key(
+        self,
+        id: str,
+        key: str,
+        expires_at: Optional[int] = None,
+        created_at: Optional[int] = None,
+    ) -> bool:
+        """Store the hash, hint and metadata of a key, replacing any previous key.
+
+        Replacement is one UPDATE statement, so the old key stops matching at the
+        same instant the new one starts (Requirement 8.2). The key itself is never
+        stored (Requirement 7.1). Callers compute `expires_at` with
+        `compute_expiry` from `open_webui.utils.auth`.
+        """
+        # Imported here because utils.auth imports this module.
+        from open_webui.utils.auth import api_key_hint, hash_api_key
+
         try:
             with get_db() as db:
-                result = db.query(User).filter_by(id=id).update({"api_key": api_key})
+                result = (
+                    db.query(User)
+                    .filter_by(id=id)
+                    .update(
+                        {
+                            "api_key_hash": hash_api_key(key),
+                            "api_key_hint": api_key_hint(key),
+                            "api_key_created_at": (
+                                created_at
+                                if created_at is not None
+                                else int(time.time())
+                            ),
+                            "api_key_expires_at": expires_at,
+                            "api_key_last_used_at": None,
+                        }
+                    )
+                )
                 db.commit()
-                return True if result == 1 else False
+                return result == 1
         except Exception:
             return False
 
-    def get_user_api_key_by_id(self, id: str) -> Optional[str]:
+    def clear_api_key(self, id: str) -> bool:
+        """Remove the hash, hint and metadata of the user key (Requirement 8.8)."""
+        try:
+            with get_db() as db:
+                result = (
+                    db.query(User)
+                    .filter_by(id=id)
+                    .update(
+                        {
+                            "api_key_hash": None,
+                            "api_key_hint": None,
+                            "api_key_created_at": None,
+                            "api_key_expires_at": None,
+                            "api_key_last_used_at": None,
+                        }
+                    )
+                )
+                db.commit()
+                return result == 1
+        except Exception:
+            return False
+
+    def get_api_key_info(self, id: str) -> Optional[dict]:
+        """Hint and metadata of the user key, or None when the user has no key.
+
+        Never includes the key or its hash (Requirements 7.3 and 7.6).
+        """
         try:
             with get_db() as db:
                 user = db.query(User).filter_by(id=id).first()
-                return user.api_key
+                if user is None or user.api_key_hash is None:
+                    return None
+                return {
+                    "api_key_hint": user.api_key_hint,
+                    "created_at": user.api_key_created_at,
+                    "expires_at": user.api_key_expires_at,
+                    "last_used_at": user.api_key_last_used_at,
+                }
         except Exception:
             return None
 

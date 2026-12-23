@@ -139,13 +139,14 @@ class AuthsTable:
             return None
 
     def authenticate_user_by_api_key(self, api_key: str) -> Optional[UserModel]:
-        log.info(f"authenticate_user_by_api_key: {api_key}")
         # if no api_key, return None
         if not api_key:
             return None
 
         try:
-            user = Users.get_user_by_api_key(api_key)
+            from open_webui.utils.auth import hash_api_key
+
+            user = Users.get_user_by_api_key_hash(hash_api_key(api_key))
             return user if user else None
         except Exception:
             return False

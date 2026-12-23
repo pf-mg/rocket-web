@@ -177,13 +177,13 @@ class TestAuths(AbstractPostgresTest):
             profile_image_url="/user.png",
             role="admin",
         )
-        self.users.update_user_api_key_by_id(user.id, "abc")
+        self.users.set_api_key(user.id, "abc")
         with mock_webui_user(id=user.id):
             response = self.fast_api_client.delete(self.create_url("/api_key"))
         assert response.status_code == 200
         assert response.json() == True
         db_user = self.users.get_user_by_id(user.id)
-        assert db_user.api_key is None
+        assert self.users.get_api_key_info(db_user.id) is None
 
     def test_get_api_key(self):
         user = self.auths.insert_new_auth(
@@ -193,8 +193,9 @@ class TestAuths(AbstractPostgresTest):
             profile_image_url="/user.png",
             role="admin",
         )
-        self.users.update_user_api_key_by_id(user.id, "abc")
+        self.users.set_api_key(user.id, "abc")
         with mock_webui_user(id=user.id):
             response = self.fast_api_client.get(self.create_url("/api_key"))
         assert response.status_code == 200
-        assert response.json() == {"api_key": "abc"}
+        # 11.6 adds hint and metadata; the full key is never returned again.
+        assert response.json() == {"api_key": None}

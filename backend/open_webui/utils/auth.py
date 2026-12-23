@@ -148,6 +148,37 @@ def create_api_key():
     return f"sk-{key}"
 
 
+API_KEY_MAX_EXPIRY_DAYS = 3650
+
+
+def hash_api_key(key: str) -> str:
+    """SHA-256 digest of an App_Key, lowercase hex (the only stored form)."""
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+def api_key_hint(key: str) -> str:
+    """Display hint of an App_Key: `sk-…` plus its last four characters."""
+    return f"sk-…{key[-4:]}"
+
+
+def compute_expiry(created_at: int, default_days: int) -> Optional[int]:
+    """Expiry in Unix seconds, or None when default_days is 0 (no expiry).
+
+    default_days must be an integer from 0 to 3650.
+    """
+    if (
+        isinstance(default_days, bool)
+        or not isinstance(default_days, int)
+        or not 0 <= default_days <= API_KEY_MAX_EXPIRY_DAYS
+    ):
+        raise ValueError(
+            f"default_days must be an integer from 0 to {API_KEY_MAX_EXPIRY_DAYS}"
+        )
+    if default_days == 0:
+        return None
+    return created_at + default_days * 86400
+
+
 def get_http_authorization_cred(auth_header: Optional[str]):
     if not auth_header:
         return None
@@ -273,7 +304,8 @@ def get_current_user(
 
 
 def get_current_user_by_api_key(api_key: str):
-    user = Users.get_user_by_api_key(api_key)
+    # TODO(11.5): expiry check, last-used update, and no key logging.
+    user = Users.get_user_by_api_key_hash(hash_api_key(api_key))
 
     if user is None:
         raise HTTPException(
