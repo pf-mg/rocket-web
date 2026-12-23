@@ -474,56 +474,70 @@ export const updateJWTExpiresDuration = async (token: string, duration: string) 
 	return res;
 };
 
-export const createAPIKey = async (token: string) => {
-	let error = null;
+/** Metadata of the user's API key. Times are Unix seconds; the key itself is never stored. */
+export interface APIKeyInfo {
+api_key_hint: string;
+created_at: number | null;
+expires_at: number | null;
+last_used_at: number | null;
+}
 
-	const res = await fetch(`${WEBUI_API_BASE_URL}/auths/api_key`, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-			Authorization: `Bearer ${token}`
-		}
-	})
-		.then(async (res) => {
-			if (!res.ok) throw await res.json();
-			return res.json();
-		})
-		.catch((err) => {
-			console.log(err);
-			error = err.detail;
-			return null;
-		});
-	if (error) {
-		throw error;
-	}
-	return res.api_key;
+/** Answer of POST /auths/api_key: the only response that carries the full key. */
+export interface APIKeyCreated extends APIKeyInfo {
+api_key: string;
+}
+
+export const createAPIKey = async (token: string): Promise<APIKeyCreated> => {
+let error = null;
+
+const res = await fetch(`${WEBUI_API_BASE_URL}/auths/api_key`, {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+Authorization: `Bearer ${token}`
+}
+})
+.then(async (res) => {
+if (!res.ok) throw await res.json();
+return res.json();
+})
+.catch((err) => {
+console.log(err);
+error = err.detail;
+return null;
+});
+if (error) {
+throw error;
+}
+return res;
 };
 
-export const getAPIKey = async (token: string) => {
-	let error = null;
+/** Returns the hint and metadata of the user's key, or null when the user has no key (404). */
+export const getAPIKey = async (token: string): Promise<APIKeyInfo | null> => {
+let error = null;
 
-	const res = await fetch(`${WEBUI_API_BASE_URL}/auths/api_key`, {
-		method: 'GET',
-		headers: {
-			'Content-Type': 'application/json',
-			Authorization: `Bearer ${token}`
-		}
-	})
-		.then(async (res) => {
-			if (!res.ok) throw await res.json();
-			return res.json();
-		})
-		.catch((err) => {
-			console.log(err);
-			error = err.detail;
-			return null;
-		});
-	if (error) {
-		throw error;
-	}
-	return res.api_key;
+const res = await fetch(`${WEBUI_API_BASE_URL}/auths/api_key`, {
+method: 'GET',
+headers: {
+'Content-Type': 'application/json',
+Authorization: `Bearer ${token}`
+}
+})
+.then(async (res) => {
+if (res.status === 404) return null;
+if (!res.ok) throw await res.json();
+return res.json();
+})
+.catch((err) => {
+console.log(err);
+error = err.detail;
+return null;
+});
+if (error) {
+throw error;
+}
+return res;
 };
-
 export const deleteAPIKey = async (token: string) => {
 	let error = null;
 
