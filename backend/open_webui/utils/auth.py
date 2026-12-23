@@ -15,6 +15,7 @@ from pytz import UTC
 from typing import Optional, Union, List, Dict
 
 from open_webui.models.users import Users
+from open_webui.utils.rocket_revocation import send_expiry_revocation
 
 from open_webui.constants import ERROR_MESSAGES
 from open_webui.env import (
@@ -326,7 +327,10 @@ def find_user_by_api_key(api_key: str):
     logged (Requirement 7.5).
     """
     found = Users.get_user_by_api_key_hash_with_expiry(hash_api_key(api_key))
-    if found is None or is_api_key_expired(found[1], int(time.time())):
+    if found is not None and is_api_key_expired(found[1], int(time.time())):
+        send_expiry_revocation(found[0].id)
+        found = None
+    if found is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=ERROR_MESSAGES.INVALID_TOKEN,

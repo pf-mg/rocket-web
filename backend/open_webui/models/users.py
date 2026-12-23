@@ -6,6 +6,7 @@ from open_webui.internal.db import Base, JSONField, get_db
 
 from open_webui.models.chats import Chats
 from open_webui.models.groups import Groups
+from open_webui.utils.rocket_revocation import send_revocation
 
 
 from pydantic import BaseModel, ConfigDict
@@ -271,7 +272,10 @@ class UsersTable:
                 db.query(User).filter_by(id=id).update({"role": role})
                 db.commit()
                 user = db.query(User).filter_by(id=id).first()
-                return UserModel.model_validate(user)
+                result = UserModel.model_validate(user)
+            if role == "pending":
+                send_revocation(id)
+            return result
         except Exception:
             return None
 
@@ -323,8 +327,10 @@ class UsersTable:
                 db.commit()
 
                 user = db.query(User).filter_by(id=id).first()
-                return UserModel.model_validate(user)
-                # return UserModel(**user.dict())
+                result = UserModel.model_validate(user)
+            if updated.get("role") == "pending":
+                send_revocation(id)
+            return result
         except Exception:
             return None
 
@@ -359,6 +365,7 @@ class UsersTable:
                     db.query(User).filter_by(id=id).delete()
                     db.commit()
 
+                send_revocation(id)
                 return True
             else:
                 return False
@@ -402,7 +409,9 @@ class UsersTable:
                     )
                 )
                 db.commit()
-                return result == 1
+            if result == 1:
+                send_revocation(id)
+            return result == 1
         except Exception:
             return False
 
@@ -424,7 +433,9 @@ class UsersTable:
                     )
                 )
                 db.commit()
-                return result == 1
+            if result == 1:
+                send_revocation(id)
+            return result == 1
         except Exception:
             return False
 
