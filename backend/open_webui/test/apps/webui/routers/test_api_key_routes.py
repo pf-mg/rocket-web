@@ -254,6 +254,43 @@ def test_key_status_refused_for_pending_user_does_not_count_as_use(db):
     assert row.last_active_at == 0
 
 
+def _verified_route_client():
+    """App whose route goes through the real get_current_user/get_verified_user."""
+    from fastapi import Depends
+
+    app = FastAPI()
+    app.state.config = SimpleNamespace(
+        ENABLE_API_KEY=True,
+        ENABLE_API_KEY_ENDPOINT_RESTRICTIONS=False,
+        API_KEY_ALLOWED_ENDPOINTS="",
+    )
+
+    @app.get("/verified")
+    def verified(user=Depends(auth_module.get_verified_user)):
+        return {"id": user.id}
+
+    return TestClient(app)
+
+
+@pytest.mark.parametrize("role,expected", [("pending", 401), ("user", 200)])
+def test_verified_route_records_key_use_only_after_the_role_check(db, role, expected):
+    _add_user("u1", role=role)
+    key = _make_client().post("/api/v1/auths/api_key").json()["api_key"]
+
+    res = _verified_route_client().get(
+        "/verified", headers={"Authorization": f"Bearer {key}"}
+    )
+
+    assert res.status_code == expected
+    row = _row("u1")
+    if role == "pending":
+        assert row.api_key_last_used_at is None
+        assert row.last_active_at == 0
+    else:
+        assert isinstance(row.api_key_last_used_at, int)
+        assert row.last_active_at > 0
+
+
 # ---------------------------------------------------------------- Task 11.10
 
 

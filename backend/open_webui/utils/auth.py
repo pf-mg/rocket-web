@@ -182,6 +182,9 @@ def compute_expiry(created_at: int, default_days: int) -> Optional[int]:
 
 API_KEY_LAST_USED_INTERVAL_SECONDS = 60
 
+# Roles whose key use is recorded; a pending account's key is refused.
+ACCEPTED_KEY_ROLES = frozenset({"user", "admin"})
+
 
 def is_api_key_expired(expires_at: Optional[int], now: int) -> bool:
     """True if and only if the expiry is set and is before `now` (Property 16)."""
@@ -288,7 +291,12 @@ def get_current_user(
 
     # auth by api key (policy already enforced by extract_api_credential)
     if token.startswith("sk-"):
-        return get_current_user_by_api_key(token)
+        user = find_user_by_api_key(token)
+        # A pending account is refused by get_verified_user/get_admin_user
+        # afterwards; only a key whose role can pass counts as a use.
+        if user.role in ACCEPTED_KEY_ROLES:
+            record_api_key_use(user.id)
+        return user
 
     # auth by jwt token
     try:
