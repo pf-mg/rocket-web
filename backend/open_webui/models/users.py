@@ -9,7 +9,7 @@ from open_webui.models.groups import Groups
 
 
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import BigInteger, Column, String, Text
+from sqlalchemy import BigInteger, Column, String, Text, or_
 
 ####################
 # User DB Schema
@@ -151,6 +151,54 @@ class UsersTable:
                 return UserModel.model_validate(user)
         except Exception:
             return None
+
+    def get_user_by_api_key_hash_with_expiry(
+        self, key_hash: str
+    ) -> Optional[tuple[UserModel, Optional[int]]]:
+        """Like `get_user_by_api_key_hash`, plus the key expiry in Unix seconds.
+
+        The expiry is returned beside the model because `UserModel` never carries
+        key data (Requirement 7.6).
+        """
+        if not key_hash:
+            return None
+        try:
+            with get_db() as db:
+                user = db.query(User).filter_by(api_key_hash=key_hash).first()
+                if user is None:
+                    return None
+                return UserModel.model_validate(user), user.api_key_expires_at
+        except Exception:
+            return None
+
+    def touch_api_key_last_used(self, id: str, now: Optional[int] = None) -> bool:
+        """Set `api_key_last_used_at`, at most once per 60 s per user (Requirement 8.6).
+
+        The throttle is part of the UPDATE condition, so concurrent requests
+        cannot write twice inside the window. Returns True when a write happened.
+        """
+        from open_webui.utils.auth import API_KEY_LAST_USED_INTERVAL_SECONDS
+
+        now = int(time.time()) if now is None else now
+        try:
+            with get_db() as db:
+                result = (
+                    db.query(User)
+                    .filter(
+                        User.id == id,
+                        User.api_key_hash.isnot(None),
+                        or_(
+                            User.api_key_last_used_at.is_(None),
+                            User.api_key_last_used_at
+                            <= now - API_KEY_LAST_USED_INTERVAL_SECONDS,
+                        ),
+                    )
+                    .update({"api_key_last_used_at": now})
+                )
+                db.commit()
+                return result == 1
+        except Exception:
+            return False
 
     def get_user_by_email(self, email: str) -> Optional[UserModel]:
         try:

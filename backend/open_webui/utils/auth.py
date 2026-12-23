@@ -1,4 +1,5 @@
 import logging
+import time
 import uuid
 import jwt
 import base64
@@ -179,6 +180,22 @@ def compute_expiry(created_at: int, default_days: int) -> Optional[int]:
     return created_at + default_days * 86400
 
 
+API_KEY_LAST_USED_INTERVAL_SECONDS = 60
+
+
+def is_api_key_expired(expires_at: Optional[int], now: int) -> bool:
+    """True if and only if the expiry is set and is before `now` (Property 16)."""
+    return expires_at is not None and expires_at < now
+
+
+def should_write_last_used(last_used_at: Optional[int], now: int) -> bool:
+    """True when the last-used time was never written or is at least 60 s old."""
+    return (
+        last_used_at is None
+        or now - last_used_at >= API_KEY_LAST_USED_INTERVAL_SECONDS
+    )
+
+
 def get_http_authorization_cred(auth_header: Optional[str]):
     if not auth_header:
         return None
@@ -304,17 +321,18 @@ def get_current_user(
 
 
 def get_current_user_by_api_key(api_key: str):
-    # TODO(11.5): expiry check, last-used update, and no key logging.
-    user = Users.get_user_by_api_key_hash(hash_api_key(api_key))
-
-    if user is None:
+    # The key is hashed before the lookup. Neither the key nor its hash is
+    # logged (Requirement 7.5).
+    found = Users.get_user_by_api_key_hash_with_expiry(hash_api_key(api_key))
+    now = int(time.time())
+    if found is None or is_api_key_expired(found[1], now):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=ERROR_MESSAGES.INVALID_TOKEN,
         )
-    else:
-        Users.update_user_last_active_by_id(user.id)
-
+    user = found[0]
+    Users.touch_api_key_last_used(user.id, now)
+    Users.update_user_last_active_by_id(user.id)
     return user
 
 
