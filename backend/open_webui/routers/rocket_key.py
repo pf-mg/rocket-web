@@ -6,6 +6,7 @@ cookies and never sets a session cookie. Every failure is a 401 whose body
 carries no user data.
 """
 from fastapi import APIRouter, HTTPException, Request, status
+from open_webui.models.users import Users
 
 from open_webui.utils.auth import (
     get_current_user_by_api_key,
@@ -35,7 +36,7 @@ async def get_key_status(request: Request):
     try:
         # Signature in this tree: get_current_user_by_api_key(api_key: str),
         # synchronous, raises HTTPException(401) when no user owns the key
-        # (never issued, deleted, replaced or user removed).
+        # (never issued, deleted, replaced, expired or user removed).
         user = get_current_user_by_api_key(credential)
     except HTTPException:
         raise _unauthorized()
@@ -43,4 +44,20 @@ async def get_key_status(request: Request):
     if user is None or user.role not in {"user", "admin"}:
         raise _unauthorized()
 
-    return {"id": user.id, "name": user.name, "email": user.email, "role": user.role}
+    info = Users.get_api_key_info(user.id)
+    if info is None:
+        # The key was deleted or replaced between the lookup and this read.
+        raise _unauthorized()
+    # Unix seconds, `expires_at` is null when the key does not expire. The
+    # read happens after the validation, so `last_used_at` is set.
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "role": user.role,
+        "key": {
+            "created_at": info["created_at"],
+            "expires_at": info["expires_at"],
+            "last_used_at": info["last_used_at"],
+        },
+    }

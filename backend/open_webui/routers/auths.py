@@ -7,7 +7,8 @@ from aiohttp import ClientSession
 
 from open_webui.models.auths import (
     AddUserForm,
-    ApiKey,
+    ApiKeyCreated,
+    ApiKeyInfo,
     Auths,
     Token,
     SigninForm,
@@ -36,6 +37,7 @@ from open_webui.utils.misc import parse_duration, validate_email_format
 from open_webui.utils.rocket_first_user_lock import first_user_lock
 from open_webui.utils.rocket_profile_image import normalize_profile_image_url
 from open_webui.utils.auth import (
+    api_key_hint,
     create_api_key,
     create_token,
     get_admin_user,
@@ -588,7 +590,7 @@ async def update_admin_config(
 
 
 # create api key
-@router.post("/api_key", response_model=ApiKey)
+@router.post("/api_key", response_model=ApiKeyCreated)
 async def generate_api_key(request: Request, user=Depends(get_current_user)):
     if not request.app.state.config.ENABLE_API_KEY:
         raise HTTPException(
@@ -597,12 +599,21 @@ async def generate_api_key(request: Request, user=Depends(get_current_user)):
         )
 
     api_key = create_api_key()
-    # TODO(11.6, 11.10): full response shape (hint/metadata) and default expiry.
-    success = Users.set_api_key(user.id, api_key)
+    created_at = int(time.time())
+    # TODO(11.10): expiry from API_KEY_DEFAULT_EXPIRY_DAYS.
+    expires_at = None
+    success = Users.set_api_key(
+        user.id, api_key, expires_at=expires_at, created_at=created_at
+    )
 
     if success:
+        # The full key is returned only here, once (Requirement 7.2).
         return {
             "api_key": api_key,
+            "api_key_hint": api_key_hint(api_key),
+            "created_at": created_at,
+            "expires_at": expires_at,
+            "last_used_at": None,
         }
     else:
         raise HTTPException(500, detail=ERROR_MESSAGES.CREATE_API_KEY_ERROR)
@@ -615,11 +626,12 @@ async def delete_api_key(user=Depends(get_current_user)):
 
 
 # get api key
-@router.get("/api_key", response_model=ApiKey)
+@router.get("/api_key", response_model=ApiKeyInfo)
 async def get_api_key(user=Depends(get_current_user)):
-    # TODO(11.6): return hint and metadata. The key is not stored, so the full
-    # key is never returned here (Requirement 7.3).
-    if Users.get_api_key_info(user.id):
-        return {"api_key": None}
+    # The key is not stored, so only the hint and metadata can be returned
+    # (Requirement 7.3).
+    info = Users.get_api_key_info(user.id)
+    if info:
+        return info
     else:
         raise HTTPException(404, detail=ERROR_MESSAGES.API_KEY_NOT_FOUND)

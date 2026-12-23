@@ -43,8 +43,19 @@ class Token(BaseModel):
     token_type: str
 
 
-class ApiKey(BaseModel):
-    api_key: Optional[str] = None
+class ApiKeyInfo(BaseModel):
+    """Hint and metadata of a user key. Times are Unix seconds. Carries no key."""
+
+    api_key_hint: str
+    created_at: Optional[int] = None
+    expires_at: Optional[int] = None
+    last_used_at: Optional[int] = None
+
+
+class ApiKeyCreated(ApiKeyInfo):
+    """Answer of the creation route: the only place the full key is returned."""
+
+    api_key: str
 
 
 class UserResponse(BaseModel):
