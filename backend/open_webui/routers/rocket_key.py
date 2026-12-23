@@ -10,8 +10,9 @@ from fastapi import APIRouter, HTTPException, Request, status
 from open_webui.models.users import Users
 
 from open_webui.utils.auth import (
-    get_current_user_by_api_key,
     extract_header_credential,
+    find_user_by_api_key,
+    record_api_key_use,
 )
 
 router = APIRouter()
@@ -35,15 +36,18 @@ async def get_key_status(request: Request):
         raise _unauthorized()
 
     try:
-        # Signature in this tree: get_current_user_by_api_key(api_key: str),
-        # synchronous, raises HTTPException(401) when no user owns the key
-        # (never issued, deleted, replaced, expired or user removed).
-        user = get_current_user_by_api_key(credential)
+        # Raises HTTPException(401) when no user owns the key (never issued,
+        # deleted, replaced, expired or user removed). Records nothing.
+        user = find_user_by_api_key(credential)
     except HTTPException:
         raise _unauthorized()
 
+    # The role check (pending included) comes before any write, so a refused
+    # key does not count as a use.
     if user is None or user.role not in {"user", "admin"}:
         raise _unauthorized()
+
+    record_api_key_use(user.id)
 
     info = Users.get_api_key_info(user.id)
     if info is None:

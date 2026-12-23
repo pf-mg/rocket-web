@@ -318,19 +318,31 @@ def get_current_user(
         )
 
 
-def get_current_user_by_api_key(api_key: str):
-    # The key is hashed before the lookup. Neither the key nor its hash is
-    # logged (Requirement 7.5).
+def find_user_by_api_key(api_key: str):
+    """Owner of a valid, unexpired key, without recording the use.
+
+    Raises HTTPException(401) when no user owns the key or the key expired.
+    The key is hashed before the lookup. Neither the key nor its hash is
+    logged (Requirement 7.5).
+    """
     found = Users.get_user_by_api_key_hash_with_expiry(hash_api_key(api_key))
-    now = int(time.time())
-    if found is None or is_api_key_expired(found[1], now):
+    if found is None or is_api_key_expired(found[1], int(time.time())):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=ERROR_MESSAGES.INVALID_TOKEN,
         )
-    user = found[0]
-    Users.touch_api_key_last_used(user.id, now)
-    Users.update_user_last_active_by_id(user.id)
+    return found[0]
+
+
+def record_api_key_use(user_id: str) -> None:
+    """Record an accepted key use: last-used time (throttled) and last activity."""
+    Users.touch_api_key_last_used(user_id, int(time.time()))
+    Users.update_user_last_active_by_id(user_id)
+
+
+def get_current_user_by_api_key(api_key: str):
+    user = find_user_by_api_key(api_key)
+    record_api_key_use(user.id)
     return user
 
 

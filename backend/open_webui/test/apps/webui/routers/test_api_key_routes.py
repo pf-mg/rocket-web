@@ -240,6 +240,20 @@ def test_key_status_401_is_the_same_for_every_failure(db):
         assert res.json() == INVALID, name
 
 
+def test_key_status_refused_for_pending_user_does_not_count_as_use(db):
+    _add_user("pending", role="pending")
+    pending = _make_client(current_user_id="pending")
+    key = pending.post("/api/v1/auths/api_key").json()["api_key"]
+
+    res = _status(pending, key)
+
+    assert res.status_code == 401
+    assert res.json() == INVALID
+    row = _row("pending")
+    assert row.api_key_last_used_at is None
+    assert row.last_active_at == 0
+
+
 # ---------------------------------------------------------------- Task 11.10
 
 

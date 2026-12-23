@@ -16,9 +16,11 @@ package are not installed here, so the modules cannot be imported. Instead:
     not executed, it is modelled as "store create_api_key() for the user").
 """
 import ast
+import hashlib
 import asyncio
 import re
 import sys
+import time
 import types
 import uuid
 from pathlib import Path
@@ -30,7 +32,7 @@ from hypothesis import given, settings, strategies as st
 BACKEND = Path(__file__).resolve().parents[2] / "backend" / "open_webui"
 AUTH_SRC = BACKEND / "utils" / "auth.py"
 KEY_SRC = BACKEND / "routers" / "rocket_key.py"
-WANTED = {"create_api_key", "get_http_authorization_cred", "get_current_user_by_api_key", "extract_header_credential"}
+WANTED = {"find_user_by_api_key", "record_api_key_use", "hash_api_key", "is_api_key_expired", "create_api_key", "get_http_authorization_cred", "get_current_user_by_api_key", "extract_header_credential"}
 
 
 class HTTPException(Exception):
@@ -56,6 +58,18 @@ class FakeUsers:
     def get_user_by_api_key(self, key):
         return self.by_key.get(key)
 
+    def get_user_by_api_key_hash_with_expiry(self, key_hash):
+        for key, user in self.by_key.items():
+            if hashlib.sha256(key.encode()).hexdigest() == key_hash:
+                return user, None
+        return None
+
+    def touch_api_key_last_used(self, _id, _now=None):
+        return True
+
+    def get_api_key_info(self, _id):
+        return {"created_at": 0, "expires_at": None, "last_used_at": 0}
+
     def update_user_last_active_by_id(self, _id):
         pass
 
@@ -67,7 +81,7 @@ def _load():
     users = FakeUsers()
     status = SimpleNamespace(HTTP_401_UNAUTHORIZED=401, HTTP_403_FORBIDDEN=403)
     env = {
-        "uuid": uuid, "Optional": Optional, "Request": object, "HTTPException": HTTPException,
+        "uuid": uuid, "time": time, "hashlib": hashlib, "Optional": Optional, "Request": object, "HTTPException": HTTPException,
         "HTTPAuthorizationCredentials": HTTPAuthorizationCredentials,
         "status": status, "Users": users,
         "ERROR_MESSAGES": SimpleNamespace(INVALID_TOKEN="invalid token"),
@@ -77,13 +91,18 @@ def _load():
     auth_mod = types.ModuleType("open_webui.utils.auth")
     for name in WANTED:
         setattr(auth_mod, name, env[name])
+    users_mod = types.ModuleType("open_webui.models.users")
+    users_mod.Users = users
     fastapi = types.ModuleType("fastapi")
     fastapi.APIRouter = lambda: SimpleNamespace(get=lambda *_a, **_k: (lambda f: f))
     fastapi.HTTPException, fastapi.Request, fastapi.status = HTTPException, object, status
-    saved = {k: sys.modules.get(k) for k in ("fastapi", "open_webui", "open_webui.utils", "open_webui.utils.auth")}
+    saved = {k: sys.modules.get(k) for k in ("fastapi", "open_webui", "open_webui.utils", "open_webui.utils.auth",
+                                    "open_webui.models", "open_webui.models.users")}
     for k, m in (("fastapi", fastapi), ("open_webui", types.ModuleType("open_webui")),
                  ("open_webui.utils", types.ModuleType("open_webui.utils")),
-                 ("open_webui.utils.auth", auth_mod)):
+                 ("open_webui.utils.auth", auth_mod),
+                 ("open_webui.models", types.ModuleType("open_webui.models")),
+                 ("open_webui.models.users", users_mod)):
         sys.modules[k] = m
     try:
         ns = {"__name__": "rocket_key"}
