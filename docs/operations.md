@@ -140,6 +140,18 @@ curl -s --cacert platform-ca.crt https://<SERVER_NAME>/health
 docker compose logs app | grep -Ei "error|org-branding:"
 ```
 
+## Export the identity map (Pleiades cutover)
+
+Pleiades keys quota by user id. Its migration tool needs a map from lowercase e-mail to user id. The command reads only the `id` and `email` columns of `user` (no key, hash or password) and prints JSON on stdout. Run it once, in the maintenance window, inside the running application container:
+
+```bash
+docker compose exec -T app python -m open_webui.utils.rocket_identity_export > identity-map.json
+```
+
+Exit codes: `0` map written, `1` two users share the same lowercase e-mail (nothing is written; fix the duplicate first), `2` database error. The file lists every user e-mail, so keep it out of the repository and delete it after the cutover.
+
+Before the upgrade that includes migration `a1c4e7d90b21` (key hashing), take a database backup. That migration cannot be reversed without it (see `docs/key-contract.md`).
+
 ## AI models: manual installation only
 
 Rocket Web never downloads models, neither at build time nor at start-up. The image and the compose file set:

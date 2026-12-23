@@ -92,3 +92,50 @@ def test_row_failure_keeps_plaintext_column(legacy_db):
     assert result.returncode != 0
     cols = _columns(legacy_db)
     assert "api_key" in cols and "api_key_hash" not in cols
+
+
+# --- Requirement 10.5: no code reads or writes the plaintext key ---------------
+
+import re
+
+OPEN_WEBUI = BACKEND / "open_webui"
+# Shapes of a read/write of the removed `user.api_key` column. The only response
+# that carries the plaintext key is POST /auths/api_key, which returns the freshly
+# generated key once (a dict key, not a column access).
+PLAINTEXT_ACCESS = [
+    r"\bUser\.api_key\b(?!_)",
+    r"\bfilter_by\(\s*api_key\s*=",
+    r"\b(?:user|Users|user_model|db_user)\.api_key\b(?!_)",
+    r"\bget_user_by_api_key\s*\(",
+    r"\bupdate_user_api_key_by_id\s*\(",
+    r"Column\(\s*\"api_key\"",
+    r"\bapi_key\s*=\s*Column\(",
+    r"\"user\"[^\n]*\bapi_key\b(?!_)",
+]
+
+
+def _source_files():
+    for path in OPEN_WEBUI.rglob("*.py"):
+        parts = path.relative_to(OPEN_WEBUI).parts
+        # Historical schema migrations (peewee, Alembic) must name the old column.
+        if parts[:2] in (("migrations", "versions"), ("internal", "migrations")):
+            continue
+        if "test" in parts[:1]:
+            continue
+        yield path
+
+
+def test_no_backend_code_reads_the_plaintext_key_column():
+    findings = []
+    for path in _source_files():
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for number, line in enumerate(text.splitlines(), 1):
+            if any(re.search(p, line) for p in PLAINTEXT_ACCESS):
+                findings.append(f"{path.relative_to(BACKEND)}:{number}")
+    assert findings == []
+
+
+def test_orm_user_model_has_no_plaintext_key_column():
+    source = (OPEN_WEBUI / "models" / "users.py").read_text(encoding="utf-8")
+    assert not re.search(r"^\s+api_key\s*=\s*Column", source, re.MULTILINE)
+    assert re.search(r"^\s+api_key_hash\s*=\s*Column", source, re.MULTILINE)

@@ -50,11 +50,19 @@ Network errors and `5xx` answers do not mean an invalid key. Pleiades denies the
 
 ## Revocation and rotation
 
-- Each user has **one key at a time** (unique `api_key` column). Generating a new key **replaces** the old one, without history.
+- Each user has **one key at a time** (unique `api_key_hash` column). Generating a new key **replaces** the old one, without history.
 - The user deletes or regenerates the key in **Settings > Account > API keys**.
 - From then on the endpoint rejects the old key with `401`: the lookup goes to the database on every call.
 - Pleiades caches only successful validations, by hash, for `PLEIADES_KEY_CACHE_SECONDS` (default 60). A revoked key can therefore keep working for up to that long. A `401` is never cached as a success.
 - A removed user's row (and key) is deleted; a `pending` user gets `401` even if the key still exists.
+
+## Key storage and migration
+
+The database stores only the SHA-256 hash (`api_key_hash`, unique index), a display hint (`sk-…` plus the last four characters) and the creation, expiry and last-use times. The plaintext key is shown once, when it is created.
+
+Alembic migration `a1c4e7d90b21` converts existing keys once: it hashes every `api_key`, sets the creation time to the migration time, leaves the expiry empty, creates the unique index and drops the `api_key` column. Existing keys keep working, because the lookup compares the hash of the presented key. On PostgreSQL the migration runs in one transaction, so any failure leaves the plaintext column and the data as they were. SQLite cannot undo schema changes, so the migration validates every row before it changes anything.
+
+**The migration cannot be reversed without a database backup**, because the plaintext key is dropped. `downgrade` raises an error on purpose. Take a database backup before upgrading; to go back, restore it.
 
 ## Network
 
