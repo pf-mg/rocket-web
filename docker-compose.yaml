@@ -44,6 +44,9 @@ services:
       ENABLE_LOGIN_FORM: "false"
       ENABLE_OAUTH_SIGNUP: "true"
       ENABLE_API_KEY: "true"
+      # Days a new personal API key stays valid (0 to 3650, 0 for no expiry). With ENABLE_PERSISTENT_CONFIG=true it is
+      # only the first value; afterwards the admin setting wins.
+      API_KEY_DEFAULT_EXPIRY_DAYS: ${API_KEY_DEFAULT_EXPIRY_DAYS:-0}
       DEFAULT_USER_ROLE: ${DEFAULT_USER_ROLE:-pending}
       # Initial interface language; users can switch (saved in the browser).
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-pt-BR}
