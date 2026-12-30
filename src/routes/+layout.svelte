@@ -12,7 +12,6 @@
 		orgBranding,
 		user,
 		settings,
-		theme,
 		WEBUI_NAME,
 		mobile,
 		socket,
@@ -61,6 +60,7 @@
 
 	import { WEBUI_BASE_URL, WEBUI_HOSTNAME } from '#lib/constants.ts';
 	import i18n, { initI18n } from '#lib/i18n/index.ts';
+	import { effectiveTheme, startThemeState } from '#lib/utils/theme.ts';
 	import { getAllTags, getChatList } from '#lib/apis/chats/index.ts';
 	import NotificationToast from '#lib/components/NotificationToast.svelte';
 	import AppSidebar from '#lib/components/app/AppSidebar.svelte';
@@ -224,7 +224,8 @@
 		// Call visibility change handler initially to set state on load
 		handleVisibilityChange();
 
-		theme.set(localStorage.theme);
+		// Stored setting + system theme into the stores; follows the system while there is no override.
+		startThemeState();
 
 		mobile.set(window.innerWidth < BREAKPOINT);
 
@@ -373,13 +374,7 @@
 {/if}
 
 <Toaster
-	theme={$theme.includes('dark')
-		? 'dark'
-		: $theme === 'system'
-			? window.matchMedia('(prefers-color-scheme: dark)').matches
-				? 'dark'
-				: 'light'
-			: 'light'}
+	theme={$effectiveTheme}
 	richColors
 	position="top-right"
 />

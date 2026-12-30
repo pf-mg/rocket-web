@@ -30,6 +30,7 @@
 	import PencilSquare from '../icons/PencilSquare.svelte';
 	import Plus from '../icons/Plus.svelte';
 	import LanguageSelector from '../common/LanguageSelector.svelte';
+	import ThemeSwitch from '../common/ThemeSwitch.svelte';
 
 	const i18n = getI18n();
 
@@ -178,6 +179,7 @@
 					</button>
 				</Tooltip>
 
+				<ThemeSwitch />
 				<LanguageSelector />
 
 				{#if $user !== undefined}
