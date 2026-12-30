@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, onMount } from 'svelte';
 	const i18n = getI18n();
@@ -124,7 +125,7 @@
 					>
 						<option value="">{$i18n.t('Select a model')}</option>
 						{#each $models.filter((m) => m?.owned_by !== 'arena') as model}
-							<option value={model.id} class="bg-gray-50 dark:bg-gray-700">{model.name}</option>
+							<option value={model.id} class="bg-gray-50 dark:bg-gray-700">{modelLabel(model)}</option>
 						{/each}
 					</select>
 
@@ -160,7 +161,7 @@
 				>
 					<option value="" disabled selected>{$i18n.t('Select a model')}</option>
 					{#each permissions.model.filter ? $models.filter( (model) => filterModelIds.includes(model.id) ) : $models.filter((model) => model.id) as model}
-						<option value={model.id} class="bg-gray-100 dark:bg-gray-700">{model.name}</option>
+						<option value={model.id} class="bg-gray-100 dark:bg-gray-700">{modelLabel(model)}</option>
 					{/each}
 				</select>
 			</div>

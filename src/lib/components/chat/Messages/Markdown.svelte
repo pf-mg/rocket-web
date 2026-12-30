@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { marked } from 'marked';
 	import { replaceTokens, processResponseContent } from '#lib/utils/index.ts';
 	import { user } from '#lib/stores/index.ts';
@@ -49,7 +50,7 @@
 		(async () => {
 			if (content) {
 				tokens = marked.lexer(
-					replaceTokens(processResponseContent(content), sourceIds, model?.name, $user?.name)
+					replaceTokens(processResponseContent(content), sourceIds, model ? modelLabel(model) : undefined, $user?.name)
 				);
 			}
 		})();

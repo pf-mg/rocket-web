@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { v4 as uuidv4 } from 'uuid';
 	import { toast } from 'svelte-sonner';
@@ -111,7 +112,7 @@
 							<option value="" selected>{$i18n.t('Current Model')}</option>
 							{#each $models.filter((m) => m.owned_by === 'ollama') as model}
 								<option value={model.id} class="bg-gray-100 dark:bg-gray-700">
-									{model.name}
+									{modelLabel(model)}
 								</option>
 							{/each}
 						</select>
@@ -127,7 +128,7 @@
 							<option value="" selected>{$i18n.t('Current Model')}</option>
 							{#each $models as model}
 								<option value={model.id} class="bg-gray-100 dark:bg-gray-700">
-									{model.name}
+									{modelLabel(model)}
 								</option>
 							{/each}
 						</select>

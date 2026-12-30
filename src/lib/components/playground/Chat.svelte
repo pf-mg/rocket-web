@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import type { Message } from '#lib/types/index.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
@@ -237,7 +238,7 @@
 								bind:value={selectedModelId}
 							>
 								{#each $models as model}
-									<option value={model.id} class="bg-gray-50 dark:bg-gray-700">{model.name}</option>
+									<option value={model.id} class="bg-gray-50 dark:bg-gray-700">{modelLabel(model)}</option>
 								{/each}
 							</select>
 						</div>

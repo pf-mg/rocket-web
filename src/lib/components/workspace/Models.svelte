@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import type { Model } from '#lib/types/index.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
@@ -264,7 +265,7 @@
 								className=" w-fit"
 								placement="top-start"
 							>
-								<div class=" font-semibold line-clamp-1">{model.name}</div>
+								<div class=" font-semibold line-clamp-1">{modelLabel(model)}</div>
 							</Tooltip>
 
 							<div class="flex gap-1 text-xs overflow-hidden">

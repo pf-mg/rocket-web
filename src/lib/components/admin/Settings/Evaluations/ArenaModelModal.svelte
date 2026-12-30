@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { getContext, onMount, untrack } from 'svelte';
 	const i18n = getI18n();
@@ -345,7 +346,7 @@
 									{#each modelIds as modelId, modelIdx}
 										<div class=" flex gap-2 w-full justify-between items-center">
 											<div class=" text-sm flex-1 py-1 rounded-lg">
-												{$models.find((model) => model.id === modelId)?.name}
+												{modelLabel($models.find((model) => model.id === modelId))}
 											</div>
 											<div class="shrink-0">
 												<button
@@ -378,7 +379,7 @@
 							>
 								<option value="">{$i18n.t('Select a model')}</option>
 								{#each $models.filter((m) => (m?.owned_by as string) !== 'arena') as model}
-									<option value={model.id} class="bg-gray-50 dark:bg-gray-700">{model.name}</option>
+									<option value={model.id} class="bg-gray-50 dark:bg-gray-700">{modelLabel(model)}</option>
 								{/each}
 							</select>
 

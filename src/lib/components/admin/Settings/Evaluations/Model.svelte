@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { getContext } from 'svelte';
@@ -29,14 +30,14 @@
 			<div class="flex gap-2.5 items-center">
 				<img
 					src={safeImageSrc(model.meta.profile_image_url)}
-					alt={model.name}
+					alt={modelLabel(model)}
 					class="size-8 rounded-full object-cover shrink-0"
 				/>
 
 				<div class="w-full flex flex-col">
 					<div class="flex items-center gap-1">
 						<div class="shrink-0 line-clamp-1">
-							{model.name}
+							{modelLabel(model)}
 						</div>
 					</div>
 

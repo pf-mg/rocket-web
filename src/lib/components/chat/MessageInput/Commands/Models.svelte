@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import Fuse from 'fuse.js';
@@ -100,10 +101,10 @@
 							<div class="flex font-medium text-black dark:text-gray-100 line-clamp-1">
 								<img
 									src={safeImageSrc(model?.info?.meta?.profile_image_url, '/static/favicon.png')}
-									alt={model?.name ?? model.id}
+									alt={modelLabel(model)}
 									class="rounded-full size-6 items-center mr-2"
 								/>
-								{model.name}
+								{modelLabel(model)}
 							</div>
 						</button>
 					{/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { toast } from 'svelte-sonner';
 	import dayjs from 'dayjs';
 
@@ -561,9 +562,9 @@
 
 		<div class="flex-auto w-0 pl-1">
 			<Name>
-				<Tooltip content={model?.name ?? message.model} placement="top-start">
+				<Tooltip content={modelLabel(model ?? { id: message.model })} placement="top-start">
 					<span class="line-clamp-1 text-black dark:text-white">
-						{model?.name ?? message.model}
+						{modelLabel(model ?? { id: message.model })}
 					</span>
 				</Tooltip>
 
