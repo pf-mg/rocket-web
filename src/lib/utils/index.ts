@@ -13,6 +13,7 @@ dayjs.extend(isYesterday);
 dayjs.extend(localizedFormat);
 
 import { WEBUI_BASE_URL } from '#lib/constants.ts';
+import { formatLocale } from '#lib/i18n/language.ts';
 import { TTS_RESPONSE_SPLIT } from '#lib/types/index.ts';
 
 import { marked } from 'marked';
@@ -1065,7 +1066,7 @@ export const getTimeRange = (timestamp: any) => {
 	} else if (diffDays <= 30) {
 		return 'Previous 30 days';
 	} else if (nowYear === dateYear) {
-		return date.toLocaleString('default', { month: 'long' });
+		return date.toLocaleString(formatLocale(), { month: 'long' });
 	} else {
 		return date.getFullYear().toString();
 	}

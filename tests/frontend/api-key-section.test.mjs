@@ -43,6 +43,8 @@ const clientIndex = pathToFileURL(path.resolve('node_modules/svelte/src/index-cl
 const stubs = {
 	'#lib/i18n/context.ts': `import { readable } from 'svelte/store';
 export const getI18n = () => readable({ t: (key) => key });`,
+	'#lib/i18n/language.ts': `import { readable } from 'svelte/store';
+export const effectiveLanguage = readable('en-US');`,
 	'svelte-sonner': `export const toast = { success() {}, error() {} };`,
 	'#lib/apis/auths/index.ts': `const t = () => globalThis.__apiKeyTest;
 export const getAPIKey = () => t().api.get();
