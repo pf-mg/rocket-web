@@ -51,6 +51,7 @@ Each key below is present in both `es-ES` and `zh-CN`:
 - "Windows: open the file, choose Install Certificate, select Current User, then place it in Trusted Root Certification Authorities."
 - "macOS: open the file with Keychain Access, add it to the login keychain, then set Trust to Always Trust."
 - "Linux: copy the file to /usr/local/share/ca-certificates and run sudo update-ca-certificates. In Firefox, import it under Privacy & Security, Certificates."
+- "Dark mode"
 
 ## Review checklist
 

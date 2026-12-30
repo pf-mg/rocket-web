@@ -76,7 +76,7 @@ Development_Mode is `ROCKET_WEB_TLS=off` with `ROCKET_WEB_BIND=127.0.0.1`, `WEBU
 | `WEBUI_SECRET_KEY` | Signs sessions; long and random | `change-me` |
 | `ENABLE_PERSISTENT_CONFIG` | `true`: admin panel edits persist; `false`: `.env` always wins | `false` (`true` in production) |
 | `DEFAULT_USER_ROLE` | Role for users without a provider role | `pending` |
-| `DEFAULT_LOCALE` | Initial interface language; users can switch | `pt-BR` |
+| `DEFAULT_LOCALE` | Not used by the interface: it starts in the browser language (`en-US` fallback) | `pt-BR` |
 | `POSTGRES_*` | Database user, name and password (letters and digits only, it goes into the URL) | `rocket` |
 | `OAUTH_*`, `OPENID_*`, `MICROSOFT_*` | SSO (see [sso.md](sso.md)) | Keycloak values |
 | `ENABLE_IP_ALLOWLIST`, `IP_ALLOWLIST_RANGES` | Optional IP restriction on the SSO callback | `false` |

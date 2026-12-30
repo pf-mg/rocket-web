@@ -15,6 +15,7 @@ New entries go at the end of the matching section, with date, area and reason.
 - 2026-12-04: pt-BR is the default language (`DEFAULT_LOCALE`); only an explicit user choice is saved in the browser. 2026-12-10: a fresh database honors `DEFAULT_LOCALE`.
 - 2026-12-04 to 2026-12-10: optional organization branding (`ROCKET_ORG_BRANDING_DIR`, outside Git): logos per theme, `branding.json` (name, accents with contrast check, alt texts), photos re-encoded to WebP without metadata, SVG rebuilt from an allowlist, reduced-motion support, neutral sample in `docs/org-branding-sample/`, neutrality check against tracked `org-branding/` folders.
 - 2026-12-14: sign-in failures and the new admin and branding texts use English i18n keys with pt-BR translations.
+- 2026-12-30: four languages only (`en-US`, `pt-BR`, `es-ES`, `zh-CN`); the other locale directories were deleted and `languages.json` rewritten. The first language comes from the browser (`en-US` fallback), and a choice is stored only when it differs from the system; this replaces the pt-BR default. Language selector with flag images in both headers, light and dark switch, `Auto` label for the `auto` model, Rocket logo on the new-chat page. See `docs/languages-and-theme.md`; Spanish and Chinese texts of fork keys are machine translated (`docs/translation-review.md`).
 
 ## Authentication and API keys
 
