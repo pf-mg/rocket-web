@@ -4,12 +4,12 @@
 
 Rocket Web speaks four languages, the same four as Rocket Desktop and the Pleiades panel:
 
-| Tag | Name shown | Flag |
-|---|---|---|
-| `en-US` | English | United States |
-| `pt-BR` | Português (Brasil) | Brazil |
-| `es-ES` | Español (Spain) | Spain |
-| `zh-CN` | 中文 (简体) | China |
+| Tag     | Name shown         | Flag          |
+| ------- | ------------------ | ------------- |
+| `en-US` | English            | United States |
+| `pt-BR` | Português (Brasil) | Brazil        |
+| `es-ES` | Español (Spain)    | Spain         |
+| `zh-CN` | 中文 (简体)        | China         |
 
 - The locale catalogs are in `src/lib/i18n/locales/`: only these four directories, plus `languages.json`. A test (`tests/frontend/locales-parity.property.test.mjs`) fails if another directory exists, if a language lacks a key of `en-US` or has an extra one, or if a translation changes the `{{placeholders}}` of its `en-US` key.
 - The fallback language is `en-US`. It is used when no language of the browser matches one of the four, and for a key that a catalog lacks.

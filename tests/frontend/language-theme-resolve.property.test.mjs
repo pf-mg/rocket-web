@@ -21,12 +21,37 @@ const RUNS = { numRuns: 200 };
 // ---- generators -------------------------------------------------------------
 const knownSubtag = fc.constantFrom('en', 'pt', 'es', 'zh', 'EN', 'Pt', 'ZH');
 const otherSubtag = fc.constantFrom('ja', 'fr', 'de', 'ru', 'ca', 'vi', 'th', 'ko', 'ar', 'xx');
-const region = fc.constantFrom('US', 'GB', 'BR', 'PT', 'ES', 'MX', 'CN', 'TW', 'HK', 'Hant', 'Hans', '419');
+const region = fc.constantFrom(
+	'US',
+	'GB',
+	'BR',
+	'PT',
+	'ES',
+	'MX',
+	'CN',
+	'TW',
+	'HK',
+	'Hant',
+	'Hans',
+	'419'
+);
 const tag = fc.oneof(
 	knownSubtag,
 	otherSubtag,
 	fc.tuple(fc.oneof(knownSubtag, otherSubtag), region).map(([s, r]) => `${s}-${r}`),
-	fc.constantFrom('', '-', '*', 'e', 'english', 'en--US', '-en', ' en', 'en US', '123', '\u4e2d\u6587'),
+	fc.constantFrom(
+		'',
+		'-',
+		'*',
+		'e',
+		'english',
+		'en--US',
+		'-en',
+		' en',
+		'en US',
+		'123',
+		'\u4e2d\u6587'
+	),
 	fc.string({ maxLength: 12 })
 );
 const systemList = fc.array(tag, { maxLength: 8 });
@@ -43,7 +68,9 @@ const theme = fc.constantFrom('light', 'dark');
 // ---- reference model (written apart from the implementation) ------------------
 const referenceMatch = (t) => {
 	if (!/^[A-Za-z]{2,3}([-_][A-Za-z0-9]{1,8})*$/.test(t)) return null;
-	return { en: 'en-US', pt: 'pt-BR', es: 'es-ES', zh: 'zh-CN' }[t.split(/[-_]/)[0].toLowerCase()] ?? null;
+	return (
+		{ en: 'en-US', pt: 'pt-BR', es: 'es-ES', zh: 'zh-CN' }[t.split(/[-_]/)[0].toLowerCase()] ?? null
+	);
 };
 
 test('Property 2: language resolution', () => {
@@ -95,7 +122,20 @@ test('Property 4: theme resolution', () => {
 	fc.assert(
 		fc.property(
 			theme,
-			fc.oneof(fc.constantFrom('light', 'dark', 'system', 'oled-dark', 'rose-pine', 'her', '', null, undefined), fc.string({ maxLength: 8 })),
+			fc.oneof(
+				fc.constantFrom(
+					'light',
+					'dark',
+					'system',
+					'oled-dark',
+					'rose-pine',
+					'her',
+					'',
+					null,
+					undefined
+				),
+				fc.string({ maxLength: 8 })
+			),
 			(system, value) => {
 				const result = resolveTheme(system, value);
 				if (value === 'light' || value === 'dark') assert.equal(result, value);
