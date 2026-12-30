@@ -33,6 +33,7 @@
 
 	import PencilSquare from '../icons/PencilSquare.svelte';
 	import Banner from '../common/Banner.svelte';
+	import LanguageSelector from '../common/LanguageSelector.svelte';
 
 	const i18n = getI18n();
 
@@ -174,6 +175,8 @@
 							</div>
 						</button>
 					</Tooltip>
+
+					<LanguageSelector />
 
 					{#if $user !== undefined && $user !== null}
 						<UserMenu

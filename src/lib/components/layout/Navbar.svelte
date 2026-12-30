@@ -29,6 +29,7 @@
 	import { stringify } from 'postcss';
 	import PencilSquare from '../icons/PencilSquare.svelte';
 	import Plus from '../icons/Plus.svelte';
+	import LanguageSelector from '../common/LanguageSelector.svelte';
 
 	const i18n = getI18n();
 
@@ -176,6 +177,8 @@
 						</div>
 					</button>
 				</Tooltip>
+
+				<LanguageSelector />
 
 				{#if $user !== undefined}
 					<UserMenu
