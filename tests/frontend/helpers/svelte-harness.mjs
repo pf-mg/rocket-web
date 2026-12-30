@@ -28,7 +28,7 @@ export const installDom = (
 			});
 		}
 	}
-	for (const name of ['window', 'document', 'localStorage', 'customElements']) {
+	for (const name of ['window', 'document', 'localStorage', 'customElements', 'getComputedStyle']) {
 		Object.defineProperty(globalThis, name, {
 			value: dom.window[name],
 			configurable: true,
@@ -40,6 +40,18 @@ export const installDom = (
 		configurable: true,
 		writable: true
 	});
+	// jsdom has no Web Animations: Svelte transitions call element.animate().
+	dom.window.Element.prototype.animate = function () {
+		return {
+			cancel() {},
+			finish() {},
+			play() {},
+			pause() {},
+			finished: Promise.resolve(),
+			onfinish: null,
+			currentTime: 0
+		};
+	};
 	globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
 	return dom;
 };

@@ -158,3 +158,14 @@ export const setThemeSetting = (setting: string) => {
 	}
 	applyThemeToDocument(setting, readSystemTheme());
 };
+
+// ---- logo -------------------------------------------------------------------
+
+/** Rocket logo files, served from the site's own static files. `light` is for light backgrounds. */
+export const LOGO_FOR_THEME: Readonly<Record<Theme, string>> = {
+	light: '/brand/rocket-logo-light.svg',
+	dark: '/brand/rocket-logo-dark.svg'
+};
+
+/** The logo made for the background of `theme`. The same theme always gives the same file. */
+export const logoForTheme = (theme: Theme): string => LOGO_FOR_THEME[theme];

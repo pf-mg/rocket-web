@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { modelLabel } from '#lib/utils/modelLabel.ts';
+	import { effectiveTheme, logoForTheme } from '#lib/utils/theme.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 	import { marked } from 'marked';
@@ -118,6 +119,14 @@
 			</div>
 		</Tooltip>
 	{/if}
+
+	<!-- Rocket logo: the file made for the background of the effective theme, so it changes with the switch. -->
+	<img
+		src={logoForTheme($effectiveTheme)}
+		alt="Rocket"
+		class="mx-auto mb-6 h-12 @sm:h-14 w-auto"
+		draggable="false"
+	/>
 
 	<div
 		class="w-full text-3xl text-gray-800 dark:text-gray-100 text-center flex items-center gap-4 font-primary"
