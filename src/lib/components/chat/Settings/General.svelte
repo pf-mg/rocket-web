@@ -3,6 +3,7 @@
 	import { toast } from 'svelte-sonner';
 	import { onMount, getContext } from 'svelte';
 	import { getLanguages, changeLanguage } from '#lib/i18n/index.ts';
+	import { effectiveLanguage } from '#lib/i18n/language.ts';
 	import { models, settings, theme, user } from '#lib/stores/index.ts';
 
 	const i18n = getI18n();
@@ -23,7 +24,11 @@
 	let selectedTheme = $state('system');
 
 	let languages: Awaited<ReturnType<typeof getLanguages>> = $state([]);
-	let lang = $state($i18n.language);
+	// One store for the settings row and the header selector, so both always agree.
+	let lang = $state($effectiveLanguage);
+	$effect(() => {
+		lang = $effectiveLanguage;
+	});
 	let notificationEnabled = $state(false);
 	let system = $state('');
 
