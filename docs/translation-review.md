@@ -57,3 +57,23 @@ Each key below is present in both `es-ES` and `zh-CN`:
 
 - [ ] Spanish (Spain) reviewed
 - [ ] Simplified Chinese reviewed
+
+## Import of translations by Kiro agents
+The remaining untranslated texts of `es-ES`, `zh-CN` and `pt-BR` were translated by Kiro agents in blocks and imported with a check of placeholders, tags, URLs and code. The import added 71 texts to `es-ES`, 44 to `zh-CN` and 265 to `pt-BR`. A native speaker has not reviewed them.
+
+Two `pt-BR` texts were rejected because they must stay as they are and were kept in English: "archived-chat-export" (file name) and "Rosé Pine Dawn" (theme name). The other texts that still equal English are product names, model parameters and technical words used the same way in the three languages: 26 in `es-ES`, 26 in `zh-CN` and 45 in `pt-BR` (for example "Mirostat", "Top K", "ComfyUI", "Tika", "JSON", "Whisper (Local)").
+
+## Terminology decisions
+A consistency pass fixed one term per concept in the translated values, only where the English source contains the term, and never in placeholders, tags, code, URLs or identifiers. It changed 2 values in `es-ES` and 5 in `zh-CN`.
+
+| Term | es-ES | zh-CN | pt-BR |
+|---|---|---|---|
+| Plugin | `plugin` | 插件 | `plugin` |
+| Prompt | `prompt`, `prompts` | 提示词 | `prompt`, `prompts` |
+| Artifacts | artefactos | 工件 | artefatos |
+| Token (LLM sampling and limits) | `token`, `tokens` | Token | `token`, `tokens` |
+| Token (credential) | `token` | 令牌 | `token` |
+| Seats | licencias | 席位 | licenças |
+| Read, Write | lectura, escritura; leer, escribir | 读取, 写入 for file actions; 写 and 读 stay in prose | leitura, escrita; ler, escrever |
+
+The `es-ES` text uses the inclusive "@" in a few upstream strings ("L@s desarrolladores", "apasionad@s"). This comes from the upstream translators and was not changed.
