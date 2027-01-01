@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { models, showSettings, settings, user, mobile, config } from '#lib/stores/index.ts';
 	import { onMount, tick, getContext } from 'svelte';
@@ -52,7 +53,7 @@
 						placeholder={$i18n.t('Select a model')}
 						items={$models.map((model) => ({
 							value: model.id,
-							label: model.name,
+							label: modelLabel(model),
 							model: model
 						}))}
 						showTemporaryChatControl={$user?.role === 'user'

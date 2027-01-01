@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getI18n } from '#lib/i18n/context.ts';
+	import { effectiveLanguage } from '#lib/i18n/language.ts';
 	import { toast } from 'svelte-sonner';
 	import { onDestroy, onMount } from 'svelte';
 
@@ -34,7 +35,7 @@
 	};
 
 	const formatTime = (seconds: number | null | undefined) =>
-		seconds ? new Date(seconds * 1000).toLocaleString() : $i18n.t('Never');
+		seconds ? new Date(seconds * 1000).toLocaleString($effectiveLanguage) : $i18n.t('Never');
 
 	const createHandler = async (regenerating: boolean) => {
 		busy = true;

@@ -30,7 +30,7 @@
 
 ---
 
-Rocket Web is the web chat of the Rocket platform. Users sign in with single sign-on, chat with the models served by **Pleiades**, attach documents, and create the personal API key that **Rocket Desktop** uses. The interface is multi-language and opens in pt-BR.
+Rocket Web is the web chat of the Rocket platform. Users sign in with single sign-on, chat with the models served by **Pleiades**, attach documents, and create the personal API key that **Rocket Desktop** uses. The interface speaks English (US), Portuguese (Brazil), Spanish (Spain) and Simplified Chinese, and opens in the language of the browser (English when none of the four matches).
 
 It is a fork of [Open WebUI](https://github.com/open-webui/open-webui) v0.6.5 (BSD-3-Clause), hardened and trimmed for an institutional deployment: no local accounts, no code execution, no tools, no model downloads, no telemetry.
 
@@ -72,7 +72,7 @@ The full platform (Pleiades, Rocket Web, Rocket Desktop, identity providers and 
 ```text
 rocket-web/
 ├── backend/   🐍 FastAPI backend (upstream + rocket_* modules: key-status, ACL, safe fetch, branding)
-├── src/       🎨 Svelte 5 frontend, i18n catalogs in src/lib/i18n/locales/ (pt-BR default)
+├── src/       🎨 Svelte 5 frontend, i18n catalogs in src/lib/i18n/locales/ (four languages)
 ├── static/    🖼️ Static files and Rocket brand assets
 ├── brand/     🚀 Brand sources: logos, icons, tokens, fonts
 ├── deploy/    🐳 Caddyfile and the Postgres + pgvector image
@@ -115,6 +115,7 @@ bash scripts/neutrality-scan.sh
 | [Operations](docs/operations.md) | Compose profiles, TLS, variables, Pleiades connection, image build and deploy, offline models, IP allowlist, fork policy |
 | [SSO](docs/sso.md) | Register Rocket Web at an OIDC provider or Entra ID, roles, allowed domains |
 | [Security](docs/security.md) | Security model, maintenance process, scans, neutrality and the advisory record |
+| [Languages and theme](docs/languages-and-theme.md) | The four languages, how the first one is chosen, the light and dark switch, the Auto label, the logo, translation review |
 | [Key contract](docs/key-contract.md) | How Pleiades validates personal API keys |
 | [Organization branding](docs/org-branding.md) | Optional logos, name, colors and photos of the organization |
 | [Dependency exceptions](docs/dependency-exceptions.md) | Accepted audit findings (none today) |

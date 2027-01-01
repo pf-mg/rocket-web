@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import Sortable from 'sortablejs';
 
@@ -54,7 +55,7 @@
 
 						<div class=" text-sm flex-1 py-1 rounded-lg">
 							{#if $models.find((model) => model.id === modelId)}
-								{$models.find((model) => model.id === modelId)!.name}
+								{modelLabel($models.find((model) => model.id === modelId))}
 							{:else}
 								{modelId}
 							{/if}

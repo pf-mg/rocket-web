@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { onMount, getContext } from 'svelte';
@@ -195,13 +196,13 @@
 								<div class="shrink-0">
 									<img
 										src={safeImageSrc(model?.info?.meta?.profile_image_url, '/favicon.png')}
-										alt={model.name}
+										alt={modelLabel(model)}
 										class="size-5 rounded-full object-cover shrink-0"
 									/>
 								</div>
 
 								<div class="font-medium text-gray-800 dark:text-gray-200 pr-4">
-									{model.name}
+									{modelLabel(model)}
 								</div>
 							</div>
 						</td>

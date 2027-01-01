@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
 	import { WEBUI_BASE_URL } from '#lib/constants.ts';
 	import { Handle, Position, type NodeProps } from '@xyflow/svelte';
@@ -52,7 +53,11 @@
 				<div class="ml-2">
 					<div class=" flex justify-between items-center">
 						<div class="text-xs text-black dark:text-white font-medium line-clamp-1">
-							{data?.model?.name ?? data?.message?.model ?? 'Assistant'}
+							{data?.model
+		? modelLabel(data.model)
+		: data?.message?.model
+			? modelLabel({ id: data.message.model })
+			: 'Assistant'}
 						</div>
 
 						<button

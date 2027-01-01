@@ -43,6 +43,12 @@ from open_webui.routers.pipelines import (
 )
 
 from open_webui.utils.webhook import post_webhook
+from open_webui.utils.reasoning import (
+    close_reasoning_block,
+    compose_message_content,
+    extract_reasoning,
+    reasoning_details,
+)
 
 
 from open_webui.models.users import UserModel
@@ -799,15 +805,29 @@ async def process_chat_response(
                 )
 
             choices = response.get("choices", [])
-            if choices and choices[0].get("message", {}).get("content"):
-                content = response["choices"][0]["message"]["content"]
+            first_message = choices[0].get("message", {}) if choices else {}
+            if choices and (
+                first_message.get("content") or extract_reasoning(first_message)
+            ):
+                # The reasoning block goes before the answer; the answer stays unchanged.
+                content = compose_message_content(first_message)
 
                 if content:
+                    event_data = {
+                        **response,
+                        "choices": [
+                            {
+                                **choices[0],
+                                "message": {**first_message, "content": content},
+                            },
+                            *choices[1:],
+                        ],
+                    }
 
                     await event_emitter(
                         {
                             "type": "chat:completion",
-                            "data": response,
+                            "data": event_data,
                         }
                     )
 
@@ -962,23 +982,13 @@ async def process_chat_response(
                                 content = f"{content}\n{tool_calls_display_content}\n\n"
 
                     elif block["type"] == "reasoning":
-                        reasoning_display_content = "\n".join(
-                            (f"> {line}" if not line.startswith(">") else line)
-                            for line in block["content"].splitlines()
-                        )
-
                         reasoning_duration = block.get("duration", None)
 
-                        if reasoning_duration is not None:
-                            if raw:
-                                content = f'{content}\n<{block["start_tag"]}>{block["content"]}<{block["end_tag"]}>\n'
-                            else:
-                                content = f'{content}\n<details type="reasoning" done="true" duration="{reasoning_duration}">\n<summary>Thought for {reasoning_duration} seconds</summary>\n{reasoning_display_content}\n</details>\n'
+                        if raw:
+                            content = f'{content}\n<{block["start_tag"]}>{block["content"]}<{block["end_tag"]}>\n'
                         else:
-                            if raw:
-                                content = f'{content}\n<{block["start_tag"]}>{block["content"]}<{block["end_tag"]}>\n'
-                            else:
-                                content = f'{content}\n<details type="reasoning" done="false">\n<summary>Thinking…</summary>\n{reasoning_display_content}\n</details>\n'
+                            # A block without text produces no empty area.
+                            content = f'{content}\n{reasoning_details(block["content"], reasoning_duration)}'
 
                     else:
                         block_content = str(block["content"]).strip()
@@ -1350,9 +1360,7 @@ async def process_chat_response(
 
                                     value = delta.get("content")
 
-                                    reasoning_content = delta.get(
-                                        "reasoning_content"
-                                    ) or delta.get("reasoning")
+                                    reasoning_content = extract_reasoning(delta)
                                     if reasoning_content:
                                         if (
                                             not content_blocks
@@ -1470,6 +1478,15 @@ async def process_chat_response(
                                 continue
 
                     if content_blocks:
+                        # A response that ends while still thinking (reasoning
+                        # without an answer) must not keep the spinner running.
+                        if (
+                            content_blocks[-1]["type"] == "reasoning"
+                            and content_blocks[-1].get("attributes", {}).get("type")
+                            == "reasoning_content"
+                        ):
+                            close_reasoning_block(content_blocks[-1], time.time())
+
                         # Clean up the last text block
                         if content_blocks[-1]["type"] == "text":
                             content_blocks[-1]["content"] = content_blocks[-1][

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en-US">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/png" href="/static/favicon.png" />
@@ -33,51 +33,68 @@
 
 		<script>
 			// On page load or when changing themes, best to add inline in `head` to avoid FOUC
-			(() => {
-				const metaThemeColorTag = document.querySelector('meta[name="theme-color"]');
-				const prefersDarkTheme = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-				if (!localStorage?.theme) {
-					localStorage.theme = 'system';
-				}
-
-				if (localStorage.theme === 'system') {
-					document.documentElement.classList.add(prefersDarkTheme ? 'dark' : 'light');
-					metaThemeColorTag.setAttribute('content', prefersDarkTheme ? '#171717' : '#ffffff');
-				} else if (localStorage.theme === 'oled-dark') {
-					document.documentElement.style.setProperty('--color-gray-800', '#101010');
-					document.documentElement.style.setProperty('--color-gray-850', '#050505');
-					document.documentElement.style.setProperty('--color-gray-900', '#000000');
-					document.documentElement.style.setProperty('--color-gray-950', '#000000');
-					document.documentElement.classList.add('dark');
-					metaThemeColorTag.setAttribute('content', '#000000');
-				} else if (localStorage.theme === 'light') {
-					document.documentElement.classList.add('light');
-					metaThemeColorTag.setAttribute('content', '#ffffff');
-				} else if (localStorage.theme === 'her') {
-					document.documentElement.classList.add('dark');
-					document.documentElement.classList.add('her');
-					metaThemeColorTag.setAttribute('content', '#983724');
-				} else {
-					document.documentElement.classList.add('dark');
-					metaThemeColorTag.setAttribute('content', '#171717');
-				}
-
-				window.matchMedia('(prefers-color-scheme: dark)').addListener((e) => {
-					if (localStorage.theme === 'system') {
-						if (e.matches) {
-							document.documentElement.classList.add('dark');
-							document.documentElement.classList.remove('light');
-							metaThemeColorTag.setAttribute('content', '#171717');
-						} else {
-							document.documentElement.classList.add('light');
-							document.documentElement.classList.remove('dark');
-							metaThemeColorTag.setAttribute('content', '#ffffff');
-						}
-					}
-				});
-
-				function setSplashImage() {
+(() => {
+// Same rule as src/lib/utils/theme.ts (themePlan): a stored light or dark theme wins;
+// a missing key, `system` or an unknown value follows prefers-color-scheme. The key
+// is never written here, so the absence of a stored theme means "no override".
+const root = document.documentElement;
+const metaThemeColorTag = document.querySelector('meta[name="theme-color"]');
+const query = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+const DARK = ['dark', 'rose-pine', 'rose-pine dark', 'oled-dark', 'her'];
+const LIGHT = ['light', 'rose-pine-dawn', 'rose-pine-dawn light'];
+const readStored = () => {
+try {
+return localStorage.getItem('theme');
+} catch (e) {
+return null;
+}
+};
+const sideOf = (stored) =>
+DARK.indexOf(stored) >= 0 ? 'dark' : LIGHT.indexOf(stored) >= 0 ? 'light' : null;
+const applyTheme = () => {
+const stored = readStored();
+const system = query && query.matches ? 'dark' : 'light';
+const side = sideOf(stored) || system;
+['dark', 'light', 'her', 'rose-pine', 'rose-pine-dawn'].forEach((name) =>
+root.classList.remove(name)
+);
+root.classList.add(side);
+if (stored === 'her') root.classList.add('her');
+if (stored === 'rose-pine' || stored === 'rose-pine dark') root.classList.add('rose-pine');
+if (stored === 'rose-pine-dawn' || stored === 'rose-pine-dawn light')
+root.classList.add('rose-pine-dawn');
+if (stored === 'oled-dark') {
+root.style.setProperty('--color-gray-800', '#101010');
+root.style.setProperty('--color-gray-850', '#050505');
+root.style.setProperty('--color-gray-900', '#000000');
+root.style.setProperty('--color-gray-950', '#000000');
+} else if (side === 'dark') {
+root.style.setProperty('--color-gray-800', '#333');
+root.style.setProperty('--color-gray-850', '#262626');
+root.style.setProperty('--color-gray-900', '#171717');
+root.style.setProperty('--color-gray-950', '#0d0d0d');
+}
+const color =
+stored === 'oled-dark'
+? '#000000'
+: stored === 'her'
+? '#983724'
+: side === 'dark'
+? '#171717'
+: '#ffffff';
+if (metaThemeColorTag) metaThemeColorTag.setAttribute('content', color);
+};
+applyTheme();
+// The app calls this after it changes the stored theme.
+window.applyTheme = applyTheme;
+// While there is no stored light or dark theme, follow the system without a reload.
+if (query) {
+const onSystemChange = () => {
+if (!sideOf(readStored())) applyTheme();
+};
+if (query.addEventListener) query.addEventListener('change', onSystemChange);
+else if (query.addListener) query.addListener(onSystemChange);
+}				function setSplashImage() {
 					const logo = document.getElementById('logo');
 					const isDarkMode = document.documentElement.classList.contains('dark');
 

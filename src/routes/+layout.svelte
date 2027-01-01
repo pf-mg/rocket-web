@@ -12,7 +12,6 @@
 		orgBranding,
 		user,
 		settings,
-		theme,
 		WEBUI_NAME,
 		mobile,
 		socket,
@@ -60,7 +59,8 @@
 	import 'tippy.js/dist/tippy.css';
 
 	import { WEBUI_BASE_URL, WEBUI_HOSTNAME } from '#lib/constants.ts';
-	import i18n, { initI18n, changeLanguage } from '#lib/i18n/index.ts';
+	import i18n, { initI18n } from '#lib/i18n/index.ts';
+	import { effectiveTheme, startThemeState } from '#lib/utils/theme.ts';
 	import { getAllTags, getChatList } from '#lib/apis/chats/index.ts';
 	import NotificationToast from '#lib/components/NotificationToast.svelte';
 	import AppSidebar from '#lib/components/app/AppSidebar.svelte';
@@ -224,7 +224,8 @@
 		// Call visibility change handler initially to set state on load
 		handleVisibilityChange();
 
-		theme.set(localStorage.theme);
+		// Stored setting + system theme into the stores; follows the system while there is no override.
+		startThemeState();
 
 		mobile.set(window.innerWidth < BREAKPOINT);
 
@@ -263,12 +264,10 @@
 		// Initialize i18n even if we didn't get a backend config,
 		// so `/error` can show something that's not `undefined`.
 
-		initI18n(localStorage?.locale);
-		if (!localStorage.locale) {
-			// Rocket: pt-BR unless the server sets another default. Only an explicit user
-			// choice (login screen or Settings) is saved to localStorage.
-			changeLanguage(backendConfig?.default_locale || 'pt-BR');
-		}
+		// Rocket: the stored choice, else the system language, else en-US. Only an explicit user
+		// choice (selector, login screen or Settings) is saved, and only when it differs from the
+		// system language.
+		initI18n();
 
 		if (backendConfig) {
 			// Save Backend Status to Store
@@ -375,13 +374,7 @@
 {/if}
 
 <Toaster
-	theme={$theme.includes('dark')
-		? 'dark'
-		: $theme === 'system'
-			? window.matchMedia('(prefers-color-scheme: dark)').matches
-				? 'dark'
-				: 'light'
-			: 'light'}
+	theme={$effectiveTheme}
 	richColors
 	position="top-right"
 />

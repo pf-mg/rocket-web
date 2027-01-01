@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
@@ -133,7 +134,7 @@
 									placeholder={$i18n.t('Select a model')}
 									items={$models.map((model) => ({
 										value: model.id,
-										label: model.name,
+										label: modelLabel(model),
 										model: model
 									}))}
 									bind:value={selectedModelId}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import type { Knowledge as KnowledgeItem } from '#lib/types/index.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { safeImageSrc } from '#lib/utils/rocketRender.ts';
@@ -455,7 +456,7 @@
 										>{$i18n.t('Select a base model')}</option
 									>
 									{#each baseModelOptions as model}
-										<option value={model.id} class=" text-gray-900">{model.name}</option>
+										<option value={model.id} class=" text-gray-900">{modelLabel(model)}</option>
 									{/each}
 								</select>
 							</div>

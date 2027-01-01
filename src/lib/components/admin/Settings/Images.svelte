@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelLabel } from '#lib/utils/modelLabel.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { toast } from 'svelte-sonner';
 
@@ -656,7 +657,7 @@
 
 										<datalist id="model-list">
 											{#each models ?? [] as model}
-												<option value={model.id}>{model.name}</option>
+												<option value={model.id}>{modelLabel(model)}</option>
 											{/each}
 										</datalist>
 									</Tooltip>
